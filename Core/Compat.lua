@@ -363,8 +363,8 @@ function Compat.IsAddonMessagingBlocked()
     return ok and IsTrue(blocked)
 end
 
---- Calls `callback(gameAccountID)` for every game account of a Battle.net
---- friend that is online in World of Warcraft.
+--- Calls `callback(gameAccountID, info)` for every game account of a
+--- Battle.net friend that is online in World of Warcraft.
 function Compat.ForEachOnlineWoWFriend(callback)
     local battleNet = C_BattleNet
     if not (BNGetNumFriends and battleNet and battleNet.GetFriendNumGameAccounts
@@ -379,20 +379,69 @@ function Compat.ForEachOnlineWoWFriend(callback)
             local info = battleNet.GetFriendGameAccountInfo(friend, account)
             local id = info and ns.SafeNumber(info.gameAccountID)
             if id and IsTrue(info.isOnline) and ns.SafeString(info.clientProgram) == wow then
-                callback(id)
+                callback(id, info)
             end
         end
     end
 end
 
 --- Sends hidden addon data to a Battle.net game account. Nothing shows in
---- the chat. Returns true when the client took it.
+--- the chat. Returns true when the call did not fail, or false and the
+--- reason; then what the client returned and the function used (for
+--- diagnostics: some clients answer with a result code).
 function Compat.SendBattleNetData(gameAccountID, prefix, text)
+    local name = (C_BattleNet and C_BattleNet.SendGameData) and "C_BattleNet.SendGameData"
+        or (_G.BNSendGameData and "BNSendGameData")
     local send = (C_BattleNet and C_BattleNet.SendGameData) or _G.BNSendGameData
     if not send then
-        return false
+        return false, "no send function"
     end
-    return (pcall(send, gameAccountID, prefix, text))
+    local ok, result = pcall(send, gameAccountID, prefix, text)
+    return ok, not ok and result or nil, ok and result, name
+end
+
+--- Game account of the player in Battle.net, or nil (to test sending).
+function Compat.GetOwnGameAccountID()
+    local battleNet = C_BattleNet
+    if battleNet and battleNet.GetAccountInfoByGUID and UnitGUID then
+        local ok, info = pcall(battleNet.GetAccountInfoByGUID, UnitGUID("player"))
+        local game = ok and type(info) == "table" and info.gameAccountInfo
+        local id = game and ns.SafeNumber(game.gameAccountID)
+        if id then
+            return id
+        end
+    end
+    if BNGetInfo then
+        local ok, _, _, toonID = pcall(BNGetInfo)
+        return ok and ns.SafeNumber(toonID) or nil
+    end
+    return nil
+end
+
+local function PlainRealm(realm)
+    return (ns.SafeString(realm) or ""):gsub("[%s%-']", ""):lower()
+end
+
+--- Game account of the online Battle.net friend playing `name` (a full
+--- name, or a first name and surname) on `realm`, or nil when none or more
+--- than one match.
+function Compat.FindWoWFriendAccount(name, realm)
+    if type(name) ~= "string" then
+        return nil
+    end
+    local wanted = name:lower()
+    local first = wanted:match("^(%S+)") or wanted
+    local found, count = nil, 0
+    Compat.ForEachOnlineWoWFriend(function(id, info)
+        local character = (ns.SafeString(info and info.characterName) or ""):lower()
+        if character ~= "" and (character == wanted or character == first) then
+            local theirs, mine = PlainRealm(info.realmName), PlainRealm(realm)
+            if theirs == "" or mine == "" or theirs == mine then
+                found, count = id, count + 1
+            end
+        end
+    end)
+    return count == 1 and found or nil
 end
 
 --------------------------------------------------------------------------------
@@ -418,11 +467,23 @@ function Compat.GetSurnameSeparator()
     return consts and consts.CHARACTERNAME_SURNAME_SEPARATOR or " "
 end
 
+--- Realm of the logged character without spaces, or "" when the client
+--- does not tell it (Forever clients since late November 2026 return an
+--- empty realm name; see Database:ResolveRealm).
+function Compat.GetPlayerRealm()
+    local realm = GetNormalizedRealmName and ns.SafeString(GetNormalizedRealmName())
+    if not realm or realm == "" then
+        realm = GetRealmName and (ns.SafeString(GetRealmName()) or ""):gsub("%s", "") or ""
+    end
+    return realm or ""
+end
+
 --- Returns the unique key of the logged character ("Name-Realm", or
 --- "Name Surname-Realm" on Forever) plus the name, realm and surname.
-function Compat.GetCharacterKey()
+--- `realm` replaces the realm read from the game (see Database:ResolveRealm).
+function Compat.GetCharacterKey(realm)
     local name = UnitName("player")
-    local realm = GetNormalizedRealmName and GetNormalizedRealmName() or GetRealmName():gsub("%s", "")
+    realm = realm or Compat.GetPlayerRealm()
     local surname = Compat.GetPlayerSurname()
     local fullName = surname and (name .. Compat.GetSurnameSeparator() .. surname) or name
     return ("%s-%s"):format(fullName, realm), name, realm, surname

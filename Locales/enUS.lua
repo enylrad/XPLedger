@@ -328,6 +328,21 @@ ns.Locales.enUS = {
     RANK_SORT_OPTIMIZATION = "Optimization",
     RANK_EFFICIENCY = "Optimization (levels/active h)",
     RANK_EFFICIENCY_VALUE = "%.2f lvl/h",
+    RANK_DIAG_HEADER = "Friends ranking diagnostics:",
+    RANK_DIAG_YES = "yes",
+    RANK_DIAG_NO = "no",
+    RANK_DIAG_SHARING = "Sharing: %s · Messages blocked by the game now: %s",
+    RANK_DIAG_FRIENDS = "Battle.net friends online in WoW: %d · Sharing (answered): %d",
+    RANK_DIAG_SENT = "Hellos: %d · Messages sent: %d · Failed: %d · Sent anyway after a lockdown: %d",
+    RANK_DIAG_ERROR = "Last send error: %s",
+    RANK_DIAG_RECEIVED = "Messages received: %d · Valid: %d · Sender type: %s",
+    RANK_DIAG_REJECTED = "Dropped or ignored: %s",
+    RANK_DIAG_LAST = "Last dropped: %s",
+    RANK_DIAG_RESULT = "Send function: %s · Game answer to the last send: %s",
+    RANK_DIAG_EVENTS = "Hidden Battle.net messages received (any addon): %d · Last prefix: %s",
+    RANK_DIAG_SELF = "Test to yourself: %s · Came back: %d",
+    RANK_DIAG_ENCODE_ERROR = "Errors building a message: %d · Last: %s",
+    RANK_DIAG_RECEIVE_ERROR = "Errors reading a message: %d · Last: %s",
     RANK_PLAYED = "Time played",
     RANK_SPEED = "Levels per hour played",
     RANK_SPEED_VALUE = "%.2f",
@@ -413,6 +428,7 @@ ns.Locales.enUS = {
 
     -- Pet
     HELP_PET = "/xpl pet [reset | demo] - show or hide the pet, move it back to its place or play every animation",
+    HELP_FRIENDS = "/xpl friends [hello | test] - friends ranking diagnostics (hello: greet your friends now; test: send a message to yourself)",
     HELP_LEVELUP = "/xpl levelup [demo] - preview the level up summary for your current level (demo: with sample data in every section)",
 
     -- Level up summary (WoW: Forever)

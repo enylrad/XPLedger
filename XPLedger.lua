@@ -27,7 +27,7 @@ local function PrintHelp()
     for _, line in ipairs({
         "HELP_TOGGLE", "HELP_OPTIONS", "HELP_LOCK", "HELP_UNLOCK",
         "HELP_SHOW", "HELP_HIDE", "HELP_RESET", "HELP_GOAL", "HELP_GOAL_SESSION",
-        "HELP_GOAL_CLEAR", "HELP_SESSION", "HELP_EXPORT", "HELP_PET", "HELP_LEVELUP", "HELP_HELP",
+        "HELP_GOAL_CLEAR", "HELP_SESSION", "HELP_EXPORT", "HELP_PET", "HELP_LEVELUP", "HELP_FRIENDS", "HELP_HELP",
     }) do
         DEFAULT_CHAT_FRAME:AddMessage("  " .. L[line])
     end
@@ -97,6 +97,17 @@ local commands = {
     export = function(args) if ns.Export then ns.Export:Show(args == "runs" and "runs" or "levels") end end,
     session = function() if ns.Sessions then ns.Sessions:PrintCurrent() end end,
     pet = PetCommand,
+    friends = function(args)
+        if not ns.Ranking then
+            return
+        end
+        if args == "hello" or args == "hola" then
+            ns.Ranking:Announce("H")
+        elseif args == "test" or args == "prueba" then
+            ns.Ranking:SelfTest()
+        end
+        ns.Ranking:PrintReport()
+    end,
     levelup = function(args)
         if not ns.LevelUp then
             return
@@ -114,7 +125,7 @@ SLASH_XPLEDGER1 = "/xpl"
 SLASH_XPLEDGER2 = "/xpledger"
 SlashCmdList.XPLEDGER = function(input)
     local command, args = strtrim(input or ""):lower():match("^(%S*)%s*(.-)$")
-    local action = commands[command]
+    local action = commands[command == "amigos" and "friends" or command]
     if action then
         action(args)
     else

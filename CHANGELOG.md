@@ -4,6 +4,47 @@ All notable changes to XPLedger are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-02
+
+### Fixed
+- The game stopped giving addons the realm name (Forever, late November). Characters were
+  saved again without a realm, apart from their history, and every friends ranking
+  message was dropped. The realm now comes from your saved characters (by GUID and
+  server); the copies saved without a realm are folded back into their character
+  (levels, totals, statistics, runs, sessions and progress), and friends still on 0.5.0
+  are accepted.
+- One odd figure in a friend's message (a huge
+  time to level when gaining very little XP, for example) dropped the whole message; now
+  that figure is just unknown, and the values sent always stay in range.
+- When the game does not give who sent a message, the friend is found by character name,
+  so updates and answers reach them again.
+- The hello to your friends is repeated now and then, and messages are sent even if the
+  game's message lockdown seems stuck.
+
+### Added
+- `/xpl friends` (`/xpl amigos`): diagnostics of the friends ranking (friends online,
+  messages sent, received and dropped, and why). `/xpl friends hello` greets them now.
+
+## [0.5.1] - 2026-12-02 (Español)
+
+### Corregido
+- El juego dejó de dar a los addons el nombre del reino (Forever, finales de noviembre). Los
+  personajes se guardaban de nuevo sin reino, separados de su historial, y todos los mensajes
+  del ranking con amigos se descartaban. Ahora el reino sale de tus personajes guardados (por
+  GUID y servidor); las copias guardadas sin reino se juntan con su personaje (niveles,
+  totales, estadísticas, runs, sesiones y progreso), y se aceptan los amigos que sigan con la 0.5.0.
+- Un dato raro en el mensaje de un amigo (por
+  ejemplo, un tiempo para subir enorme al ganar muy poca XP) hacía que se descartara el
+  mensaje entero; ahora ese dato queda como desconocido, y lo que se envía siempre está en rango.
+- Si el juego no dice quién envió un mensaje, el amigo se busca por el nombre del personaje,
+  así que las actualizaciones y respuestas le vuelven a llegar.
+- El saludo a tus amigos se repite de vez en cuando, y los mensajes se envían aunque el
+  bloqueo de mensajes del juego parezca atascado.
+
+### Añadido
+- `/xpl amigos` (`/xpl friends`): diagnóstico del ranking con amigos (amigos conectados,
+  mensajes enviados, recibidos y descartados, y por qué). `/xpl amigos hola` los saluda ya.
+
 ## [0.5.0] - 2026-11-16
 
 ### Added

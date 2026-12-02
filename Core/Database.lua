@@ -10,6 +10,8 @@
           records    = { ... see Records ... },
           trainerCache = { ... see Spells ... },
           ranking    = { ... see Ranking ... },
+          realms     = { [serverID] = "Realm" },  -- realm of each server ID seen
+                                                  -- (for clients that hide it)
           characters = {
               ["Name-Realm"] = {
                   guid, name, surname, realm, class, race, faction, flavor, level,
@@ -136,6 +138,7 @@ function Database:OnInitialize()
 
     db.settings = ns.ApplyDefaults(type(db.settings) == "table" and db.settings or {}, DEFAULT_SETTINGS)
     db.characters = type(db.characters) == "table" and db.characters or {}
+    db.realms = type(db.realms) == "table" and db.realms or {}
 
     ns.db = db
     ns.settings = db.settings
@@ -164,12 +167,231 @@ local function FindByGUID(guid, realm)
     end
 end
 
+--------------------------------------------------------------------------------
+-- Records without a realm
+--------------------------------------------------------------------------------
+-- Since late November 2026 the Forever client returns an empty realm name, so
+-- 0.5.0 and older saved the characters again as "Name-" (no realm), apart from
+-- their history. The realm now comes from the saved records (same GUID, or
+-- same server ID in the GUID), and those records are folded back.
+
+local MAX_RUNS, MAX_SESSIONS, MAX_QUESTS = 200, 30, 15
+
+--- Server ID of a player GUID ("Player-6855-0042D2F7" -> "6855"), or nil.
+local function ServerOf(guid)
+    return type(guid) == "string" and guid:match("^Player%-(%d+)%-") or nil
+end
+
+local function HasRealm(record)
+    return type(record) == "table" and type(record.realm) == "string" and record.realm ~= ""
+end
+
+--- Realm of the logged character: the one the game gives (remembered for
+--- its server), else the realm of a saved record of the same character or
+--- server, else "Server<id>". "" only without any GUID.
+function Database:ResolveRealm(realm, guid)
+    local realms, server = ns.db.realms, ServerOf(guid)
+    if realm and realm ~= "" then
+        if server then
+            realms[server] = realm
+        end
+        return realm
+    end
+    local sameServer
+    for _, record in pairs(ns.db.characters) do
+        if HasRealm(record) then
+            if guid and record.guid == guid then
+                return record.realm
+            end
+            if server and ServerOf(record.guid) == server then
+                sameServer = sameServer or record.realm
+            end
+        end
+    end
+    if server then
+        return realms[server] or sameServer or ("Server" .. server)
+    end
+    return ""
+end
+
+--- Adds every number of `from` into `into`, through nested tables (bucket
+--- maps such as totals.sources or stats.zones).
+local function AddNumbers(into, from)
+    for key, value in pairs(from) do
+        if type(value) == "number" then
+            into[key] = (type(into[key]) == "number" and into[key] or 0) + value
+        elseif type(value) == "table" then
+            if type(into[key]) ~= "table" then
+                into[key] = {}
+            end
+            AddNumbers(into[key], value)
+        end
+    end
+end
+
+--- Appends the list `from` to `into`, ordered by `field`, keeping the newest `max`.
+local function MergeList(into, from, field, max)
+    for _, item in ipairs(from) do
+        into[#into + 1] = item
+    end
+    table.sort(into, function(a, b)
+        return (type(a) == "table" and tonumber(a[field]) or 0) < (type(b) == "table" and tonumber(b[field]) or 0)
+    end)
+    while max and #into > max do
+        table.remove(into, 1)
+    end
+end
+
+local LEVEL_SUMS = { xp = true, kills = true, quests = true, rested = true }
+
+--- Folds the level record `newer` into `older` (the same level, split).
+local function MergeLevel(older, newer)
+    for key, value in pairs(newer) do
+        if LEVEL_SUMS[key] and type(value) == "number" then
+            older[key] = (tonumber(older[key]) or 0) + value
+        elseif (key == "sources" or key == "contexts") and type(value) == "table" then
+            older[key] = type(older[key]) == "table" and older[key] or {}
+            AddNumbers(older[key], value)
+        elseif key == "partial" then
+            -- The older part holds the start of the level: keep its flag.
+        elseif key == "startedAt" or key == "playedStart" then
+            older[key] = older[key] or value
+        elseif key == "endedAt" or key == "playedEnd" then
+            older[key] = value
+        elseif older[key] == nil then
+            older[key] = value
+        end
+    end
+end
+
+--- Folds the character record `newer` (played later) into `older`.
+local function MergeRecords(older, newer)
+    -- Levels.
+    older.levels = type(older.levels) == "table" and older.levels or {}
+    for level, entry in pairs(type(newer.levels) == "table" and newer.levels or {}) do
+        if type(older.levels[level]) == "table" and type(entry) == "table" then
+            MergeLevel(older.levels[level], entry)
+        else
+            older.levels[level] = entry
+        end
+    end
+    -- Totals and statistics.
+    if type(newer.totals) == "table" then
+        older.totals = type(older.totals) == "table" and older.totals or {}
+        AddNumbers(older.totals, newer.totals)
+    end
+    local stats = type(newer.stats) == "table" and newer.stats
+    if stats then
+        local into = type(older.stats) == "table" and older.stats or {}
+        older.stats = into
+        for _, field in ipairs({ "weekday", "hour", "days", "zones", "mobs", "deathLevels" }) do
+            if type(stats[field]) == "table" then
+                into[field] = type(into[field]) == "table" and into[field] or {}
+                AddNumbers(into[field], stats[field])
+            end
+        end
+        into.deaths = (tonumber(into.deaths) or 0) + (tonumber(stats.deaths) or 0)
+        if type(stats.quests) == "table" then
+            into.quests = type(into.quests) == "table" and into.quests or {}
+            for _, quest in ipairs(stats.quests) do
+                into.quests[#into.quests + 1] = quest
+            end
+            table.sort(into.quests, function(a, b) return (tonumber(a.xp) or 0) > (tonumber(b.xp) or 0) end)
+            while #into.quests > MAX_QUESTS do
+                table.remove(into.quests)
+            end
+        end
+        local gain, best = stats.biggestGain, into.biggestGain
+        if type(gain) == "table" and (type(best) ~= "table" or (tonumber(gain.amount) or 0) > (tonumber(best.amount) or 0)) then
+            into.biggestGain = gain
+        end
+    end
+    -- Progress over time, runs and sessions.
+    local samples = type(newer.samples) == "table" and newer.samples
+    if samples and type(samples.t) == "table" and type(samples.v) == "table" then
+        local into = type(older.samples) == "table" and older.samples or { t = {}, v = {} }
+        older.samples = into
+        local points = {}
+        for i = 1, #into.t do
+            points[#points + 1] = { into.t[i], into.v[i] }
+        end
+        for i = 1, #samples.t do
+            points[#points + 1] = { samples.t[i], samples.v[i] }
+        end
+        table.sort(points, function(a, b) return (tonumber(a[1]) or 0) < (tonumber(b[1]) or 0) end)
+        into.t, into.v = {}, {}
+        for i, point in ipairs(points) do
+            into.t[i], into.v[i] = point[1], point[2]
+        end
+    end
+    older.runs = type(older.runs) == "table" and older.runs or {}
+    MergeList(older.runs, type(newer.runs) == "table" and newer.runs or {}, "startedAt", MAX_RUNS)
+    older.sessions = type(older.sessions) == "table" and older.sessions or {}
+    MergeList(older.sessions, type(newer.sessions) == "table" and newer.sessions or {}, "startedAt", MAX_SESSIONS)
+    older.deathCount = math.max(tonumber(older.deathCount) or 0, tonumber(newer.deathCount) or 0)
+    -- The last session of the older record was never archived (the next
+    -- login went to the newer one): Sessions archives it on login.
+    if type(older.session) == "table" and older.session.startedAt and older.session ~= newer.session then
+        older.pendingSessions = type(older.pendingSessions) == "table" and older.pendingSessions or {}
+        older.pendingSessions[#older.pendingSessions + 1] = older.session
+    end
+    -- Everything else: the newer record is the current state.
+    local handled = { levels = true, totals = true, stats = true, samples = true, runs = true,
+        sessions = true, deathCount = true, realm = true, firstSeen = true, guid = true,
+        pendingSessions = true }
+    for key, value in pairs(newer) do
+        if not handled[key] then
+            older[key] = value
+        end
+    end
+end
+
+--- Folds every record saved without a realm into the record of the same
+--- character (GUID), or gives it its realm when there is none.
+function Database:RepairRealmless()
+    local characters, broken = ns.db.characters, {}
+    for key, record in pairs(characters) do
+        if type(key) == "string" and key:sub(-1) == "-" and type(record) == "table" then
+            broken[#broken + 1] = key
+        end
+    end
+    for _, key in ipairs(broken) do
+        local record = characters[key]
+        local target
+        for otherKey, other in pairs(characters) do
+            if otherKey ~= key and HasRealm(other) and record.guid and other.guid == record.guid then
+                target = otherKey
+                break
+            end
+        end
+        if target then
+            MergeRecords(characters[target], record)
+            characters[key] = nil
+            if ns.Records then
+                ns.Records:RenameCharacter(key, target)
+            end
+        else
+            local realm = self:ResolveRealm(nil, record.guid)
+            if realm ~= "" and not characters[key .. realm] then
+                record.realm = realm
+                characters[key .. realm] = record
+                characters[key] = nil
+                if ns.Records then
+                    ns.Records:RenameCharacter(key, key .. realm)
+                end
+            end
+        end
+    end
+end
+
 function Database:OnLogin()
-    local key, name, realm, surname = ns.Compat.GetCharacterKey()
     local guid = ns.SafeString(UnitGUID("player"))
     if guid == "" then
         guid = nil
     end
+    local resolved = self:ResolveRealm(ns.Compat.GetPlayerRealm(), guid)
+    self:RepairRealmless()
+    local key, name, realm, surname = ns.Compat.GetCharacterKey(resolved)
     local record = ns.db.characters[key]
     if type(record) ~= "table" and guid then
         -- The GUID survives renames (and a surname read late on Forever).

@@ -39,9 +39,17 @@
 
     Older protocols are still read, without the fields they lack (see
     LAYOUTS): 3 (0.4.2) and 2 (0.4.1). Protocol 1 (0.4.0) carried a group
-    code; those messages are ignored. A malformed message or one with
-    numbers out of range is dropped silently. Received names never carry
-    UI escape sequences.
+    code; those messages are ignored. A malformed message, or one whose
+    required values (level, deaths, time) are out of range, is dropped; an
+    optional value out of range is taken as unknown, so one odd figure does
+    not lose the whole message. Sent values are always kept in range.
+    Received names never carry UI escape sequences.
+
+    When the game does not give the sender as a plain number, the sender is
+    looked up among the online Battle.net friends by character name. The
+    hello is repeated now and then (HELLO_INTERVAL), so a lost one does not
+    leave the session without peers. `/xpl friends` prints the counters of
+    Ranking.diag to find out why nothing arrives.
 
     Stored for the whole account:
       XPLedgerDB.ranking = {
@@ -67,6 +75,9 @@ local MAX_MEMBERS = 200
 local MAX_NAME_LENGTH = 64
 local PROGRESS_INTERVAL = 300 -- seconds between two progress updates
 local PROGRESS_STEP = 20      -- thousandths of a level worth an update
+local HELLO_INTERVAL = 600    -- seconds between hellos while no friend answered
+local HELLO_INTERVAL_PEERS = 1800 -- the same once some friend did
+local MAX_BLOCKED_WAIT = 120  -- seconds waiting for the lockdown before sending anyway
 Ranking.RATE_FRESH = 900      -- seconds: an older XP/hour is not shown
 
 -- Values after <CLASS>, per readable protocol.
@@ -87,9 +98,9 @@ local VALUES = {
     rate = { 0, 1000000000, optional = true },
     eta = { 0, 10000000, optional = true },
     played = { 0, 1000000000, optional = true },
-    kills = { 0, 10000000 },
-    quests = { 0, 10000000 },
-    runs = { 0, 10000000 },
+    kills = { 0, 10000000, optional = true },
+    quests = { 0, 10000000, optional = true },
+    runs = { 0, 10000000, optional = true },
     efficiency = { 0, 100000, optional = true },
     shareMob = { 0, 100, optional = true },
     shareQuest = { 0, 100, optional = true },
@@ -118,9 +129,21 @@ Ranking.SOURCES = {
 
 local queue = {}
 local flushing = false
+local blockedSince
 local peers = {}  -- game accounts that sent a valid message this login
 local lastProgressAt = 0
 local lastProgress
+
+-- Counters of this login for `/xpl friends` (never saved).
+Ranking.diag = { sent = 0, failed = 0, received = 0, accepted = 0, rejected = {}, blockedWaits = 0, hellos = 0 }
+
+local function Reject(reason, text)
+    local diag = Ranking.diag
+    diag.rejected[reason] = (diag.rejected[reason] or 0) + 1
+    if type(text) == "string" then
+        diag.lastRejected = text:sub(1, 120)
+    end
+end
 
 local function Settings()
     return ns.settings.ranking
@@ -281,7 +304,13 @@ local function Encode(kind, level)
     local values = CurrentValues(level)
     local fields = { PROTOCOL, kind, ns.charKey, ns.char.class or "UNKNOWN" }
     for _, key in ipairs(LAYOUTS[PROTOCOL]) do
-        local value = values[key]
+        local value, range = Whole(values[key]), VALUES[key]
+        if value and (value < range[1] or value > range[2]) then
+            value = not range.optional and ns.Clamp(value, range[1], range[2]) or nil
+        end
+        if not value and not range.optional then
+            value = range[1]
+        end
         fields[#fields + 1] = value and tostring(value) or ""
     end
     return table.concat(fields, ";")
@@ -302,6 +331,7 @@ end
 --- not a valid message. `message.carried` lists the values the protocol has.
 function Ranking.Decode(text)
     if type(text) ~= "string" or #text > 255 then
+        Reject("text", text)
         return nil
     end
     local fields = {}
@@ -309,18 +339,27 @@ function Ranking.Decode(text)
         fields[#fields + 1] = field
     end
     local layout = LAYOUTS[fields[1]]
-    if not layout or #fields ~= #layout + 4 then
+    if not layout then
+        Reject("protocol " .. tostring(fields[1]), text)
+        return nil
+    end
+    if #fields ~= #layout + 4 then
+        Reject("fields " .. #fields, text)
         return nil
     end
     local kind, name, class = fields[2], fields[3], fields[4]
     if not KINDS[kind] then
+        Reject("kind", text)
         return nil
     end
     -- "Name-Realm", without pipes (UI escape sequences) or control characters.
-    if #name > MAX_NAME_LENGTH or name:find("[|%c]") or not name:match("^[^%-]+%-[^%-]+$") then
+    -- The realm may be empty: 0.5.0 on clients that hide it.
+    if #name > MAX_NAME_LENGTH or name:find("[|%c]") or not name:match("^[^%-]+%-[^%-]*$") then
+        Reject("name", text)
         return nil
     end
     if #class > 20 or not class:match("^[A-Z]+$") then
+        Reject("class", text)
         return nil
     end
     local message = { kind = kind, name = name, class = class, carried = {} }
@@ -329,10 +368,15 @@ function Ranking.Decode(text)
         message.carried[key] = true
         if not (range.optional and field == "") then
             local value = ToInteger(field, range[1], range[2])
-            if not value then
+            if value then
+                message[key] = value
+            elseif range.optional then
+                -- One odd figure (a huge time to level...) is just unknown.
+                Reject("ignored " .. key)
+            else
+                Reject("value " .. key, text)
                 return nil
             end
-            message[key] = value
         end
     end
     return message
@@ -345,12 +389,27 @@ local function Flush()
         return
     end
     if ns.Compat.IsAddonMessagingBlocked() then
-        C_Timer.After(BLOCKED_RETRY, Flush)
-        return
+        blockedSince = blockedSince or time()
+        if time() - blockedSince < MAX_BLOCKED_WAIT then
+            C_Timer.After(BLOCKED_RETRY, Flush)
+            return
+        end
+        -- Waited long enough: a stuck lockdown must not stop sharing.
+        Ranking.diag.blockedWaits = Ranking.diag.blockedWaits + 1
     end
+    blockedSince = nil
     local item = table.remove(queue, 1)
     if item then
-        ns.Compat.SendBattleNetData(item.target, PREFIX, item.text)
+        local diag = Ranking.diag
+        local ok, problem, result, used = ns.Compat.SendBattleNetData(item.target, PREFIX, item.text)
+        diag.sendFunction = used
+        diag.lastResult = result == nil and "nil" or tostring(result)
+        if ok then
+            diag.sent = diag.sent + 1
+        else
+            diag.failed = diag.failed + 1
+            diag.lastError = problem and tostring(problem):sub(1, 120) or "?"
+        end
     end
     if #queue > 0 then
         C_Timer.After(SEND_INTERVAL, Flush)
@@ -381,9 +440,17 @@ function Ranking:Announce(kind, level)
     if not self:IsActive() or not ns.char then
         return
     end
-    local text = Encode(kind, level)
+    -- A failing message must not stop the addon, but it must be known.
+    local ok, text = pcall(Encode, kind, level)
+    if not ok then
+        self.diag.encodeErrors = (self.diag.encodeErrors or 0) + 1
+        self.diag.lastEncodeError = tostring(text):sub(1, 160)
+        return
+    end
     lastProgressAt, lastProgress = time(), Ranking.GetProgress()
     if kind == "H" then
+        self.diag.hellos = self.diag.hellos + 1
+        self.diag.lastHelloAt = time()
         ns.Compat.ForEachOnlineWoWFriend(function(target)
             Enqueue(target, text)
         end)
@@ -407,7 +474,7 @@ local function CountMembers()
 end
 
 local function SplitKey(key)
-    return key:match("^(.+)%-([^%-]+)$")
+    return key:match("^(.+)%-([^%-]*)$")
 end
 
 --- Name shown for a member: without the realm when it is the player's (or
@@ -418,7 +485,7 @@ function Ranking.ShortName(key, withRealm)
     if not name then
         return key
     end
-    if not withRealm and ns.char and realm == ns.char.realm then
+    if realm == "" or not withRealm and ns.char and realm == ns.char.realm then
         return name
     end
     return name .. "-" .. ns.ShortRealm(realm)
@@ -436,7 +503,7 @@ function Ranking.NoticeName(key)
     if cut and cut > 1 then
         name = name:sub(1, cut - 1)
     end
-    if ns.char and realm == ns.char.realm then
+    if realm == "" or ns.char and realm == ns.char.realm then
         return name
     end
     return name .. "-" .. ns.ShortRealm(realm)
@@ -468,9 +535,27 @@ function Ranking:OnData(text, sender)
     if not self:IsActive() then
         return
     end
+    local diag = self.diag
+    diag.received = diag.received + 1
+    diag.senderType = ns.IsSecret(sender) and "secret" or type(sender)
     local message = Ranking.Decode(text)
-    if not message or ns.db.characters[message.name] then
+    if not message then
         return
+    end
+    if ns.db.characters[message.name] then
+        Reject("own character")
+        return
+    end
+    diag.accepted = diag.accepted + 1
+    sender = ns.SafeNumber(sender)
+    if not sender then
+        -- Some clients hide the sender: find it among the online friends.
+        local name, realm = SplitKey(message.name)
+        sender = ns.Compat.FindWoWFriendAccount(name, realm)
+        diag.senderLookups = (diag.senderLookups or 0) + 1
+        if not sender then
+            Reject("sender unknown")
+        end
     end
     if sender then
         peers[sender] = true
@@ -494,11 +579,22 @@ function Ranking:OnData(text, sender)
         end
     end
     member.class, member.seen = message.class, time()
+    -- The same friend on 0.5.0 without a realm: drop that copy.
+    local plain, realm = SplitKey(message.name)
+    if plain and realm ~= "" and members[plain .. "-"] then
+        members[plain .. "-"] = nil
+    end
     ns:SendMessage("XPL_RANKING_CHANGED")
 
     local fresh = math.abs(GetServerTime() - message.at) <= FRESH_NOTICE
     if message.kind == "H" and sender then
-        Enqueue(sender, Encode("U"))
+        local ok, reply = pcall(Encode, "U")
+        if ok then
+            Enqueue(sender, reply)
+        else
+            diag.encodeErrors = (diag.encodeErrors or 0) + 1
+            diag.lastEncodeError = tostring(reply):sub(1, 160)
+        end
     elseif message.kind == "D" and fresh and Settings().notifyDeaths then
         self:NotifyDeath(message)
     elseif message.kind == "L" and fresh and Settings().notifyLevels then
@@ -658,8 +754,17 @@ end
 function Ranking:OnLogin()
     ns.Compat.RegisterAddonPrefix(PREFIX)
     ns:RegisterEvent("BN_CHAT_MSG_ADDON", function(_, prefix, text, _, sender)
+        -- Every hidden Battle.net message counts, from any addon: tells
+        -- whether the event arrives at all.
+        local diag = self.diag
+        diag.events = (diag.events or 0) + 1
+        diag.lastPrefix = ns.IsSecret(prefix) and "secret" or tostring(prefix)
         if prefix == PREFIX then
-            self:OnData(text, ns.SafeNumber(sender))
+            local ok, problem = pcall(self.OnData, self, text, sender)
+            if not ok then
+                self.diag.receiveErrors = (self.diag.receiveErrors or 0) + 1
+                self.diag.lastReceiveError = tostring(problem):sub(1, 160)
+            end
         end
     end)
     ns:RegisterMessage("XPL_DEATH", function() self:Announce("D") end)
@@ -667,5 +772,75 @@ function Ranking:OnLogin()
     ns:RegisterMessage("XPL_DEATH_SYNC", function() self:Announce("U") end)
     ns:RegisterMessage("XPL_XP_GAINED", function() self:OnExperienceGained() end)
     -- Battle.net friends are not known right away after logging in.
-    C_Timer.After(LOGIN_DELAY, function() self:Announce("H") end)
+    C_Timer.After(LOGIN_DELAY, function()
+        self:Announce("H")
+        self:ScheduleHello()
+    end)
+end
+
+--- Says hello again now and then: often while no friend answered, rarely
+--- once some did (to find the friends who log in later).
+function Ranking:ScheduleHello()
+    local delay = self:CountPeers() > 0 and HELLO_INTERVAL_PEERS or HELLO_INTERVAL
+    C_Timer.After(delay, function()
+        self:Announce("H")
+        self:ScheduleHello()
+    end)
+end
+
+--------------------------------------------------------------------------------
+-- Diagnostics (/xpl friends)
+--------------------------------------------------------------------------------
+
+--- Sends a hello to the player's own game account: if it comes back (as
+--- "own character" in the report), sending and receiving work.
+function Ranking:SelfTest()
+    local id = ns.Compat.GetOwnGameAccountID()
+    self.diag.selfTest = id and "sent" or "no own account"
+    if id then
+        local ok, text = pcall(Encode, "H")
+        if ok then
+            Enqueue(id, text)
+        end
+    end
+end
+
+--- Prints why friends may not be seen: sharing, lockdown, friends online,
+--- messages sent, received and rejected (by reason).
+function Ranking:PrintReport()
+    local L, diag = ns.L, self.diag
+    local online = 0
+    ns.Compat.ForEachOnlineWoWFriend(function() online = online + 1 end)
+    local function Line(key, ...)
+        DEFAULT_CHAT_FRAME:AddMessage("  " .. L[key]:format(...))
+    end
+    ns:Print(L["RANK_DIAG_HEADER"])
+    Line("RANK_DIAG_SHARING", L[self:IsActive() and "RANK_DIAG_YES" or "RANK_DIAG_NO"],
+        L[ns.Compat.IsAddonMessagingBlocked() and "RANK_DIAG_YES" or "RANK_DIAG_NO"])
+    Line("RANK_DIAG_FRIENDS", online, self:CountPeers())
+    Line("RANK_DIAG_SENT", diag.hellos, diag.sent, diag.failed, diag.blockedWaits)
+    if diag.lastError then
+        Line("RANK_DIAG_ERROR", diag.lastError)
+    end
+    Line("RANK_DIAG_RESULT", tostring(diag.sendFunction or "-"), tostring(diag.lastResult or "-"))
+    Line("RANK_DIAG_EVENTS", diag.events or 0, tostring(diag.lastPrefix or "-"))
+    Line("RANK_DIAG_RECEIVED", diag.received, diag.accepted, tostring(diag.senderType or "-"))
+    local reasons = {}
+    for reason, count in pairs(diag.rejected) do
+        reasons[#reasons + 1] = ("%s: %d"):format(reason, count)
+    end
+    table.sort(reasons)
+    Line("RANK_DIAG_REJECTED", #reasons > 0 and table.concat(reasons, ", ") or "-")
+    if diag.lastEncodeError then
+        Line("RANK_DIAG_ENCODE_ERROR", diag.encodeErrors, diag.lastEncodeError)
+    end
+    if diag.lastReceiveError then
+        Line("RANK_DIAG_RECEIVE_ERROR", diag.receiveErrors, diag.lastReceiveError)
+    end
+    if diag.selfTest then
+        Line("RANK_DIAG_SELF", diag.selfTest, diag.rejected["own character"] or 0)
+    end
+    if diag.lastRejected then
+        Line("RANK_DIAG_LAST", (diag.lastRejected:gsub("|", "||")))
+    end
 end

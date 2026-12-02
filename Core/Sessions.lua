@@ -123,6 +123,15 @@ end
 --------------------------------------------------------------------------------
 
 function Sessions:OnLogin()
+    -- Sessions left unarchived by a merge of records (see Database).
+    local pending = ns.char.pendingSessions
+    if type(pending) == "table" then
+        ns.char.pendingSessions = nil
+        for _, session in ipairs(pending) do
+            self:Archive(session)
+        end
+        table.sort(ns.char.sessions, function(a, b) return (a.startedAt or 0) < (b.startedAt or 0) end)
+    end
     local previous = ns.Tracker.previousSession
     ns.Tracker.previousSession = nil
     local summary = previous and self:Archive(previous)

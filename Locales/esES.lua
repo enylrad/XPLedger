@@ -327,6 +327,21 @@ ns.Locales.esES = {
     RANK_SORT_OPTIMIZATION = "Optimización",
     RANK_EFFICIENCY = "Optimización (niveles/h activa)",
     RANK_EFFICIENCY_VALUE = "%.2f niv/h",
+    RANK_DIAG_HEADER = "Diagnóstico del ranking con amigos:",
+    RANK_DIAG_YES = "sí",
+    RANK_DIAG_NO = "no",
+    RANK_DIAG_SHARING = "Compartir: %s · Mensajes bloqueados por el juego ahora: %s",
+    RANK_DIAG_FRIENDS = "Amigos de Battle.net en WoW conectados: %d · Que comparten (respondieron): %d",
+    RANK_DIAG_SENT = "Saludos: %d · Mensajes enviados: %d · Fallidos: %d · Envíos forzados tras bloqueo: %d",
+    RANK_DIAG_ERROR = "Último error al enviar: %s",
+    RANK_DIAG_RECEIVED = "Mensajes recibidos: %d · Válidos: %d · Tipo de remitente: %s",
+    RANK_DIAG_REJECTED = "Descartados o ignorados: %s",
+    RANK_DIAG_LAST = "Último descartado: %s",
+    RANK_DIAG_RESULT = "Función de envío: %s · Respuesta del juego al último envío: %s",
+    RANK_DIAG_EVENTS = "Mensajes ocultos de Battle.net recibidos (de cualquier addon): %d · Último prefijo: %s",
+    RANK_DIAG_SELF = "Prueba a ti mismo: %s · Vueltas recibidas: %d",
+    RANK_DIAG_ENCODE_ERROR = "Errores al preparar un mensaje: %d · Último: %s",
+    RANK_DIAG_RECEIVE_ERROR = "Errores al leer un mensaje: %d · Último: %s",
     RANK_PLAYED = "Tiempo jugado",
     RANK_SPEED = "Niveles por hora jugada",
     RANK_SPEED_VALUE = "%.2f",
@@ -412,6 +427,7 @@ ns.Locales.esES = {
 
     -- Pet
     HELP_PET = "/xpl pet [reset | demo] - muestra u oculta la mascota, la devuelve a su sitio o enseña todas sus animaciones",
+    HELP_FRIENDS = "/xpl amigos [hola | prueba] - diagnóstico del ranking con amigos (hola: saluda ahora a tus amigos; prueba: te envía un mensaje a ti mismo)",
     HELP_LEVELUP = "/xpl levelup [demo] - muestra una vista previa del resumen de subida de nivel para tu nivel actual (demo: con datos de ejemplo en todas las secciones)",
 
     -- Level up summary (WoW: Forever)
