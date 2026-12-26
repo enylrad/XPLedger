@@ -51,9 +51,10 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Friends ranking** (optional, off by default): your Battle.net friends who use XPLedger
   with sharing on see each other in the *Friends* tab, and can be told when one of them dies
   ("Luis just died") or levels up ("Luis reached level 30"). The data travels hidden over
-  Battle.net and only reaches the friends who share. It shares your characters, level and
-  progress, deaths, XP/hour, optimization, time to level, time played,
-  kills, quests, runs and XP share by source.
+  Battle.net and only reaches the friends who share. To find them, the addon asks your
+  friends online, and that question only carries the name and class of your character. The
+  ranking shares the level and progress of each character, deaths, XP/hour, optimization,
+  time to level, time played, kills, quests, runs and XP share by source.
 - **Goals and alerts**: a level goal with an optional deadline (projected from your recent
   pace) and an experience goal per session. Alerts when a goal is reached, a record is
   beaten or the rested pool runs out, plus a milestone every 10 levels.
