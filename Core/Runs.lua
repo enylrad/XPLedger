@@ -31,7 +31,6 @@ local _, ns = ...
 local Runs = ns:NewModule("Runs")
 
 local REENTRY_GRACE = 600 -- seconds outside that still continue the run
-local MAX_RUNS = 200
 local MIN_DURATION = 60 -- shorter runs without experience are discarded
 
 Runs.KINDS = { party = "dungeon", scenario = "scenario" }
@@ -75,7 +74,7 @@ function Runs:Finish()
 
     local runs = ns.char.runs
     runs[#runs + 1] = run
-    while #runs > MAX_RUNS do
+    while #runs > ns.Database.MAX_RUNS do
         table.remove(runs, 1)
     end
     ns:SendMessage("XPL_RUN_FINISHED", run)

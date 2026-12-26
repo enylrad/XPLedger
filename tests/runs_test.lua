@@ -106,3 +106,14 @@ test("a dungeon left for longer than the grace period is another run", function(
     Fight(50)
     equal(FinishedRuns(ns), { 100, 50 })
 end)
+
+test("a new run takes the place of the oldest one when there are two hundred", function()
+    local ns = suite.login()
+    for i = 1, 200 do
+        ns.char.runs[i] = { startedAt = i, endedAt = i, xp = i }
+    end
+    Travel(true)
+    Fight(1000)
+    local amounts = FinishedRuns(ns)
+    equal({ #amounts, amounts[1], amounts[199], amounts[200] }, { 200, 2, 200, 1000 })
+end)
