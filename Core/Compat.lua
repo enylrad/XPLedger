@@ -24,7 +24,6 @@ ns.Compat = Compat
 --------------------------------------------------------------------------------
 
 local _, _, _, interfaceVersion = GetBuildInfo()
-Compat.interfaceVersion = interfaceVersion or 0
 
 local function DetectFlavor()
     local projectID = WOW_PROJECT_ID
@@ -35,7 +34,7 @@ local function DetectFlavor()
     end
     if projectID == WOW_PROJECT_MAINLINE then
         -- Forever shares the mainline project id but ships a 1.x build.
-        if Compat.interfaceVersion < 20000 then
+        if (interfaceVersion or 0) < 20000 then
             return "forever"
         end
         return "retail"

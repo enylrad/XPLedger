@@ -29,7 +29,7 @@ local VOID_COLORS = { { 0.1, 0.04, 0.2 }, { 0.18, 0.09, 0.36 }, { 0.27, 0.15, 0.
 local BALL_X, BALL_Y = 16, 8
 
 -- Bursts of the transformation (see Effects:Burst): how many particles.
-PetEffects.BURSTS = { implode = 22, bang = 34, pop = 12 }
+local BURSTS = { implode = 22, bang = 34, pop = 12 }
 
 local CONFETTI_COLORS = {
     { 0.31, 0.76, 0.97 },
@@ -41,7 +41,7 @@ local CONFETTI_COLORS = {
 
 -- Particles spawned while an effect is active: `burst` when it starts, then
 -- `rate` per second.
-PetEffects.EMITTERS = {
+local EMITTERS = {
     party = { kind = "confetti", rate = 14, burst = 24 },
     happy = { kind = "sparkle", rate = 5, burst = 6 },
     victory = { kind = "sparkle", rate = 3, burst = 8 },
@@ -69,7 +69,7 @@ end
 
 --- Starts the effect of a state or reaction (nil stops spawning).
 function Effects:SetEmitter(name)
-    self.emitter = name and PetEffects.EMITTERS[name]
+    self.emitter = name and EMITTERS[name]
     self.credit = 0
     if self.emitter and self.frame:IsShown() then
         for _ = 1, self.emitter.burst or 0 do
@@ -107,13 +107,13 @@ function Effects:Acquire(kind)
     return texture
 end
 
---- Spawns a one-off burst of PetEffects.BURSTS: the Void sucked into the
---- ball (implode), thrown out of it (bang) or a small puff (pop).
+--- Spawns one of the BURSTS: the Void sucked into the ball (implode), thrown
+--- out of it (bang) or a small puff (pop).
 function Effects:Burst(kind)
     if not self.frame:IsShown() then
         return
     end
-    for _ = 1, PetEffects.BURSTS[kind] or 0 do
+    for _ = 1, BURSTS[kind] or 0 do
         self:Spawn(kind)
     end
 end
