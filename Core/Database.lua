@@ -571,7 +571,7 @@ function Database:ResetCharacter(key)
     record.stats = nil
     record.deathCount = nil
     ns.ApplyDefaults(record, CHARACTER_DEFAULTS)
-    ns:SendMessage("XPL_DATA_RESET", key)
+    ns:SendMessage(ns.MESSAGES.DATA_RESET, key)
 end
 
 --- Removes a character completely. The logged character is reset instead.
@@ -581,7 +581,7 @@ function Database:DeleteCharacter(key)
         return
     end
     ns.db.characters[key] = nil
-    ns:SendMessage("XPL_DATA_RESET", key)
+    ns:SendMessage(ns.MESSAGES.DATA_RESET, key)
 end
 
 --- Wipes the history of every character.

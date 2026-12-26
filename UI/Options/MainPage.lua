@@ -391,7 +391,7 @@ function Options:BuildRanking(panel, x, y)
         text:SetText(ns.settings.ranking.enabled and L["OPT_RANK_STATUS"]:format(Ranking:CountPeers()) or "")
     end
     widgets.rankStatus = status
-    ns:RegisterMessage("XPL_RANKING_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.RANKING_CHANGED, function()
         status:Refresh()
     end)
 

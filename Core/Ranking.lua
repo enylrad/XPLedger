@@ -101,7 +101,7 @@ function Ranking:SetEnabled(enabled)
         Ranking.ClearQueue()
         wipe(peers)
     end
-    ns:SendMessage("XPL_RANKING_CHANGED")
+    ns:SendMessage(ns.MESSAGES.RANKING_CHANGED)
     self:SayHello()
 end
 
@@ -233,7 +233,7 @@ end
 --- Tells the interface something about a friend, for the player to know.
 local function Notify(message, event, value)
     local name = ns.ColorizeByClass(Ranking.NoticeName(message.name), message.class)
-    ns:SendMessage("XPL_FRIEND_NOTICE", event, name, value)
+    ns:SendMessage(ns.MESSAGES.FRIEND_NOTICE, event, name, value)
 end
 
 function Ranking:OnData(text, sender)
@@ -276,7 +276,7 @@ function Ranking:OnData(text, sender)
     end
     diag.accepted = diag.accepted + 1
     if message.kind == Ranking.QUESTION then
-        ns:SendMessage("XPL_RANKING_CHANGED")
+        ns:SendMessage(ns.MESSAGES.RANKING_CHANGED)
         return
     end
     local members = Members()
@@ -301,7 +301,7 @@ function Ranking:OnData(text, sender)
     if plain and realm ~= "" and members[plain .. "-"] then
         members[plain .. "-"] = nil
     end
-    ns:SendMessage("XPL_RANKING_CHANGED")
+    ns:SendMessage(ns.MESSAGES.RANKING_CHANGED)
 
     if message.kind == "D" and GetSettings().notifyDeaths and CanNotify(message, sender) then
         Notify(message, "frienddeath", message.deaths)
@@ -335,16 +335,16 @@ function Ranking:OnLogin()
             Ranking.Try("receive", self.OnData, self, text, sender)
         end
     end)
-    ns:RegisterMessage("XPL_DEATH", function()
+    ns:RegisterMessage(ns.MESSAGES.DEATH, function()
         self:Announce("D")
     end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, function(_, _, newLevel)
         self:Announce("L", ns.SafeNumber(newLevel))
     end)
-    ns:RegisterMessage("XPL_DEATH_SYNC", function()
+    ns:RegisterMessage(ns.MESSAGES.DEATH_SYNC, function()
         self:Announce("U")
     end)
-    ns:RegisterMessage("XPL_XP_GAINED", function()
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, function()
         self:OnExperienceGained()
     end)
     -- Battle.net friends are not known right away after logging in.

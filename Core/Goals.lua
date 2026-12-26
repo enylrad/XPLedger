@@ -17,14 +17,14 @@ local Goals = ns:NewModule("Goals")
 -- Alerts
 --------------------------------------------------------------------------------
 
---- Writes an alert in the chat and tells the interface to show it (XPL_ALERT),
+--- Writes an alert in the chat and tells the interface to show it (MESSAGES.ALERT),
 --- unless the alert kind is disabled in the options.
 function Goals:Alert(kind, message)
     if kind and ns.settings.alerts[kind] == false then
         return
     end
     ns:Print(message)
-    ns:SendMessage("XPL_ALERT", message)
+    ns:SendMessage(ns.MESSAGES.ALERT, message)
 end
 
 --------------------------------------------------------------------------------
@@ -47,13 +47,13 @@ function Goals:SetLevelGoal(level, days)
         deadline = days and time() + days * ns.DAY or nil,
         setAt = time(),
     }
-    ns:SendMessage("XPL_STATE_CHANGED")
+    ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
     return true
 end
 
 function Goals:ClearLevelGoal()
     ns.char.goal = nil
-    ns:SendMessage("XPL_STATE_CHANGED")
+    ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
 end
 
 --- Projection of the level goal of a character record, or nil without goal.
@@ -162,7 +162,7 @@ end
 function Goals:SetSessionGoal(amount)
     ns.settings.goals.sessionXP = math.max(0, math.floor(amount or 0))
     ns.Tracker:GetSession().goalReached = nil
-    ns:SendMessage("XPL_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 function Goals:OnLogin()
@@ -170,10 +170,10 @@ function Goals:OnLogin()
     ns:RegisterEvent("UPDATE_EXHAUSTION", function()
         self:OnRestedChanged()
     end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, oldLevel, newLevel)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, function(_, oldLevel, newLevel)
         self:OnLevelUp(oldLevel, newLevel)
     end)
-    ns:RegisterMessage("XPL_XP_GAINED", function()
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, function()
         self:OnExperienceGained()
     end)
 end

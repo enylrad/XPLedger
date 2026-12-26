@@ -300,7 +300,7 @@ function Theme:SetLocalizedText(fontString, key)
     fontString:SetText(type(key) == "function" and key() or ns.L[key])
 end
 
-ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
     for fontString, key in pairs(localizedTexts) do
         fontString:SetText(type(key) == "function" and key() or ns.L[key])
     end

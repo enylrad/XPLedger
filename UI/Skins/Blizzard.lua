@@ -331,7 +331,7 @@ function Skin:CreateSegmented(parent, options, getter, setter)
         previous = button
     end
 
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
         holder:Refresh()
     end)
     holder:Refresh()
@@ -561,7 +561,7 @@ function Skin:CreateDropdown(parent, width, options, getter, setter)
                     self:GenerateMenu()
                 end
             end
-            ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+            ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
                 dropdown:Refresh()
             end)
             return dropdown

@@ -86,7 +86,7 @@ function Rested:OnLogin()
     ns:RegisterEvent("PLAYER_UPDATE_RESTING", Save)
     ns:RegisterEvent("UPDATE_EXHAUSTION", Save)
     -- A gain spends the pool, and after a level up the bar has another size.
-    ns:RegisterMessage("XPL_XP_GAINED", Save)
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, Save)
     ns:RegisterEvent("PLAYER_LOGOUT", function()
         self:Save()
         -- Even if nothing could be read, the saved pool was true until now: it only grows from here.

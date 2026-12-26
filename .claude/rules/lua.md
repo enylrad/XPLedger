@@ -23,8 +23,9 @@ paths:
 - **Secret values.** Since Retail 12 some values the game hands to addons raise an error on any arithmetic, comparison,
   concatenation or use as a table key. What comes from a `Unit*` or combat API goes through `ns.SafeNumber`,
   `ns.SafeString` or `ns.IsSecret` first.
-- **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends an
-  `XPL_*` message with `ns:SendMessage`, and `UI/` listens. Logic comes with its test.
+- **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
+  message with `ns:SendMessage`, and `UI/` listens. A message is always `ns.MESSAGES.<NAME>`, never its text, and a new
+  one is added to that table (`Core/Core.lua`) with what goes along with it. Logic comes with its test.
 - **What is saved outlives the version.** `XPLedgerDB` is read by every later version: a change of its shape is a
   new entry in `MIGRATIONS` (`Core/Database.lua`), with a test that loads the old shape, and never a check in the module
   that reads it. Every list that grows has a named cap.
@@ -32,8 +33,8 @@ paths:
   (`hooksecurefunc` only), nothing that plays for the player.
 - **What another player sends is not trusted.** An addon message has a version, fits its size limit, and every field is
   checked for type and range before it is used or saved (`Decode` in `Core/Ranking/Protocol.lua`).
-- **Hot paths make no garbage.** Nothing that runs every frame (`OnUpdate`), every second (`XPL_TICK`) or on every gain
-  creates a table or a closure.
+- **Hot paths make no garbage.** Nothing that runs every frame (`OnUpdate`), every second (`MESSAGES.TICK`) or on every
+  gain creates a table or a closure.
 - **Numbers have a name**, at the top of the file, with a comment when the name cannot say why. Colors, fonts and sizes
   that are shared live in `UI/Theme.lua` and the skins.
 - **`Libs/` is not ours.** It is never edited, linted or formatted. A library is updated by replacing its folder.

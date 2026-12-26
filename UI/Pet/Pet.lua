@@ -233,7 +233,7 @@ function Pet:SetEnabled(enabled)
     else
         ns:Print(ns.L["PET_HIDDEN"])
     end
-    ns:SendMessage("XPL_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 --- Locks or unlocks the position, with visual and chat feedback.
@@ -244,7 +244,7 @@ function Pet:SetLocked(locked)
         self:RefreshTooltip()
     end
     ns:Print(locked and ns.L["PET_LOCKED"] or ns.L["PET_UNLOCKED"])
-    ns:SendMessage("XPL_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 function Pet:ResetPosition()

@@ -72,7 +72,7 @@ test("a gain that crosses a level is split between both", function()
     game.player.xp = 900
     local ns = suite.login()
     local levels = {}
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, level)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, function(_, _, level)
         levels[#levels + 1] = level
     end)
     game.player.level, game.player.maxXP = 11, 2000

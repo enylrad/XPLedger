@@ -77,7 +77,7 @@ function Runs:Finish()
     while #runs > ns.Database.MAX_RUNS do
         table.remove(runs, 1)
     end
-    ns:SendMessage("XPL_RUN_FINISHED", run)
+    ns:SendMessage(ns.MESSAGES.RUN_FINISHED, run)
 end
 
 --- Starts, continues, pauses or finishes the active run after a zone change.
@@ -119,7 +119,7 @@ function Runs:Update(hasTravelled)
             end)
         end
     end
-    ns:SendMessage("XPL_STATE_CHANGED")
+    ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
 end
 
 local function Count(target, gain)
@@ -176,7 +176,7 @@ function Runs:SplitAtResume(copy)
     new.startedAt = resume.at
     new.xp, new.kills, new.quests = resume.xp, resume.kills, resume.quests
     new.copy = copy
-    ns:SendMessage("XPL_STATE_CHANGED")
+    ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
 end
 
 --- Learns the instance copy from a unit of the run.
@@ -210,7 +210,7 @@ function Runs:OnSystemMessage(text)
     -- whatever the name in the message, the paused run is over.
     if text:match(resetPattern) then
         self:Finish()
-        ns:SendMessage("XPL_STATE_CHANGED")
+        ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
     end
 end
 
@@ -307,10 +307,10 @@ function Runs:OnLogin()
         self:OnUnitSeen(unit)
     end)
 
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, function(_, gain)
         self:OnExperienceGained(gain)
     end)
-    ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
+    ns:RegisterMessage(ns.MESSAGES.DATA_RESET, function(_, key)
         if key == ns.charKey then
             ns.char.activeRun = nil
         end

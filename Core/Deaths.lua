@@ -12,9 +12,9 @@
       deathCount   total deaths; it starts from the statistic, or from
                    stats.deaths for characters tracked before it existed
 
-    Broadcasts XPL_DEATH (count) after each death: the pet says the count
-    and the friends ranking shares it (see Ranking). XPL_DEATH_SYNC (count)
-    when the statistic raised the count without a death.
+    Broadcasts MESSAGES.DEATH after each death: the pet says the count and
+    the friends ranking shares it (see Ranking). MESSAGES.DEATH_SYNC when the
+    statistic raised the count without a death.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -43,7 +43,7 @@ function Deaths:Sync()
     local count = self:GetCount()
     if statistic and statistic > count then
         ns.char.deathCount = statistic
-        ns:SendMessage("XPL_DEATH_SYNC", statistic)
+        ns:SendMessage(ns.MESSAGES.DEATH_SYNC, statistic)
     end
 end
 
@@ -51,7 +51,7 @@ function Deaths:OnDeath()
     -- The statistic may already include this death, or not yet.
     local count = math.max(self:GetCount() + 1, ns.Compat.GetTotalDeathsStatistic() or 0)
     ns.char.deathCount = count
-    ns:SendMessage("XPL_DEATH", count)
+    ns:SendMessage(ns.MESSAGES.DEATH, count)
 end
 
 function Deaths:OnLogin()

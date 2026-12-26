@@ -20,7 +20,7 @@ local function LoginWithStats(stats)
 end
 
 local function Kill(ns, mobName, zone)
-    ns:SendMessage("XPL_XP_GAINED", {
+    ns:SendMessage(ns.MESSAGES.XP_GAINED, {
         amount = 10,
         action = 10,
         level = 10,
@@ -86,7 +86,7 @@ end)
 test("only the fifteen best rewarded quests are kept, the best one first", function()
     local ns = suite.login()
     for id = 1, 17 do
-        ns:SendMessage("XPL_XP_GAINED", {
+        ns:SendMessage(ns.MESSAGES.XP_GAINED, {
             amount = id * 10,
             action = id * 10,
             level = 10,

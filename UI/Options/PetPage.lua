@@ -245,7 +245,7 @@ function Options:BuildPetPreview(panel, x, y)
             ShowState()
         end
     end)
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", ShowState)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, ShowState)
     ShowState()
 end
 

@@ -198,7 +198,7 @@ function History:OnTimePlayed(totalPlayed, levelPlayed)
     if previous and previous.endedAt then
         previous.playedEnd = playedStart
     end
-    ns:SendMessage("XPL_STATE_CHANGED")
+    ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
 end
 
 --- Returns the current /played total, extrapolated since the last reading.
@@ -395,20 +395,20 @@ function History:OnLogin()
         end
     end
 
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, function(_, gain)
         self:OnExperienceGained(gain)
     end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, oldLevel, newLevel)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, function(_, oldLevel, newLevel)
         self:OnLevelUp(oldLevel, newLevel)
     end)
-    ns:RegisterMessage("XPL_LEVEL_CHANGED", function(_, oldLevel, newLevel)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_CHANGED, function(_, oldLevel, newLevel)
         CloseLevel(oldLevel)
         ns.char.level = newLevel
         if IsTrackedLevel(newLevel) then
             self:EnsureLevel(newLevel, true)
         end
     end)
-    ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
+    ns:RegisterMessage(ns.MESSAGES.DATA_RESET, function(_, key)
         if key == ns.charKey then
             local currentXP, _, current = ns.Tracker:GetSnapshot()
             if current and IsTrackedLevel(current) then

@@ -27,7 +27,7 @@ local DISABLED_ALPHA = 0.4
 
 --- Tells the rest of the addon that a setting changed.
 function Options.Notify()
-    ns:SendMessage("XPL_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 --- The title of a section, with a line under it.
@@ -171,8 +171,8 @@ function Options:OnLogin()
             self:Refresh()
         end
     end
-    ns:RegisterMessage("XPL_SETTINGS_CHANGED", RefreshIfShown)
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", RefreshIfShown)
+    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, RefreshIfShown)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, RefreshIfShown)
 end
 
 --- Opens the game settings on this addon's page.
