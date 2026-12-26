@@ -1,0 +1,51 @@
+<!-- Reviewable in one sitting: one topic, about 400 lines written by hand. Delete the sections that do not apply. -->
+
+## What and why
+
+<!-- What changes, and the goal behind it. Link the issue or the previous pull request, if any. -->
+
+## How to review
+
+<!-- Where to start, which commits are mechanical (moves, renames, formatting), what needs a closer look. -->
+
+## Done when
+
+<!-- What had to be true, point by point, with how each one was checked. The hooks and CI already run the checks: say
+what else was tried. -->
+
+## Tried in the game
+
+<!-- Which game it was loaded on (Retail, Forever, Classic Era, Classic progression) and what was tried there. "Not
+tried" is a valid answer: say so, and what should be tried. -->
+
+## Not checked
+
+<!-- What was not tried, and why. "Nothing" is a valid answer only if it is true. -->
+
+## Screenshots
+
+<!-- Only if what a window shows changes: in both skins, with made-up names. "Before" only if it already existed. -->
+
+| | Before | After |
+| --- | --- | --- |
+| Blizzard | | |
+| Minimal | | |
+
+## User-facing change
+
+<!-- One line for the release notes, as a player would say it, or "None". -->
+
+## What comes next
+
+<!-- Only if this is one part of something bigger: which one, and what is left to open once it is merged. -->
+
+## Checklist
+
+- [ ] One topic, about 400 lines written by hand at most
+- [ ] Every commit passes the checks on its own
+- [ ] The tests fail if the behavior breaks
+- [ ] I read the whole diff as if somebody else had written it
+- [ ] No data of a real person, also in the screenshots: no real character or friend names
+- [ ] Every new text is in English and in Spanish
+- [ ] Data saved by earlier versions still loads, or nothing that is saved changed
+- [ ] The documents say what is true now
