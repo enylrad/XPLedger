@@ -12,6 +12,8 @@ local _, ns = ...
 
 local Notices = ns:NewModule("Notices")
 
+local FALLBACK_COLOR = { 1, 0.82, 0 } -- the gold of the texts of the game
+
 local FRIEND_TEXTS = {
     frienddeath = "RANK_FRIEND_DIED",
     friendlevel = "RANK_FRIEND_LEVEL",
@@ -21,7 +23,7 @@ local function ShowOnScreen(message)
     if RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING then
         RaidNotice_AddMessage(RaidWarningFrame, message, ChatTypeInfo.RAID_WARNING)
     elseif UIErrorsFrame then
-        UIErrorsFrame:AddMessage(message, 1, 0.82, 0)
+        UIErrorsFrame:AddMessage(message, unpack(FALLBACK_COLOR))
     end
 end
 

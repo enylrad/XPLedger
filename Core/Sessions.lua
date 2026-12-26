@@ -18,8 +18,8 @@ local Sessions = ns:NewModule("Sessions")
 local MAX_SESSIONS = 30
 local MIN_DURATION = 300 -- shorter sessions without experience are not kept
 
--- How a rate above or below the one of the last session is written. The interface puts the colors of its style.
-Sessions.changeColors = { better = "|cff40ff40", worse = "|cffff4040" }
+-- Color codes of a rate above or below the one of the last session. The interface puts the ones of its style.
+Sessions.changeColors = { better = "", worse = "" }
 
 --------------------------------------------------------------------------------
 -- Summaries
