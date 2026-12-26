@@ -16,6 +16,8 @@ local DEADMINES, FISHING = 36, 131474 -- the numbers of a dungeon and of a spell
 local NOTICE_WAIT = 40 -- seconds: longer than the wait between two notices of the same kind from one friend
 local PET_REST = 15 -- seconds without clicks that leave the pet calm, and its rage over
 local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
+local LONG_LIST = 12 -- more than any list shows at once, so that the wheel moves them all
+local WHEEL_TURNS = 7 -- more than any list has out of sight, so that the wheel gets to both ends
 
 local VISITS = {
     ["Blizzard style"] = { style = "blizzard", hasTemplates = true },
@@ -82,7 +84,8 @@ if not visit.isFirst then
                 class = "MAGE",
                 level = 10,
                 levels = { [8] = Level(30, 800), [9] = Level(20, 900) },
-                runs = { Run(28, "The Deadmines"), Run(18, "Wailing Caverns") },
+                runs = {},
+                stats = { zones = {}, mobs = {} },
                 sessions = { Session(30, 1000), Session(20, 2000) },
                 -- Left open by a logout: its summary is the first thing in the chat.
                 session = { startedAt = now - 5 * HOUR, lastUpdate = now - 4 * HOUR, xp = 1500, activeTime = HOUR },
@@ -96,7 +99,21 @@ if not visit.isFirst then
                 lastSeen = now - HOUR,
             },
         },
+        records = { levels = {} },
     }
+    local saved = _G.XPLedgerDB
+    local record = saved.characters[game.key]
+    for level = 1, 7 do
+        record.levels[level] = Level(50 - level, 700)
+    end
+    for i = 1, LONG_LIST do
+        local name = "Alt " .. i
+        saved.characters[name .. "-Testrealm"] = { name = name, realm = "Testrealm", class = "ROGUE", level = 5 }
+        saved.records.levels[i] = { value = i * HOUR, key = game.key, at = now - HOUR }
+        record.runs[i] = Run(30 - i, i % 2 == 0 and "The Deadmines" or "Wailing Caverns")
+        record.stats.zones["Zone " .. i] = { xp = i * 100, kills = i, quests = i, active = HOUR }
+        record.stats.mobs["Creature " .. i] = { kills = i, xp = i * 50 }
+    end
 end
 
 --------------------------------------------------------------------------------
@@ -124,8 +141,11 @@ local function LookAround()
     interface.play("OnEnter")
     interface.wait(0.5)
     interface.play("OnLeave")
-    interface.play("OnMouseWheel", -1)
-    interface.play("OnMouseWheel", 1)
+    for _, delta in ipairs({ -1, 1 }) do
+        for _ = 1, WHEEL_TURNS do
+            interface.play("OnMouseWheel", delta)
+        end
+    end
 end
 
 local function Press(text)
@@ -261,6 +281,9 @@ for _, tab in ipairs({ "OVERVIEW", "LEVELS", "SOURCES", "RUNS", "STATS", "FRIEND
     interface.wait(1)
     interface.closeOptions() -- a button of Friends opens them
 end
+OpenTab("RUNS")
+Press(L["RUNS_MODE_RECORDS"])
+LookAround()
 if not visit.isFirst then
     OpenTab("CHARACTERS")
     Press("Other - Testrealm")
