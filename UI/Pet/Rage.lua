@@ -102,7 +102,8 @@ end
 
 --- Animation and size of the transformation `elapsed` seconds after it started:
 --- crushed into a ball, a burst into the horror, the horror, and the
---- implosion. Returns the scale and the animation to show.
+--- implosion. Returns the scale, the animation to show, "bang" during the
+--- burst, and true while the pet shakes.
 local function RageFrame(elapsed, left)
     if elapsed < RAGE_CRUSH then
         local progress = elapsed / RAGE_CRUSH

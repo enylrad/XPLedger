@@ -65,7 +65,7 @@ ns.PetPhrases.enUS = {
                 "Mrglglgl! Level coming! Mrgl can smell!",
             },
             -- Deaths: the count on each one, a special line on the milestones
-            -- and every hundred, and a friend of the ranking group dying.
+            -- and every hundred, and a friend of the ranking dying.
             deathcount = {
                 "Mrrgl... death number %d... mrgl counting.",
                 "Mrrrgl... %d! Mrgl needs more fins to count!",
@@ -399,7 +399,7 @@ ns.PetPhrases.enUS = {
                 "A level approaches. Even the darkness leans in.",
             },
             -- Deaths: the count on each one, a special line on the milestones
-            -- and every hundred, and a friend of the ranking group dying.
+            -- and every hundred, and a friend of the ranking dying.
             deathcount = {
                 "%d times in the Void now. You'll get a key soon.",
                 "Death number %d. Everything ends. You just keep practicing.",
@@ -751,7 +751,7 @@ ns.PetPhrases.enUS = {
                 "The bar is almost full. A miracle in progress.",
             },
             -- Deaths: the count on each one, a special line on the milestones
-            -- and every hundred, and a friend of the ranking group dying.
+            -- and every hundred, and a friend of the ranking dying.
             deathcount = {
                 "%d deaths. The floor knows you by name now.",
                 "Death number %d. Is this a speedrun?",

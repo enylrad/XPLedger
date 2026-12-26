@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Characters view
-    Table of every tracked character. Selecting a row makes the Levels and
-    Sources views inspect that character.
+    Table of every tracked character. Selecting a row makes the views with
+    followsSelection (Levels, Sources, Runs and Stats) inspect that character.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...

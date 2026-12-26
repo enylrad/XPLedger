@@ -8,7 +8,9 @@
                        Level 20!
                   (glowing round portrait)
                        Character
-          ── Stats gained ──   ── abilities ──   ── zones ──
+                 ── Stats gained ──
+                 ── New abilities ──
+               ── Recommended zones ──
         ───────────── gold line ─────────────
 
     The background is a dark band that fades out to both sides, so the world

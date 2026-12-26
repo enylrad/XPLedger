@@ -4,7 +4,7 @@
     and aggregates every statistic shown by the Stats view, for one character
     or for the whole account.
 
-    Stored in the character record (filled from this version on):
+    Stored in the character record:
       stats = {
           weekday[1..7]  = { xp, active }      1 = Monday
           hour[0..23]    = { xp, active }

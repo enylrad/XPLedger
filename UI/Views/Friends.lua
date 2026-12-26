@@ -2,10 +2,10 @@
     XPLedger - Friends view
     The friends ranking (see Ranking): the account's characters and the
     Battle.net friends who share, in a table that can be sorted by deaths,
-    level or leveling speed. Clicking a row shows its breakdown under the
-    table: level, deaths, XP/hour, optimization (levels per active hour), time to
-    level, time played, speed, kills,
-    quests, runs and the share of experience earned by source.
+    level, leveling speed or optimization (levels per active hour). Clicking a
+    row shows its breakdown under the table: level, deaths, XP/hour,
+    optimization, time to level, time played, speed, kills, quests, runs and
+    the share of experience earned by source.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -127,7 +127,7 @@ DETAILS = {
     },
 }
 
---- "Enemigos 62% · Misiones 30% · ..." with the source colors, skipping
+--- "Monsters 62%   Quests 30%", each after a square of its color, skipping
 --- the sources under 1%.
 local function SharesText(entry)
     if not entry.shares then

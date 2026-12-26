@@ -66,7 +66,7 @@ ns.PetPhrases.esES = {
                 "¡Mrglglgl! ¡Viene nivel! ¡Mrgl lo huele!",
             },
             -- Deaths: the count on each one, a special line on the milestones
-            -- and every hundred, and a friend of the ranking group dying.
+            -- and every hundred, and a friend of the ranking dying.
             deathcount = {
                 "Mrrgl... muerte número %d... mrgl lleva la cuenta.",
                 "Mrrrgl... ¡%d! ¡Mrgl necesita más aletas para contar!",
@@ -400,7 +400,7 @@ ns.PetPhrases.esES = {
                 "Se acerca un nivel. Hasta la oscuridad se asoma a mirar.",
             },
             -- Deaths: the count on each one, a special line on the milestones
-            -- and every hundred, and a friend of the ranking group dying.
+            -- and every hundred, and a friend of the ranking dying.
             deathcount = {
                 "%d veces en el Vacío. Pronto te daremos llave.",
                 "Muerte número %d. Todo acaba. Tú solo practicas.",
@@ -752,7 +752,7 @@ ns.PetPhrases.esES = {
                 "La barra está casi llena. Un milagro en curso.",
             },
             -- Deaths: the count on each one, a special line on the milestones
-            -- and every hundred, and a friend of the ranking group dying.
+            -- and every hundred, and a friend of the ranking dying.
             deathcount = {
                 "%d muertes. El suelo ya te conoce por tu nombre.",
                 "Muerte número %d. ¿Esto es un speedrun?",

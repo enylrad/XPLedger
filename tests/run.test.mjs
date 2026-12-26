@@ -1,6 +1,6 @@
 // Runs the tests of tests/*_test.lua in Lua 5.1, the version of the game, compiled to WebAssembly.
 //
-// The addon is loaded in the order of the TOC, without UI/: that part only runs inside the client.
+// The addon is loaded in the order of the TOC, without UI/: tests/ui walks through that part.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { Lua } from 'wasmoon-lua5.1';

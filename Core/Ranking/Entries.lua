@@ -103,9 +103,9 @@ local function FriendEntry(key, member)
 end
 
 --- Every row of the ranking: the account's characters (`mine` = true) and
---- the friends who share, sorted by `sort` ("deaths", "level", "speed" or
---- "optimization" (levels per active hour),
---- highest first; rows without a value go last).
+--- the friends who share, sorted by `sort`: "deaths", "level", "speed" or
+--- "optimization" (levels per active hour). The highest goes first, and the
+--- rows without a value last.
 function Ranking:GetEntries(sort)
     local entries = {}
     for key, record in pairs(ns.db.characters) do

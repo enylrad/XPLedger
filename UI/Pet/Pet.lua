@@ -7,7 +7,8 @@
     Settings (settings.pet): enabled, asked, species ("murloc" or "void"),
     locked, scale, position, bar, textMode, badge, clickAction ("poke" or
     "panel"), summaryTooltip, showAtMaxLevel (unlike the shortcut, the pet
-    stays at the level cap), cheer and cheerSeconds (see Talk).
+    stays at the level cap), and the ones of what it says (see Talk): cheer,
+    cheerSeconds, locale, harsh and deathCount.
 
       Left-click   say hello, or open the main window (clickAction)
       Right-click  lock / unlock the position

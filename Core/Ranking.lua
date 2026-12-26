@@ -3,9 +3,10 @@
     Optional (settings.ranking.enabled, off by default): Battle.net friends
     who run XPLedger with sharing on see each other's progress in a ranking
     (Friends view): level and level progress, deaths, XP/hour,
-    time to level, time played, kills, quests and runs. They can be told
-    when one of them dies (settings.ranking.notifyDeaths) or levels up
-    (settings.ranking.notifyLevels).
+    optimization (levels per active hour), time to level, time played,
+    kills, quests, runs and the share of experience of each source. They
+    can be told when one of them dies (settings.ranking.notifyDeaths) or
+    levels up (settings.ranking.notifyLevels).
 
     Everything travels as hidden Battle.net addon data (Compat.
     SendBattleNetData). Light on traffic:
@@ -19,18 +20,20 @@
     When the game does not give the sender as a plain number, the sender is
     looked up among the online Battle.net friends by character name. A
     message in the name of a character its sender is not playing is dropped,
-    so nobody writes in the row of another friend. The
-    question is repeated now and then (HELLO_INTERVAL), so a lost one does not
-    leave the session without peers.
+    so nobody writes in the row of another friend. The question is repeated
+    now and then (HELLO_INTERVAL), so a lost one does not leave the session
+    without peers.
 
     Stored for the whole account:
       XPLedgerDB.ranking = {
           members = { ["Name-Realm"] = { class, level, progress, deaths, rate,
-                      eta, played, kills, quests, runs, seen, at } },
+                      eta, played, kills, quests, runs, efficiency,
+                      shareMob, shareQuest, shareExploration,
+                      sharePetbattle, shareOther, seen, at } },
       }
     `seen` is the local time of the last message, `at` the sender's server
-    time. The account's own characters come from the local records, never
-    from messages.
+    time, and the rest is as it came (see Protocol). The account's own
+    characters come from the local records, never from messages.
 
     The rest of the module is in Core\Ranking, in files that load after this
     one and add their functions to it:

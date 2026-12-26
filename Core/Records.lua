@@ -199,7 +199,7 @@ function Records:ForgetCharacter(key)
     end
 end
 
---- Moves the records of a character to its new key (surname migration).
+--- Moves the records of a character to its new key: it was renamed or archived, or its surname or realm is known now.
 function Records:RenameCharacter(oldKey, newKey)
     local records = Store()
     for _, kind in ipairs(self.KINDS) do
