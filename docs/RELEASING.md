@@ -12,16 +12,17 @@ file cannot be taken back.
    written for the player: what they will notice and which fault was fixed, told as what they saw. Nothing technical,
    and nothing a player cannot notice. See [texts.md](../.claude/rules/texts.md).
 3. **If a new version of the game is out**, add its number to `## Interface:` in the TOC, after trying the addon on it.
-4. **Commit** `chore(release): <version>` and open a pull request into `develop`. `npm run check` refuses a version on
+4. **Read the README** against what the version does, and correct it in a pull request of its own if it is behind.
+5. **Commit** `chore(release): <version>` and open a pull request into `develop`. `npm run check` refuses a version on
    which the TOC and the changelog disagree, or notes that miss a language.
-5. **The owner tries the build in the game**: the `XPLedger` artifact of that pull request's CI run is the addon exactly
+6. **The owner tries the build in the game**: the `XPLedger` artifact of that pull request's CI run is the addon exactly
    as it would be published. See [WORKFLOW.md](WORKFLOW.md).
-6. **Into `master`.** Once it is merged:
+7. **Into `master`.** Once it is merged:
    ```shell
    gh pr create --base master --head develop --title "chore(release): <version>" --body-file <notes>
    ```
    with the notes of the version as the description. The owner merges it with a merge commit.
-7. **Tag**, when the owner says so, on the merge commit of `master`:
+8. **Tag**, when the owner says so, on the merge commit of `master`:
    ```shell
    git fetch origin && git switch master && git pull
    git tag -a v<version> -m "XPLedger <version>" && git push origin v<version>
@@ -29,7 +30,7 @@ file cannot be taken back.
    The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
    `master` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge
    and to the releases of GitHub, with the notes of that version only.
-8. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest* and that the file is
+9. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest* and that the file is
    on CurseForge with its notes. Then go back: `git switch develop`.
 
 ## If a release goes wrong

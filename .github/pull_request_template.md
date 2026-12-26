@@ -49,4 +49,4 @@ with made-up names. "Before" only if it already existed. Delete this section oth
 - [ ] No data of a real person, also in the screenshots: no real character or friend names
 - [ ] Every new text is in English and in Spanish
 - [ ] Data saved by earlier versions still loads, or nothing that is saved changed
-- [ ] The documents say what is true now
+- [ ] The README and the other documents say what is true now

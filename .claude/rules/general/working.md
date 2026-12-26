@@ -23,6 +23,7 @@ project's list of accepted debt, with a reason and a date, and not to a comment 
 1. Every check of the project passes.
 2. The change was used in the running program, as each kind of person it affects.
 3. You read the whole diff as if somebody else had written it, and fixed what you found.
-4. The documents say what is true now.
+4. The documents say what is true now, and first of all the README: what it tells of the features, the commands, the
+   folders and how to install or work on it agrees with the repository, public or private.
 
 Say what you did not check.
