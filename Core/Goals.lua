@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Goals and alerts
     A level goal per character (optionally with a deadline), an experience
-    goal per session and the on-screen alerts of the addon.
+    goal per session and the alerts of the addon.
 
     Stored data:
       char.goal = { level, deadline, setAt, reachedAt }
@@ -19,22 +19,14 @@ local DAY = 86400
 -- Alerts
 --------------------------------------------------------------------------------
 
---- Shows an alert in the chat and in the middle of the screen, unless the
---- alert kind is disabled in the options.
+--- Writes an alert in the chat and tells the interface to show it (XPL_ALERT),
+--- unless the alert kind is disabled in the options.
 function Goals:Alert(kind, message)
-    local alerts = ns.settings.alerts
-    if kind and alerts[kind] == false then
+    if kind and ns.settings.alerts[kind] == false then
         return
     end
     ns:Print(message)
-    if RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING then
-        RaidNotice_AddMessage(RaidWarningFrame, message, ChatTypeInfo.RAID_WARNING)
-    elseif UIErrorsFrame then
-        UIErrorsFrame:AddMessage(message, 1, 0.82, 0)
-    end
-    if alerts.sound and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
-        PlaySound(SOUNDKIT.RAID_WARNING)
-    end
+    ns:SendMessage("XPL_ALERT", message)
 end
 
 --------------------------------------------------------------------------------

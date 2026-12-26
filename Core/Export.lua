@@ -123,16 +123,3 @@ function Export:RunsCSV(record)
     end
     return table.concat(lines, "\n")
 end
-
---- Opens the copy dialog with the levels ("levels") or runs ("runs") of a
---- character key (the logged character by default).
-function Export:Show(kind, key)
-    key = key or ns.charKey
-    local record = ns.db.characters[key]
-    if not record then
-        return
-    end
-    local text = kind == "runs" and self:RunsCSV(record) or self:LevelsCSV(record)
-    local titleKey = kind == "runs" and "EXPORT_RUNS_TITLE" or "EXPORT_LEVELS_TITLE"
-    ns.Theme:ShowTextDialog(ns.L[titleKey]:format(ns.MainPanel and ns.MainPanel.GetDisplayName(record) or key), text)
-end

@@ -18,6 +18,9 @@ local Sessions = ns:NewModule("Sessions")
 local MAX_SESSIONS = 30
 local MIN_DURATION = 300 -- shorter sessions without experience are not kept
 
+-- How a rate above or below the one of the last session is written. The interface puts the colors of its style.
+Sessions.changeColors = { better = "|cff40ff40", worse = "|cffff4040" }
+
 --------------------------------------------------------------------------------
 -- Summaries
 --------------------------------------------------------------------------------
@@ -80,7 +83,7 @@ function Sessions:Format(summary, previous)
         local rate = L["SESSION_RATE"]:format(ns.FormatNumber(summary.rate))
         if previous and previous.rate and previous.rate > 0 then
             local change = (summary.rate / previous.rate - 1) * 100
-            local color = ns.Theme.Hex(change >= 0 and ns.Theme.colors.better or ns.Theme.colors.worse)
+            local color = change >= 0 and self.changeColors.better or self.changeColors.worse
             rate = rate .. " " .. color .. L["SESSION_VS_LAST"]:format(math.floor(change + 0.5)) .. "|r"
         end
         parts[#parts + 1] = rate

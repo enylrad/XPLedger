@@ -32,14 +32,6 @@ end
 --- Loads the addon as the game does, without its interface, and returns its namespace.
 function suite.load()
     local ns = {}
-    -- What Core/ still takes from UI/Theme.lua.
-    ns.Theme = {
-        colors = {},
-        Init = function() end,
-        Hex = function()
-            return "ffffff"
-        end,
-    }
     for path in addonFiles:gmatch("[^\n]+") do
         LoadFile(path, ADDON_NAME, ns)
     end

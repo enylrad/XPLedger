@@ -187,7 +187,7 @@ function Characters:Build(content)
     self.deleteButton:SetPoint("BOTTOMRIGHT", 0, 0)
 
     local exportButton = Theme:CreateButton(content, "EXPORT_LEVELS", 100, 22, function()
-        ns.Export:Show("levels", ns.MainPanel:GetViewedKey())
+        ns.MainPanel:ShowExport("levels", ns.MainPanel:GetViewedKey())
     end)
     exportButton:SetPoint("BOTTOMRIGHT", -108, 0)
 end
