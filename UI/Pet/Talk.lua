@@ -116,9 +116,6 @@ end
 -- Suffix of a species' unfiltered voice in ns.PetPhrases (see the header).
 local HARSH_SUFFIX = "_harsh"
 
--- Client locales served by another table (as in Core\Locale.lua).
-local LOCALE_ALIASES = { esMX = "esES", enGB = "enUS" }
-
 --- Language the pet talks in: its own setting (settings.pet.locale), or the
 --- addon's language when that is "auto".
 function PetTalk:GetLocale()
@@ -126,7 +123,6 @@ function PetTalk:GetLocale()
     if not code or code == "auto" then
         return ns.activeLocale
     end
-    code = LOCALE_ALIASES[code] or code
     return ns.PetPhrases[code] and code or ns.activeLocale
 end
 
