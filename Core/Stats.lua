@@ -26,7 +26,6 @@ local Stats = ns:NewModule("Stats")
 local MAX_DAYS = 400
 local MAX_ZONES = 150
 local MAX_MOBS = 300
-local MAX_QUESTS = 15
 local MIN_ZONE_ACTIVE = 600 -- seconds before a zone rate is meaningful
 local MIN_SESSION_ACTIVE = 600
 local NIGHT_END_HOUR = 6 -- 00:00 to 05:59 counts as night
@@ -193,7 +192,7 @@ function Stats:AddQuest(stats, gain)
     table.sort(quests, function(first, second)
         return first.xp > second.xp
     end)
-    while #quests > MAX_QUESTS do
+    while #quests > ns.Database.MAX_QUESTS do
         table.remove(quests)
     end
 end

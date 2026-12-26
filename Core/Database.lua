@@ -39,6 +39,11 @@ local _, ns = ...
 local Database = ns:NewModule("Database")
 Database.isEssential = true -- without the saved data there is nothing to show, and nothing must be written
 
+-- The most a character keeps of each list, when its module adds to it and when two records become one.
+Database.MAX_RUNS = 200
+Database.MAX_SESSIONS = 30
+Database.MAX_QUESTS = 15
+
 local SCHEMA_VERSION = 1
 local FIRST_ARCHIVE_NUMBER = 2 -- "Name (2)": the first one is the character that has the name now
 
@@ -201,8 +206,6 @@ end
 -- their history. The realm now comes from the saved records (same GUID, or
 -- same server ID in the GUID), and those records are folded back.
 
-local MAX_RUNS, MAX_SESSIONS, MAX_QUESTS = 200, 30, 15
-
 --- Server ID of a player GUID ("Player-6855-0042D2F7" -> "6855"), or nil.
 local function ServerOf(guid)
     return type(guid) == "string" and guid:match("^Player%-(%d+)%-") or nil
@@ -264,7 +267,7 @@ local function MergeList(into, from, field, max)
         return (type(first) == "table" and tonumber(first[field]) or 0)
             < (type(second) == "table" and tonumber(second[field]) or 0)
     end)
-    while max and #into > max do
+    while #into > max do
         table.remove(into, 1)
     end
 end
@@ -325,7 +328,7 @@ local function MergeRecords(older, newer)
             table.sort(into.quests, function(first, second)
                 return (tonumber(first.xp) or 0) > (tonumber(second.xp) or 0)
             end)
-            while #into.quests > MAX_QUESTS do
+            while #into.quests > Database.MAX_QUESTS do
                 table.remove(into.quests)
             end
         end
@@ -358,9 +361,11 @@ local function MergeRecords(older, newer)
         end
     end
     older.runs = type(older.runs) == "table" and older.runs or {}
-    MergeList(older.runs, type(newer.runs) == "table" and newer.runs or {}, "startedAt", MAX_RUNS)
+    local runs = type(newer.runs) == "table" and newer.runs or {}
+    MergeList(older.runs, runs, "startedAt", Database.MAX_RUNS)
     older.sessions = type(older.sessions) == "table" and older.sessions or {}
-    MergeList(older.sessions, type(newer.sessions) == "table" and newer.sessions or {}, "startedAt", MAX_SESSIONS)
+    local sessions = type(newer.sessions) == "table" and newer.sessions or {}
+    MergeList(older.sessions, sessions, "startedAt", Database.MAX_SESSIONS)
     older.deathCount = math.max(tonumber(older.deathCount) or 0, tonumber(newer.deathCount) or 0)
     -- The last session of the older record was never archived (the next
     -- login went to the newer one): Sessions archives it on login.

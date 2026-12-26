@@ -15,7 +15,6 @@ local _, ns = ...
 
 local Sessions = ns:NewModule("Sessions")
 
-local MAX_SESSIONS = 30
 local MIN_DURATION = 300 -- shorter sessions without experience are not kept
 local LOGIN_SUMMARY_DELAY = 6 -- seconds until the chat burst of the login is over
 local MIN_RATE_ACTIVE = ns.MINUTE -- a shorter time says nothing about the pace
@@ -108,7 +107,7 @@ function Sessions:Archive(session)
     end
     local sessions = ns.char.sessions
     sessions[#sessions + 1] = summary
-    while #sessions > MAX_SESSIONS do
+    while #sessions > ns.Database.MAX_SESSIONS do
         table.remove(sessions, 1)
     end
     return summary
