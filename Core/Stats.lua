@@ -65,8 +65,9 @@ local function Bucket(map, key, template)
     return bucket
 end
 
---- Removes the entry with the lowest `field` once a map grows past `limit`.
-local function Trim(map, limit, field)
+--- Makes room for a new entry in a map that holds `limit`: the one with the lowest `field` goes. Call it before
+--- adding the new one, which starts with the lowest value and would be the one to go.
+local function MakeRoom(map, limit, field)
     local count, lowestKey, lowest = 0, nil, math.huge
     for key, entry in pairs(map) do
         count = count + 1
@@ -75,7 +76,7 @@ local function Trim(map, limit, field)
             lowestKey, lowest = key, value
         end
     end
-    if count > limit and lowestKey then
+    if count >= limit and lowestKey then
         map[lowestKey] = nil
     end
 end
@@ -140,7 +141,9 @@ function Stats:OnExperienceGained(gain)
     end
 
     if gain.zone and gain.zone ~= "" then
-        local isNew = stats.zones[gain.zone] == nil
+        if not stats.zones[gain.zone] then
+            MakeRoom(stats.zones, MAX_ZONES, "xp")
+        end
         local zone = Bucket(stats.zones, gain.zone, { xp = true, kills = true, quests = true, active = true })
         zone.xp, zone.active = zone.xp + amount, zone.active + active
         if gain.source == "mob" then
@@ -148,18 +151,14 @@ function Stats:OnExperienceGained(gain)
         elseif gain.source == "quest" then
             zone.quests = zone.quests + 1
         end
-        if isNew then
-            Trim(stats.zones, MAX_ZONES, "xp")
-        end
     end
 
     if gain.source == "mob" and gain.mobName then
-        local isNew = stats.mobs[gain.mobName] == nil
+        if not stats.mobs[gain.mobName] then
+            MakeRoom(stats.mobs, MAX_MOBS, "kills")
+        end
         local mob = Bucket(stats.mobs, gain.mobName, { kills = true, xp = true })
         mob.kills, mob.xp = mob.kills + 1, mob.xp + amount
-        if isNew then
-            Trim(stats.mobs, MAX_MOBS, "kills")
-        end
     end
 
     if gain.source == "quest" and gain.questID then
