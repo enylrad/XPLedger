@@ -310,6 +310,13 @@ PokePet(CALM_CLICKS)
 ns.settings.pet.locale = "auto"
 ns:SetLocale("enUS")
 
+interface.step("the pet, with the window on a click")
+ns.settings.pet.clickAction = "panel"
+PokePet(1)
+ns.settings.pet.clickAction = "poke"
+
+Type("config")
+interface.closeOptions()
 Type("options")
 LookAround()
 interface.clickAll()
@@ -324,6 +331,11 @@ for _, command in ipairs({ "hide", "show", "lock", "unlock", "reset", "" }) do
     Type(command)
 end
 interface.wait(20)
+interface.step("the summary of a level without zones")
+local level = game.player.level
+game.player.level = ns.Compat.GetMaxLevel()
+Type("levelup demo")
+game.player.level = level
 Type("options")
 Press(L["OPT_RESET_ALL"])
 interface.accept()

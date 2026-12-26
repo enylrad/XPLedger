@@ -8,6 +8,7 @@ local function Key(firstName, suffix)
 end
 
 local KEY = Key("Tester")
+local KEY_WITHOUT_REALM = KEY:gsub("Testrealm$", "")
 local ARCHIVED_KEY = Key("Tester", " (2)")
 local OLD_GUID, NEW_GUID = "Player-1234-00000001", "Player-1234-00000002"
 
@@ -111,9 +112,22 @@ local function LoginWithTwoRecords(older, newer)
     local saved = SavedCharacter(older)
     local record = SavedCharacter(newer).characters[KEY]
     record.realm, record.level = "", 41
-    saved.characters[(KEY:gsub("Testrealm$", ""))] = record
+    saved.characters[KEY_WITHOUT_REALM] = record
+    saved.records.biggestGain.key = KEY_WITHOUT_REALM
     return suite.login(saved)
 end
+
+test("a character saved only without its realm gets it, and keeps its records", function()
+    local saved = SavedCharacter({ realm = "" })
+    saved.characters = { [KEY_WITHOUT_REALM] = saved.characters[KEY] }
+    saved.records.biggestGain.key = KEY_WITHOUT_REALM
+    saved.realms = { ["1234"] = "Testrealm" }
+    game.player.level = 40
+    local ns = suite.login(saved)
+    equal({ ns.charKey, ns.char.realm, ns.char.totals.xp }, { KEY, "Testrealm", 5000 })
+    equal(ns.db.characters[KEY_WITHOUT_REALM], nil)
+    equal(ns.db.records.biggestGain.key, KEY)
+end)
 
 local function Ends(list)
     return { count = #list, first = list[1].startedAt, last = list[#list].startedAt }
@@ -133,6 +147,7 @@ test("a character saved apart, without its realm, is one again with everything i
         records = records + 1
     end
     equal(records, 1, "records")
+    equal(ns.db.records.biggestGain.key, KEY, "the best of the account")
 end)
 
 test("two records that do not fit in one keep the newest runs and sessions, and the best quests", function()
