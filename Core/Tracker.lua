@@ -38,9 +38,9 @@ local MAX_NATURAL_LEVEL_JUMP = 3
 -- Delay that lets source hints (chat messages, quest events) arrive.
 local CLASSIFY_DELAY = 0.5
 
-local snapshot = {}      -- last known xp, maxXP, level and rested pool
-local pendingGains = {}  -- gains waiting for classification
-local pendingLevel       -- level announced by PLAYER_LEVEL_UP, before UnitLevel updates
+local snapshot = {} -- last known xp, maxXP, level and rested pool
+local pendingGains = {} -- gains waiting for classification
+local pendingLevel -- level announced by PLAYER_LEVEL_UP, before UnitLevel updates
 
 --------------------------------------------------------------------------------
 -- Session management
@@ -69,8 +69,11 @@ end
 function Tracker:BindSession()
     local now = time()
     local session = ns.char.session
-    if type(session) ~= "table" or not session.startedAt
-        or now - (session.lastUpdate or 0) > SESSION_RESUME_SECONDS then
+    if
+        type(session) ~= "table"
+        or not session.startedAt
+        or now - (session.lastUpdate or 0) > SESSION_RESUME_SECONDS
+    then
         -- Kept for the session summary of the previous login.
         if type(session) == "table" and session.startedAt then
             self.previousSession = session
@@ -102,7 +105,9 @@ function Tracker:OnLogin()
     ns:RegisterEvent("PLAYER_LEVEL_UP", function(_, newLevel)
         pendingLevel = ns.SafeNumber(newLevel)
         -- UnitLevel may still report the old level inside this event.
-        C_Timer.After(0.2, function() self:OnExperienceChanged() end)
+        C_Timer.After(0.2, function()
+            self:OnExperienceChanged()
+        end)
     end)
     ns:RegisterEvent("UPDATE_EXHAUSTION", function()
         snapshot.rested = Compat.GetRestedExperience()
@@ -111,8 +116,12 @@ function Tracker:OnLogin()
     ns:RegisterEvent("PLAYER_UPDATE_RESTING", function()
         ns:SendMessage("XPL_STATE_CHANGED")
     end)
-    ns:RegisterEvent("ENABLE_XP_GAIN", function() ns:SendMessage("XPL_STATE_CHANGED") end)
-    ns:RegisterEvent("DISABLE_XP_GAIN", function() ns:SendMessage("XPL_STATE_CHANGED") end)
+    ns:RegisterEvent("ENABLE_XP_GAIN", function()
+        ns:SendMessage("XPL_STATE_CHANGED")
+    end)
+    ns:RegisterEvent("DISABLE_XP_GAIN", function()
+        ns:SendMessage("XPL_STATE_CHANGED")
+    end)
     -- Combat restrictions may hide values temporarily; resync when they end.
     ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
         if not snapshot.xp then
@@ -171,7 +180,9 @@ local function QueueGain(amount, level, restedUsed)
         zone = ns.SafeString(GetRealZoneText and GetRealZoneText()),
     }
     pendingGains[#pendingGains + 1] = gain
-    C_Timer.After(CLASSIFY_DELAY, function() Tracker:FlushPendingGains() end)
+    C_Timer.After(CLASSIFY_DELAY, function()
+        Tracker:FlushPendingGains()
+    end)
 end
 
 --- Handles a change of the player's experience or level.
@@ -198,7 +209,9 @@ function Tracker:OnExperienceChanged()
     -- the old level would be computed from the wrong baseline.
     if level == oldLevel and xp < oldXP and not self.rolloverRetry then
         self.rolloverRetry = true
-        C_Timer.After(0.3, function() self:OnExperienceChanged() end)
+        C_Timer.After(0.3, function()
+            self:OnExperienceChanged()
+        end)
         return
     end
     self.rolloverRetry = nil

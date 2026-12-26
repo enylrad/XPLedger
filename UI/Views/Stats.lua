@@ -24,7 +24,7 @@ local TILE_COLUMNS = 4
 local PAGE_TOP = -30
 local SUMMARY_ROWS = 5
 local ROW_HEIGHT = 20
-local LIVE_REFRESH_SECONDS = 30   -- the running session keeps growing without gains
+local LIVE_REFRESH_SECONDS = 30 -- the running session keeps growing without gains
 
 local SCOPES = {
     { value = "character", label = "STATS_SCOPE_CHARACTER" },
@@ -44,7 +44,9 @@ local TILE_WIDTH = (CONTENT_WIDTH - TILE_GAP * (TILE_COLUMNS - 1)) / TILE_COLUMN
 -- Formatting helpers
 --------------------------------------------------------------------------------
 
-local UNKNOWN = function() return L["DURATION_UNKNOWN"] end
+local UNKNOWN = function()
+    return L["DURATION_UNKNOWN"]
+end
 
 local function Percent(share)
     return share and ("%d%%"):format(math.floor(share * 100 + 0.5)) or UNKNOWN()
@@ -98,74 +100,200 @@ end
 --------------------------------------------------------------------------------
 
 local SUMMARY = {
-    { "STATS_XP_TOTAL", function(d) return ns.FormatInteger(d.xp) end },
-    { "STATS_PLAYED", function(d) return ns.FormatDuration(d.totalPlayed > 0 and d.totalPlayed or nil) end },
-    { "STATS_LEVELS_DONE", function(d) return ns.FormatInteger(d.completed) end },
-    { "STATS_LEVEL_AVERAGE", function(d) return ns.FormatDuration(d.averageLevel) end },
-    { "STATS_LEVEL_FASTEST", function(d)
-        local e = d.fastest
-        if not e then return UNKNOWN() end
-        return ("%s · %s"):format(L["LEVEL_SHORT"]:format(e.level), ns.FormatDuration(e.value)), HolderTooltip(e)
-    end },
-    { "STATS_LEVEL_SLOWEST", function(d)
-        local e = d.slowest
-        if not e then return UNKNOWN() end
-        return ("%s · %s"):format(L["LEVEL_SHORT"]:format(e.level), ns.FormatDuration(e.value)), HolderTooltip(e)
-    end },
-    { "STATS_RATE_AVERAGE", function(d) return Rate(d.averageRate) end },
-    { "STATS_SESSION_BEST", function(d)
-        local e = d.bestSession
-        if not e then return UNKNOWN() end
-        return Rate(e.value), HolderTooltip(e, function(tooltip)
-            AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y", e.at))
-        end)
-    end },
-    { "STATS_SESSION_LONGEST", function(d)
-        local e = d.longestSession
-        if not e then return UNKNOWN() end
-        return ns.FormatDuration(e.value), HolderTooltip(e, function(tooltip)
-            AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y", e.at))
-        end)
-    end },
-    { "STATS_SESSIONS", function(d) return ns.FormatInteger(d.sessions) end },
-    { "STATS_SESSION_AVERAGE", function(d) return ns.FormatDuration(d.averageSession) end },
-    { "STATS_BIGGEST_GAIN", function(d)
-        local e = d.biggestGain
-        if not e then return UNKNOWN() end
-        return ns.FormatInteger(e.value), HolderTooltip(e, function(tooltip)
-            AddRow(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (e.source or "other")])
-            AddRow(tooltip, L["STATS_LEVEL"], e.level or "?")
-            AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y %H:%M", e.at))
-        end)
-    end },
-    { "STATS_RESTED_SHARE", function(d) return Percent(d.restedShare) end },
-    { "STATS_DEATHS", function(d) return ns.FormatInteger(d.deaths) end },
-    { "STATS_DEADLIEST", function(d)
-        local e = d.deadliest
-        if not e then return UNKNOWN() end
-        return L["STATS_DEADLIEST_VALUE"]:format(e.level, e.value), HolderTooltip(e)
-    end },
-    { "STATS_KILLS", function(d) return ns.FormatInteger(d.kills) end },
-    { "STATS_QUESTS", function(d) return ns.FormatInteger(d.quests) end },
-    { "STATS_KILL_AVERAGE", function(d) return Rate(d.averageKill) end },
-    { "STATS_QUEST_AVERAGE", function(d) return Rate(d.averageQuest) end },
-    { "STATS_RUNS", function(d) return ns.FormatInteger(d.runs) end },
-    { "STATS_RUN_FAVORITE", function(d)
-        local e = d.favoriteRun
-        if not e then return UNKNOWN() end
-        return e.name, function(tooltip) AddRow(tooltip, L["STATS_TIMES"], ns.FormatInteger(e.count)) end
-    end },
-    { "STATS_RUN_BEST", function(d)
-        local e = d.bestRun
-        if not e then return UNKNOWN() end
-        return ("%s · %s"):format(Rate(e.value), e.name or "?"), HolderTooltip(e)
-    end },
-    { "STATS_INSTANCE_SHARE", function(d) return Percent(d.instanceShare) end },
-    { "STATS_TOP_SOURCE", function(d)
-        local e = d.topSource
-        if not e then return UNKNOWN() end
-        return ("%s · %s"):format(L["SOURCE_" .. e.source], Percent(e.share))
-    end },
+    {
+        "STATS_XP_TOTAL",
+        function(d)
+            return ns.FormatInteger(d.xp)
+        end,
+    },
+    {
+        "STATS_PLAYED",
+        function(d)
+            return ns.FormatDuration(d.totalPlayed > 0 and d.totalPlayed or nil)
+        end,
+    },
+    {
+        "STATS_LEVELS_DONE",
+        function(d)
+            return ns.FormatInteger(d.completed)
+        end,
+    },
+    {
+        "STATS_LEVEL_AVERAGE",
+        function(d)
+            return ns.FormatDuration(d.averageLevel)
+        end,
+    },
+    {
+        "STATS_LEVEL_FASTEST",
+        function(d)
+            local e = d.fastest
+            if not e then
+                return UNKNOWN()
+            end
+            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(e.level), ns.FormatDuration(e.value)), HolderTooltip(e)
+        end,
+    },
+    {
+        "STATS_LEVEL_SLOWEST",
+        function(d)
+            local e = d.slowest
+            if not e then
+                return UNKNOWN()
+            end
+            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(e.level), ns.FormatDuration(e.value)), HolderTooltip(e)
+        end,
+    },
+    {
+        "STATS_RATE_AVERAGE",
+        function(d)
+            return Rate(d.averageRate)
+        end,
+    },
+    {
+        "STATS_SESSION_BEST",
+        function(d)
+            local e = d.bestSession
+            if not e then
+                return UNKNOWN()
+            end
+            return Rate(e.value),
+                HolderTooltip(e, function(tooltip)
+                    AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y", e.at))
+                end)
+        end,
+    },
+    {
+        "STATS_SESSION_LONGEST",
+        function(d)
+            local e = d.longestSession
+            if not e then
+                return UNKNOWN()
+            end
+            return ns.FormatDuration(e.value),
+                HolderTooltip(e, function(tooltip)
+                    AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y", e.at))
+                end)
+        end,
+    },
+    {
+        "STATS_SESSIONS",
+        function(d)
+            return ns.FormatInteger(d.sessions)
+        end,
+    },
+    {
+        "STATS_SESSION_AVERAGE",
+        function(d)
+            return ns.FormatDuration(d.averageSession)
+        end,
+    },
+    {
+        "STATS_BIGGEST_GAIN",
+        function(d)
+            local e = d.biggestGain
+            if not e then
+                return UNKNOWN()
+            end
+            return ns.FormatInteger(e.value),
+                HolderTooltip(e, function(tooltip)
+                    AddRow(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (e.source or "other")])
+                    AddRow(tooltip, L["STATS_LEVEL"], e.level or "?")
+                    AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y %H:%M", e.at))
+                end)
+        end,
+    },
+    {
+        "STATS_RESTED_SHARE",
+        function(d)
+            return Percent(d.restedShare)
+        end,
+    },
+    {
+        "STATS_DEATHS",
+        function(d)
+            return ns.FormatInteger(d.deaths)
+        end,
+    },
+    {
+        "STATS_DEADLIEST",
+        function(d)
+            local e = d.deadliest
+            if not e then
+                return UNKNOWN()
+            end
+            return L["STATS_DEADLIEST_VALUE"]:format(e.level, e.value), HolderTooltip(e)
+        end,
+    },
+    {
+        "STATS_KILLS",
+        function(d)
+            return ns.FormatInteger(d.kills)
+        end,
+    },
+    {
+        "STATS_QUESTS",
+        function(d)
+            return ns.FormatInteger(d.quests)
+        end,
+    },
+    {
+        "STATS_KILL_AVERAGE",
+        function(d)
+            return Rate(d.averageKill)
+        end,
+    },
+    {
+        "STATS_QUEST_AVERAGE",
+        function(d)
+            return Rate(d.averageQuest)
+        end,
+    },
+    {
+        "STATS_RUNS",
+        function(d)
+            return ns.FormatInteger(d.runs)
+        end,
+    },
+    {
+        "STATS_RUN_FAVORITE",
+        function(d)
+            local e = d.favoriteRun
+            if not e then
+                return UNKNOWN()
+            end
+            return e.name,
+                function(tooltip)
+                    AddRow(tooltip, L["STATS_TIMES"], ns.FormatInteger(e.count))
+                end
+        end,
+    },
+    {
+        "STATS_RUN_BEST",
+        function(d)
+            local e = d.bestRun
+            if not e then
+                return UNKNOWN()
+            end
+            return ("%s · %s"):format(Rate(e.value), e.name or "?"), HolderTooltip(e)
+        end,
+    },
+    {
+        "STATS_INSTANCE_SHARE",
+        function(d)
+            return Percent(d.instanceShare)
+        end,
+    },
+    {
+        "STATS_TOP_SOURCE",
+        function(d)
+            local e = d.topSource
+            if not e then
+                return UNKNOWN()
+            end
+            return ("%s · %s"):format(L["SOURCE_" .. e.source], Percent(e.share))
+        end,
+    },
 }
 
 --------------------------------------------------------------------------------
@@ -232,7 +360,9 @@ local function CreateTable(parent, columns, x, y, width, rows)
                 GameTooltip:Show()
             end
         end)
-        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        row:SetScript("OnLeave", function()
+            GameTooltip:Hide()
+        end)
         row:SetScript("OnMouseUp", function(self)
             if self.entry and tableFrame.onClick then
                 tableFrame.onClick(self.entry)
@@ -288,20 +418,20 @@ function Stats:Build(content)
     self.content = content
     self.summaryOffset = 0
 
-    self.scopeSelector = Theme:CreateSegmented(content, SCOPES,
-        function() return ns.settings.panel.statsScope end,
-        function(value)
-            ns.settings.panel.statsScope = value
-            self:Refresh()
-        end)
+    self.scopeSelector = Theme:CreateSegmented(content, SCOPES, function()
+        return ns.settings.panel.statsScope
+    end, function(value)
+        ns.settings.panel.statsScope = value
+        self:Refresh()
+    end)
     self.scopeSelector:SetPoint("TOPLEFT", 0, 0)
 
-    self.pageSelector = Theme:CreateSegmented(content, PAGES,
-        function() return ns.settings.panel.statsPage end,
-        function(value)
-            ns.settings.panel.statsPage = value
-            self:Refresh()
-        end)
+    self.pageSelector = Theme:CreateSegmented(content, PAGES, function()
+        return ns.settings.panel.statsPage
+    end, function(value)
+        ns.settings.panel.statsPage = value
+        self:Refresh()
+    end)
     self.pageSelector:SetPoint("TOPRIGHT", 0, 0)
 
     self.pages = {}
@@ -367,8 +497,14 @@ function Stats:BuildWhen(page)
 
     self.whenTiles = {}
     for index, key in ipairs({
-        "STATS_BEST_WEEKDAY", "STATS_BEST_HOUR", "STATS_BEST_DAY", "STATS_DAYS_PLAYED",
-        "STATS_STREAK_LONGEST", "STATS_STREAK_CURRENT", "STATS_NIGHT_SHARE", "STATS_DAY_AVERAGE",
+        "STATS_BEST_WEEKDAY",
+        "STATS_BEST_HOUR",
+        "STATS_BEST_DAY",
+        "STATS_DAYS_PLAYED",
+        "STATS_STREAK_LONGEST",
+        "STATS_STREAK_CURRENT",
+        "STATS_NIGHT_SHARE",
+        "STATS_DAY_AVERAGE",
     }) do
         local tile = CreateTile(page, key)
         local row, column = math.floor((index - 1) / TILE_COLUMNS), (index - 1) % TILE_COLUMNS
@@ -548,8 +684,10 @@ function Stats:RefreshWhen(data)
     local tiles = self.whenTiles
     SetTile(tiles[1], data.bestWeekday and WeekdayName(data.bestWeekday.weekday))
     SetTile(tiles[2], data.bestHour and HourRange(data.bestHour.hour))
-    SetTile(tiles[3], data.bestDay and ("%s · %s"):format(ns.Stats.FormatDay(data.bestDay.day),
-        ns.FormatNumber(data.bestDay.xp)))
+    SetTile(
+        tiles[3],
+        data.bestDay and ("%s · %s"):format(ns.Stats.FormatDay(data.bestDay.day), ns.FormatNumber(data.bestDay.xp))
+    )
     SetTile(tiles[4], ns.FormatInteger(data.daysPlayed))
     SetTile(tiles[5], L["STATS_DAYS_VALUE"]:format(data.longestStreak))
     SetTile(tiles[6], L["STATS_DAYS_VALUE"]:format(data.currentStreak))

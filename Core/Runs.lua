@@ -27,13 +27,13 @@ local _, ns = ...
 
 local Runs = ns:NewModule("Runs")
 
-local REENTRY_GRACE = 600   -- seconds outside that still continue the run
+local REENTRY_GRACE = 600 -- seconds outside that still continue the run
 local MAX_RUNS = 200
-local MIN_DURATION = 60     -- shorter runs without experience are discarded
+local MIN_DURATION = 60 -- shorter runs without experience are discarded
 
 Runs.KINDS = { party = "dungeon", scenario = "scenario" }
 
-local closeScheduled = false  -- a timer will re-check the run after the grace period
+local closeScheduled = false -- a timer will re-check the run after the grace period
 local resetPattern
 
 --------------------------------------------------------------------------------
@@ -265,7 +265,9 @@ end
 --------------------------------------------------------------------------------
 
 function Runs:OnLogin()
-    local function Update() self:Update() end
+    local function Update()
+        self:Update()
+    end
     ns:RegisterEvent("PLAYER_ENTERING_WORLD", Update)
     ns:RegisterEvent("ZONE_CHANGED_NEW_AREA", Update)
     -- Logging out counts as leaving: the offline time must not extend the run.
@@ -279,14 +281,28 @@ function Runs:OnLogin()
     if type(_G.INSTANCE_RESET_SUCCESS) == "string" then
         resetPattern = ns.FormatToPattern(_G.INSTANCE_RESET_SUCCESS)
     end
-    ns:RegisterEvent("CHAT_MSG_SYSTEM", function(_, text) self:OnSystemMessage(text) end)
-    ns:RegisterEvent("LFG_COMPLETION_REWARD", function() self:OnCompleted() end)
-    ns:RegisterEvent("SCENARIO_COMPLETED", function() self:OnCompleted() end)
-    ns:RegisterEvent("PLAYER_TARGET_CHANGED", function() self:OnUnitSeen("target") end)
-    ns:RegisterEvent("UPDATE_MOUSEOVER_UNIT", function() self:OnUnitSeen("mouseover") end)
-    ns:RegisterEvent("NAME_PLATE_UNIT_ADDED", function(_, unit) self:OnUnitSeen(unit) end)
+    ns:RegisterEvent("CHAT_MSG_SYSTEM", function(_, text)
+        self:OnSystemMessage(text)
+    end)
+    ns:RegisterEvent("LFG_COMPLETION_REWARD", function()
+        self:OnCompleted()
+    end)
+    ns:RegisterEvent("SCENARIO_COMPLETED", function()
+        self:OnCompleted()
+    end)
+    ns:RegisterEvent("PLAYER_TARGET_CHANGED", function()
+        self:OnUnitSeen("target")
+    end)
+    ns:RegisterEvent("UPDATE_MOUSEOVER_UNIT", function()
+        self:OnUnitSeen("mouseover")
+    end)
+    ns:RegisterEvent("NAME_PLATE_UNIT_ADDED", function(_, unit)
+        self:OnUnitSeen(unit)
+    end)
 
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain) self:OnExperienceGained(gain) end)
+    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+        self:OnExperienceGained(gain)
+    end)
     ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
         if key == ns.charKey then
             ns.char.activeRun = nil

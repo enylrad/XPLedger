@@ -17,7 +17,7 @@ local _, ns = ...
 local Rested = ns:NewModule("Rested")
 local Compat = ns.Compat
 
-local RESTED_RATE = 0.05 / (8 * 3600)   -- fraction of the bar per second
+local RESTED_RATE = 0.05 / (8 * 3600) -- fraction of the bar per second
 local OUTSIDE_FACTOR = 0.25
 local MAX_FRACTION = 1.5
 
@@ -70,6 +70,10 @@ end
 
 function Rested:OnLogin()
     self:Save()
-    ns:RegisterEvent("PLAYER_UPDATE_RESTING", function() self:Save() end)
-    ns:RegisterEvent("PLAYER_LOGOUT", function() self:Save() end)
+    ns:RegisterEvent("PLAYER_UPDATE_RESTING", function()
+        self:Save()
+    end)
+    ns:RegisterEvent("PLAYER_LOGOUT", function()
+        self:Save()
+    end)
 end

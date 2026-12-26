@@ -67,26 +67,40 @@ local Ranking = ns:NewModule("Ranking")
 
 local PREFIX = "XPLedger"
 local PROTOCOL = "4"
-local SEND_INTERVAL = 0.5     -- seconds between two messages
-local BLOCKED_RETRY = 5       -- seconds to wait while the game blocks them
-local LOGIN_DELAY = 8         -- seconds after login before saying hello
-local FRESH_NOTICE = 120      -- older deaths and level ups update the ranking silently
+local SEND_INTERVAL = 0.5 -- seconds between two messages
+local BLOCKED_RETRY = 5 -- seconds to wait while the game blocks them
+local LOGIN_DELAY = 8 -- seconds after login before saying hello
+local FRESH_NOTICE = 120 -- older deaths and level ups update the ranking silently
 local MAX_MEMBERS = 200
 local MAX_NAME_LENGTH = 64
 local PROGRESS_INTERVAL = 300 -- seconds between two progress updates
-local PROGRESS_STEP = 20      -- thousandths of a level worth an update
-local HELLO_INTERVAL = 600    -- seconds between hellos while no friend answered
+local PROGRESS_STEP = 20 -- thousandths of a level worth an update
+local HELLO_INTERVAL = 600 -- seconds between hellos while no friend answered
 local HELLO_INTERVAL_PEERS = 1800 -- the same once some friend did
-local MAX_BLOCKED_WAIT = 120  -- seconds waiting for the lockdown before sending anyway
-Ranking.RATE_FRESH = 900      -- seconds: an older XP/hour is not shown
+local MAX_BLOCKED_WAIT = 120 -- seconds waiting for the lockdown before sending anyway
+Ranking.RATE_FRESH = 900 -- seconds: an older XP/hour is not shown
 
 -- Values after <CLASS>, per readable protocol.
 local LAYOUTS = {
     ["2"] = { "level", "deaths", "at" },
     ["3"] = { "level", "progress", "deaths", "at" },
     ["4"] = {
-        "level", "progress", "deaths", "rate", "eta", "played", "kills", "quests", "runs", "efficiency",
-        "shareMob", "shareQuest", "shareExploration", "sharePetbattle", "shareOther", "at",
+        "level",
+        "progress",
+        "deaths",
+        "rate",
+        "eta",
+        "played",
+        "kills",
+        "quests",
+        "runs",
+        "efficiency",
+        "shareMob",
+        "shareQuest",
+        "shareExploration",
+        "sharePetbattle",
+        "shareOther",
+        "at",
     },
 }
 
@@ -113,7 +127,7 @@ local VALUES = {
 -- Values that belong to one level: dropped when an older message moves
 -- the member to another level without them.
 local PER_LEVEL = { progress = true, eta = true }
-local MIN_EFFICIENCY_ACTIVE = 1800  -- active seconds before the efficiency means something
+local MIN_EFFICIENCY_ACTIVE = 1800 -- active seconds before the efficiency means something
 local MIN_EFFICIENCY_LEVELS = 0.25
 
 local KINDS = { H = true, U = true, L = true, D = true }
@@ -130,7 +144,7 @@ Ranking.SOURCES = {
 local queue = {}
 local flushing = false
 local blockedSince
-local peers = {}  -- game accounts that sent a valid message this login
+local peers = {} -- game accounts that sent a valid message this login
 local lastProgressAt = 0
 local lastProgress
 
@@ -639,10 +653,18 @@ function Ranking.GetSpeed(entry)
 end
 
 local SORTS = {
-    deaths = function(entry) return entry.deaths end,
-    level = function(entry) return (entry.level or 0) + (entry.progress or 0) / 1000 end,
-    speed = function(entry) return Ranking.GetSpeed(entry) end,
-    optimization = function(entry) return entry.efficiency end,
+    deaths = function(entry)
+        return entry.deaths
+    end,
+    level = function(entry)
+        return (entry.level or 0) + (entry.progress or 0) / 1000
+    end,
+    speed = function(entry)
+        return Ranking.GetSpeed(entry)
+    end,
+    optimization = function(entry)
+        return entry.efficiency
+    end,
 }
 
 local function OwnEntry(key, record)
@@ -767,10 +789,18 @@ function Ranking:OnLogin()
             end
         end
     end)
-    ns:RegisterMessage("XPL_DEATH", function() self:Announce("D") end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel) self:Announce("L", ns.SafeNumber(newLevel)) end)
-    ns:RegisterMessage("XPL_DEATH_SYNC", function() self:Announce("U") end)
-    ns:RegisterMessage("XPL_XP_GAINED", function() self:OnExperienceGained() end)
+    ns:RegisterMessage("XPL_DEATH", function()
+        self:Announce("D")
+    end)
+    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel)
+        self:Announce("L", ns.SafeNumber(newLevel))
+    end)
+    ns:RegisterMessage("XPL_DEATH_SYNC", function()
+        self:Announce("U")
+    end)
+    ns:RegisterMessage("XPL_XP_GAINED", function()
+        self:OnExperienceGained()
+    end)
     -- Battle.net friends are not known right away after logging in.
     C_Timer.After(LOGIN_DELAY, function()
         self:Announce("H")
@@ -810,13 +840,18 @@ end
 function Ranking:PrintReport()
     local L, diag = ns.L, self.diag
     local online = 0
-    ns.Compat.ForEachOnlineWoWFriend(function() online = online + 1 end)
+    ns.Compat.ForEachOnlineWoWFriend(function()
+        online = online + 1
+    end)
     local function Line(key, ...)
         DEFAULT_CHAT_FRAME:AddMessage("  " .. L[key]:format(...))
     end
     ns:Print(L["RANK_DIAG_HEADER"])
-    Line("RANK_DIAG_SHARING", L[self:IsActive() and "RANK_DIAG_YES" or "RANK_DIAG_NO"],
-        L[ns.Compat.IsAddonMessagingBlocked() and "RANK_DIAG_YES" or "RANK_DIAG_NO"])
+    Line(
+        "RANK_DIAG_SHARING",
+        L[self:IsActive() and "RANK_DIAG_YES" or "RANK_DIAG_NO"],
+        L[ns.Compat.IsAddonMessagingBlocked() and "RANK_DIAG_YES" or "RANK_DIAG_NO"]
+    )
     Line("RANK_DIAG_FRIENDS", online, self:CountPeers())
     Line("RANK_DIAG_SENT", diag.hellos, diag.sent, diag.failed, diag.blockedWaits)
     if diag.lastError then

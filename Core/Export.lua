@@ -39,8 +39,18 @@ end
 --- CSV of the levels of a character record, one row per level.
 function Export:LevelsCSV(record)
     local sources, contexts = ns.Sources.SOURCES, ns.Sources.CONTEXTS
-    local header = { "level", "played_seconds", "real_seconds", "started", "ended", "xp", "kills",
-        "quests", "rested_xp", "partial" }
+    local header = {
+        "level",
+        "played_seconds",
+        "real_seconds",
+        "started",
+        "ended",
+        "xp",
+        "kills",
+        "quests",
+        "rested_xp",
+        "partial",
+    }
     for _, source in ipairs(sources) do
         header[#header + 1] = "xp_" .. source
     end
@@ -56,12 +66,19 @@ function Export:LevelsCSV(record)
     table.sort(levels)
     for _, level in ipairs(levels) do
         local entry = record.levels[level]
-        local realTime = (not entry.partial and entry.startedAt and entry.endedAt)
-            and entry.endedAt - entry.startedAt or nil
+        local realTime = (not entry.partial and entry.startedAt and entry.endedAt) and entry.endedAt - entry.startedAt
+            or nil
         local row = {
-            level, Round(ns.History:GetLevelPlayed(record, level)), realTime,
-            FormatDate(entry.startedAt), FormatDate(entry.endedAt), entry.xp, entry.kills,
-            entry.quests, entry.rested, entry.partial and "yes" or "no",
+            level,
+            Round(ns.History:GetLevelPlayed(record, level)),
+            realTime,
+            FormatDate(entry.startedAt),
+            FormatDate(entry.endedAt),
+            entry.xp,
+            entry.kills,
+            entry.quests,
+            entry.rested,
+            entry.partial and "yes" or "no",
         }
         for _, source in ipairs(sources) do
             row[#row + 1] = (entry.sources and entry.sources[source]) or 0
@@ -76,12 +93,32 @@ end
 
 --- CSV of the instance runs of a character record, oldest first.
 function Export:RunsCSV(record)
-    local lines = { Line({ "instance", "type", "difficulty", "level", "started", "duration_seconds",
-        "xp", "kills", "quests", "xp_per_hour" }) }
+    local lines = {
+        Line({
+            "instance",
+            "type",
+            "difficulty",
+            "level",
+            "started",
+            "duration_seconds",
+            "xp",
+            "kills",
+            "quests",
+            "xp_per_hour",
+        }),
+    }
     for _, run in ipairs(record.runs or {}) do
         lines[#lines + 1] = Line({
-            run.name, run.kind, run.difficulty, run.level, FormatDate(run.startedAt),
-            Round(ns.Runs:GetDuration(run)), run.xp, run.kills, run.quests, Round(ns.Runs:GetRate(run)),
+            run.name,
+            run.kind,
+            run.difficulty,
+            run.level,
+            FormatDate(run.startedAt),
+            Round(ns.Runs:GetDuration(run)),
+            run.xp,
+            run.kills,
+            run.quests,
+            Round(ns.Runs:GetRate(run)),
         })
     end
     return table.concat(lines, "\n")

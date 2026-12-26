@@ -97,8 +97,13 @@ local function IsClassTrainer()
     end
     -- Classic has an empty C_Trainer; there only IsTradeskillTrainer can tell.
     local trainer = C_Trainer
-    if trainer and trainer.GetTrainerType and Enum and Enum.TrainerType
-        and trainer.GetTrainerType() ~= Enum.TrainerType.General then
+    if
+        trainer
+        and trainer.GetTrainerType
+        and Enum
+        and Enum.TrainerType
+        and trainer.GetTrainerType() ~= Enum.TrainerType.General
+    then
         return false
     end
     return not (IsTradeskillTrainer and IsTradeskillTrainer())
@@ -110,7 +115,7 @@ local function ServiceInfo(index)
     if KEPT_TYPES[second] or second == "header" then
         return second, fifth -- Forever
     end
-    return third, second     -- Classic
+    return third, second -- Classic
 end
 
 local function RowSpellID(index)
@@ -221,9 +226,14 @@ end
 
 local function CanScanSpellBook()
     local book = C_SpellBook
-    return book and book.GetNumSpellBookSkillLines and book.GetSpellBookSkillLineInfo
-        and book.GetSpellBookItemInfo and Enum and Enum.SpellBookItemType
-        and Enum.SpellBookItemType.FutureSpell and Enum.SpellBookSpellBank
+    return book
+        and book.GetNumSpellBookSkillLines
+        and book.GetSpellBookSkillLineInfo
+        and book.GetSpellBookItemInfo
+        and Enum
+        and Enum.SpellBookItemType
+        and Enum.SpellBookItemType.FutureSpell
+        and Enum.SpellBookSpellBank
         and SpellLevelGetter() ~= nil
 end
 

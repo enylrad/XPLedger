@@ -21,7 +21,7 @@ local _, ns = ...
 
 local Deaths = ns:NewModule("Deaths")
 
-local SYNC_DELAY = 5  -- seconds: the statistics may not be loaded at login
+local SYNC_DELAY = 5 -- seconds: the statistics may not be loaded at login
 
 --- Total deaths of a character record (default: the logged character).
 function Deaths:GetCount(record)
@@ -56,7 +56,11 @@ end
 
 function Deaths:OnLogin()
     ns.char.deathCount = self:GetCount()
-    ns:RegisterEvent("PLAYER_DEAD", function() self:OnDeath() end)
+    ns:RegisterEvent("PLAYER_DEAD", function()
+        self:OnDeath()
+    end)
     self:Sync()
-    C_Timer.After(SYNC_DELAY, function() self:Sync() end)
+    C_Timer.After(SYNC_DELAY, function()
+        self:Sync()
+    end)
 end

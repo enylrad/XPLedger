@@ -217,7 +217,7 @@ end
 --------------------------------------------------------------------------------
 
 local function FormatRate(rate)
-    return rate and (ns.FormatNumber(rate) .. "/h") or ("-- /h")
+    return rate and (ns.FormatNumber(rate) .. "/h") or "-- /h"
 end
 
 --- Returns the primary and secondary texts of a text mode (eta, percent,
@@ -291,9 +291,13 @@ function Launcher:OnLogin()
         self:UpdateVisibility()
         self:Update()
     end
-    ns:RegisterMessage("XPL_TICK", function() self:Update() end)
+    ns:RegisterMessage("XPL_TICK", function()
+        self:Update()
+    end)
     ns:RegisterMessage("XPL_STATE_CHANGED", Refresh)
     ns:RegisterMessage("XPL_XP_GAINED", Refresh)
     ns:RegisterMessage("XPL_LOCALE_CHANGED", Refresh)
-    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function() self:ApplySettings() end)
+    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function()
+        self:ApplySettings()
+    end)
 end

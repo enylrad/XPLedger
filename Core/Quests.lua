@@ -10,9 +10,9 @@ local Quests = ns:NewModule("Quests")
 
 local SCAN_THROTTLE = 1
 
-Quests.completeXP = 0   -- experience of the quests ready to turn in
+Quests.completeXP = 0 -- experience of the quests ready to turn in
 Quests.completeCount = 0
-Quests.totalXP = 0      -- experience of every quest in the log
+Quests.totalXP = 0 -- experience of every quest in the log
 Quests.totalCount = 0
 
 function Quests:Scan()
@@ -41,11 +41,15 @@ function Quests:QueueScan()
         return
     end
     self.scanQueued = true
-    C_Timer.After(SCAN_THROTTLE, function() self:Scan() end)
+    C_Timer.After(SCAN_THROTTLE, function()
+        self:Scan()
+    end)
 end
 
 function Quests:OnLogin()
-    local function Queue() self:QueueScan() end
+    local function Queue()
+        self:QueueScan()
+    end
     ns:RegisterEvent("QUEST_LOG_UPDATE", function()
         -- Selecting entries during a legacy scan can echo this event: ignore it.
         if self.scannedAt and GetTime() - self.scannedAt < 0.1 then

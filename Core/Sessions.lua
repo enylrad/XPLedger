@@ -16,7 +16,7 @@ local _, ns = ...
 local Sessions = ns:NewModule("Sessions")
 
 local MAX_SESSIONS = 30
-local MIN_DURATION = 300   -- shorter sessions without experience are not kept
+local MIN_DURATION = 300 -- shorter sessions without experience are not kept
 
 --------------------------------------------------------------------------------
 -- Summaries
@@ -67,8 +67,10 @@ end
 function Sessions:Format(summary, previous)
     local L = ns.L
     local parts = {
-        L["SESSION_DURATION"]:format(ns.FormatDuration(summary.endedAt - summary.startedAt),
-            ns.FormatDuration(summary.active)),
+        L["SESSION_DURATION"]:format(
+            ns.FormatDuration(summary.endedAt - summary.startedAt),
+            ns.FormatDuration(summary.active)
+        ),
         L["SESSION_XP"]:format(ns.FormatInteger(summary.xp)),
     }
     if summary.levels > 0 then
@@ -130,7 +132,9 @@ function Sessions:OnLogin()
         for _, session in ipairs(pending) do
             self:Archive(session)
         end
-        table.sort(ns.char.sessions, function(a, b) return (a.startedAt or 0) < (b.startedAt or 0) end)
+        table.sort(ns.char.sessions, function(a, b)
+            return (a.startedAt or 0) < (b.startedAt or 0)
+        end)
     end
     local previous = ns.Tracker.previousSession
     ns.Tracker.previousSession = nil

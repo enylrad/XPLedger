@@ -67,7 +67,9 @@ local function BuildPatterns()
     AddPattern(explorationPatterns, _G.ERR_ZONE_EXPLORED_XP)
 
     -- Longer patterns are more specific: test them first.
-    local function ByLength(a, b) return #a > #b end
+    local function ByLength(a, b)
+        return #a > #b
+    end
     table.sort(killPatterns, ByLength)
     table.sort(unnamedPatterns, ByLength)
 end
@@ -152,8 +154,12 @@ function Sources:OnLogin()
     ns:RegisterEvent("CHAT_MSG_COMBAT_XP_GAIN", OnCombatExperience)
     ns:RegisterEvent("QUEST_TURNED_IN", OnQuestTurnedIn)
     ns:RegisterEvent("CHAT_MSG_SYSTEM", OnSystemMessage)
-    ns:RegisterEvent("PLAYER_REGEN_DISABLED", function() lastCombatClock = GetTime() end)
-    ns:RegisterEvent("PLAYER_REGEN_ENABLED", function() lastCombatClock = GetTime() end)
+    ns:RegisterEvent("PLAYER_REGEN_DISABLED", function()
+        lastCombatClock = GetTime()
+    end)
+    ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+        lastCombatClock = GetTime()
+    end)
 end
 
 --------------------------------------------------------------------------------
