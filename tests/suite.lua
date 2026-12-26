@@ -117,7 +117,12 @@ end
 --- Runs one test. Returns nil, or what failed and where.
 function runner.run(position)
     local ok, problem = xpcall(tests[position].run, traceback)
-    return not ok and problem or nil
+    if not ok then
+        return problem
+    end
+    -- The addon goes on after an error of its own, so the test has to look for them.
+    local errors = suite.game.takeErrors()
+    return #errors > 0 and "error in the addon: " .. table.concat(errors, "\n") or nil
 end
 
 return runner
