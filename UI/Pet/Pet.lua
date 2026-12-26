@@ -501,7 +501,6 @@ function Pet:UpdateState(force)
     end
     self.state, self.effect = state, effect
     self.sprite:SetAnimation(state, force)
-    self.sprite.glow:SetAlpha(0)
     if state == "ghost" then
         self.sprite:SetTint(unpack(Pet.GHOST_TINT))
     else
@@ -588,7 +587,9 @@ function Pet:Poke()
     local annoyed = (self.annoyStep or 0) > 0 or self.pokeStreak > ANNOY_AFTER
     if annoyed then
         self.annoyStep = (self.annoyStep or 0) + 1
-        if self.annoyStep > ns.PetTalk:GetAnnoyedCount() and PetSprite.RAGE_FORMS[self:GetSpecies()] then
+        -- A fight ends the rage form (see Poll), so it does not start in one.
+        local canRage = PetSprite.RAGE_FORMS[self:GetSpecies()] and not self.inCombat
+        if canRage and self.annoyStep > ns.PetTalk:GetAnnoyedCount() then
             self:Transform()
             return
         end
@@ -613,13 +614,21 @@ function Pet:IsRaging()
     return reaction ~= nil and reaction.name == "rage" and GetTime() < reaction.untilTime
 end
 
---- Back to its usual size after the rage form, a little ashamed. Combat or
---- death cut it short without a word.
-function Pet:EndRage()
+--- Leaves the rage form at once, without a word.
+function Pet:StopRage()
+    if self.reaction and self.reaction.name == "rage" then
+        self.reaction = nil
+    end
     self.raging = false
     self.annoyStep, self.pokeStreak = 0, 0
     self.sprite:SetScale(1)
     self:PlaceSpeech(1)
+end
+
+--- Back to its usual size after the rage form, a little ashamed. Combat or
+--- death cut it short without a word.
+function Pet:EndRage()
+    self:StopRage()
     if self.dead or self.ghost or self.inCombat then
         self.frame.speech:Hide()
     else
@@ -928,6 +937,11 @@ function Pet:UpdateVisibility()
     self.frame:SetShown(shown)
     self.frame.selection:SetShown(shown and self.editing == true)
     if not shown then
+        -- Nothing updates it while it is hidden, so it would come back in the middle of its rage.
+        if self.raging or self:IsRaging() then
+            self:StopRage()
+            self:UpdateState()
+        end
         self.effects:Clear()
         self.frame.speech:Hide()
     end
