@@ -20,26 +20,26 @@ local DEFAULT_POSITION = { "CENTER", "CENTER", 0, -220 }
 -- Settings helpers
 --------------------------------------------------------------------------------
 
-local function Settings()
+local function GetSettings()
     return ns.settings.launcher
 end
 
 function Launcher:IsLocked()
-    return Settings().locked
+    return GetSettings().locked
 end
 
 local function GetSavedPosition()
-    if Settings().perCharacter then
+    if GetSettings().perCharacter then
         return ns.char.launcherPosition
     end
-    return Settings().position
+    return GetSettings().position
 end
 
 local function SavePosition(position)
-    if Settings().perCharacter then
+    if GetSettings().perCharacter then
         ns.char.launcherPosition = position
     else
-        Settings().position = position
+        GetSettings().position = position
     end
 end
 
@@ -154,7 +154,7 @@ end
 
 --- Changes the scale and leaves the launcher where it is: the offsets of a frame are measured in its own scale.
 local function ApplyScale(frame)
-    local scale = Settings().scale
+    local scale = GetSettings().scale
     -- The first time, the saved position already belongs to the saved scale.
     if frame.appliedScale and frame.appliedScale ~= scale then
         local ratio = frame.appliedScale / scale
@@ -171,21 +171,21 @@ function Launcher:ApplySettings()
         return
     end
     ApplyScale(frame)
-    frame:SetAlpha(Settings().alpha)
+    frame:SetAlpha(GetSettings().alpha)
     self:ApplyPosition()
     self:UpdateVisibility()
     self:Update()
 end
 
 function Launcher:UpdateVisibility()
-    local settings = Settings()
+    local settings = GetSettings()
     -- Passive at the level cap: the history stays available from /xpl.
     self.frame:SetShown(settings.shown and not ns.Compat.IsAtMaxLevel())
 end
 
 --- Locks or unlocks the position, with visual and chat feedback.
 function Launcher:SetLocked(locked)
-    Settings().locked = locked and true or false
+    GetSettings().locked = locked and true or false
     if self.frame then
         self.frame.flash:Play()
         if self.frame.hovered then
@@ -198,7 +198,7 @@ end
 
 --- Shows or hides the launcher permanently (saved setting).
 function Launcher:SetShown(shown)
-    Settings().shown = shown and true or false
+    GetSettings().shown = shown and true or false
     self:UpdateVisibility()
     if not shown then
         ns:Print(ns.L["LAUNCHER_HIDDEN"])
@@ -267,7 +267,7 @@ function Launcher:Update()
     local estimate = ns.Tracker:GetEstimate()
     frame.levelText:SetText(estimate.level)
 
-    local primary, secondary = Launcher.BuildTexts(estimate, Settings().textMode)
+    local primary, secondary = Launcher.BuildTexts(estimate, GetSettings().textMode)
     frame.primaryText:SetText(primary)
     frame.secondaryText:SetText(secondary)
 
