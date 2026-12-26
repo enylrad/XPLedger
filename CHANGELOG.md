@@ -4,6 +4,56 @@ All notable changes to XPLedger are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-26
+
+### Fixed
+- **Rested experience** is no longer lost when you log out, and it is up to date after leveling up or resting.
+  Many thanks to steakbbq, who found it and sent the fix!
+- A kill or a quest that gives you a level counts once, with all its experience.
+- A completed dungeon stays as one run. Before, reloading the interface inside could add another one.
+- A new character with the name of a deleted one starts from zero. The history of the old one is kept apart.
+- The level up summary shows the right stats in every version of the game, and no longer cuts the names of spells
+  and zones that fit.
+- Characters that have fought many different creatures or visited many zones get the new ones counted again.
+- If one part of the addon fails, the rest keeps working.
+- Dates follow the language of the addon.
+- The shortcut stays in its place when you change its size.
+- Empty graphs no longer show old values under the mouse.
+- Titan Panel, ElvUI and similar addons say when your experience is turned off.
+- The pet no longer comes back enraged after hiding it, and it does not flicker when you annoy it in a fight.
+
+### Friends ranking
+- Your progress is sent only to the friends who also share theirs.
+- Level and death notices that the game holds back are sent later instead of being lost.
+- A friend can only change their own characters in your ranking, and cannot fill your screen with notices.
+- The *Friends* tab only shows while you share.
+- For the best result, ask your friends to update too.
+
+## [0.5.2] - 2026-12-26 (Español)
+
+### Corregido
+- La **experiencia de descanso** ya no se pierde al salir del juego, y está al día después de subir de nivel o de
+  descansar. ¡Muchas gracias a steakbbq, que lo encontró y envió el arreglo!
+- Una muerte o una misión que te sube de nivel cuenta una sola vez, con toda su experiencia.
+- Una mazmorra terminada se queda en una sola. Antes, recargar la interfaz dentro podía añadir otra.
+- Un personaje nuevo con el nombre de uno borrado empieza de cero. El historial del antiguo se guarda aparte.
+- El resumen de subida de nivel muestra las estadísticas correctas en todas las versiones del juego, y ya no corta los
+  nombres de hechizos y zonas que caben.
+- Los personajes que han luchado con muchas criaturas distintas o visitado muchas zonas vuelven a contar las nuevas.
+- Si una parte del addon falla, el resto sigue funcionando.
+- Las fechas siguen el idioma del addon.
+- El acceso directo no se mueve de su sitio al cambiarle el tamaño.
+- Las gráficas vacías ya no muestran datos antiguos al pasar el ratón.
+- Titan Panel, ElvUI y otros addons parecidos avisan cuando tienes la experiencia desactivada.
+- La mascota ya no vuelve enfurecida después de ocultarla, y no parpadea si la molestas en combate.
+
+### Ranking con amigos
+- Tu progreso solo se envía a los amigos que también comparten el suyo.
+- Los avisos de nivel y de muerte que el juego retiene se envían más tarde en vez de perderse.
+- Un amigo solo puede cambiar sus propios personajes en tu ranking, y no puede llenarte la pantalla de avisos.
+- La pestaña *Amigos* solo aparece mientras compartes.
+- Para que funcione mejor, pide a tus amigos que actualicen también.
+
 ## [0.5.1] - 2026-12-02
 
 ### Fixed
