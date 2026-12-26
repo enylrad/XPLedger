@@ -276,7 +276,7 @@ local function Streaks(days)
     table.sort(times)
     local longest, run = 0, 0
     for i, t in ipairs(times) do
-        if i > 1 and math.floor((t - times[i - 1]) / ns.DAY + 0.5) == 1 then
+        if i > 1 and ns.Round((t - times[i - 1]) / ns.DAY) == 1 then
             run = run + 1
         else
             run = 1
@@ -286,7 +286,7 @@ local function Streaks(days)
     local current = 0
     local last = times[#times]
     local today = DayTime(DayKey(time()))
-    if last and today and math.floor((today - last) / ns.DAY + 0.5) <= 1 then
+    if last and today and ns.Round((today - last) / ns.DAY) <= 1 then
         current = run
     end
     return longest, current, #times

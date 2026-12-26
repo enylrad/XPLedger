@@ -85,7 +85,7 @@ function Sessions:Format(summary, previous)
         if previous and previous.rate and previous.rate > 0 then
             local change = (summary.rate / previous.rate - 1) * 100
             local color = change >= 0 and self.changeColors.better or self.changeColors.worse
-            rate = rate .. " " .. color .. L["SESSION_VS_LAST"]:format(math.floor(change + 0.5)) .. "|r"
+            rate = rate .. " " .. color .. L["SESSION_VS_LAST"]:format(ns.Round(change)) .. "|r"
         end
         parts[#parts + 1] = rate
     end

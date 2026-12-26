@@ -451,7 +451,7 @@ local function CreateModernSlider(self, parent, label, minValue, maxValue, step,
     slider:SetPoint("BOTTOMRIGHT", -44, 0)
     slider:SetHeight(20)
 
-    local steps = math.max(1, math.floor((maxValue - minValue) / step + 0.5))
+    local steps = math.max(1, ns.Round((maxValue - minValue) / step))
     local formatters = {
         [mixin.Label.Right] = function(value)
             return formatter(value)
@@ -466,7 +466,7 @@ local function CreateModernSlider(self, parent, label, minValue, maxValue, step,
     local updating = false
     slider:RegisterCallback(mixin.Event.OnValueChanged, function(_, value)
         if not updating then
-            setter(math.floor(value / step + 0.5) * step)
+            setter(ns.Round(value / step) * step)
         end
     end, holder)
 
@@ -514,7 +514,7 @@ local function CreateClassicSlider(self, parent, label, minValue, maxValue, step
     end
 
     slider:SetScript("OnValueChanged", function(_, value)
-        value = math.floor(value / step + 0.5) * step
+        value = ns.Round(value / step) * step
         holder.value:SetText(formatter(value))
         if not updating then
             setter(value)

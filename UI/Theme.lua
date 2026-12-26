@@ -123,7 +123,7 @@ end
 
 --- Returns the color as a "|cffrrggbb" escape sequence.
 function Theme.Hex(color)
-    return ("|cff%02x%02x%02x"):format(color[1] * 255, color[2] * 255, color[3] * 255)
+    return ns.ColorCode(color[1], color[2], color[3])
 end
 
 --- Returns an inline color square usable inside any text ("|T...|t" escape).
@@ -132,9 +132,9 @@ function Theme.Swatch(color, size)
     return ("|TInterface\\Buttons\\WHITE8X8:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(
         size,
         size,
-        color[1] * 255,
-        color[2] * 255,
-        color[3] * 255
+        color[1] * ns.COLOR_MAX,
+        color[2] * ns.COLOR_MAX,
+        color[3] * ns.COLOR_MAX
     )
 end
 

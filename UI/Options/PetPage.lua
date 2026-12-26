@@ -172,7 +172,7 @@ function Options:BuildPetTalk(panel, help)
         return L["OPT_PET_CHEER_MINUTES"]:format(seconds / ns.MINUTE)
     end
     widgets.cheerInterval = Theme:CreateSlider(talk, "OPT_PET_CHEER_INTERVAL", 1, #intervals, 1, function(step)
-        return IntervalText(math.floor(step + 0.5))
+        return IntervalText(ns.Round(step))
     end, function()
         -- The step closest to the saved number of seconds.
         local seconds, best = ns.PetTalk:GetInterval(), 1
@@ -183,7 +183,7 @@ function Options:BuildPetTalk(panel, help)
         end
         return best
     end, function(step)
-        ns.settings.pet.cheerSeconds = intervals[math.floor(step + 0.5)] or intervals[#intervals]
+        ns.settings.pet.cheerSeconds = intervals[ns.Round(step)] or intervals[#intervals]
         ns.PetTalk:Reschedule()
     end)
     widgets.cheerInterval:SetPoint("TOPLEFT", 20, -218)

@@ -230,7 +230,7 @@ end
 function GraphMixin:RenderGrid(yMin, yMax, step, height, formatter)
     -- Counted, not accumulated: a step below the precision of the values
     -- would never reach yMax.
-    local count = math.min(math.floor((yMax - yMin) / step + 0.5), GRID_LINES * 3)
+    local count = math.min(ns.Round((yMax - yMin) / step), GRID_LINES * 3)
     for i = 0, count do
         local value = yMin + i * step
         local y = (value - yMin) / (yMax - yMin) * height

@@ -69,14 +69,14 @@ function Ranking.GetShares(record)
     local shares = {}
     for _, item in ipairs(Ranking.SOURCES) do
         local amount = ns.SafeNumber(sources[item.source]) or 0
-        shares[item.key] = math.floor(amount / sum * 100 + 0.5)
+        shares[item.key] = ns.Percent(amount / sum)
     end
     -- Unknown sources count as "other".
     local known = 0
     for _, item in ipairs(Ranking.SOURCES) do
         known = known + (ns.SafeNumber(sources[item.source]) or 0)
     end
-    shares.shareOther = math.floor(((ns.SafeNumber(sources.other) or 0) + sum - known) / sum * 100 + 0.5)
+    shares.shareOther = ns.Percent(((ns.SafeNumber(sources.other) or 0) + sum - known) / sum)
     return shares
 end
 

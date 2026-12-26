@@ -163,15 +163,29 @@ function Options:BuildLauncher(panel, x, y)
     end, LauncherGetter("textMode"), LauncherSetter("textMode"))
     widgets.textMode:SetPoint("TOPLEFT", x, y - 130)
 
-    widgets.scale = Theme:CreateSlider(panel, "OPT_LAUNCHER_SCALE", 0.6, 2, 0.05, function(value)
-        return ("%d%%"):format(value * 100 + 0.5)
-    end, LauncherGetter("scale"), LauncherSetter("scale"))
+    widgets.scale = Theme:CreateSlider(
+        panel,
+        "OPT_LAUNCHER_SCALE",
+        0.6,
+        2,
+        0.05,
+        ns.FormatPercent,
+        LauncherGetter("scale"),
+        LauncherSetter("scale")
+    )
     widgets.scale:SetPoint("TOPLEFT", x, y - 170)
     widgets.scale:SetWidth(280)
 
-    widgets.alpha = Theme:CreateSlider(panel, "OPT_LAUNCHER_ALPHA", 0.2, 1, 0.05, function(value)
-        return ("%d%%"):format(value * 100 + 0.5)
-    end, LauncherGetter("alpha"), LauncherSetter("alpha"))
+    widgets.alpha = Theme:CreateSlider(
+        panel,
+        "OPT_LAUNCHER_ALPHA",
+        0.2,
+        1,
+        0.05,
+        ns.FormatPercent,
+        LauncherGetter("alpha"),
+        LauncherSetter("alpha")
+    )
     widgets.alpha:SetPoint("TOPLEFT", x, y - 218)
     widgets.alpha:SetWidth(280)
 
@@ -255,18 +269,25 @@ function Options:BuildAlerts(panel, x, y)
             parts[#parts + 1] = check
         end
 
-        widgets.levelUpScale = Theme:CreateSlider(panel, "OPT_LEVELUP_SCALE", 0.6, 1.2, 0.05, function(value)
-            return ("%d%%"):format(value * 100 + 0.5)
-        end, function()
-            return ns.settings.levelUpScale
-        end, function(value)
-            ns.settings.levelUpScale = value
-            -- Resize a summary on screen right away, to see the result.
-            local shown = _G.XPLedgerLevelUpFrame
-            if shown and shown:IsShown() then
-                shown:SetScale(value)
+        widgets.levelUpScale = Theme:CreateSlider(
+            panel,
+            "OPT_LEVELUP_SCALE",
+            0.6,
+            1.2,
+            0.05,
+            ns.FormatPercent,
+            function()
+                return ns.settings.levelUpScale
+            end,
+            function(value)
+                ns.settings.levelUpScale = value
+                -- Resize a summary on screen right away, to see the result.
+                local shown = _G.XPLedgerLevelUpFrame
+                if shown and shown:IsShown() then
+                    shown:SetScale(value)
+                end
             end
-        end)
+        )
         widgets.levelUpScale:SetPoint("TOPLEFT", x + 20, alertY - 30)
         widgets.levelUpScale:SetWidth(260)
         alertY = alertY - 54

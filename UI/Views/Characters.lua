@@ -47,7 +47,7 @@ local function FormatRested(record)
     if not pool then
         return L["DURATION_UNKNOWN"]
     end
-    local text = ("%d%%"):format(math.floor(fraction * 100 + 0.5))
+    local text = ns.FormatPercent(fraction)
     if fraction >= 1.5 then
         return Theme.Hex(Theme.colors.rested) .. text .. "|r"
     end
@@ -66,7 +66,7 @@ local function ShowRowTooltip(row)
     if pool then
         GameTooltip:AddDoubleLine(
             L["TOOLTIP_RESTED"],
-            ("%s (%d%%)"):format(ns.FormatInteger(pool), math.floor(fraction * 100 + 0.5)),
+            ("%s (%s)"):format(ns.FormatInteger(pool), ns.FormatPercent(fraction)),
             muted[1],
             muted[2],
             muted[3],

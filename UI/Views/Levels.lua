@@ -344,7 +344,7 @@ function Levels:RefreshGraph(record, compare, primaryColor, compareColor)
         yMin = 0,
         emptyText = L["LEVELS_EMPTY"],
         xFormatter = function(value)
-            return L["LEVEL_SHORT"]:format(math.floor(value + 0.5))
+            return L["LEVEL_SHORT"]:format(ns.Round(value))
         end,
         yFormatter = function(value)
             return ("%g%s"):format(ns.Round(value, 1), unitSuffix)
@@ -421,10 +421,10 @@ function Levels:RefreshTable()
             local source, share = ns.History:GetTopSource(entry)
             if source then
                 cells[5]:SetText(
-                    ("%s %s %d%%"):format(
+                    ("%s %s %s"):format(
                         Theme.Swatch(Theme.sourceColors[source] or muted, 8),
                         L["SOURCE_" .. source],
-                        math.floor(share * 100 + 0.5)
+                        ns.FormatPercent(share)
                     )
                 )
             else
@@ -472,7 +472,7 @@ function Levels:RefreshTiles(record, compare)
         if previousAverage and previousAverage > 0 then
             local change = (last.played / previousAverage - 1) * 100
             local color = Theme.Hex(DiffColor(change))
-            text = ("%s %s%+d%%|r"):format(text, color, math.floor(change + 0.5))
+            text = ("%s %s%+d%%|r"):format(text, color, ns.Round(change))
             tiles[3].tooltip = function(tooltip)
                 local muted = Theme.colors.muted
                 tooltip:AddDoubleLine(
@@ -497,11 +497,7 @@ function Levels:RefreshTiles(record, compare)
                 )
                 tooltip:AddDoubleLine(
                     L["LEVELS_COL_DIFF"],
-                    ("%s%s (%+d%%)|r"):format(
-                        color,
-                        FormatDiff(last.played - previousAverage),
-                        math.floor(change + 0.5)
-                    ),
+                    ("%s%s (%+d%%)|r"):format(color, FormatDiff(last.played - previousAverage), ns.Round(change)),
                     muted[1],
                     muted[2],
                     muted[3],

@@ -49,7 +49,7 @@ local UNKNOWN = function()
 end
 
 local function Percent(share)
-    return share and ("%d%%"):format(math.floor(share * 100 + 0.5)) or UNKNOWN()
+    return share and ns.FormatPercent(share) or UNKNOWN()
 end
 
 local function Count(value)

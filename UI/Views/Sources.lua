@@ -87,7 +87,7 @@ local function CreateColumn(parent, titleKey, buckets, colors, labelPrefix)
             local amount = values[bucket] or 0
             local share = total > 0 and amount / total or 0
             local row = self.rows[i]
-            row.value:SetText(("%d%%  ·  %s"):format(math.floor(share * 100 + 0.5), ns.FormatNumber(amount)))
+            row.value:SetText(("%s  ·  %s"):format(ns.FormatPercent(share), ns.FormatNumber(amount)))
             row.bar:SetWidth(math.max(1, COLUMN_WIDTH * share))
             row.bar:SetShown(share > 0)
 

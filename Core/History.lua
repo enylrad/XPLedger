@@ -369,7 +369,7 @@ function History:PrintLevelSummary(oldLevel, newLevel)
         ns:Print(
             L["DING_MAIN_SOURCE"],
             L["SOURCE_" .. source],
-            math.floor(share * 100 + 0.5),
+            ns.Percent(share),
             L["CONTEXT_" .. (context or "world")]
         )
     end
