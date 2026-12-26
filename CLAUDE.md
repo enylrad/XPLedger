@@ -33,11 +33,12 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
   outside the project is welcome, and its squash keeps its author.
 - **A `v*` tag publishes.** Pushing one uploads the addon to CurseForge within seconds, and it cannot be taken back.
   Never create or push a tag unless the owner says so, after trying the build in the game.
-- **Only `Core/` runs outside the game**, in the tests, against a made-up API. `npm run check` is every check there is:
-  the linter, the formatter, the locales, the TOC, the version, the tests of the guards and the ones of `Core/` (`npm
-  run test:core` runs those alone). After that the owner tries the change in the game, which loads the checked-out
-  branch through the links of `tools/link-wow.ps1`: `/reload`, with `/console scriptErrors 1`. Say what to try and on
-  which flavors. Never say a change was verified in the game.
+- **The game runs nowhere but in the game.** The tests run `Core/` against a made-up API (`npm run test:core`), and
+  start the whole addon in a made-up interface that draws nothing (`npm run test:ui`). `npm run check` is every check
+  there is: the linter, the formatter, the locales, the TOC, the version, the tests of the guards and those two. After
+  that the owner tries the change in the game, which loads the checked-out branch through the links of
+  `tools/link-wow.ps1`: `/reload`, with `/console scriptErrors 1`. Say what to try and on which flavors. Never say a
+  change was verified in the game.
 - **There are no previews.** Where the general rules ask for a preview of a screen, here the owner looks at it in the
   game, in both skins (Blizzard and Minimal). `/xpl pet demo` and `/xpl levelup demo` show the pet and the level-up
   notice without waiting for them.

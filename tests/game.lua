@@ -328,4 +328,9 @@ _G.C_BattleNet = {
     end,
 }
 
+-- The game has none of these, so code that uses one must fail here too.
+for _, name in ipairs({ "debug", "dofile", "io", "loadfile", "module", "os", "package", "require" }) do
+    _G[name] = nil
+end
+
 return game

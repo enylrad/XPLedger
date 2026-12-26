@@ -16,11 +16,6 @@ end
 local suite = { game = LoadFile("tests/game.lua", flavor) }
 local tests = {}
 
--- The game has none of these, so code that uses one must fail here too.
-for _, name in ipairs({ "debug", "dofile", "io", "loadfile", "module", "os", "package", "require" }) do
-    _G[name] = nil
-end
-
 function suite.test(name, run)
     tests[#tests + 1] = { name = name, run = run }
 end
