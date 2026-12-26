@@ -307,6 +307,8 @@ local function LayoutSection(section, rows, y)
         row.right:ClearAllPoints()
         row.right:SetPoint("RIGHT", frame, "TOP", ROW_WIDTH / 2, middle)
 
+        -- A row is reused: with the width of its last text, a longer one would measure as cut.
+        row.left:SetWidth(0)
         row.left:SetText(data.left)
         row.left:Show()
         row.left:ClearAllPoints()
