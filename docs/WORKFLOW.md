@@ -80,6 +80,7 @@ chore(release): 0.5.2
 | --- | --- |
 | `CLAUDE.md` and `.claude/rules` | A rule was missing, or is not needed any more |
 | `README.md` | What the addon does, or how to work on it, changes |
+| `docs/CURSEFORGE.md` | What the addon does changes. It is the description of the addon on CurseForge |
 | `CHANGELOG.md` | In the pull request of each release: see [RELEASING.md](RELEASING.md) |
 | `CONTRIBUTING.md` | How to take part changes |
 | `docs/WORKFLOW.md` | Something in the process failed |
