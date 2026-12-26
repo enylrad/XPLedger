@@ -78,11 +78,11 @@ local function BuildRateBlocks()
     local count = math.max(1, math.ceil(elapsed / blockSeconds))
 
     local sums = {}
-    local t, a = session.gains.t, session.gains.a
-    for i = 1, #t do
-        local index = math.floor((t[i] - session.startedAt) / blockSeconds) + 1
+    local times, amounts = session.gains.t, session.gains.a
+    for i = 1, #times do
+        local index = math.floor((times[i] - session.startedAt) / blockSeconds) + 1
         if index >= 1 and index <= count then
-            sums[index] = (sums[index] or 0) + a[i]
+            sums[index] = (sums[index] or 0) + amounts[i]
         end
     end
 

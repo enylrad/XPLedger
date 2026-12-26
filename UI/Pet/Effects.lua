@@ -124,110 +124,110 @@ function Effects:Spawn(kind)
         return
     end
     local region = self:Acquire(kind)
-    local p = { region = region, kind = kind, age = 0, phase = Random(0, 6.28), vx = 0, vy = 0 }
+    local particle = { region = region, kind = kind, age = 0, phase = Random(0, 6.28), vx = 0, vy = 0 }
     if kind == "confetti" then
         local color = CONFETTI_COLORS[math.random(1, #CONFETTI_COLORS)]
         region:SetVertexColor(color[1], color[2], color[3], 1)
-        p.size = 1
-        p.x, p.y = Random(4, 28), Random(24, 32)
-        p.vx, p.vy = Random(-8, 8), Random(8, 22)
-        p.gravity = -40
-        p.life = Random(1.2, 1.8)
+        particle.size = 1
+        particle.x, particle.y = Random(4, 28), Random(24, 32)
+        particle.vx, particle.vy = Random(-8, 8), Random(8, 22)
+        particle.gravity = -40
+        particle.life = Random(1.2, 1.8)
     elseif kind == "sparkle" then
         region:SetVertexColor(1, 0.85, 0.35, 1)
-        p.size = Random(4, 7)
-        p.x, p.y = Random(2, 30), Random(4, 26)
-        p.vy = Random(4, 10)
-        p.life = Random(0.6, 1)
+        particle.size = Random(4, 7)
+        particle.x, particle.y = Random(2, 30), Random(4, 26)
+        particle.vy = Random(4, 10)
+        particle.life = Random(0.6, 1)
     elseif kind == "bubble" then
         region:SetVertexColor(0.7, 0.9, 1, 0.75)
-        p.size = math.random(1, 2)
-        p.x, p.y = Random(14, 18), 14
-        p.vy = Random(8, 12)
-        p.wobble = 1.5
-        p.life = Random(1.2, 1.8)
+        particle.size = math.random(1, 2)
+        particle.x, particle.y = Random(14, 18), 14
+        particle.vy = Random(8, 12)
+        particle.wobble = 1.5
+        particle.life = Random(1.2, 1.8)
     elseif kind == "zee" then
-        p.size = 6
-        p.x, p.y = 22, 24
-        p.vx, p.vy = 3, 5
-        p.life = 2.4
+        particle.size = 6
+        particle.x, particle.y = 22, 24
+        particle.vx, particle.vy = 3, 5
+        particle.life = 2.4
     elseif kind == "note" then
-        p.size = 7
-        p.x, p.y = Random(4, 28), Random(20, 26)
-        p.vx, p.vy = Random(-3, 3), Random(5, 8)
-        p.wobble = 1
-        p.life = 1.6
+        particle.size = 7
+        particle.x, particle.y = Random(4, 28), Random(20, 26)
+        particle.vx, particle.vy = Random(-3, 3), Random(5, 8)
+        particle.wobble = 1
+        particle.life = 1.6
     elseif kind == "heart" then
-        p.size = 6
-        p.x, p.y = Random(10, 22), 24
-        p.vx, p.vy = Random(-2, 2), Random(6, 9)
-        p.life = 1.4
+        particle.size = 6
+        particle.x, particle.y = Random(10, 22), 24
+        particle.vx, particle.vy = Random(-2, 2), Random(6, 9)
+        particle.life = 1.4
     elseif kind == "exclaim" then
-        p.size = 8
-        p.x, p.y = 25, 28
-        p.vy = 3
-        p.life = 1.4
+        particle.size = 8
+        particle.x, particle.y = 25, 28
+        particle.vy = 3
+        particle.life = 1.4
     elseif kind == "mote" or kind == "implode" or kind == "bang" or kind == "pop" then
         -- Specks of Void (WHITE texture, tinted black and deep violet).
         local color = VOID_COLORS[math.random(1, #VOID_COLORS)]
         region:SetVertexColor(color[1], color[2], color[3], 1)
-        p.size = math.random(1, 2)
+        particle.size = math.random(1, 2)
         local angle = Random(0, 6.28)
         if kind == "mote" then
             -- Drifting up all around the horror (twice the pet's size).
-            p.x, p.y = Random(-12, 44), Random(2, 44)
-            p.vy = Random(5, 12)
-            p.wobble = 1.5
-            p.life = Random(0.9, 1.5)
+            particle.x, particle.y = Random(-12, 44), Random(2, 44)
+            particle.vy = Random(5, 12)
+            particle.wobble = 1.5
+            particle.life = Random(0.9, 1.5)
         elseif kind == "implode" then
             -- From a ring around the ball straight into it.
             local distance = Random(14, 22)
-            p.life = Random(0.45, 0.7)
-            p.x, p.y = BALL_X + math.cos(angle) * distance, BALL_Y + 8 + math.sin(angle) * distance
-            p.vx = (BALL_X - p.x) / p.life
-            p.vy = (BALL_Y - p.y) / p.life
+            particle.life = Random(0.45, 0.7)
+            particle.x, particle.y = BALL_X + math.cos(angle) * distance, BALL_Y + 8 + math.sin(angle) * distance
+            particle.vx = (BALL_X - particle.x) / particle.life
+            particle.vy = (BALL_Y - particle.y) / particle.life
         else
             -- Out of the ball in every direction, fast, then slowing down.
             local speed = kind == "bang" and Random(40, 80) or Random(15, 30)
-            p.x, p.y = BALL_X, BALL_Y
-            p.vx, p.vy = math.cos(angle) * speed, math.sin(angle) * speed + 10
-            p.drag = 3
-            p.life = Random(0.5, 0.9)
+            particle.x, particle.y = BALL_X, BALL_Y
+            particle.vx, particle.vy = math.cos(angle) * speed, math.sin(angle) * speed + 10
+            particle.drag = 3
+            particle.life = Random(0.5, 0.9)
             if kind == "bang" then
-                p.size = math.random(1, 3)
+                particle.size = math.random(1, 3)
             end
         end
     elseif kind == "star" then
         -- Orbits above the head.
-        p.size = 5
-        p.orbit = true
-        p.life = Random(1.4, 2)
+        particle.size = 5
+        particle.orbit = true
+        particle.life = Random(1.4, 2)
     end
     region:Show()
-    self.particles[#self.particles + 1] = p
-    self:Place(p)
+    self.particles[#self.particles + 1] = particle
+    self:Place(particle)
 end
 
-function Effects:Place(p)
+function Effects:Place(particle)
     local pixel = self.getPixel()
-    local region = p.region
-    local x, y = p.x, p.y
-    if p.orbit then
-        local angle = p.phase + p.age * 4
+    local region = particle.region
+    local x, y = particle.x, particle.y
+    if particle.orbit then
+        local angle = particle.phase + particle.age * 4
         x, y = 16 + math.cos(angle) * 9, 27 + math.sin(angle) * 2.5
-    elseif p.wobble then
-        x = x + math.sin(p.age * 6 + p.phase) * p.wobble
+    elseif particle.wobble then
+        x = x + math.sin(particle.age * 6 + particle.phase) * particle.wobble
     end
     region:ClearAllPoints()
     region:SetPoint("CENTER", self.frame, "BOTTOMLEFT", x * pixel, y * pixel)
-    region:SetSize(p.size * pixel, p.size * pixel)
-    local remaining = 1 - p.age / p.life
-    region:SetAlpha(math.min(1, remaining * (p.kind == "confetti" and 3 or 2)))
+    region:SetSize(particle.size * pixel, particle.size * pixel)
+    local remaining = 1 - particle.age / particle.life
+    region:SetAlpha(math.min(1, remaining * (particle.kind == "confetti" and 3 or 2)))
 end
 
-function Effects:Release(p)
-    p.region:Hide()
-    self.pool[#self.pool + 1] = p.region
+function Effects:Release(particle)
+    particle.region:Hide()
+    self.pool[#self.pool + 1] = particle.region
 end
 
 function Effects:Clear()
@@ -256,22 +256,22 @@ function Effects:Update(elapsed)
     end
     local alive = 0
     for i = 1, count do
-        local p = particles[i]
+        local particle = particles[i]
         particles[i] = nil
-        p.age = p.age + elapsed
-        if p.age >= p.life then
-            self:Release(p)
+        particle.age = particle.age + elapsed
+        if particle.age >= particle.life then
+            self:Release(particle)
         else
-            p.vy = p.vy + (p.gravity or 0) * elapsed
-            if p.drag then
-                local keep = math.max(0, 1 - p.drag * elapsed)
-                p.vx, p.vy = p.vx * keep, p.vy * keep
+            particle.vy = particle.vy + (particle.gravity or 0) * elapsed
+            if particle.drag then
+                local keep = math.max(0, 1 - particle.drag * elapsed)
+                particle.vx, particle.vy = particle.vx * keep, particle.vy * keep
             end
-            p.x = (p.x or 0) + p.vx * elapsed
-            p.y = (p.y or 0) + p.vy * elapsed
-            self:Place(p)
+            particle.x = (particle.x or 0) + particle.vx * elapsed
+            particle.y = (particle.y or 0) + particle.vy * elapsed
+            self:Place(particle)
             alive = alive + 1
-            particles[alive] = p
+            particles[alive] = particle
         end
     end
 end

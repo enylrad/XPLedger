@@ -69,8 +69,8 @@ local function BuildPatterns()
     AddPattern(explorationPatterns, _G.ERR_ZONE_EXPLORED_XP)
 
     -- Longer patterns are more specific: test them first.
-    local function ByLength(a, b)
-        return #a > #b
+    local function ByLength(first, second)
+        return #first > #second
     end
     table.sort(killPatterns, ByLength)
     table.sort(unnamedPatterns, ByLength)

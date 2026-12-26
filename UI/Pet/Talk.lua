@@ -166,13 +166,13 @@ local function Refill(bag, count, last)
         order[i] = i
     end
     for i = count, 2, -1 do
-        local j = math.random(1, i)
-        order[i], order[j] = order[j], order[i]
+        local swapIndex = math.random(1, i)
+        order[i], order[swapIndex] = order[swapIndex], order[i]
     end
     -- Lines are taken from the end.
     if count > 1 and order[count] == last then
-        local j = math.random(1, count - 1)
-        order[count], order[j] = order[j], order[count]
+        local swapIndex = math.random(1, count - 1)
+        order[count], order[swapIndex] = order[swapIndex], order[count]
     end
 end
 
@@ -232,8 +232,8 @@ function PetTalk:DeathLine(count)
 end
 
 local function IsRecent(pet, action, now)
-    local at = pet.recent and pet.recent[action]
-    return at ~= nil and now - at <= RECENT_WINDOW
+    local lastAt = pet.recent and pet.recent[action]
+    return lastAt ~= nil and now - lastAt <= RECENT_WINDOW
 end
 
 --- What the player is doing right now, as one of CONTEXTS.

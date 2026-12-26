@@ -291,16 +291,16 @@ end
 
 --- Thins the oldest half of the samples by dropping every other point.
 local function CompactSamples(samples)
-    local t, v = samples.t, samples.v
-    local half = math.floor(#t / 2)
-    local newT, newV = {}, {}
-    for i = 1, #t do
+    local times, values = samples.t, samples.v
+    local half = math.floor(#times / 2)
+    local newTimes, newValues = {}, {}
+    for i = 1, #times do
         if i > half or i % 2 == 1 then
-            newT[#newT + 1] = t[i]
-            newV[#newV + 1] = v[i]
+            newTimes[#newTimes + 1] = times[i]
+            newValues[#newValues + 1] = values[i]
         end
     end
-    samples.t, samples.v = newT, newV
+    samples.t, samples.v = newTimes, newValues
 end
 
 --- Records the current progress (level + fraction). Keeps at most one point
@@ -311,15 +311,15 @@ function History:AddSample()
         return
     end
     local samples = ns.char.samples
-    local t, v = samples.t, samples.v
+    local times, values = samples.t, samples.v
     local now = time()
     local value = level + xp / maxXP
-    local count = #t
+    local count = #times
 
-    if count >= 2 and now - t[count - 1] < SAMPLE_INTERVAL then
-        t[count], v[count] = now, value
+    if count >= 2 and now - times[count - 1] < SAMPLE_INTERVAL then
+        times[count], values[count] = now, value
     else
-        t[count + 1], v[count + 1] = now, value
+        times[count + 1], values[count + 1] = now, value
     end
     if #samples.t > MAX_SAMPLES then
         CompactSamples(samples)

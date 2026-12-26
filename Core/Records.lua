@@ -179,8 +179,8 @@ function Records:GetLevelRecords()
     for level, entry in pairs(Store().levels) do
         list[#list + 1] = { level = level, value = entry.value, key = entry.key, at = entry.at }
     end
-    table.sort(list, function(a, b)
-        return a.level < b.level
+    table.sort(list, function(first, second)
+        return first.level < second.level
     end)
     return list
 end

@@ -123,15 +123,15 @@ function Ranking:GetEntries(sort)
     for _, entry in ipairs(entries) do
         keys[entry] = value(entry)
     end
-    table.sort(entries, function(a, b)
-        local va, vb = keys[a], keys[b]
-        if va ~= vb then
-            if va == nil or vb == nil then
-                return vb == nil
+    table.sort(entries, function(first, second)
+        local firstValue, secondValue = keys[first], keys[second]
+        if firstValue ~= secondValue then
+            if firstValue == nil or secondValue == nil then
+                return secondValue == nil
             end
-            return va > vb
+            return firstValue > secondValue
         end
-        return a.key < b.key
+        return first.key < second.key
     end)
     return entries
 end

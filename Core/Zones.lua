@@ -273,17 +273,17 @@ function Zones:GetRecommended(level)
             list[#list + 1] = zone
         end
     end
-    table.sort(list, function(a, b)
-        local aOwn, bOwn = a.faction ~= nil, b.faction ~= nil
-        if aOwn ~= bOwn then
-            return aOwn
+    table.sort(list, function(first, second)
+        local firstOwn, secondOwn = first.faction ~= nil, second.faction ~= nil
+        if firstOwn ~= secondOwn then
+            return firstOwn
         end
-        local aDistance = math.abs((a.min + a.max) / 2 - level)
-        local bDistance = math.abs((b.min + b.max) / 2 - level)
-        if aDistance ~= bDistance then
-            return aDistance < bDistance
+        local firstDistance = math.abs((first.min + first.max) / 2 - level)
+        local secondDistance = math.abs((second.min + second.max) / 2 - level)
+        if firstDistance ~= secondDistance then
+            return firstDistance < secondDistance
         end
-        return a.name < b.name
+        return first.name < second.name
     end)
     for i = #list, MAX_RESULTS + 1, -1 do
         list[i] = nil

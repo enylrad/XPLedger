@@ -305,12 +305,12 @@ function Tracker:CommitGain(gain)
     if #timeline.t > MAX_SESSION_GAINS then
         -- Drop the oldest quarter in one pass instead of shifting on every gain.
         local drop = math.floor(MAX_SESSION_GAINS / 4)
-        local t, a = {}, {}
+        local times, amounts = {}, {}
         for i = drop + 1, #timeline.t do
-            t[#t + 1] = timeline.t[i]
-            a[#a + 1] = timeline.a[i]
+            times[#times + 1] = timeline.t[i]
+            amounts[#amounts + 1] = timeline.a[i]
         end
-        timeline.t, timeline.a = t, a
+        timeline.t, timeline.a = times, amounts
     end
 
     ns:SendMessage("XPL_XP_GAINED", gain)
@@ -328,18 +328,18 @@ function Tracker:GetWindowRate(windowSeconds)
     local now = time()
     local afkSeconds = ns.settings.afkThreshold * 60
     local windowStart = math.max(now - windowSeconds, session.startedAt)
-    local t, a = session.gains.t, session.gains.a
+    local times, amounts = session.gains.t, session.gains.a
 
-    local first = #t + 1
-    while first > 1 and t[first - 1] >= windowStart do
+    local first = #times + 1
+    while first > 1 and times[first - 1] >= windowStart do
         first = first - 1
     end
 
     local xp, active, previous = 0, 0, windowStart
-    for i = first, #t do
-        xp = xp + a[i]
-        active = active + ns.Clamp(t[i] - previous, 0, afkSeconds)
-        previous = t[i]
+    for i = first, #times do
+        xp = xp + amounts[i]
+        active = active + ns.Clamp(times[i] - previous, 0, afkSeconds)
+        previous = times[i]
     end
     active = active + ns.Clamp(now - previous, 0, afkSeconds)
 
