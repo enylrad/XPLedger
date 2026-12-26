@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet effects
-    Small particle system around the murloc: confetti, sparkles, bubbles and
+    Small particle system around the pet: confetti, sparkles, bubbles and
     the pixel art icons stored in the last row of the sprite sheets (hearts,
     music notes, stars, "!" and "Z"), and the specks of Void of the rage form.
 

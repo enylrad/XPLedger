@@ -7,8 +7,8 @@
     on its own layer and outlined before being stacked, which gives the dark
     contour between overlapping parts (arm over body, head over body...).
 
-    The figure is drawn on a padded canvas, so it can be moved, sheared or
-    sheared (staggering) before being cropped into its 32x32 cell.
+    The figure is drawn on a padded canvas, so it can be moved or sheared
+    (staggering) before being cropped into its 32x32 cell.
 
     Sheet layout (32x32 cells, 4 columns x 32 rows; the Void hatchling of void-art.js
     uses the same poses and rows):

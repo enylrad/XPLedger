@@ -45,7 +45,7 @@ function Ranking.Try(action, run, ...)
     return nil
 end
 
---- Sends a hello to the player's own game account: if it comes back (as
+--- Sends the question to the player's own game account: if it comes back (as
 --- "own character" in the report), sending and receiving work.
 function Ranking:SelfTest()
     local id = ns.Compat.GetOwnGameAccountID()

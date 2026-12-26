@@ -10,7 +10,8 @@
       classic  Classic progression realms (TBC, Wrath, Cata, Mists...)
 
     Rule of thumb: always probe for an API instead of branching on the flavor.
-    The flavor is only used for display and for storing alongside records.
+    The flavor is for what no API tells: a feature or a name that only one game
+    has, what is shown about the game, and what is stored alongside records.
 ------------------------------------------------------------------------------]]
 
 local ADDON_NAME, ns = ...
@@ -453,7 +454,7 @@ local function FirstName(name)
     return separator and name:sub(1, separator - 1) or name
 end
 
---- Compares names in lower case. The game may show a character with its surname or without it.
+--- Compares two names that are already in lower case. The game may show a character with its surname or without it.
 local function IsSameName(shown, name)
     return shown == name or shown == FirstName(name) or FirstName(shown) == name
 end

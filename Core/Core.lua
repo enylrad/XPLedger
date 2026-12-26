@@ -11,8 +11,7 @@ local ADDON_NAME, ns = ...
 ns.name = ADDON_NAME
 ns.title = "XPLedger"
 
--- Expose the namespace globally for debugging (/dump XPLedger) and for the
--- addon compartment callbacks, which must be reachable by global name.
+-- Expose the namespace globally for debugging (/dump XPLedger).
 _G.XPLedger = ns
 
 --------------------------------------------------------------------------------

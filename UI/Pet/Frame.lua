@@ -48,7 +48,7 @@ function Pet:Build()
     badge.text:SetTextColor(1, 1, 1)
     frame.badge = badge
 
-    -- Experience bar and text under the murloc.
+    -- Experience bar and text under the pet.
     frame.xpBar = Theme:CreateXPBar(frame)
     frame.xpBar:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 2, -1)
     frame.xpBar:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -2, -1)

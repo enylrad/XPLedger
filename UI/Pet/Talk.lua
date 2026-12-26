@@ -293,8 +293,7 @@ function PetTalk:Cheer()
     return true
 end
 
---- Line number `step` of the annoyed lines (clicked over and over), in order
---- and starting over after the last one.
+--- Annoyed lines of the active species, in order, or nil when it has none.
 local function GetAnnoyedLines()
     local own, fallback = GetPhrases(ns.Pet:GetSpecies())
     local lines = own.events and own.events.annoyed
@@ -307,6 +306,8 @@ local function GetAnnoyedLines()
     return lines
 end
 
+--- Line number `step` of the annoyed lines (clicked over and over), in order
+--- and starting over after the last one.
 function PetTalk:GetAnnoyedLine(step)
     local lines = GetAnnoyedLines()
     if not lines then

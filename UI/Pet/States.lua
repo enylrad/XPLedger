@@ -4,11 +4,11 @@
 
     States (highest priority first):
       dead / ghost  the player is dead (a ghost after releasing the spirit)
-      reactions     a few seconds after an event, see REACTIONS: achievement
-                    (party), back to life (revive),
-                    level up (happy), end of a fight (victory or relief),
-                    quest turned in, fish caught, emotes, jumps, idle fidgets
-      panic / fight in combat (panic below LOW_HEALTH, where health is readable)
+      reactions     a few seconds after an event, see REACTIONS: the rage form,
+                    achievement (party), back to life (revive), level up
+                    (happy), end of a fight (victory or relief), quest turned
+                    in, fish caught, emotes, clicks, jumps, idle fidgets
+      panic / fight in combat (panic with little health, where it is readable)
       fish          fishing
       swim          swimming or underwater
       sleep         away from keyboard

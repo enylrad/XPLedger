@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Main panel
-    Movable window opened from the launcher. It is a shell that hosts views
-    registered by the files in UI\Views; each view is a tab.
+    Movable window opened from the launcher, the pet, the broker displays, the
+    addon compartment or /xpl. It is a shell that hosts views registered by the
+    files in UI\Views; each view is a tab.
 
     View contract:
       view.id          unique id, also stored as the last selected tab
@@ -9,6 +10,7 @@
       view:Build(content)   called once, the first time the view is shown
       view:Refresh()        redraws the view with fresh data
       view:OnTick()         optional, called every second while visible
+      view:IsAvailable()    optional, false hides the tab
       view.followsSelection true when the view inspects the character picked
                             in the Characters tab instead of the logged one
 

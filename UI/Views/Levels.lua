@@ -86,8 +86,8 @@ end
 
 --- Builds the cumulative played time lines of a record. Every run of
 --- consecutive tracked levels becomes its own series (gaps break the line).
---- Points are { x = level reached, y = seconds since the run started,
---- level = level the point closes (nil for the start of a run) }.
+--- Points are { level reached, seconds since the run started, level = the
+--- level that led to the point (nil for the start of a run) }.
 local function CollectCumulative(record)
     local runs = {}
     local run, previous

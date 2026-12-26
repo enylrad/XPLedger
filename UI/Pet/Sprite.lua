@@ -151,7 +151,7 @@ function Sprite:Update(elapsed)
     end
 end
 
---- Tints the murloc (the ghost); no arguments restores the normal colors.
+--- Tints the pet (the ghost); no arguments restores the normal colors.
 function Sprite:SetTint(red, green, blue, alpha)
     self.texture:SetVertexColor(red or 1, green or 1, blue or 1)
     self.texture:SetAlpha(alpha or 1)

@@ -26,6 +26,7 @@
                   runs, activeRun               -- instance runs, see Runs
                   goal                          -- level goal, see Goals
                   sessions                      -- finished session summaries, see Sessions
+                  pendingSessions               -- sessions of a merged record, until Sessions archives them
                   stats                         -- when/where/what statistics, see Stats
                   deathCount                    -- every death, see Deaths
                   restedXP, restedAt, ...       -- offline rested estimate, see Rested
@@ -112,7 +113,7 @@ local DEFAULT_SETTINGS = {
         runsMode = "runs",
         statsScope = "character",
         statsPage = "summary",
-        rankingSort = "deaths", -- Friends view: "deaths", "level" or "speed"
+        rankingSort = "deaths", -- Friends view: "deaths", "level", "speed" or "optimization"
     },
 }
 
