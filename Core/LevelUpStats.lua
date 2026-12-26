@@ -11,7 +11,7 @@
     always 0. Some builds leave the spirit out, so the number of values says
     nothing. A before/after snapshot only fills what the payload lacks.
 
-    Broadcasts XPL_LEVEL_STATS(result) once the client has settled, where
+    Broadcasts MESSAGES.LEVEL_STATS once the client has settled, with
       result = { level, health, power, powerToken, talents, stats = { [1..5] } }
     Missing or zero values are nil.
 ------------------------------------------------------------------------------]]
@@ -22,8 +22,8 @@ local LevelUpStats = ns:NewModule("LevelUpStats")
 
 local STAT_COUNT = 5
 local FIRST_STAT = 6 -- place of the strength in the payload
--- XPL_LEVEL_UP already fires a moment after PLAYER_LEVEL_UP; this extra wait
--- lets the client finish updating the character's stats.
+-- MESSAGES.LEVEL_UP already fires a moment after PLAYER_LEVEL_UP; this extra
+-- wait lets the client finish updating the character's stats.
 local SETTLE_DELAY = 0.5
 
 local snapshot
@@ -99,7 +99,7 @@ local function Settle()
     snapshot = current
     payload = nil
     lastResult = result
-    ns:SendMessage("XPL_LEVEL_STATS", result)
+    ns:SendMessage(ns.MESSAGES.LEVEL_STATS, result)
 end
 
 function LevelUpStats:OnLogin()
@@ -137,7 +137,7 @@ function LevelUpStats:OnLogin()
     end)
 
     -- Several levels at once send one message per level: settle only once.
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, function(_, _, newLevel)
         local scheduled = pendingLevel ~= nil
         pendingLevel = math.max(pendingLevel or 0, newLevel or 0)
         if not scheduled then

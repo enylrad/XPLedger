@@ -193,7 +193,7 @@ function Launcher:SetLocked(locked)
         end
     end
     ns:Print(locked and ns.L["LAUNCHER_LOCKED"] or ns.L["LAUNCHER_UNLOCKED"])
-    ns:SendMessage("XPL_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 --- Shows or hides the launcher permanently (saved setting).
@@ -203,7 +203,7 @@ function Launcher:SetShown(shown)
     if not shown then
         ns:Print(ns.L["LAUNCHER_HIDDEN"])
     end
-    ns:SendMessage("XPL_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 function Launcher:ResetPosition()
@@ -292,13 +292,13 @@ function Launcher:OnLogin()
         self:UpdateVisibility()
         self:Update()
     end
-    ns:RegisterMessage("XPL_TICK", function()
+    ns:RegisterMessage(ns.MESSAGES.TICK, function()
         self:Update()
     end)
-    ns:RegisterMessage("XPL_STATE_CHANGED", Refresh)
-    ns:RegisterMessage("XPL_XP_GAINED", Refresh)
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", Refresh)
-    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.STATE_CHANGED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()
         self:ApplySettings()
     end)
 end

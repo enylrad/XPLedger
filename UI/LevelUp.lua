@@ -520,7 +520,7 @@ end
 -- Public API
 --------------------------------------------------------------------------------
 
---- Shows the summary for a level. `result` is an XPL_LEVEL_STATS payload and
+--- Shows the summary for a level. `result` is a MESSAGES.LEVEL_STATS payload and
 --- may be nil (preview without a real level up).
 function LevelUp:Show(level, result, demo)
     if not frame then
@@ -618,7 +618,7 @@ function LevelUp:IsActive()
 end
 
 function LevelUp:OnLogin()
-    ns:RegisterMessage("XPL_LEVEL_STATS", function(_, result)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_STATS, function(_, result)
         if self:IsActive() and result and result.level then
             self:Show(result.level, result)
         end

@@ -32,7 +32,7 @@ function Quests:Scan()
     self.completeXP, self.completeCount = completeXP, completeCount
     self.totalXP, self.totalCount = totalXP, totalCount
     if changed then
-        ns:SendMessage("XPL_STATE_CHANGED")
+        ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
     end
 end
 
@@ -61,6 +61,6 @@ function Quests:OnLogin()
     ns:RegisterEvent("QUEST_TURNED_IN", Queue)
     ns:RegisterEvent("QUEST_ACCEPTED", Queue)
     -- Rewards scale with the level.
-    ns:RegisterMessage("XPL_LEVEL_UP", Queue)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, Queue)
     self:QueueScan()
 end

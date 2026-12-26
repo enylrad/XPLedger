@@ -385,30 +385,30 @@ end
 --------------------------------------------------------------------------------
 
 function MainPanel:OnLogin()
-    ns:RegisterMessage("XPL_XP_GAINED", function()
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, function()
         self:Refresh()
     end)
-    ns:RegisterMessage("XPL_STATE_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.STATE_CHANGED, function()
         self:Refresh()
     end)
-    ns:RegisterMessage("XPL_RUN_FINISHED", function()
+    ns:RegisterMessage(ns.MESSAGES.RUN_FINISHED, function()
         self:Refresh()
     end)
-    ns:RegisterMessage("XPL_RANKING_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.RANKING_CHANGED, function()
         self:UpdateTabs()
     end)
-    ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
+    ns:RegisterMessage(ns.MESSAGES.DATA_RESET, function(_, key)
         if key == self.viewedKey and not ns.db.characters[key] then
             self.viewedKey = nil
         end
         self:UpdateHeader()
         self:Refresh()
     end)
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
         self:UpdateHeader()
         self:Refresh()
     end)
-    ns:RegisterMessage("XPL_TICK", function()
+    ns:RegisterMessage(ns.MESSAGES.TICK, function()
         local view = self.activeView
         if view and view.OnTick and self.frame and self.frame:IsShown() then
             view:OnTick()

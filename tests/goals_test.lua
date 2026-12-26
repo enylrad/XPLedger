@@ -4,7 +4,7 @@ local test, equal, game = suite.test, suite.equal, suite.game
 --- Remembers what the interface is asked to show.
 local function ListenToAlerts(ns)
     local alerts = {}
-    ns:RegisterMessage("XPL_ALERT", function(_, message)
+    ns:RegisterMessage(ns.MESSAGES.ALERT, function(_, message)
         alerts[#alerts + 1] = message
     end)
     return alerts

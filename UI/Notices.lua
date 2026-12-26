@@ -1,11 +1,7 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Notices
-    Shows in the middle of the screen, or through the pet, what Core/ tells:
-
-      XPL_ALERT          message                a goal, a record, the rested pool
-      XPL_FRIEND_NOTICE  event, name, value     a friend of the ranking died
-                                                ("frienddeath", deaths) or leveled
-                                                up ("friendlevel", level)
+    Shows in the middle of the screen, or through the pet, what Core/ tells
+    with MESSAGES.ALERT and MESSAGES.FRIEND_NOTICE.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -34,12 +30,12 @@ local function PlayAlertSound()
 end
 
 function Notices:OnInitialize()
-    ns:RegisterMessage("XPL_ALERT", function(_, message)
+    ns:RegisterMessage(ns.MESSAGES.ALERT, function(_, message)
         ShowOnScreen(message)
         PlayAlertSound()
     end)
     -- The pet tells it when it is shown. It is never written in the chat.
-    ns:RegisterMessage("XPL_FRIEND_NOTICE", function(_, event, name, value)
+    ns:RegisterMessage(ns.MESSAGES.FRIEND_NOTICE, function(_, event, name, value)
         if not ns.Pet:SayFriend(event, name, value) then
             ShowOnScreen(ns.L[FRIEND_TEXTS[event]]:format(name, value))
         end

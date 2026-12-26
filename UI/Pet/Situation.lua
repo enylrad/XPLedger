@@ -86,7 +86,7 @@ function Pet:UpdateLife(silent)
     self.dead, self.ghost = dead, ghost
     if (dead or ghost) and not wasDown then
         self.reaction, self.pendingOutcome, self.inCombat = nil, nil, false
-        -- With the death count on, the count line comes from XPL_DEATH.
+        -- With the death count on, the count line comes from MESSAGES.DEATH.
         if not silent and not ns.settings.pet.deathCount then
             self:Say(ns.PetTalk:Event("dead"))
         end
@@ -285,28 +285,28 @@ function Pet:RegisterEvents()
         end)
     end
 
-    ns:RegisterMessage("XPL_DEATH", function(_, count)
+    ns:RegisterMessage(ns.MESSAGES.DEATH, function(_, count)
         if ns.settings.pet.deathCount then
             self:Say(ns.PetTalk:DeathLine(count), Pet.EVENT_SPEECH)
         end
     end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, function(_, _, newLevel)
         self:OnLevelUp(newLevel)
     end)
     -- Boosts and level squishes: follow the new level without celebrating.
-    ns:RegisterMessage("XPL_LEVEL_CHANGED", function(_, _, newLevel)
+    ns:RegisterMessage(ns.MESSAGES.LEVEL_CHANGED, function(_, _, newLevel)
         self:SetLevel(newLevel)
     end)
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, function(_, gain)
         self:OnExperienceGained(gain)
     end)
-    ns:RegisterMessage("XPL_STATE_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.STATE_CHANGED, function()
         self:UpdateExperience()
     end)
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
         self:UpdateExperience(true)
     end)
-    ns:RegisterMessage("XPL_TICK", function()
+    ns:RegisterMessage(ns.MESSAGES.TICK, function()
         if self.frame:IsShown() then
             self:UpdateExperience()
             if ns.settings.pet.summaryTooltip then
@@ -314,7 +314,7 @@ function Pet:RegisterEvents()
             end
         end
     end)
-    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()
         self:ApplySettings()
     end)
 end

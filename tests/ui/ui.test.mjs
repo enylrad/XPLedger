@@ -85,7 +85,7 @@ for (const flavor of FLAVORS) {
 test('an error in the interface is noticed', async () => {
     const faulty = 'UI/Notices.lua';
     const { errors } = await walk(FLAVORS[0], VISITS[0], (path) => {
-        const failing = '\nns:RegisterMessage("XPL_ALERT", function() error("on purpose") end)';
+        const failing = '\nns:RegisterMessage(ns.MESSAGES.ALERT, function() error("on purpose") end)';
         return path === faulty ? readText(path) + failing : readText(path);
     });
     assert.match(errors, /on purpose/);

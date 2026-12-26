@@ -293,7 +293,12 @@ local function RefreshIfShown()
     end
 end
 
-for _, message in ipairs({ "XPL_RANKING_CHANGED", "XPL_DEATH", "XPL_DEATH_SYNC", "XPL_LEVEL_UP" }) do
+for _, message in ipairs({
+    ns.MESSAGES.RANKING_CHANGED,
+    ns.MESSAGES.DEATH,
+    ns.MESSAGES.DEATH_SYNC,
+    ns.MESSAGES.LEVEL_UP,
+}) do
     ns:RegisterMessage(message, RefreshIfShown)
 end
 

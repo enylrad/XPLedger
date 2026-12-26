@@ -10,8 +10,8 @@
          the whole kill or quest, so whoever counts them counts it once.
       2. After a short delay the Sources module classifies the queued gain
          using the hints collected around it (kill message, quest turn-in...).
-      3. The gain is committed to the session and broadcast as XPL_XP_GAINED
-         so History and the UI can consume it.
+      3. The gain is committed to the session and broadcast as
+         MESSAGES.XP_GAINED so History and the UI can consume it.
 
     Session record (persisted in the character record so it survives /reload):
       startedAt, lastUpdate, lastGainAt   epoch seconds
@@ -144,16 +144,16 @@ function Tracker:OnLogin()
     end)
     ns:RegisterEvent("UPDATE_EXHAUSTION", function()
         snapshot.rested = Compat.GetRestedExperience()
-        ns:SendMessage("XPL_STATE_CHANGED")
+        ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
     end)
     ns:RegisterEvent("PLAYER_UPDATE_RESTING", function()
-        ns:SendMessage("XPL_STATE_CHANGED")
+        ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
     end)
     ns:RegisterEvent("ENABLE_XP_GAIN", function()
-        ns:SendMessage("XPL_STATE_CHANGED")
+        ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
     end)
     ns:RegisterEvent("DISABLE_XP_GAIN", function()
-        ns:SendMessage("XPL_STATE_CHANGED")
+        ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
     end)
     -- Combat restrictions may hide values temporarily; resync when they end.
     ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
@@ -166,7 +166,7 @@ function Tracker:OnLogin()
         self.session.lastUpdate = time()
     end)
 
-    ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
+    ns:RegisterMessage(ns.MESSAGES.DATA_RESET, function(_, key)
         if key == ns.charKey then
             self:BindSession()
             self:TakeSnapshot()
@@ -180,7 +180,7 @@ function Tracker:OnLogin()
         if elapsed % KEEP_ALIVE_INTERVAL == 0 then
             self.session.lastUpdate = time()
         end
-        ns:SendMessage("XPL_TICK")
+        ns:SendMessage(ns.MESSAGES.TICK)
     end)
 end
 
@@ -267,21 +267,21 @@ function Tracker:OnExperienceChanged()
             firstPart = QueueGain(remainder, oldLevel, restedUsed, remainder + xp)
         end
         for reached = oldLevel + 1, level do
-            ns:SendMessage("XPL_LEVEL_UP", reached - 1, reached)
+            ns:SendMessage(ns.MESSAGES.LEVEL_UP, reached - 1, reached)
         end
         if xp > 0 then
             QueueGain(xp, level, 0, nil, firstPart)
         end
     elseif level ~= oldLevel then
         -- Boosts, level squishes or any jump we cannot explain: just resync.
-        ns:SendMessage("XPL_LEVEL_CHANGED", oldLevel, level)
+        ns:SendMessage(ns.MESSAGES.LEVEL_CHANGED, oldLevel, level)
     end
 
     if level >= (pendingLevel or 0) then
         pendingLevel = nil
     end
     snapshot.xp, snapshot.maxXP, snapshot.level, snapshot.rested = xp, maxXP, level, rested
-    ns:SendMessage("XPL_STATE_CHANGED")
+    ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
 end
 
 --- Classifies and commits the gains whose hint window has elapsed.
@@ -340,7 +340,7 @@ function Tracker:CommitGain(gain)
         timeline.t, timeline.a = times, amounts
     end
 
-    ns:SendMessage("XPL_XP_GAINED", gain)
+    ns:SendMessage(ns.MESSAGES.XP_GAINED, gain)
 end
 
 --------------------------------------------------------------------------------

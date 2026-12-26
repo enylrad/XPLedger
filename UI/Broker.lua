@@ -65,14 +65,14 @@ function Broker:OnLogin()
     end
 
     local ticks = 0
-    ns:RegisterMessage("XPL_TICK", function()
+    ns:RegisterMessage(ns.MESSAGES.TICK, function()
         ticks = ticks + 1
         if ticks % REFRESH_SECONDS == 0 then
             Update()
         end
     end)
-    ns:RegisterMessage("XPL_XP_GAINED", Update)
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", Update)
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, Update)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, Update)
     Update()
 end
 

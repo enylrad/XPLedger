@@ -207,7 +207,7 @@ function Stats:OnDeath()
     if level then
         stats.deathLevels[level] = (stats.deathLevels[level] or 0) + 1
     end
-    ns:SendMessage("XPL_STATE_CHANGED")
+    ns:SendMessage(ns.MESSAGES.STATE_CHANGED)
 end
 
 --------------------------------------------------------------------------------
@@ -541,13 +541,13 @@ end
 
 function Stats:OnLogin()
     Store(ns.char)
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+    ns:RegisterMessage(ns.MESSAGES.XP_GAINED, function(_, gain)
         self:OnExperienceGained(gain)
     end)
     ns:RegisterEvent("PLAYER_DEAD", function()
         self:OnDeath()
     end)
-    ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
+    ns:RegisterMessage(ns.MESSAGES.DATA_RESET, function(_, key)
         if key == ns.charKey then
             self.lastGainAt = nil
             Store(ns.char)
