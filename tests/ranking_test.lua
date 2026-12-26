@@ -364,3 +364,59 @@ test("the optimization leaves out the time away between two samples", function()
     local values = { 10, 10.1, 10.2, 10.4, 10.6, 10.8, 11 }
     equal(ns.Ranking.GetEfficiency({ samples = { t = times, v = values } }), 2)
 end)
+
+--- Makes the clock of the server, which every message needs, fail with an error.
+local function BreakServerClock(problem)
+    _G.GetServerTime = function()
+        error(problem, 0)
+    end
+end
+
+local function RepairServerClock()
+    _G.GetServerTime = _G.time
+end
+
+--- The errors that `/xpl friends` tells of.
+local function ReportedErrors(ns)
+    game.chat = {}
+    ns.Ranking:PrintReport()
+    local errors = {}
+    for _, line in ipairs(game.chat) do
+        errors[#errors + 1] = line:match("^%s*(Errors .+)")
+    end
+    return errors
+end
+
+test("an error building a message does not stop the ranking, and the report tells of it", function()
+    local ns = LoginWithPeer()
+    equal(ReportedErrors(ns), {}, "before any")
+    BreakServerClock("no clock for a death")
+    ns:SendMessage("XPL_DEATH")
+    equal(ReportedErrors(ns), { "Errors building a message: 1 · Last: no clock for a death" })
+    BreakServerClock("no clock for an answer")
+    Receive(QUESTION)
+    equal(ReportedErrors(ns), { "Errors building a message: 2 · Last: no clock for an answer" })
+    equal(SentKinds(), {}, "sent while it fails")
+    RepairServerClock()
+    ns:SendMessage("XPL_DEATH")
+    game.advance(1)
+    equal(SentKinds(), { "D10" }, "sent afterwards")
+end)
+
+test("an error reading a message does not stop the ranking, and the report tells of it", function()
+    local ns = LoginWithPeer()
+    BreakServerClock("no clock")
+    Receive(Message({ [KIND] = "D", [DEATHS] = 4 }))
+    equal(ReportedErrors(ns), { "Errors reading a message: 1 · Last: no clock" })
+    RepairServerClock()
+    Receive(Message({ [KIND] = "D", [DEATHS] = 5 }))
+    equal(ns.db.ranking.members[FRIEND].deaths, 5)
+    equal(#ReportedErrors(ns), 1)
+end)
+
+test("the report cuts a long error", function()
+    local ns = LoginWithPeer()
+    BreakServerClock(("x"):rep(500))
+    ns:SendMessage("XPL_DEATH")
+    equal(ReportedErrors(ns), { "Errors building a message: 1 · Last: " .. ("x"):rep(160) })
+end)
