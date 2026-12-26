@@ -164,7 +164,12 @@ function Options:BuildPanel(panel)
     end)
     widgets.lock:SetPoint("TOPLEFT", x, y - 54)
 
-    widgets.perCharacter = Theme:CreateCheckbox(panel, "OPT_LAUNCHER_PER_CHAR", LauncherGetter("perCharacter"), LauncherSetter("perCharacter"))
+    widgets.perCharacter = Theme:CreateCheckbox(
+        panel,
+        "OPT_LAUNCHER_PER_CHAR",
+        LauncherGetter("perCharacter"),
+        LauncherSetter("perCharacter")
+    )
     widgets.perCharacter:SetPoint("TOPLEFT", x, y - 80)
 
     Caption(panel, "OPT_LAUNCHER_TEXT", x, y - 114)
@@ -416,7 +421,12 @@ function Options:BuildPetPanel(panel)
     end)
     widgets.lock:SetPoint("TOPLEFT", x, y - 54)
 
-    widgets.maxLevel = Theme:CreateCheckbox(panel, "OPT_PET_MAX_LEVEL", PetGetter("showAtMaxLevel"), PetSetter("showAtMaxLevel"))
+    widgets.maxLevel = Theme:CreateCheckbox(
+        panel,
+        "OPT_PET_MAX_LEVEL",
+        PetGetter("showAtMaxLevel"),
+        PetSetter("showAtMaxLevel")
+    )
     widgets.maxLevel:SetPoint("TOPLEFT", x, y - 80)
 
     Caption(panel, "OPT_PET_SPECIES", x, y - 114)
@@ -498,7 +508,12 @@ function Options:BuildPetPanel(panel)
     self.updatePetHarsh = UpdateHarsh
     UpdateHarsh()
 
-    widgets.deathCount = Theme:CreateCheckbox(talk, "OPT_PET_DEATH_COUNT", PetGetter("deathCount"), PetSetter("deathCount"))
+    widgets.deathCount = Theme:CreateCheckbox(
+        talk,
+        "OPT_PET_DEATH_COUNT",
+        PetGetter("deathCount"),
+        PetSetter("deathCount")
+    )
     widgets.deathCount:SetPoint("TOPLEFT", 0, -158)
 
     local function UpdateCheer()
@@ -625,7 +640,12 @@ function Options:BuildPetPanel(panel)
     end, PetGetter("clickAction"), PetSetter("clickAction"))
     widgets.clickAction:SetPoint("TOPLEFT", x, y - 154)
 
-    widgets.summaryTooltip = Theme:CreateCheckbox(panel, "OPT_PET_SUMMARY", PetGetter("summaryTooltip"), PetSetter("summaryTooltip"))
+    widgets.summaryTooltip = Theme:CreateCheckbox(
+        panel,
+        "OPT_PET_SUMMARY",
+        PetGetter("summaryTooltip"),
+        PetSetter("summaryTooltip")
+    )
     widgets.summaryTooltip:SetPoint("TOPLEFT", x, y - 188)
 
     local replaceHelp = Caption(panel, "OPT_PET_REPLACE_DESC", x, y - 218, "small")

@@ -312,7 +312,8 @@ function Skin:CreateXPBar(parent)
 
     local track = Theme:CreateTexture(bar, Theme.colors.track, "ARTWORK", 0)
     track:SetAllPoints()
-    local rested = Theme:CreateTexture(bar, { Theme.colors.rested[1], Theme.colors.rested[2], Theme.colors.rested[3], 0.55 }, "ARTWORK", 1)
+    local restedColor = Theme.colors.rested
+    local rested = Theme:CreateTexture(bar, { restedColor[1], restedColor[2], restedColor[3], 0.55 }, "ARTWORK", 1)
     rested:SetPoint("TOP")
     rested:SetPoint("BOTTOM")
     local questColor = Theme.sourceColors.quest

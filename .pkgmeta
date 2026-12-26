@@ -8,6 +8,7 @@ manual-changelog:
 ignore:
   - tools
   - README.md
+  - package.json
   - .gitattributes
   - .gitignore
   - .github

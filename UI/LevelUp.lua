@@ -174,7 +174,8 @@ local function CreateFadedStrip(parent, color, alpha, width, height, layer)
     left:SetSize(width / 2, height)
     right:SetSize(width / 2, height)
     local strip = { left = left, right = right }
-    function strip:SetPoint(point, relativeTo, relativePoint, x, y)
+    --- Takes the arguments of a region's SetPoint. The strip is always centered on the anchor, so the point is unused.
+    function strip:SetPoint(_, relativeTo, relativePoint, x, y)
         left:ClearAllPoints()
         right:ClearAllPoints()
         left:SetPoint("RIGHT", relativeTo, relativePoint, x, y)

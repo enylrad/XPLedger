@@ -513,9 +513,9 @@ end
 --- message shows in the middle of the screen (never in the chat).
 function Ranking:Notify(message, event, textKey, value)
     local name = ns.ColorizeByClass(Ranking.NoticeName(message.name), message.class)
-    if ns.Pet and ns.Pet.SayFriend and ns.Pet:SayFriend(event, name, value) then
-        -- The pet said it.
-    elseif RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING then
+    local saidByPet = ns.Pet and ns.Pet.SayFriend and ns.Pet:SayFriend(event, name, value)
+    local canShowNotice = RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING
+    if not saidByPet and canShowNotice then
         RaidNotice_AddMessage(RaidWarningFrame, ns.L[textKey]:format(name, value), ChatTypeInfo.RAID_WARNING)
     end
     if ns.settings.alerts.sound and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then

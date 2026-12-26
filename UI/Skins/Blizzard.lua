@@ -425,7 +425,8 @@ end
 --- Modern settings slider with stepper arrows (mainline-API clients).
 local function CreateModernSlider(self, parent, label, minValue, maxValue, step, formatter, getter, setter)
     local mixin = MinimalSliderWithSteppersMixin
-    if not mixin or not mixin.Event or not mixin.Label or not Theme.HasTemplate("MinimalSliderWithSteppersTemplate") then
+    local hasTemplate = Theme.HasTemplate("MinimalSliderWithSteppersTemplate")
+    if not mixin or not mixin.Event or not mixin.Label or not hasTemplate then
         return nil
     end
 

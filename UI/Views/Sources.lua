@@ -146,7 +146,8 @@ function Sources:Refresh()
 
     self.bySource:SetValues(data.sources or {})
     self.byContext:SetValues(data.contexts or {})
-    self.counts:SetText(L["SOURCES_COUNTS"]:format(ns.FormatInteger(data.kills or 0), ns.FormatInteger(data.quests or 0)))
+    local kills, quests = ns.FormatInteger(data.kills or 0), ns.FormatInteger(data.quests or 0)
+    self.counts:SetText(L["SOURCES_COUNTS"]:format(kills, quests))
 end
 
 ns.MainPanel:RegisterView(Sources)

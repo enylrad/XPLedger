@@ -62,7 +62,8 @@ function SummaryTooltip:Fill(tooltip, hints)
         tooltip:AddLine(" ")
         local window = L["WINDOW_LAST_MINUTES"]:format(estimate.windowMinutes)
         Row(L["TOOLTIP_RATE"]:format(window), estimate.rate and ns.FormatNumber(estimate.rate) or L["DURATION_UNKNOWN"])
-        Row(L["TOOLTIP_RATE_SESSION"], estimate.sessionRate and ns.FormatNumber(estimate.sessionRate) or L["DURATION_UNKNOWN"])
+        local sessionRate = estimate.sessionRate and ns.FormatNumber(estimate.sessionRate) or L["DURATION_UNKNOWN"]
+        Row(L["TOOLTIP_RATE_SESSION"], sessionRate)
         Row(L["TOOLTIP_ETA"], ns.FormatDuration(estimate.eta))
         if estimate.killsToLevel then
             Row(L["TOOLTIP_KILLS_TO_LEVEL"], ns.FormatInteger(estimate.killsToLevel))
@@ -76,7 +77,8 @@ function SummaryTooltip:Fill(tooltip, hints)
         if not estimate.eta then
             tooltip:AddLine(L["TOOLTIP_NO_DATA"], muted[1], muted[2], muted[3], true)
         elseif estimate.idle then
-            tooltip:AddLine(L["TOOLTIP_IDLE"], Theme.colors.warning[1], Theme.colors.warning[2], Theme.colors.warning[3], true)
+            local warning = Theme.colors.warning
+            tooltip:AddLine(L["TOOLTIP_IDLE"], warning[1], warning[2], warning[3], true)
         end
 
         tooltip:AddLine(" ")
