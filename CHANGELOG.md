@@ -8,7 +8,7 @@ All notable changes to XPLedger are documented here. The format follows
 
 ### Fixed
 - **Rested experience** is no longer lost when you log out, and it is up to date after leveling up or resting.
-  Thanks to steakbbq for finding it.
+  Many thanks to steakbbq, who found it and sent the fix!
 - A kill or a quest that gives you a level counts once, with all its experience.
 - A completed dungeon stays as one run. Before, reloading the interface inside could add another one.
 - A new character with the name of a deleted one starts from zero. The history of the old one is kept apart.
@@ -33,7 +33,7 @@ All notable changes to XPLedger are documented here. The format follows
 
 ### Corregido
 - La **experiencia de descanso** ya no se pierde al salir del juego, y está al día después de subir de nivel o de
-  descansar. Gracias a steakbbq por encontrarlo.
+  descansar. ¡Muchas gracias a steakbbq, que lo encontró y envió el arreglo!
 - Una muerte o una misión que te sube de nivel cuenta una sola vez, con toda su experiencia.
 - Una mazmorra terminada se queda en una sola. Antes, recargar la interfaz dentro podía añadir otra.
 - Un personaje nuevo con el nombre de uno borrado empieza de cero. El historial del antiguo se guarda aparte.
