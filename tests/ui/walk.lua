@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
-    Loads the whole addon in the made-up interface, as a flavor of the game, and
-    goes in: the login, the options and the window. It uses as little of the
-    inside of the addon as it can.
+    Loads the whole addon in the made-up interface and goes through it as a player
+    would: the commands, the buttons by what they say, the events of the game and
+    the time that goes by. It uses as little of the inside of the addon as it can,
+    so it also walks through earlier versions: see tools/compare-ui.mjs.
 
     Returns every call to the interface and the errors of the addon.
 ------------------------------------------------------------------------------]]
@@ -9,11 +10,17 @@
 local readAddon, readTests, addonFiles, flavor, visit = ...
 
 local ADDON_NAME = "XPLedger"
+local HOUR = 3600
+local FRIEND_ACCOUNT = 77
+local DEADMINES, FISHING = 36, 131474 -- the numbers of a dungeon and of a spell
+local NOTICE_WAIT = 40 -- seconds: longer than the wait between two notices of the same kind from one friend
+local PET_REST = 15 -- seconds without clicks that leave the pet calm, and its rage over
+local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
 
 local VISITS = {
     ["Blizzard style"] = { style = "blizzard", hasTemplates = true },
     ["Blizzard style of Classic"] = { style = "blizzard", hasTemplates = false },
-    ["Minimal style"] = { style = "minimal", hasTemplates = true },
+    ["Minimal style"] = { style = "minimal", hasTemplates = true, species = "void" },
     ["first login"] = { isFirst = true, hasTemplates = true },
 }
 visit = assert(VISITS[visit], "unknown visit")
@@ -29,26 +36,263 @@ local ns = {}
 for path in addonFiles:gmatch("[^\n]+") do
     LoadFile(readAddon, path, ADDON_NAME, ns)
 end
+local L = ns.L
+
+--------------------------------------------------------------------------------
+-- What was saved before
+--------------------------------------------------------------------------------
+
+local now = time()
+
+local function Session(hoursAgo, xp)
+    local startedAt = now - hoursAgo * HOUR
+    return { startedAt = startedAt, endedAt = startedAt + HOUR, active = HOUR, xp = xp, rate = xp }
+end
+
+local function Run(hoursAgo, name)
+    local startedAt = now - hoursAgo * HOUR
+    return { name = name, kind = "dungeon", level = 9, startedAt = startedAt, endedAt = startedAt + HOUR, xp = 900 }
+end
+
+local function Level(hoursAgo, xp)
+    local startedAt = now - hoursAgo * HOUR
+    return {
+        startedAt = startedAt,
+        endedAt = startedAt + HOUR,
+        played = HOUR,
+        xp = xp,
+        kills = 9,
+        sources = { mob = xp },
+    }
+end
 
 if not visit.isFirst then
     _G.XPLedgerDB = {
-        settings = { style = visit.style, pet = { asked = true, enabled = true }, ranking = { enabled = true } },
+        settings = {
+            style = visit.style,
+            pet = { asked = true, enabled = true, species = visit.species },
+            ranking = { enabled = true },
+        },
+        characters = {
+            [game.key] = {
+                name = game.player.name,
+                surname = game.player.surname,
+                realm = game.key:match("%-(.+)$"),
+                guid = game.player.guid,
+                class = "MAGE",
+                level = 10,
+                levels = { [8] = Level(30, 800), [9] = Level(20, 900) },
+                runs = { Run(28, "The Deadmines"), Run(18, "Wailing Caverns") },
+                sessions = { Session(30, 1000), Session(20, 2000) },
+                -- Left open by a logout: its summary is the first thing in the chat.
+                session = { startedAt = now - 5 * HOUR, lastUpdate = now - 4 * HOUR, xp = 1500, activeTime = HOUR },
+            },
+            ["Other-Testrealm"] = {
+                name = "Other",
+                realm = "Testrealm",
+                guid = "Player-1234-00000002",
+                class = "MAGE",
+                level = 20,
+                lastSeen = now - HOUR,
+            },
+        },
     }
+end
+
+--------------------------------------------------------------------------------
+-- What the player does
+--------------------------------------------------------------------------------
+
+_G.COMBATLOG_XPGAIN_FIRSTPERSON = "%s dies, you gain %d experience."
+
+function _G.GetInstanceInfo()
+    if game.inInstance then
+        return "The Deadmines", game.instanceType, 1, "Normal", 5, 0, false, DEADMINES
+    end
+    return "Eastern Kingdoms", "none", 0, "", 0, 0, false, 0
 end
 
 local function Type(command)
     interface.step("/xpl " .. command)
     SlashCmdList.XPLEDGER(command)
+    interface.wait(0.5)
+end
+
+--- Points at everything on the screen, and turns the wheel over it.
+local function LookAround()
+    interface.wait(1)
+    interface.play("OnEnter")
+    interface.wait(0.5)
+    interface.play("OnLeave")
+    interface.play("OnMouseWheel", -1)
+    interface.play("OnMouseWheel", 1)
+end
+
+local function Press(text)
+    interface.click(assert(interface.find(text), "nothing to click says " .. text))
+end
+
+local function OpenTab(tab)
+    local text = L["TAB_" .. tab]
+    if not interface.find(text) then
+        Type("")
+    end
+    Press(text)
+end
+
+--- Kills a creature in a fight that lasts a moment.
+local function Kill(xp)
+    local player = game.player
+    game.fire("PLAYER_REGEN_DISABLED")
+    interface.wait(1)
+    game.fire("CHAT_MSG_COMBAT_XP_GAIN", _G.COMBATLOG_XPGAIN_FIRSTPERSON:format("Hogger", xp))
+    player.xp = player.xp + xp
+    if player.xp >= player.maxXP then
+        player.xp, player.level = player.xp - player.maxXP, player.level + 1
+        game.fire("PLAYER_LEVEL_UP", player.level, 10, 5, 0, 0, 1, 1, 1, 1)
+    end
+    game.fire("PLAYER_XP_UPDATE", "player")
+    game.fire("PLAYER_REGEN_ENABLED")
+    interface.wait(3)
+end
+
+--- Leaves a fight badly hurt, without killing anything.
+local function Flee()
+    game.fire("PLAYER_REGEN_DISABLED")
+    game.player.health = 25
+    interface.wait(1)
+    game.player.health = 100
+    game.fire("PLAYER_REGEN_ENABLED")
+    interface.wait(5)
+end
+
+local function Travel(isInside)
+    game.inInstance, game.instanceType = isInside, isInside and "party" or "none"
+    game.fire("PLAYER_ENTERING_WORLD", false, false)
+end
+
+--- A friend tells of a death ("D") or a level ("L"), in a message of Core/Ranking.lua.
+local function HearFromFriend(kind, level, deaths)
+    local message = "4;%s;Friend-Testrealm;MAGE;%d;500;%d;9000;1200;36000;150;40;2;85;60;30;5;0;5;%d"
+    message = message:format(kind, level, deaths, time())
+    game.fire("BN_CHAT_MSG_ADDON", ADDON_NAME, message, "WHISPER", FRIEND_ACCOUNT)
     interface.wait(1)
 end
 
+--------------------------------------------------------------------------------
+-- The walk
+--------------------------------------------------------------------------------
+
 interface.step("login")
+game.friends = { { id = FRIEND_ACCOUNT, name = "Friend", realm = "Testrealm" } }
 game.fire("ADDON_LOADED", ADDON_NAME)
 game.fire("PLAYER_LOGIN")
 interface.wait(10)
+if visit.isFirst then
+    interface.accept() -- the pet asks if it can stay
+    Type("options")
+    Press(L["OPT_RANK_SHARE"])
+    interface.closeOptions()
+end
+
+Type("goal 12 5")
+Type("goal session 300")
+interface.step("experience")
+game.player.rested = 300
+game.fire("UPDATE_EXHAUSTION")
+for _ = 1, 3 do
+    Kill(120)
+end
+game.player.rested = 0
+game.fire("UPDATE_EXHAUSTION")
+Travel(true)
+for _ = 1, 6 do
+    Kill(500)
+end
+Travel(false)
+
+interface.step("friend, with the pet")
+HearFromFriend("D", 20, 4)
+interface.wait(NOTICE_WAIT)
+HearFromFriend("L", 21, 4)
+Type("pet")
+interface.step("friend, without the pet")
+HearFromFriend("D", 21, 5)
+interface.wait(NOTICE_WAIT)
+HearFromFriend("L", 22, 5)
+Type("pet")
+Type("session")
+
+interface.step("a death")
+game.player.dead = true
+game.fire("PLAYER_DEAD")
+interface.wait(5)
+game.player.dead = false
+game.fire("PLAYER_ALIVE")
+interface.wait(5)
+
+interface.step("the pet")
+Flee()
+game.fire("ACHIEVEMENT_EARNED")
+interface.wait(8)
+game.fire("UNIT_SPELLCAST_CHANNEL_START", "player", nil, FISHING)
+interface.wait(1)
+game.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player")
+DoEmote("DANCE")
+interface.wait(8)
+JumpOrAscendStart()
+interface.wait(PET_REST)
+for _ = 1, PET_PATIENCE do
+    interface.click(_G.XPLedgerPet)
+    interface.wait(0.5)
+end
+interface.wait(PET_REST)
+
+interface.step("moving things")
+interface.setEditMode(true)
+interface.play("OnDragStart")
+interface.play("OnDragStop")
+interface.setEditMode(false)
+for _, tab in ipairs({ "OVERVIEW", "LEVELS", "SOURCES", "RUNS", "STATS", "FRIENDS", "CHARACTERS" }) do
+    OpenTab(tab)
+    LookAround()
+    interface.play("OnMouseUp")
+    interface.clickAll()
+    interface.wait(1)
+    interface.closeOptions() -- a button of Friends opens them
+end
+if not visit.isFirst then
+    OpenTab("CHARACTERS")
+    Press("Other - Testrealm")
+    Press(L["CHAR_DELETE"])
+    interface.accept()
+end
+Type("export")
+Type("export runs")
+
+interface.step("another language")
+ns:SetLocale("esES")
+LookAround()
+ns:SetLocale("enUS")
+
 Type("options")
-Type("")
-interface.step("logout")
+LookAround()
+interface.clickAll()
+interface.wait(1)
+interface.clickAll() -- the second time leaves each one as it was
+interface.closeOptions()
+for _, command in ipairs({ "levelup demo", "levelup", "pet demo", "friends", "goal", "goal clear", "help" }) do
+    Type(command)
+    LookAround()
+end
+for _, command in ipairs({ "hide", "show", "lock", "unlock", "reset", "" }) do
+    Type(command)
+end
+interface.wait(20)
+Type("options")
+Press(L["OPT_RESET_ALL"])
+interface.accept()
+interface.wait(1)
 game.fire("PLAYER_LOGOUT")
 
 return table.concat(interface.calls, "\n"), table.concat(game.takeErrors(), "\n")
