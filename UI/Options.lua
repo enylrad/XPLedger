@@ -69,8 +69,7 @@ end
 --------------------------------------------------------------------------------
 
 function Options:BuildPanel(panel)
-    local widgets = {}
-    self.widgets = widgets
+    self.widgets = {}
 
     local title = Theme:CreateText(panel, "title")
     title:SetPoint("TOPLEFT", 16, -16)
@@ -84,8 +83,16 @@ function Options:BuildPanel(panel)
     subtitle:SetPoint("TOPLEFT", 16, -42)
     Theme:SetLocalizedText(subtitle, "OPTIONS_SUBTITLE")
 
-    ------------------------------------------------------------------ General
-    local x, y = COLUMN_X[1], -76
+    self:BuildGeneral(panel, COLUMN_X[1], -76)
+    self:BuildLauncher(panel, COLUMN_X[2], -76)
+    self:BuildAlerts(panel, COLUMN_X[2], -440)
+    self:BuildData(panel, COLUMN_X[1], -440)
+    self:BuildRanking(panel, COLUMN_X[1], -590)
+end
+
+--- Language, style and how the experience is measured.
+function Options:BuildGeneral(panel, x, y)
+    local widgets = self.widgets
     SectionTitle(panel, "OPT_SECTION_GENERAL", x, y)
 
     Caption(panel, "OPT_LANGUAGE", x, y - 30)
@@ -163,9 +170,11 @@ function Options:BuildPanel(panel)
         ns.settings.silentPlayed = value
     end)
     widgets.played:SetPoint("TOPLEFT", x, y - 322)
+end
 
-    ----------------------------------------------------------------- Launcher
-    x, y = COLUMN_X[2], -76
+--- The shortcut on the screen.
+function Options:BuildLauncher(panel, x, y)
+    local widgets = self.widgets
     SectionTitle(panel, "OPT_SECTION_LAUNCHER", x, y)
 
     widgets.show = Theme:CreateCheckbox(panel, "OPT_LAUNCHER_SHOW", LauncherGetter("shown"), function(value)
@@ -212,9 +221,11 @@ function Options:BuildPanel(panel)
         ns.Launcher:ResetPosition()
     end)
     resetPosition:SetPoint("TOPLEFT", x, y - 270)
+end
 
-    ---------------------------------------------------------- Goals and alerts
-    x, y = COLUMN_X[2], -440
+--- What the player is told, and the summary of a level up.
+function Options:BuildAlerts(panel, x, y)
+    local widgets = self.widgets
     SectionTitle(panel, "OPT_SECTION_ALERTS", x, y)
 
     local alertY = y - 28
@@ -314,9 +325,11 @@ function Options:BuildPanel(panel)
     local goalHelp = Caption(panel, "OPT_GOALS_DESC", x, alertY - 30, "small")
     goalHelp:SetWidth(280)
     goalHelp:SetWordWrap(true)
+end
 
-    --------------------------------------------------------------------- Data
-    x, y = COLUMN_X[1], -440
+--- What is saved, and how to delete it.
+function Options:BuildData(panel, x, y)
+    local widgets = self.widgets
     SectionTitle(panel, "OPT_SECTION_DATA", x, y)
 
     widgets.dataInfo = Theme:CreateText(panel, "muted")
@@ -338,9 +351,6 @@ function Options:BuildPanel(panel)
     end)
     -- Stacked: side by side they overflow into the right column.
     resetAll:SetPoint("TOPLEFT", resetCharacter, "BOTTOMLEFT", 0, -6)
-
-    ---------------------------------------------------------- Friends ranking
-    self:BuildRanking(panel, COLUMN_X[1], -590)
 end
 
 --- Optional friends ranking over Battle.net (see Ranking): sharing, death
@@ -423,8 +433,7 @@ local PREVIEW_SCALE = 4
 local PREVIEW_STEP = 3 -- seconds per state in the preview
 
 function Options:BuildPetPanel(panel)
-    local widgets = {}
-    self.petWidgets = widgets
+    self.petWidgets = {}
 
     local title = Theme:CreateText(panel, "title")
     title:SetPoint("TOPLEFT", 16, -16)
@@ -434,8 +443,15 @@ function Options:BuildPetPanel(panel)
     subtitle:SetPoint("TOPLEFT", 16, -42)
     Theme:SetLocalizedText(subtitle, "OPT_PET_SUBTITLE")
 
-    ----------------------------------------------------------------- Settings
-    local x, y = COLUMN_X[1], -76
+    local help = self:BuildPetSettings(panel, COLUMN_X[1], -76)
+    self:BuildPetTalk(panel, help)
+    self:BuildPetPreview(panel, COLUMN_X[2], -76)
+    self:BuildPetExperience(panel, COLUMN_X[2], -290)
+end
+
+--- Which pet, where and how big. Returns the help text that ends the section.
+function Options:BuildPetSettings(panel, x, y)
+    local widgets = self.petWidgets
     SectionTitle(panel, "OPT_SECTION_GENERAL", x, y)
 
     widgets.show = Theme:CreateCheckbox(panel, "OPT_PET_SHOW", PetGetter("enabled"), function(value)
@@ -491,9 +507,12 @@ function Options:BuildPetPanel(panel)
     local help = Caption(panel, "OPT_PET_DESC", x, y - 298, "small")
     help:SetWidth(280)
     help:SetWordWrap(true)
+    return help
+end
 
-    ------------------------------------------------------------ What it says
-    -- Below the help text, whatever its height in each language.
+--- What it says, below `help`, whatever the height of that text in each language.
+function Options:BuildPetTalk(panel, help)
+    local widgets = self.petWidgets
     local talk = CreateFrame("Frame", nil, panel)
     talk:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -24)
     talk:SetSize(300, 352)
@@ -584,9 +603,10 @@ function Options:BuildPetPanel(panel)
     local talkHelp = Caption(talk, "OPT_PET_CHEER_DESC", 0, -296, "small")
     talkHelp:SetWidth(280)
     talkHelp:SetWordWrap(true)
+end
 
-    ------------------------------------------------------------------ Preview
-    x = COLUMN_X[2]
+--- The pet going through its states.
+function Options:BuildPetPreview(panel, x, y)
     SectionTitle(panel, "OPT_PET_PREVIEW", x, y)
 
     local size = 32 * PREVIEW_SCALE
@@ -630,9 +650,11 @@ function Options:BuildPetPanel(panel)
     end)
     ns:RegisterMessage("XPL_LOCALE_CHANGED", ShowState)
     ShowState()
+end
 
-    --------------------------------------------------------------- Experience
-    y = -290
+--- What it shows of the experience, and what a click does.
+function Options:BuildPetExperience(panel, x, y)
+    local widgets = self.petWidgets
     SectionTitle(panel, "OPT_SECTION_PET_XP", x, y)
 
     widgets.bar = Theme:CreateCheckbox(panel, "OPT_PET_BAR", PetGetter("bar"), PetSetter("bar"))
