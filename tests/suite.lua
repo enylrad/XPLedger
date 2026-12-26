@@ -6,14 +6,14 @@
 
 local ADDON_NAME = "XPLedger"
 
-local readSource, addonFiles = ...
+local readSource, addonFiles, flavor = ...
 local traceback = debug.traceback
 
 local function LoadFile(path, ...)
     return assert(loadstring(readSource(path), "@" .. path))(...)
 end
 
-local suite = { game = LoadFile("tests/game.lua") }
+local suite = { game = LoadFile("tests/game.lua", flavor) }
 local tests = {}
 
 -- The game has none of these, so code that uses one must fail here too.

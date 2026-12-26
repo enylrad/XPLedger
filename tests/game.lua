@@ -5,18 +5,28 @@
     A test changes `game.player` or the other fields and then fires the event the
     client would send. An API that is not here is nil, as it is in a flavor that
     lacks it, so the addon takes the way it takes there.
+
+    Every test runs once as each of FLAVORS, which holds what Core/ sees differ
+    between them. The order of the events of a real client is not in it.
 ------------------------------------------------------------------------------]]
 
 local LOGIN_TIME = 1800000000 -- an arbitrary moment, in epoch seconds
-local RETAIL_INTERFACE = 120100
 local MAINLINE_PROJECT = 1
+
+local FLAVORS = {
+    Retail = { interface = 120100, maxLevel = 90, realm = "Testrealm", key = "Tester-Testrealm" },
+    -- Its characters have a surname, and its client gives an empty name for the realm.
+    Forever = { interface = 16001, maxLevel = 60, surname = "Stone", realm = "", key = "Tester Stone-Server1234" },
+}
+local flavor = assert(FLAVORS[...], "unknown flavor")
 
 local game = {
     now = LOGIN_TIME,
     uptime = 1000, -- GetTime() counts from another origin than time()
     locale = "enUS",
-    interface = RETAIL_INTERFACE,
-    maxLevel = 90,
+    interface = flavor.interface,
+    maxLevel = flavor.maxLevel,
+    key = flavor.key, -- what the addon calls a character that logs in for the first time
     inInstance = false,
     instanceType = "none",
     friends = {}, -- game accounts of the Battle.net friends online: { id, name, realm }
@@ -24,7 +34,8 @@ local game = {
     chat = {}, -- lines printed in the chat
     player = {
         name = "Tester",
-        realm = "Testrealm",
+        surname = flavor.surname,
+        realm = flavor.realm,
         guid = "Player-1234-00000001",
         class = "MAGE",
         race = "Human",

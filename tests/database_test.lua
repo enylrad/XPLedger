@@ -1,8 +1,14 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
-local KEY = "Tester-Testrealm"
-local ARCHIVED_KEY = "Tester (2)-Testrealm"
+--- Key of a record in the realm of the saved data, which Forever no longer names.
+local function Key(firstName, suffix)
+    local surname = game.player.surname and " " .. game.player.surname or ""
+    return firstName .. surname .. (suffix or "") .. "-Testrealm"
+end
+
+local KEY = Key("Tester")
+local ARCHIVED_KEY = Key("Tester", " (2)")
 local OLD_GUID, NEW_GUID = "Player-1234-00000001", "Player-1234-00000002"
 
 --- Saved variables with one character of level 40, the best of the account in one record.
@@ -10,6 +16,7 @@ local function SavedCharacter(changes)
     local record = {
         guid = OLD_GUID,
         name = "Tester",
+        surname = game.player.surname,
         realm = "Testrealm",
         class = "MAGE",
         level = 40,
@@ -43,7 +50,7 @@ test("every new character with the same name keeps the ones before", function()
     game.player.guid, game.player.level = "Player-1234-00000003", 1
     local ns = suite.login(_G.XPLedgerDB)
     equal(ns.db.characters[ARCHIVED_KEY].level, 40)
-    equal(ns.db.characters["Tester (3)-Testrealm"].level, 5)
+    equal(ns.db.characters[Key("Tester", " (3)")].level, 5)
     equal(ns.char.guid, "Player-1234-00000003")
 end)
 
@@ -62,24 +69,16 @@ end)
 
 test("a character saved before its identifier was known keeps its history", function()
     game.player.level = 41
-    local ns = suite.login(SavedCharacter({ guid = false }))
+    local saved = SavedCharacter({ guid = false })
+    -- Without a GUID in the record, only the realm the addon remembers finds it on Forever.
+    saved.realms = { ["1234"] = "Testrealm" }
+    local ns = suite.login(saved)
     equal({ ns.char.guid, ns.char.totals.xp }, { OLD_GUID, 5000 })
 end)
 
 test("a renamed character keeps its history", function()
     game.player.name, game.player.level = "Renamed", 40
     local ns = suite.login(SavedCharacter())
-    equal({ ns.charKey, ns.char.totals.xp }, { "Renamed-Testrealm", 5000 })
+    equal({ ns.charKey, ns.char.totals.xp }, { Key("Renamed"), 5000 })
     equal(ns.db.characters[KEY], nil)
-end)
-
-test("on Forever, a new character with the same first name and surname starts from nothing", function()
-    game.interface = 16001
-    game.player.surname, game.player.realm = "Stone", ""
-    game.player.guid, game.player.level = NEW_GUID, 1
-    local saved = SavedCharacter({ surname = "Stone" })
-    saved.characters = { ["Tester Stone-Testrealm"] = saved.characters[KEY] }
-    local ns = suite.login(saved)
-    equal({ ns.charKey, ns.char.totals.xp }, { "Tester Stone-Testrealm", 0 })
-    equal(ns.db.characters["Tester Stone (2)-Testrealm"].totals.xp, 5000)
 end)

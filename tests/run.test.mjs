@@ -9,22 +9,26 @@ import { TOC_FILE, listFiles, readText } from '../tools/checks/lib.mjs';
 const TEST_FOLDER = 'tests';
 const TEST_SUFFIX = '_test.lua';
 
+/** The flavors of the game every test runs as. tests/game.lua says how each one answers. */
+const FLAVORS = ['Retail', 'Forever'];
+
 const addonFiles = readText(TOC_FILE)
     .split(/\r?\n/)
     .map((line) => line.trim().replaceAll('\\', '/'))
     .filter((path) => path.endsWith('.lua') && !path.startsWith('#') && !path.startsWith('UI/'));
 
-/** Opens a test file in a Lua of its own and hands it to `use`. */
-async function withTestFile(path, use) {
+/** Opens a test file in a Lua of its own, as a flavor of the game, and hands it to `use`. */
+async function withTestFile(path, flavor, use) {
     const lua = await Lua.create();
     try {
         lua.ctx.readSource = readText;
         lua.ctx.addonFiles = addonFiles.join('\n');
         lua.ctx.testFile = path;
+        lua.ctx.testFlavor = flavor;
         await lua.doString(`
-            local read, files, path = readSource, addonFiles, testFile
-            readSource, addonFiles, testFile = nil, nil, nil
-            local runner = assert(loadstring(read("tests/suite.lua"), "@tests/suite.lua"))(read, files)
+            local read, files, path, flavor = readSource, addonFiles, testFile, testFlavor
+            readSource, addonFiles, testFile, testFlavor = nil, nil, nil, nil
+            local runner = assert(loadstring(read("tests/suite.lua"), "@tests/suite.lua"))(read, files, flavor)
             testNames, runTest = runner.open(path), runner.run
         `);
         const { testNames, runTest } = lua.ctx;
@@ -37,22 +41,24 @@ async function withTestFile(path, use) {
 const testFiles = listFiles(TEST_FOLDER, TEST_SUFFIX);
 assert.ok(testFiles.length > 0, `there is no test file in ${TEST_FOLDER}.`);
 
-for (const path of testFiles) {
-    const names = await withTestFile(path, (testNames) => testNames);
-    assert.ok(names.length > 0, `${path} declares no test.`);
-    describe(path, () => {
-        names.forEach((name, index) => {
-            test(name, () =>
-                withTestFile(path, (_, runTest) => {
-                    const problem = runTest(index + 1);
-                    if (problem) {
-                        // Only the trace of Lua says where it failed.
-                        const failure = new Error(problem);
-                        failure.stack = problem;
-                        throw failure;
-                    }
-                }),
-            );
+for (const flavor of FLAVORS) {
+    for (const path of testFiles) {
+        const names = await withTestFile(path, flavor, (testNames) => testNames);
+        assert.ok(names.length > 0, `${path} declares no test.`);
+        describe(`${flavor}: ${path}`, () => {
+            names.forEach((name, index) => {
+                test(name, () =>
+                    withTestFile(path, flavor, (_, runTest) => {
+                        const problem = runTest(index + 1);
+                        if (problem) {
+                            // Only the trace of Lua says where it failed.
+                            const failure = new Error(problem);
+                            failure.stack = problem;
+                            throw failure;
+                        }
+                    }),
+                );
+            });
         });
-    });
+    }
 }
