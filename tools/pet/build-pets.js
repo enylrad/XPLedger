@@ -128,12 +128,12 @@ function encodeTGA(rgba, width, height) {
     for (let y = 0; y < height; y++) {
         const source = (height - 1 - y) * width * 4;
         for (let x = 0; x < width; x++) {
-            const s = source + x * 4;
-            const d = (y * width + x) * 4;
-            pixels[d] = rgba[s + 2];
-            pixels[d + 1] = rgba[s + 1];
-            pixels[d + 2] = rgba[s];
-            pixels[d + 3] = rgba[s + 3];
+            const from = source + x * 4;
+            const to = (y * width + x) * 4;
+            pixels[to] = rgba[from + 2];
+            pixels[to + 1] = rgba[from + 1];
+            pixels[to + 2] = rgba[from];
+            pixels[to + 3] = rgba[from + 3];
         }
     }
     return Buffer.concat([header, pixels]);
@@ -141,12 +141,12 @@ function encodeTGA(rgba, width, height) {
 
 const CRC_TABLE = (() => {
     const table = new Uint32Array(256);
-    for (let n = 0; n < 256; n++) {
-        let c = n;
-        for (let k = 0; k < 8; k++) {
-            c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    for (let byte = 0; byte < 256; byte++) {
+        let remainder = byte;
+        for (let bit = 0; bit < 8; bit++) {
+            remainder = remainder & 1 ? 0xedb88320 ^ (remainder >>> 1) : remainder >>> 1;
         }
-        table[n] = c >>> 0;
+        table[byte] = remainder >>> 0;
     }
     return table;
 })();
@@ -195,26 +195,26 @@ function renderPreview(sheets) {
     const out = Buffer.alloc(width * height * 4);
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
-            const d = (y * width + x) * 4;
+            const to = (y * width + x) * 4;
             const sheetX = Math.floor(x / PREVIEW_SCALE);
             const sheetY = Math.floor(y / PREVIEW_SCALE) + firstRow * SIZE;
             const index = Math.floor(sheetX / (WIDTH + gap));
             const localX = sheetX - index * (WIDTH + gap);
-            let r = 40, g = 40, b = 48;
+            let red = 40, green = 40, blue = 48;
             if (localX < WIDTH) {
                 const cellEdge = localX % SIZE === 0 || sheetY % SIZE === 0;
                 const checker = (Math.floor(localX / 4) + Math.floor(sheetY / 4)) % 2;
-                r = g = b = cellEdge ? 150 : (checker ? 205 : 225);
-                const s = (sheetY * WIDTH + localX) * 4;
-                const alpha = sheets[index][s + 3] / 255;
-                r = Math.round(r * (1 - alpha) + sheets[index][s] * alpha);
-                g = Math.round(g * (1 - alpha) + sheets[index][s + 1] * alpha);
-                b = Math.round(b * (1 - alpha) + sheets[index][s + 2] * alpha);
+                red = green = blue = cellEdge ? 150 : (checker ? 205 : 225);
+                const from = (sheetY * WIDTH + localX) * 4;
+                const alpha = sheets[index][from + 3] / 255;
+                red = Math.round(red * (1 - alpha) + sheets[index][from] * alpha);
+                green = Math.round(green * (1 - alpha) + sheets[index][from + 1] * alpha);
+                blue = Math.round(blue * (1 - alpha) + sheets[index][from + 2] * alpha);
             }
-            out[d] = r;
-            out[d + 1] = g;
-            out[d + 2] = b;
-            out[d + 3] = 255;
+            out[to] = red;
+            out[to + 1] = green;
+            out[to + 2] = blue;
+            out[to + 3] = 255;
         }
     }
     return encodePNG(out, width, height);

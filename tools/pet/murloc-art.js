@@ -85,10 +85,10 @@ class Canvas {
     }
 
     /** Calls fn(x, y, color) for every pixel, padding included. */
-    each(fn) {
+    each(visit) {
         for (let y = -this.pad; y < this.size + this.pad; y++) {
             for (let x = -this.pad; x < this.size + this.pad; x++) {
-                fn(x, y, this.get(x, y));
+                visit(x, y, this.get(x, y));
             }
         }
     }
@@ -107,13 +107,13 @@ class Canvas {
     outline(color = 'K') {
         const result = new Canvas(this.pad, this.size);
         result.draw(this);
-        this.each((x, y, c) => {
-            if (c !== '.') {
+        this.each((x, y, pixel) => {
+            if (pixel !== '.') {
                 return;
             }
             const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ox, oy]) => {
-                const n = this.get(x + ox, y + oy);
-                return n !== '.' && n !== color;
+                const neighbour = this.get(x + ox, y + oy);
+                return neighbour !== '.' && neighbour !== color;
             });
             if (near) {
                 result.set(x, y, color);
@@ -127,8 +127,8 @@ class Canvas {
     autoshade(base = 'G', dark = 'g', light = 'h') {
         const result = new Canvas(this.pad, this.size);
         result.draw(this);
-        this.each((x, y, c) => {
-            if (c !== base) {
+        this.each((x, y, pixel) => {
+            if (pixel !== base) {
                 return;
             }
             if (this.get(x + 1, y) === '.' || this.get(x, y + 1) === '.') {
@@ -144,8 +144,8 @@ class Canvas {
     /** Opaque bounds: { minX, maxX, minY, maxY }, or null when empty. */
     bounds() {
         let box = null;
-        this.each((x, y, c) => {
-            if (c === '.') {
+        this.each((x, y, pixel) => {
+            if (pixel === '.') {
                 return;
             }
             if (!box) {
@@ -162,9 +162,9 @@ class Canvas {
     /** Returns a copy leaning to the right (`amount` pixels per row above `pivotY`). */
     sheared(amount, pivotY = 30) {
         const result = new Canvas(this.pad, this.size);
-        this.each((x, y, c) => {
-            if (c !== '.') {
-                result.set(x + Math.round((pivotY - y) * amount), y, c);
+        this.each((x, y, pixel) => {
+            if (pixel !== '.') {
+                result.set(x + Math.round((pivotY - y) * amount), y, pixel);
             }
         });
         return result;
@@ -212,9 +212,9 @@ function capsule(canvas, x1, y1, x2, y2, radius, color) {
         for (let x = minX; x <= maxX; x++) {
             const px = x + 0.5;
             const py = y + 0.5;
-            const t = Math.max(0, Math.min(1, ((px - x1) * lx + (py - y1) * ly) / length2));
-            const dx = px - (x1 + lx * t);
-            const dy = py - (y1 + ly * t);
+            const along = Math.max(0, Math.min(1, ((px - x1) * lx + (py - y1) * ly) / length2));
+            const dx = px - (x1 + lx * along);
+            const dy = py - (y1 + ly * along);
             if (dx * dx + dy * dy <= radius * radius) {
                 canvas.set(x, y, color);
             }
@@ -228,15 +228,15 @@ function line(canvas, x1, y1, x2, y2, color) {
     const dy = -Math.abs(y2 - y1);
     const sx = x1 < x2 ? 1 : -1;
     const sy = y1 < y2 ? 1 : -1;
-    let err = dx + dy;
+    let error = dx + dy;
     for (;;) {
         canvas.set(x1, y1, color);
         if (x1 === x2 && y1 === y2) {
             break;
         }
-        const e2 = 2 * err;
-        if (e2 >= dy) { err += dy; x1 += sx; }
-        if (e2 <= dx) { err += dx; y1 += sy; }
+        const doubledError = 2 * error;
+        if (doubledError >= dy) { error += dy; x1 += sx; }
+        if (doubledError <= dx) { error += dx; y1 += sy; }
     }
 }
 
@@ -561,7 +561,7 @@ function juggleFish(frame) {
 }
 
 /** Draws the figure (without shadow) on a padded canvas. */
-function drawFigure(S, pose) {
+function drawFigure(shape, pose) {
     // The head sinks a pixel when breathing out, more when knocked out.
     const lift = (pose.squash ? 1 : 0) + (pose.slump || 0);
     const figure = new Canvas(PAD);
@@ -573,99 +573,104 @@ function drawFigure(S, pose) {
         }
         figure.draw(canvas.outline());
     };
-    const headTop = { x: S.head.cx, y: S.head.cy - S.head.ry + lift };
+    const headTop = { x: shape.head.cx, y: shape.head.cy - shape.head.ry + lift };
 
     // Feet (a ghost has a wavy tail instead).
     if (!pose.tail && pose.legs !== 'none') {
         const legs = LEGS[pose.legs || 'stand'];
         [-1, 1].forEach((side, i) => {
             const [ox, oy] = legs[i];
-            layer((c) => ellipse(c, S.body.cx + side * S.feet.dx + ox, S.feet.y + oy,
-                S.feet.rx + (pose.legs === 'sit' ? 0.4 : 0), S.feet.ry, 'G'));
+            layer((canvas) => ellipse(canvas, shape.body.cx + side * shape.feet.dx + ox, shape.feet.y + oy,
+                shape.feet.rx + (pose.legs === 'sit' ? 0.4 : 0), shape.feet.ry, 'G'));
         });
     }
 
     // Body with the belly.
-    layer((c) => {
+    layer((canvas) => {
         const stretch = pose.tail !== undefined ? 1.5 : 0;
-        ellipse(c, S.body.cx, S.body.cy + stretch, S.body.rx, S.body.ry + stretch, roundShade('G', 'g', 'h'));
-        ellipse(c, S.belly.cx, S.belly.cy, S.belly.rx, S.belly.ry, roundShade('B', 'b', 'B'));
+        ellipse(canvas, shape.body.cx, shape.body.cy + stretch, shape.body.rx, shape.body.ry + stretch,
+            roundShade('G', 'g', 'h'));
+        ellipse(canvas, shape.belly.cx, shape.belly.cy, shape.belly.rx, shape.belly.ry, roundShade('B', 'b', 'B'));
         if (pose.tail !== undefined) {
             // Scalloped hem, shifted every frame so it ripples.
-            const box = c.bounds();
+            const box = canvas.bounds();
             for (let x = box.minX; x <= box.maxX; x++) {
                 if ((((x + pose.tail) % 4) + 4) % 4 < 2) {
-                    c.set(x, box.maxY, '.');
+                    canvas.set(x, box.maxY, '.');
                 }
             }
         }
     }, false);
 
     // Fins behind the head.
-    layer((c) => {
-        const crest = S.crest.rows;
-        stamp(c, crest, Math.round(S.head.cx - crest[0].length / 2), S.crest.y + lift);
+    layer((canvas) => {
+        const crest = shape.crest.rows;
+        stamp(canvas, crest, Math.round(shape.head.cx - crest[0].length / 2), shape.crest.y + lift);
     }, false);
-    layer((c) => {
-        const ears = S.ears.rows;
-        stamp(c, ears, S.ears.x, S.ears.y + lift);
-        stamp(c, ears, SIZE - S.ears.x - ears[0].length, S.ears.y + lift, true);
+    layer((canvas) => {
+        const ears = shape.ears.rows;
+        stamp(canvas, ears, shape.ears.x, shape.ears.y + lift);
+        stamp(canvas, ears, SIZE - shape.ears.x - ears[0].length, shape.ears.y + lift, true);
     }, false);
 
     // Head.
-    layer((c) => ellipse(c, S.head.cx, S.head.cy + lift, S.head.rx, S.head.ry, roundShade('G', 'g', 'h')), false);
+    layer((canvas) => ellipse(canvas, shape.head.cx, shape.head.cy + lift, shape.head.rx, shape.head.ry,
+        roundShade('G', 'g', 'h')), false);
 
     // Face.
     const eyesName = pose.eyes || 'open';
     const eyes = EYES[eyesName];
-    stamp(figure, eyes, S.eyes.x, S.eyes.y + lift);
-    stamp(figure, eyes, SIZE - S.eyes.x - eyes[0].length, S.eyes.y + lift, !UNMIRRORED_EYES[eyesName]);
-    const mouth = mouthRows(pose.mouth || 'closed', S.mouth.width, S.mouth.teeth);
-    stamp(figure, mouth, Math.round(16 - mouth[0].length / 2), S.mouth.y + lift);
+    stamp(figure, eyes, shape.eyes.x, shape.eyes.y + lift);
+    stamp(figure, eyes, SIZE - shape.eyes.x - eyes[0].length, shape.eyes.y + lift, !UNMIRRORED_EYES[eyesName]);
+    const mouth = mouthRows(pose.mouth || 'closed', shape.mouth.width, shape.mouth.teeth);
+    stamp(figure, mouth, Math.round(16 - mouth[0].length / 2), shape.mouth.y + lift);
 
     // Headwear.
     if (pose.hat) {
-        layer((c) => stamp(c, PARTY_HAT, S.hat.x, S.hat.y + lift), false);
+        layer((canvas) => stamp(canvas, PARTY_HAT, shape.hat.x, shape.hat.y + lift), false);
     }
 
     // Things around the head.
     if (pose.sweat) {
-        layer((c) => stamp(c, PROPS.sweat, S.head.cx + S.head.rx - 3, S.head.cy - S.head.ry * 0.6 + lift), false);
+        layer((canvas) => stamp(canvas, PROPS.sweat,
+            shape.head.cx + shape.head.rx - 3, shape.head.cy - shape.head.ry * 0.6 + lift), false);
     }
     if (pose.stars !== undefined) {
         const spots = pose.stars ? [[-7, -1], [0, -4], [7, -1]] : [[-4, -3], [4, -3]];
-        layer((c) => spots.forEach(([ox, oy]) => stampCentered(c, PROPS.star, headTop.x + ox, headTop.y + oy)), false);
+        layer((canvas) => spots.forEach(([ox, oy]) => {
+            stampCentered(canvas, PROPS.star, headTop.x + ox, headTop.y + oy);
+        }), false);
     }
     if (pose.juggle !== undefined) {
-        layer((c) => juggleFish(pose.juggle).forEach(([ox, oy], i) => {
-            stampCentered(c, PROPS.fishSide, headTop.x + ox, headTop.y + oy, i % 2 === 1);
+        layer((canvas) => juggleFish(pose.juggle).forEach(([ox, oy], i) => {
+            stampCentered(canvas, PROPS.fishSide, headTop.x + ox, headTop.y + oy, i % 2 === 1);
         }), false);
     }
 
     // Arms, and what the right hand holds.
     const hand = (name, side) => {
         const [ox, oy] = ARMS[name];
-        const sx = side < 0 ? S.shoulder.x : SIZE - S.shoulder.x;
+        const sx = side < 0 ? shape.shoulder.x : SIZE - shape.shoulder.x;
         return {
             sx,
-            sy: S.shoulder.y,
-            hx: sx - side * ox * S.arm.reach,
-            hy: S.shoulder.y + oy * S.arm.reach,
+            sy: shape.shoulder.y,
+            hx: sx - side * ox * shape.arm.reach,
+            hy: shape.shoulder.y + oy * shape.arm.reach,
         };
     };
     const left = hand((pose.arms && pose.arms[0]) || 'down', -1);
     const right = hand((pose.arms && pose.arms[1]) || 'down', 1);
 
     if (pose.weapon) {
-        const W = S.weapon;
-        layer((c) => {
+        const weapon = shape.weapon;
+        layer((canvas) => {
             const topX = right.hx + 2;
-            const topY = right.hy - W.length + 4;
-            line(c, right.hx + 0.5, right.hy + 4, topX, topY, 'w');
-            if (W.tip === 'w') {
-                ellipse(c, topX + 0.5, topY - 0.5, 1.4, 1.4, 'w');
+            const topY = right.hy - weapon.length + 4;
+            line(canvas, right.hx + 0.5, right.hy + 4, topX, topY, 'w');
+            if (weapon.tip === 'w') {
+                ellipse(canvas, topX + 0.5, topY - 0.5, 1.4, 1.4, 'w');
             } else {
-                stamp(c, ['.' + W.tip + '.', W.tip + W.tip + W.tip, '.' + W.tip + '.'],
+                stamp(canvas, ['.' + weapon.tip + '.', weapon.tip + weapon.tip + weapon.tip, '.' + weapon.tip + '.'],
                     Math.round(topX) - 1, Math.round(topY) - 3);
             }
         }, false);
@@ -674,30 +679,30 @@ function drawFigure(S, pose) {
     if (pose.prop === 'rod') {
         const tipX = right.hx + 5;
         const tipY = right.hy - 12;
-        layer((c) => line(c, right.hx, right.hy + 3, tipX, tipY, 'w'), false);
+        layer((canvas) => line(canvas, right.hx, right.hy + 3, tipX, tipY, 'w'), false);
         if (pose.bobber) {
             line(figure, tipX + 1, tipY + 1, tipX + 1, pose.bobber - 1, 'L');
-            layer((c) => stamp(c, PROPS.bobber, tipX + 1, pose.bobber), false);
+            layer((canvas) => stamp(canvas, PROPS.bobber, tipX + 1, pose.bobber), false);
         }
     } else if (pose.prop === 'mug') {
-        layer((c) => stamp(c, PROPS.mug, right.hx - 1, right.hy - 3), false);
+        layer((canvas) => stamp(canvas, PROPS.mug, right.hx - 1, right.hy - 3), false);
     } else if (pose.prop) {
         const rows = PROPS[pose.prop];
-        layer((c) => stamp(c, rows, right.hx - 1, right.hy - rows.length + 1), false);
+        layer((canvas) => stamp(canvas, rows, right.hx - 1, right.hy - rows.length + 1), false);
     }
 
     [left, right].forEach((arm) => {
-        layer((c) => capsule(c, arm.sx, arm.sy, arm.hx, arm.hy, S.arm.radius, 'G'));
+        layer((canvas) => capsule(canvas, arm.sx, arm.sy, arm.hx, arm.hy, shape.arm.radius, 'G'));
     });
 
     return figure;
 }
 
 function compose(pose) {
-    const S = MURLOC;
+    const shape = MURLOC;
     const out = new Canvas();
-    let figure = drawFigure(S, pose);
-    const shadow = pose.noShadow ? 0 : S.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
+    let figure = drawFigure(shape, pose);
+    const shadow = pose.noShadow ? 0 : shape.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
 
     if (pose.shear) {
         figure = figure.sheared(pose.shear);
