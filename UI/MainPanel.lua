@@ -165,7 +165,6 @@ function MainPanel:Build()
         frame.tabs[view.id] = tab
         previous = tab
     end
-    self:UpdateTabs()
 
     -- One content frame per view, created when the view is first shown.
     frame.contents = {}
@@ -182,6 +181,7 @@ function MainPanel:Build()
     end)
 
     self.frame = frame
+    self:UpdateTabs()
     self:ApplyPosition()
     self:SelectView(ns.settings.panel.tab)
 end
