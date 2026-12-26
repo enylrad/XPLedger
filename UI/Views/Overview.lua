@@ -113,8 +113,6 @@ end
 --------------------------------------------------------------------------------
 
 function Overview:Build(content)
-    self.content = content
-
     local tileWidth = (CONTENT_WIDTH - TILE_GAP * 3) / 4
     self.tiles = {}
     for index, key in ipairs({ "STAT_RATE", "STAT_ETA", "STAT_SESSION_XP", "STAT_SESSION_TIME" }) do

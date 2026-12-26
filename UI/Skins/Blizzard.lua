@@ -476,7 +476,6 @@ local function CreateModernSlider(self, parent, label, minValue, maxValue, step,
         updating = false
     end
 
-    holder.slider = slider
     return holder
 end
 
@@ -525,7 +524,6 @@ local function CreateClassicSlider(self, parent, label, minValue, maxValue, step
         selfSlider:SetValue(ns.Clamp(selfSlider:GetValue() + delta * step, minValue, maxValue))
     end)
 
-    holder.slider = slider
     holder:Refresh()
     return holder
 end

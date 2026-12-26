@@ -153,8 +153,6 @@ end
 --------------------------------------------------------------------------------
 
 function Friends:Build(content)
-    self.content = content
-
     self.sortSelector = Theme:CreateSegmented(content, SORTS, function()
         return ns.settings.panel.rankingSort
     end, function(value)

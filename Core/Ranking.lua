@@ -115,7 +115,6 @@ function Ranking:SayHello()
         return
     end
     self.diag.hellos = self.diag.hellos + 1
-    self.diag.lastHelloAt = time()
     local text = Ranking.EncodeQuestion()
     ns.Compat.ForEachOnlineWoWFriend(function(target)
         Ranking.Enqueue(target, Ranking.QUESTION, text)

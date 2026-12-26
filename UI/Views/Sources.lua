@@ -113,8 +113,6 @@ end
 --------------------------------------------------------------------------------
 
 function Sources:Build(content)
-    self.content = content
-
     self.counts = Theme:CreateText(content, "muted")
     self.counts:SetPoint("TOPLEFT", 0, -4)
 
