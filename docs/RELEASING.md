@@ -26,12 +26,15 @@ file cannot be taken back.
    git fetch origin && git switch master && git pull
    git tag -a v<version> -m "XPLedger <version>" && git push origin v<version>
    ```
-   The tag starts `.github/workflows/release.yml`, which packages the addon and uploads it to CurseForge and to the
-   releases of GitHub.
+   The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
+   `master` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge
+   and to the releases of GitHub, with the notes of that version only.
 8. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest* and that the file is
    on CurseForge with its notes. Then go back: `git switch develop`.
 
 ## If a release goes wrong
+
+If the Release run failed before its "Package and upload" step, nothing was published.
 
 A published file cannot be replaced. Fix the fault and publish the next version, with the last number raised. Never move
 or delete a tag that was pushed.
