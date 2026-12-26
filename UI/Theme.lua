@@ -28,8 +28,8 @@
 
 local _, ns = ...
 
-local Theme = { skins = {} }
-ns.Theme = Theme
+local Theme = ns:NewModule("Theme")
+Theme.skins = {}
 
 Theme.WHITE = "Interface\\Buttons\\WHITE8X8"
 Theme.FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
@@ -75,6 +75,13 @@ function Theme:Init(style)
     self.style = id
     self.colors = skin.palette
     self.metrics = skin.metrics
+end
+
+--- The first module of the interface: the skin is active before any other one creates a frame.
+function Theme:OnInitialize()
+    self:Init(ns.settings.style)
+    local better, worse = self.Hex(self.colors.better), self.Hex(self.colors.worse)
+    ns.Sessions.changeColors = { better = better, worse = worse }
 end
 
 --------------------------------------------------------------------------------

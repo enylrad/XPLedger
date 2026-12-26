@@ -146,8 +146,6 @@ function Database:OnInitialize()
     ns.db = db
     ns.settings = db.settings
     ns:SetLocale(db.settings.locale)
-    -- The skin must be active before any frame is created (PLAYER_LOGIN).
-    ns.Theme:Init(db.settings.style)
 end
 
 --- Moves a character record to a new key (the character was renamed).

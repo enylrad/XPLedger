@@ -278,15 +278,12 @@ end)
 
 local MAX_MEMBERS = 200
 
---- Remembers who the player is told about, as the pet would say it.
+--- Remembers what the interface is asked to tell about the friends.
 local function ListenToNotices(ns)
     local notices = {}
-    ns.Pet = {
-        SayFriend = function(_, event, _, value)
-            notices[#notices + 1] = event .. " " .. value
-            return true
-        end,
-    }
+    ns:RegisterMessage("XPL_FRIEND_NOTICE", function(_, event, _, value)
+        notices[#notices + 1] = event .. " " .. value
+    end)
     return notices
 end
 

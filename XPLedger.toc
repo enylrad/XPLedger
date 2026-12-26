@@ -47,6 +47,7 @@ Core\Export.lua
 UI\Theme.lua
 UI\Skins\Minimal.lua
 UI\Skins\Blizzard.lua
+UI\Notices.lua
 UI\Tooltip.lua
 UI\Launcher.lua
 UI\Pet\Sprite.lua

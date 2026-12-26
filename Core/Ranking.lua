@@ -597,26 +597,10 @@ function Ranking.NoticeName(key)
     return name .. "-" .. ns.ShortRealm(realm)
 end
 
---- Tells about a friend: the pet says `event` when it is shown, else a
---- message shows in the middle of the screen (never in the chat).
-function Ranking:Notify(message, event, textKey, value)
+--- Tells the interface something about a friend, for the player to know.
+local function Notify(message, event, value)
     local name = ns.ColorizeByClass(Ranking.NoticeName(message.name), message.class)
-    local saidByPet = ns.Pet and ns.Pet.SayFriend and ns.Pet:SayFriend(event, name, value)
-    local canShowNotice = RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING
-    if not saidByPet and canShowNotice then
-        RaidNotice_AddMessage(RaidWarningFrame, ns.L[textKey]:format(name, value), ChatTypeInfo.RAID_WARNING)
-    end
-    if ns.settings.alerts.sound and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
-        PlaySound(SOUNDKIT.RAID_WARNING)
-    end
-end
-
-function Ranking:NotifyDeath(message)
-    self:Notify(message, "frienddeath", "RANK_FRIEND_DIED", message.deaths)
-end
-
-function Ranking:NotifyLevel(message)
-    self:Notify(message, "friendlevel", "RANK_FRIEND_LEVEL", message.level)
+    ns:SendMessage("XPL_FRIEND_NOTICE", event, name, value)
 end
 
 function Ranking:OnData(text, sender)
@@ -687,9 +671,9 @@ function Ranking:OnData(text, sender)
     ns:SendMessage("XPL_RANKING_CHANGED")
 
     if message.kind == "D" and Settings().notifyDeaths and CanNotify(message, sender) then
-        self:NotifyDeath(message)
+        Notify(message, "frienddeath", message.deaths)
     elseif message.kind == "L" and Settings().notifyLevels and CanNotify(message, sender) then
-        self:NotifyLevel(message)
+        Notify(message, "friendlevel", message.level)
     end
 end
 

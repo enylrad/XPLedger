@@ -144,8 +144,8 @@ local commands = {
     end,
     goal = GoalCommand,
     export = function(args)
-        if ns.Export then
-            ns.Export:Show(args == "runs" and "runs" or "levels")
+        if ns.MainPanel then
+            ns.MainPanel:ShowExport(args == "runs" and "runs" or "levels")
         end
     end,
     session = function()

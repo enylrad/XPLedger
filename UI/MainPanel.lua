@@ -120,6 +120,19 @@ function MainPanel.FormatCharacterName(record, withRealm)
     return ns.ColorizeByClass(MainPanel.GetDisplayName(record, withRealm), record.class)
 end
 
+--- Opens the copy dialog with the levels ("levels") or runs ("runs") of a
+--- character key (the logged character by default) as CSV.
+function MainPanel:ShowExport(kind, key)
+    local record = ns.db.characters[key or ns.charKey]
+    if not record then
+        return
+    end
+    local isRuns = kind == "runs"
+    local text = isRuns and ns.Export:RunsCSV(record) or ns.Export:LevelsCSV(record)
+    local title = ns.L[isRuns and "EXPORT_RUNS_TITLE" or "EXPORT_LEVELS_TITLE"]
+    Theme:ShowTextDialog(title:format(MainPanel.GetDisplayName(record)), text)
+end
+
 --------------------------------------------------------------------------------
 -- Frame construction
 --------------------------------------------------------------------------------
