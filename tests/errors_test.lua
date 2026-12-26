@@ -65,6 +65,25 @@ test("a handler that fails does not stop the next ones of the same message", fun
     ExpectReported(1)
 end)
 
+test("a message that does not exist cannot be sent or heard, so a typo is noticed", function()
+    local ns = suite.login()
+    local function Unknown()
+        return ns.MESSAGES.XP_GAINDE
+    end
+    local isKnown, problem = pcall(Unknown)
+    equal({ isKnown, problem:match("errors_test%.lua:%d+: (.*)") }, { false, "unknown message: XP_GAINDE" })
+end)
+
+test("each message has a name of its own", function()
+    local ns = suite.load()
+    local owners = {}
+    for key, name in pairs(ns.MESSAGES) do
+        equal(owners[name], nil, key .. " is also")
+        owners[name] = key
+    end
+    equal(owners[ns.MESSAGES.XP_GAINED], "XP_GAINED")
+end)
+
 test("without the saved data nothing starts, and the data stays as it was", function()
     for _, hook in ipairs({ "OnInitialize", "OnLogin" }) do
         _G.XPLedgerDB = { characters = { ["Other-Testrealm"] = { level = 40 } } }

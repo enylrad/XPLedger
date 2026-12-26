@@ -140,9 +140,37 @@ end)
 -- Internal message bus (decouples tracking logic from the UI)
 --------------------------------------------------------------------------------
 
+--- Every message, with what goes along with it. Asking for one that is not here is an error: nobody would hear it.
+ns.MESSAGES = setmetatable({
+    -- What the character did.
+    XP_GAINED = "XPL_XP_GAINED", -- gain, see Tracker
+    LEVEL_UP = "XPL_LEVEL_UP", -- oldLevel, newLevel: one message for each level
+    LEVEL_CHANGED = "XPL_LEVEL_CHANGED", -- oldLevel, newLevel: any other jump, such as a boost
+    LEVEL_STATS = "XPL_LEVEL_STATS", -- result, see LevelUpStats
+    DEATH = "XPL_DEATH", -- count
+    DEATH_SYNC = "XPL_DEATH_SYNC", -- count: the statistic of the game raised it, without a death
+    RUN_FINISHED = "XPL_RUN_FINISHED", -- run, see Runs
+
+    -- What the interface shows, or refreshes.
+    ALERT = "XPL_ALERT", -- message: a goal, a record, the rested pool
+    FRIEND_NOTICE = "XPL_FRIEND_NOTICE", -- "frienddeath", name, deaths; or "friendlevel", name, level
+    RANKING_CHANGED = "XPL_RANKING_CHANGED",
+    STATE_CHANGED = "XPL_STATE_CHANGED", -- anything else of the character
+    TICK = "XPL_TICK", -- every second
+
+    -- What the player changed.
+    SETTINGS_CHANGED = "XPL_SETTINGS_CHANGED",
+    LOCALE_CHANGED = "XPL_LOCALE_CHANGED", -- code of the language
+    DATA_RESET = "XPL_DATA_RESET", -- key of the character that was erased
+}, {
+    __index = function(_, name)
+        error("unknown message: " .. tostring(name), 2)
+    end,
+})
+
 local messageHandlers = {}
 
---- Subscribes to an internal addon message.
+--- Subscribes to a message of ns.MESSAGES.
 function ns:RegisterMessage(message, handler)
     local handlers = messageHandlers[message]
     if not handlers then
@@ -152,7 +180,7 @@ function ns:RegisterMessage(message, handler)
     handlers[#handlers + 1] = handler
 end
 
---- Broadcasts an internal addon message to every subscriber.
+--- Broadcasts a message of ns.MESSAGES to every subscriber.
 function ns:SendMessage(message, ...)
     local handlers = messageHandlers[message]
     if not handlers then
