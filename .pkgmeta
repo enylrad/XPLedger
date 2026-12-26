@@ -11,6 +11,8 @@ ignore:
   - README.md
   - CLAUDE.md
   - AGENTS.md
+  - CONTRIBUTING.md
+  - docs
   - package.json
   - package-lock.json
   - stylua.toml

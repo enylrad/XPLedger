@@ -19,7 +19,9 @@ Read what the task needs, not everything.
 | Write a test, or know what is checked where | [.claude/rules/tests.md](.claude/rules/tests.md) |
 | Know what loads, and in which order | [XPLedger.toc](XPLedger.toc) |
 | Know how a flavor of the game differs | The header of [Core/Compat.lua](Core/Compat.lua) |
-| Set up a clone, run the checks, try a build in the game | The "Development" section of [README.md](README.md) |
+| Follow the process, run the checks, try a change in the game, open a pull request | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Publish a version, or handle a secret | [docs/RELEASING.md](docs/RELEASING.md) |
+| Know what GitHub enforces on `develop` and `master` | [.github/rulesets/](.github/rulesets/) |
 
 Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a text or the changelog.
 
