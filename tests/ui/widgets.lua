@@ -1,6 +1,7 @@
 --[[----------------------------------------------------------------------------
     The interface of the game, made up: widgets that draw nothing, but write down
-    what the addon asks of them, one line for each call.
+    what the addon asks of them, one line for each call. tests/ui/walk.lua uses
+    them as a player would.
 
     Every method of a widget exists here. One that the client lacks is not
     noticed, and neither is how anything looks: that is only seen in the game.
@@ -315,12 +316,20 @@ local function RecordGlobals(names)
         end
     end
 end
-RecordGlobals({ "PlaySound", "RaidNotice_AddMessage", "SetPortraitTexture" })
+RecordGlobals({ "PlaySound", "RaidNotice_AddMessage", "SetPortraitTexture", "DoEmote", "JumpOrAscendStart" })
 
 local writeInChat = _G.DEFAULT_CHAT_FRAME.AddMessage
 function _G.DEFAULT_CHAT_FRAME.AddMessage(self, text)
     Record("chat", text)
     writeInChat(self, text)
+end
+
+function _G.hooksecurefunc(name, hook)
+    local original = _G[name]
+    _G[name] = function(...)
+        original(...)
+        hook(...)
+    end
 end
 
 _G.GetCursorPosition = GetScreenCenter
@@ -375,8 +384,31 @@ _G.Settings = {
     end,
 }
 
-function _G.StaticPopup_Show(name, text)
+--- Closes the options of the game.
+function interface.closeOptions()
+    for _, page in ipairs(pages) do
+        page:Hide()
+    end
+end
+
+local registryCallbacks = {}
+_G.EditModeManagerFrame = NewWidget("Frame", "EditModeManagerFrame")
+_G.EventRegistry = {
+    RegisterCallback = function(_, event, callback)
+        registryCallbacks[event] = callback
+    end,
+}
+
+--- Goes into the edit mode of the game, or out of it.
+function interface.setEditMode(isEditing)
+    registryCallbacks[isEditing and "EditMode.Enter" or "EditMode.Exit"]()
+end
+
+local popup
+
+function _G.StaticPopup_Show(name, text, _, data)
     Record("StaticPopup_Show", name, text)
+    popup = { dialog = _G.StaticPopupDialogs[name], data = data }
 end
 
 local randomState = RANDOM_SEED
@@ -428,6 +460,41 @@ function interface.play(script, ...)
             RunScript(widgets[i], script, ...)
         end
     end
+end
+
+function interface.click(widget)
+    Record("click", widget)
+    if states[widget].kind == "CheckButton" then
+        methods.SetChecked(widget, not methods.GetChecked(widget))
+    end
+    RunScript(widget, "OnClick", "LeftButton")
+end
+
+--- Returns the first visible thing that can be clicked and says `text`, whatever its color, or nil.
+function interface.find(text)
+    for _, widget in ipairs(widgets) do
+        local holder, shown = states[widget].parent, states[widget].Text
+        if type(shown) == "string" and shown:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == text then
+            if holder and states[holder].scripts.OnClick and IsVisible(widget) then
+                return holder
+            end
+        end
+    end
+end
+
+--- Clicks everything that is visible, the newest first, so that what holds the rest is closed the last.
+function interface.clickAll()
+    for i = #widgets, 1, -1 do
+        if states[widgets[i]].scripts.OnClick and IsVisible(widgets[i]) then
+            interface.click(widgets[i])
+        end
+    end
+end
+
+--- Says yes to the question on the screen.
+function interface.accept()
+    assert(popup, "there is no question to answer").dialog.OnAccept(nil, popup.data)
+    popup = nil
 end
 
 return interface

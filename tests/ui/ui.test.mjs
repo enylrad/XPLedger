@@ -1,4 +1,4 @@
-// Starts the whole addon in a made-up client, in every flavor and style.
+// Walks through the whole addon in a made-up client, in every flavor and style, and looks at what the player is told.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { readText } from '../../tools/checks/lib.mjs';
@@ -15,6 +15,7 @@ function callsIn(calls, step) {
 for (const flavor of FLAVORS) {
     for (const visit of VISITS) {
         const { calls, errors } = await walk(flavor, visit);
+        const onScreen = (step) => callsIn(calls, step).filter((call) => call.startsWith('RaidNotice_AddMessage'));
 
         describe(`${flavor}: ${visit}`, () => {
             test('nothing fails', () => {
@@ -22,23 +23,50 @@ for (const flavor of FLAVORS) {
             });
 
             test('the options and the window show what is in them', () => {
-                const says = (step, text) => callsIn(calls, step).some((call) => call.endsWith(`:SetText ${text}`));
-                assert.ok(says('/xpl options', 'Share my progress with friends'));
-                assert.ok(says('/xpl ', 'Overview'));
+                const says = (text) => calls.some((call) => call.endsWith(`:SetText ${text}`));
+                assert.ok(says('Share my progress with friends'));
+                assert.ok(says('Overview'));
             });
 
             test('only the first login asks if the player wants a pet', () => {
                 const isAsked = callsIn(calls, 'login').some((call) => call.includes('XPLEDGER_PET_INTRO'));
                 assert.equal(isAsked, visit === 'first login');
             });
+
+            test('a goal that is reached shows on the screen, with its sound', () => {
+                const told = callsIn(calls, 'experience');
+                const alert = told.findIndex((call) => call.includes('RaidWarningFrame Session goal reached: 300 XP'));
+                assert.notEqual(alert, -1);
+                assert.equal(told[alert + 1], 'PlaySound RAID_WARNING');
+            });
+
+            test('the pet tells about a friend, and the screen does when the pet is hidden', () => {
+                const withPet = callsIn(calls, 'friend, with the pet');
+                assert.ok(withPet.some((call) => /^XPLedgerPet.*:SetText .*Friend/.test(call)));
+                assert.deepEqual(onScreen('friend, with the pet'), []);
+                const [death, level] = onScreen('friend, without the pet');
+                assert.match(death, /Friend.*\|r just died \(5 deaths\)/);
+                assert.match(level, /Friend.*\|r reached level 22/);
+            });
+
+            test('the export opens with the levels of the character', () => {
+                const exported = callsIn(calls, '/xpl export');
+                assert.ok(exported.some((call) => /:SetText Levels of Tester.* \(CSV\)$/.test(call)));
+                assert.ok(exported.some((call) => call.includes(':SetText level,played_seconds')));
+            });
+
+            test('the summary of the last session has the colors of the style', { skip: visit === 'first login' }, () => {
+                const summary = callsIn(calls, 'login').find((call) => call.includes('Last session'));
+                assert.match(summary, /\|cff[0-9a-f]{6}\(-25% vs previous\)\|r/);
+            });
         });
     }
 }
 
 test('an error in the interface is noticed', async () => {
-    const faulty = 'UI/Launcher.lua';
+    const faulty = 'UI/Notices.lua';
     const { errors } = await walk(FLAVORS[0], VISITS[0], (path) => {
-        const failing = `\nlocal _, addon = ...\nfunction addon.Launcher:OnLogin() error("on purpose") end`;
+        const failing = '\nns:RegisterMessage("XPL_ALERT", function() error("on purpose") end)';
         return path === faulty ? readText(path) + failing : readText(path);
     });
     assert.match(errors, /on purpose/);

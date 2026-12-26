@@ -48,6 +48,7 @@ local game = {
         rested = 0,
         resting = false,
         dead = false,
+        health = 100,
     },
 }
 
@@ -57,8 +58,11 @@ local game = {
 
 local timers = {}
 
-local function AddTimer(delay, callback, interval)
-    local timer = { at = game.uptime + delay, callback = callback, interval = interval, order = #timers }
+local function AddTimer(delay, callback, interval, turns)
+    local timer = { at = game.uptime + delay, callback = callback, interval = interval, turns = turns or math.huge }
+    function timer:Cancel()
+        self.turns = 0
+    end
     timers[#timers + 1] = timer
     return timer
 end
@@ -81,12 +85,15 @@ function game.advance(seconds)
     while position do
         local timer = timers[position]
         game.now, game.uptime = game.now + timer.at - game.uptime, timer.at
-        if timer.interval then
+        timer.turns = timer.turns - 1
+        if timer.interval and timer.turns > 0 then
             timer.at = timer.at + timer.interval
         else
             table.remove(timers, position)
         end
-        timer.callback()
+        if timer.turns >= 0 then
+            timer.callback()
+        end
         position = NextTimer(target)
     end
     game.now, game.uptime = game.now + target - game.uptime, target
@@ -96,8 +103,8 @@ _G.C_Timer = {
     After = function(delay, callback)
         AddTimer(delay, callback)
     end,
-    NewTicker = function(interval, callback)
-        return AddTimer(interval, callback, interval)
+    NewTicker = function(interval, callback, turns)
+        return AddTimer(interval, callback, interval, turns)
     end,
 }
 
@@ -225,6 +232,7 @@ _G.UnitXPMax = PlayerField("maxXP")
 _G.UnitGUID = PlayerField("guid")
 _G.UnitFactionGroup = PlayerField("faction")
 _G.UnitIsDead = PlayerField("dead")
+_G.UnitHealth = PlayerField("health")
 _G.GetNormalizedRealmName = PlayerField("realm")
 _G.IsResting = PlayerField("resting")
 
@@ -266,6 +274,11 @@ function _G.RequestTimePlayed() end
 
 function _G.UnitHealthMax()
     return 100
+end
+
+--- Whether there is a target.
+function _G.UnitExists()
+    return false
 end
 
 function _G.UnitPowerType()
