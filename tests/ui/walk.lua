@@ -16,6 +16,7 @@ local DEADMINES, FISHING = 36, 131474 -- the numbers of a dungeon and of a spell
 local NOTICE_WAIT = 40 -- seconds: longer than the wait between two notices of the same kind from one friend
 local PET_REST = 15 -- seconds without clicks that leave the pet calm, and its rage over
 local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
+local CALM_CLICKS = 3 -- the ones that any pet takes well
 local LONG_LIST = 12 -- more than any list shows at once, so that the wheel moves them all
 local WHEEL_TURNS = 7 -- more than any list has out of sight, so that the wheel gets to both ends
 
@@ -186,6 +187,15 @@ local function Flee()
     interface.wait(5)
 end
 
+--- Clicks the pet some times in a row, and leaves it until it is calm.
+local function PokePet(times)
+    for _ = 1, times do
+        interface.click(_G.XPLedgerPet)
+        interface.wait(0.5)
+    end
+    interface.wait(PET_REST)
+end
+
 local function Travel(isInside)
     game.inInstance, game.instanceType = isInside, isInside and "party" or "none"
     game.fire("PLAYER_ENTERING_WORLD", false, false)
@@ -262,11 +272,7 @@ DoEmote("DANCE")
 interface.wait(8)
 JumpOrAscendStart()
 interface.wait(PET_REST)
-for _ = 1, PET_PATIENCE do
-    interface.click(_G.XPLedgerPet)
-    interface.wait(0.5)
-end
-interface.wait(PET_REST)
+PokePet(PET_PATIENCE)
 
 interface.step("moving things")
 interface.setEditMode(true)
@@ -296,6 +302,12 @@ Type("export runs")
 interface.step("another language")
 ns:SetLocale("esES")
 LookAround()
+interface.step("the pet, in the language of the addon")
+PokePet(CALM_CLICKS)
+interface.step("the pet, in a language of its own")
+ns.settings.pet.locale = "enUS"
+PokePet(CALM_CLICKS)
+ns.settings.pet.locale = "auto"
 ns:SetLocale("enUS")
 
 Type("options")

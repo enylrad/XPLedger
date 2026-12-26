@@ -16,6 +16,8 @@ for (const flavor of FLAVORS) {
     for (const visit of VISITS) {
         const { calls, errors } = await walk(flavor, visit);
         const onScreen = (step) => callsIn(calls, step).filter((call) => call.startsWith('RaidNotice_AddMessage'));
+        const petSays = (step) =>
+            callsIn(calls, step).flatMap((call) => /^XPLedgerPet.*:SetText (.+)/.exec(call)?.[1] ?? []);
 
         describe(`${flavor}: ${visit}`, () => {
             test('nothing fails', () => {
@@ -47,6 +49,18 @@ for (const flavor of FLAVORS) {
                 const [death, level] = onScreen('friend, without the pet');
                 assert.match(death, /Friend.*\|r just died \(5 deaths\)/);
                 assert.match(level, /Friend.*\|r reached level 22/);
+            });
+
+            // On the first login the pet is still going through its demo, which says the name of each state.
+            test('the pet talks in the language of the addon, or in its own', { skip: visit === 'first login' }, () => {
+                const checkLanguage = (step, locale) => {
+                    const phrases = readText(`Locales/PetPhrases_${locale}.lua`);
+                    const said = petSays(step);
+                    assert.notEqual(said.length, 0);
+                    assert.deepEqual(said.filter((line) => !phrases.includes(`"${line}"`)), []);
+                };
+                checkLanguage('the pet, in the language of the addon', 'esES');
+                checkLanguage('the pet, in a language of its own', 'enUS');
             });
 
             test('the export opens with the levels of the character', () => {
