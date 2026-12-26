@@ -104,10 +104,9 @@ function Ranking.GetEfficiency(record)
     if type(times) ~= "table" or type(values) ~= "table" or #times < 2 or #values ~= #times then
         return nil
     end
-    local afkSeconds = (ns.SafeNumber(ns.settings.afkThreshold) or 5) * ns.MINUTE
     local active = 0
     for i = 2, #times do
-        active = active + ns.Clamp((ns.SafeNumber(times[i]) or 0) - (ns.SafeNumber(times[i - 1]) or 0), 0, afkSeconds)
+        active = active + ns.Tracker.CountActive((ns.SafeNumber(times[i]) or 0) - (ns.SafeNumber(times[i - 1]) or 0))
     end
     local levels = (ns.SafeNumber(values[#values]) or 0) - (ns.SafeNumber(values[1]) or 0)
     if active < MIN_EFFICIENCY_ACTIVE or levels < MIN_EFFICIENCY_LEVELS then

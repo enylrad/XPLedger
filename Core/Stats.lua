@@ -113,7 +113,7 @@ function Stats:OnExperienceGained(gain)
     local amount = gain.amount
     local active = 0
     if self.lastGainAt then
-        active = ns.Clamp(gain.time - self.lastGainAt, 0, ns.settings.afkThreshold * ns.MINUTE)
+        active = ns.Tracker.CountActive(gain.time - self.lastGainAt)
     end
     self.lastGainAt = gain.time
 

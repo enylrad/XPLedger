@@ -54,6 +54,28 @@ local pendingGains = {} -- gains waiting for classification
 local pendingLevel -- level announced by PLAYER_LEVEL_UP, before UnitLevel updates
 
 --------------------------------------------------------------------------------
+-- Time played
+--------------------------------------------------------------------------------
+
+local function GetIdleThreshold()
+    return ns.settings.afkThreshold * ns.MINUTE
+end
+
+local function GetTimeSinceGain(session)
+    return time() - (session.lastGainAt or session.startedAt)
+end
+
+--- The part of the seconds between two gains that counts as played: up to the idle threshold.
+function Tracker.CountActive(seconds)
+    return ns.Clamp(seconds, 0, GetIdleThreshold())
+end
+
+--- Seconds played in the session that is going on, with the ones since its last gain.
+function Tracker.GetActiveTime(session)
+    return (session.activeTime or 0) + Tracker.CountActive(GetTimeSinceGain(session))
+end
+
+--------------------------------------------------------------------------------
 -- Session management
 --------------------------------------------------------------------------------
 
@@ -291,10 +313,9 @@ end
 --- Adds a classified gain to the session and broadcasts it.
 function Tracker:CommitGain(gain)
     local session = self.session
-    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local gap = gain.time - (session.lastGainAt or session.startedAt)
 
-    session.activeTime = session.activeTime + ns.Clamp(gap, 0, afkSeconds)
+    session.activeTime = session.activeTime + Tracker.CountActive(gap)
     session.lastGainAt = gain.time
     session.xp = session.xp + gain.amount
     session.sources[gain.source] = (session.sources[gain.source] or 0) + gain.amount
@@ -334,7 +355,6 @@ end
 function Tracker:GetWindowRate(windowSeconds)
     local session = self.session
     local now = time()
-    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local windowStart = math.max(now - windowSeconds, session.startedAt)
     local times, amounts = session.gains.t, session.gains.a
 
@@ -346,10 +366,10 @@ function Tracker:GetWindowRate(windowSeconds)
     local xp, active, previous = 0, 0, windowStart
     for i = first, #times do
         xp = xp + amounts[i]
-        active = active + ns.Clamp(times[i] - previous, 0, afkSeconds)
+        active = active + Tracker.CountActive(times[i] - previous)
         previous = times[i]
     end
-    active = active + ns.Clamp(now - previous, 0, afkSeconds)
+    active = active + Tracker.CountActive(now - previous)
 
     if xp <= 0 or active < MIN_ACTIVE_SECONDS then
         return nil, active, xp
@@ -360,8 +380,7 @@ end
 --- Computes the XP/hour over the whole session.
 function Tracker:GetSessionRate()
     local session = self.session
-    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
-    local active = session.activeTime + ns.Clamp(time() - (session.lastGainAt or session.startedAt), 0, afkSeconds)
+    local active = Tracker.GetActiveTime(session)
     if session.xp <= 0 or active < MIN_ACTIVE_SECONDS then
         return nil, active
     end
@@ -407,7 +426,7 @@ function Tracker:GetEstimate()
 
     estimate.rate = self:GetWindowRate(ns.settings.rateWindow * ns.MINUTE)
     estimate.sessionRate = self:GetSessionRate()
-    estimate.idle = time() - (session.lastGainAt or session.startedAt) > ns.settings.afkThreshold * ns.MINUTE
+    estimate.idle = GetTimeSinceGain(session) > GetIdleThreshold()
 
     -- Prefer the rolling rate; fall back to the session average.
     local rate = estimate.rate or estimate.sessionRate
