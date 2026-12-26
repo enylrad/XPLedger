@@ -68,6 +68,17 @@ for (const flavor of FLAVORS) {
                 assert.equal(done.filter((call) => call.startsWith('XPLedgerMainPanel:SetShown')).length, 1);
             });
 
+            test('a command does the same by its other name, and an unknown one tells which there are', () => {
+                const told = (step) => callsIn(calls, step).filter((call) => call.startsWith('chat '));
+                const opened = (step) => callsIn(calls, step).filter((call) => call.startsWith('OpenToCategory'));
+                assert.notEqual(told('/xpl friends').length, 0);
+                assert.deepEqual(told('/xpl amigos'), told('/xpl friends'));
+                assert.notEqual(opened('/xpl options').length, 0);
+                assert.deepEqual(opened('/xpl config'), opened('/xpl options'));
+                assert.notEqual(told('/xpl help').length, 0);
+                assert.deepEqual(told('/xpl not a command'), told('/xpl help'));
+            });
+
             test('the export opens with the levels of the character', () => {
                 const exported = callsIn(calls, '/xpl export');
                 assert.ok(exported.some((call) => /:SetText Levels of Tester.* \(CSV\)$/.test(call)));
