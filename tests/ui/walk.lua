@@ -308,6 +308,11 @@ interface.step("the pet, in a language of its own")
 ns.settings.pet.locale = "enUS"
 PokePet(CALM_CLICKS)
 ns.settings.pet.locale = "auto"
+interface.step("the pet, without a filter")
+local usualSpecies = ns.settings.pet.species
+ns.settings.pet.species, ns.settings.pet.harsh = "void", true
+PokePet(CALM_CLICKS)
+ns.settings.pet.species, ns.settings.pet.harsh = usualSpecies, false
 ns:SetLocale("enUS")
 
 interface.step("the pet, with the window on a click")

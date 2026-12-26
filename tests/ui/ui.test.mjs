@@ -12,12 +12,43 @@ function callsIn(calls, step) {
     return calls.slice(start + 1, end);
 }
 
+/** What the pet said in one step of the walk. */
+function petSaysIn(calls, step) {
+    return callsIn(calls, step).flatMap((call) => /^XPLedgerPet.*:SetText (.+)/.exec(call)?.[1] ?? []);
+}
+
+/** The usual lines of the pets in a language, and the ones of the voice without a filter, which the file has last. */
+function readVoices(locale) {
+    const [usual, unfiltered] = readText(`Locales/PetPhrases_${locale}.lua`).split('void_harsh = {');
+    return { usual, unfiltered };
+}
+
+/** The pet talks, and every line it says is one of these. */
+function assertSays(said, phrases) {
+    assert.notEqual(said.length, 0);
+    assert.deepEqual(said.filter((line) => !phrases.includes(`"${line}"`)), []);
+}
+
+test('a pet without a filter says the usual line for one it lacks, and the English one if there is none', async () => {
+    const sayWithout = async (voices) => {
+        const { calls, errors } = await walk(FLAVORS[0], VISITS[0], (path) => {
+            const removals = voices.map((voice) => {
+                const lines = `ns.PetPhrases.esES.${voice}`;
+                return `\n${lines}.cheer, ${lines}.events.poke = {}, nil`;
+            });
+            return readText(path) + (path === 'Locales/PetPhrases_esES.lua' ? removals.join('') : '');
+        });
+        assert.equal(errors, '');
+        return petSaysIn(calls, 'the pet, without a filter');
+    };
+    assertSays(await sayWithout(['void_harsh']), readVoices('esES').usual);
+    assertSays(await sayWithout(['void_harsh', 'void']), readVoices('enUS').usual);
+});
+
 for (const flavor of FLAVORS) {
     for (const visit of VISITS) {
         const { calls, errors } = await walk(flavor, visit);
         const onScreen = (step) => callsIn(calls, step).filter((call) => call.startsWith('RaidNotice_AddMessage'));
-        const petSays = (step) =>
-            callsIn(calls, step).flatMap((call) => /^XPLedgerPet.*:SetText (.+)/.exec(call)?.[1] ?? []);
 
         describe(`${flavor}: ${visit}`, () => {
             test('nothing fails', () => {
@@ -53,14 +84,12 @@ for (const flavor of FLAVORS) {
 
             // On the first login the pet is still going through its demo, which says the name of each state.
             test('the pet talks in the language of the addon, or in its own', { skip: visit === 'first login' }, () => {
-                const checkLanguage = (step, locale) => {
-                    const phrases = readText(`Locales/PetPhrases_${locale}.lua`);
-                    const said = petSays(step);
-                    assert.notEqual(said.length, 0);
-                    assert.deepEqual(said.filter((line) => !phrases.includes(`"${line}"`)), []);
-                };
-                checkLanguage('the pet, in the language of the addon', 'esES');
-                checkLanguage('the pet, in a language of its own', 'enUS');
+                assertSays(petSaysIn(calls, 'the pet, in the language of the addon'), readVoices('esES').usual);
+                assertSays(petSaysIn(calls, 'the pet, in a language of its own'), readVoices('enUS').usual);
+            });
+
+            test('Nihil talks without a filter when the player asks for it', { skip: visit === 'first login' }, () => {
+                assertSays(petSaysIn(calls, 'the pet, without a filter'), readVoices('esES').unfiltered);
             });
 
             test('a click on the pet opens or closes the window when the player asks for that', () => {
