@@ -19,6 +19,8 @@ local game = {
     maxLevel = 90,
     inInstance = false,
     instanceType = "none",
+    friends = {}, -- game accounts of the Battle.net friends online: { id, name, realm }
+    sent = {}, -- Battle.net messages the addon sent: { target, prefix, text }
     chat = {}, -- lines printed in the chat
     player = {
         name = "Tester",
@@ -115,6 +117,12 @@ function game.fire(event, ...)
             frame.onEvent(frame, event, ...)
         end
     end
+end
+
+--- Logs the character out: the addon hears about it, and nothing of it keeps running. The saved variables stay.
+function game.logout()
+    game.fire("PLAYER_LOGOUT")
+    frames, timers = {}, {}
 end
 
 function _G.CreateFrame()
@@ -233,5 +241,32 @@ end
 function _G.UnitStat()
     return 10, 10
 end
+
+--------------------------------------------------------------------------------
+-- Battle.net
+--------------------------------------------------------------------------------
+
+function _G.BNGetNumFriends()
+    return #game.friends
+end
+
+_G.C_BattleNet = {
+    GetFriendNumGameAccounts = function()
+        return 1
+    end,
+    GetFriendGameAccountInfo = function(position)
+        local friend = game.friends[position]
+        return {
+            gameAccountID = friend.id,
+            characterName = friend.name,
+            realmName = friend.realm,
+            isOnline = true,
+            clientProgram = "WoW",
+        }
+    end,
+    SendGameData = function(target, prefix, text)
+        game.sent[#game.sent + 1] = { target = target, prefix = prefix, text = text }
+    end,
+}
 
 return game
