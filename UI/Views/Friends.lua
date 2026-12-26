@@ -81,7 +81,12 @@ DETAILS = {
     { "STATS_COL_LEVEL", LevelText },
     { "RANK_COL_DEATHS", function(entry) return ns.FormatInteger(entry.deaths) end },
     { "STATS_COL_RATE", RateText },
-    { "RANK_EFFICIENCY", function(entry) return entry.efficiency and L["RANK_EFFICIENCY_VALUE"]:format(entry.efficiency) or UNKNOWN() end },
+    {
+        "RANK_EFFICIENCY",
+        function(entry)
+            return entry.efficiency and L["RANK_EFFICIENCY_VALUE"]:format(entry.efficiency) or UNKNOWN()
+        end,
+    },
     { "STAT_ETA", function(entry) return entry.eta and ns.FormatDuration(entry.eta) or UNKNOWN() end },
     { "RANK_PLAYED", PlayedText },
     { "RANK_SPEED", SpeedText },

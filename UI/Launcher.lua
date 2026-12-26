@@ -252,8 +252,9 @@ end
 --- overlay and end of the completed quests overlay. Also used by the pet.
 function Launcher.GetBarValues(estimate)
     local progress = ns.Clamp(estimate.progress, 0, 1)
-    local restedEnd = estimate.maxXP > 0 and ns.Clamp((estimate.xp + estimate.rested) / estimate.maxXP, 0, 1) or 0
-    local questEnd = estimate.maxXP > 0 and ns.Clamp((estimate.xp + (estimate.questReadyXP or 0)) / estimate.maxXP, 0, 1) or 0
+    local hasBar = estimate.maxXP > 0
+    local restedEnd = hasBar and ns.Clamp((estimate.xp + estimate.rested) / estimate.maxXP, 0, 1) or 0
+    local questEnd = hasBar and ns.Clamp((estimate.xp + (estimate.questReadyXP or 0)) / estimate.maxXP, 0, 1) or 0
     return progress, math.max(progress, restedEnd), math.max(progress, questEnd)
 end
 

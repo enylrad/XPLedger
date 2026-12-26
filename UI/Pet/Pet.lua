@@ -384,7 +384,8 @@ function Pet:FillTooltip(tooltip)
     tooltip:AddLine(" ")
     local clickHint = Settings().clickAction == "panel" and "TOOLTIP_HINT_CLICK" or "PET_HINT_CLICK"
     tooltip:AddLine(L[clickHint], muted[1], muted[2], muted[3])
-    tooltip:AddLine(self:IsLocked() and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"], muted[1], muted[2], muted[3])
+    local lockHint = self:IsLocked() and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
+    tooltip:AddLine(lockHint, muted[1], muted[2], muted[3])
     if not self:IsLocked() then
         tooltip:AddLine(L["TOOLTIP_HINT_DRAG"], muted[1], muted[2], muted[3])
     end

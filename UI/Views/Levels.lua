@@ -137,7 +137,8 @@ local function AddCharacterLines(tooltip, record, level)
             ns.FormatInteger(entry.quests or 0)), muted[1], muted[2], muted[3])
     end
     if (entry.rested or 0) > 0 then
-        tooltip:AddDoubleLine(L["TOOLTIP_RESTED"], ns.FormatInteger(entry.rested), muted[1], muted[2], muted[3], 1, 1, 1)
+        local restedText = ns.FormatInteger(entry.rested)
+        tooltip:AddDoubleLine(L["TOOLTIP_RESTED"], restedText, muted[1], muted[2], muted[3], 1, 1, 1)
     end
     if not entry.playedEnd then
         tooltip:AddLine(L["LEVELS_IN_PROGRESS"], Theme.colors.accent[1], Theme.colors.accent[2], Theme.colors.accent[3])
@@ -476,7 +477,8 @@ end
 
 function Levels:Refresh()
     local record = ns.MainPanel:GetViewedRecord()
-    if self.compareKey and (self.compareKey == ns.MainPanel:GetViewedKey() or not ns.db.characters[self.compareKey]) then
+    local comparesItself = self.compareKey == ns.MainPanel:GetViewedKey()
+    if self.compareKey and (comparesItself or not ns.db.characters[self.compareKey]) then
         self.compareKey = nil
     end
     local compare = self:GetCompareRecord()
@@ -489,8 +491,12 @@ function Levels:Refresh()
     end
 
     if compare then
-        self.legend:SetText(("%s %s     %s %s"):format(Theme.Swatch(primaryColor), ns.MainPanel.FormatCharacterName(record),
-            Theme.Swatch(compareColor), ns.MainPanel.FormatCharacterName(compare)))
+        self.legend:SetText(("%s %s     %s %s"):format(
+            Theme.Swatch(primaryColor),
+            ns.MainPanel.FormatCharacterName(record),
+            Theme.Swatch(compareColor),
+            ns.MainPanel.FormatCharacterName(compare)
+        ))
     else
         self.legend:SetText("")
     end

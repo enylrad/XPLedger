@@ -252,13 +252,12 @@ local function MergeLevel(older, newer)
         elseif (key == "sources" or key == "contexts") and type(value) == "table" then
             older[key] = type(older[key]) == "table" and older[key] or {}
             AddNumbers(older[key], value)
-        elseif key == "partial" then
-            -- The older part holds the start of the level: keep its flag.
         elseif key == "startedAt" or key == "playedStart" then
             older[key] = older[key] or value
         elseif key == "endedAt" or key == "playedEnd" then
             older[key] = value
-        elseif older[key] == nil then
+        elseif key ~= "partial" and older[key] == nil then
+            -- `partial` is left out: the older part holds the start of the level, so its flag stays.
             older[key] = value
         end
     end
@@ -302,8 +301,11 @@ local function MergeRecords(older, newer)
             end
         end
         local gain, best = stats.biggestGain, into.biggestGain
-        if type(gain) == "table" and (type(best) ~= "table" or (tonumber(gain.amount) or 0) > (tonumber(best.amount) or 0)) then
-            into.biggestGain = gain
+        if type(gain) == "table" then
+            local isBigger = type(best) ~= "table" or (tonumber(gain.amount) or 0) > (tonumber(best.amount) or 0)
+            if isBigger then
+                into.biggestGain = gain
+            end
         end
     end
     -- Progress over time, runs and sessions.
