@@ -58,6 +58,7 @@ ns.Locales.enUS = {
     -- Shortcut button
     LEVEL_SHORT = "Lv %d",
     LAUNCHER_MAX_LEVEL = "Max level",
+    RATE_PER_HOUR = "%s/h",
     LAUNCHER_IDLE = "Idle",
     LAUNCHER_LOCKED = "Shortcut locked. Right-click it again to unlock.",
     LAUNCHER_UNLOCKED = "Shortcut unlocked. Drag it to move it.",

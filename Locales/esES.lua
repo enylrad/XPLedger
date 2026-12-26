@@ -56,6 +56,7 @@ ns.Locales.esES = {
     -- Shortcut button
     LEVEL_SHORT = "Nv %d",
     LAUNCHER_MAX_LEVEL = "Nivel máximo",
+    RATE_PER_HOUR = "%s/h",
     LAUNCHER_IDLE = "Inactivo",
     LAUNCHER_LOCKED = "Acceso directo bloqueado. Haz clic derecho otra vez para desbloquearlo.",
     LAUNCHER_UNLOCKED = "Acceso directo desbloqueado. Arrástralo para moverlo.",

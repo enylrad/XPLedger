@@ -302,16 +302,16 @@ end
 -- Formats the value of each account record.
 local RECORD_FORMATS = {
     sessionRate = function(entry)
-        return ns.FormatNumber(entry.value) .. " /h"
+        return L["RATE_PER_HOUR"]:format(ns.FormatNumber(entry.value))
     end,
     bestHour = function(entry)
-        return ns.FormatInteger(entry.value) .. " XP"
+        return L["SESSION_XP"]:format(ns.FormatInteger(entry.value))
     end,
     biggestGain = function(entry)
-        return ns.FormatInteger(entry.value) .. " XP"
+        return L["SESSION_XP"]:format(ns.FormatInteger(entry.value))
     end,
     bestRun = function(entry)
-        return ns.FormatNumber(entry.value) .. " /h"
+        return L["RATE_PER_HOUR"]:format(ns.FormatNumber(entry.value))
     end,
 }
 

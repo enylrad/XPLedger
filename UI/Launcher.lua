@@ -230,7 +230,8 @@ end
 --------------------------------------------------------------------------------
 
 local function FormatRate(rate)
-    return rate and (ns.FormatNumber(rate) .. "/h") or "-- /h"
+    local L = ns.L
+    return L["RATE_PER_HOUR"]:format(rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"])
 end
 
 --- Returns the primary and secondary texts of a text mode (eta, percent,
@@ -256,7 +257,7 @@ function Launcher.BuildTexts(estimate, mode)
     elseif mode == "rate" then
         return FormatRate(rate), percent .. "  ·  " .. eta
     elseif mode == "remaining" then
-        return ns.FormatNumber(estimate.remaining) .. " XP", percent .. "  ·  " .. eta
+        return L["SESSION_XP"]:format(ns.FormatNumber(estimate.remaining)), percent .. "  ·  " .. eta
     end
     return eta, percent .. "  ·  " .. FormatRate(rate)
 end
