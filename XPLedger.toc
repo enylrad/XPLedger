@@ -59,6 +59,10 @@ UI\Pet\Sprite.lua
 UI\Pet\Effects.lua
 UI\Pet\Talk.lua
 UI\Pet\Pet.lua
+UI\Pet\Rage.lua
+UI\Pet\States.lua
+UI\Pet\Frame.lua
+UI\Pet\Situation.lua
 UI\LevelUp.lua
 UI\Graph.lua
 UI\MainPanel.lua
