@@ -165,12 +165,25 @@ function Launcher:ApplyPosition()
     self.frame:SetPoint(position[1], UIParent, position[2], position[3], position[4])
 end
 
+--- Changes the scale and leaves the launcher where it is: the offsets of a frame are measured in its own scale.
+local function ApplyScale(frame)
+    local scale = Settings().scale
+    -- The first time, the saved position already belongs to the saved scale.
+    if frame.appliedScale and frame.appliedScale ~= scale then
+        local ratio = frame.appliedScale / scale
+        local position = GetSavedPosition() or DEFAULT_POSITION
+        SavePosition({ position[1], position[2], position[3] * ratio, position[4] * ratio })
+    end
+    frame.appliedScale = scale
+    frame:SetScale(scale)
+end
+
 function Launcher:ApplySettings()
     local frame = self.frame
     if not frame then
         return
     end
-    frame:SetScale(Settings().scale)
+    ApplyScale(frame)
     frame:SetAlpha(Settings().alpha)
     self:ApplyPosition()
     self:UpdateVisibility()
