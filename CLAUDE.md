@@ -40,6 +40,8 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
 - **There are no previews.** Where the general rules ask for a preview of a screen, here the owner looks at it in the
   game, in both skins (Blizzard and Minimal). `/xpl pet demo` and `/xpl levelup demo` show the pet and the level-up
   notice without waiting for them.
+- **Screenshots are a recommendation.** Where the general rules ask for them in light and dark, here they are welcome
+  when the interface changes, one for each skin, and no pull request waits for them.
 - The product speaks English and Spanish, the one of Spain.
 - `gh` acts as the account of the owner, in the same call: `GH_TOKEN=$(gh auth token -u enylrad) gh …` in Git Bash, or
   `$env:GH_TOKEN = gh auth token -u enylrad; gh …` in PowerShell.

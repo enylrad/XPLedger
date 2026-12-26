@@ -53,8 +53,9 @@ Nothing here can run the game, so no check replaces this.
   its updates together.
 - **About 400 lines written by hand.** Translations of texts already counted, pet lines in the second language,
   generated files and a formatting pass do not count.
-- **Screenshots** only when what a window shows changes: in both skins (Blizzard and Minimal), with made-up names. They
-  are kept outside the repository.
+- **Screenshots are recommended, not required**, when a change shows in the interface: in both skins (Blizzard and
+  Minimal) if possible, with made-up names. A pull request is not held back for lacking them. They are kept outside the
+  repository.
 - **Never `gh pr create --fill`**: the description is the template, filled in. It is a draft while it isn't ready.
 - **What is published under the owner's name has no em dashes.**
 

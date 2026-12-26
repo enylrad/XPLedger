@@ -24,7 +24,8 @@ tried" is a valid answer: say so, and what should be tried. -->
 
 ## Screenshots
 
-<!-- Only if what a window shows changes: in both skins, with made-up names. "Before" only if it already existed. -->
+<!-- Recommended, not required, when the interface changes: they make the review quicker. In both skins if you can,
+with made-up names. "Before" only if it already existed. Delete this section otherwise. -->
 
 | | Before | After |
 | --- | --- | --- |
