@@ -9,6 +9,7 @@ ignore:
   - tools
   - README.md
   - package.json
+  - package-lock.json
   - .gitattributes
   - .gitignore
   - .github

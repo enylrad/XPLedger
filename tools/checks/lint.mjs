@@ -4,10 +4,9 @@
 // A missing linter is an error, never a skipped check.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { repositoryRoot } from './lib.mjs';
 
-const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const installedLuacheck = join(repositoryRoot, 'tools', 'bin', 'luacheck.exe');
 const luacheck = existsSync(installedLuacheck) ? installedLuacheck : 'luacheck';
 

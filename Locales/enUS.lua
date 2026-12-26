@@ -1,6 +1,7 @@
 --[[----------------------------------------------------------------------------
     XPLedger - English (base locale)
-    Every key used by the addon must exist here; other locales may be partial.
+    Every key used by the addon must exist here, and every other locale has the same keys: see
+    tools/checks/locales.mjs.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
