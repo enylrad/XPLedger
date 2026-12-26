@@ -39,6 +39,18 @@ local COLUMNS = {
 }
 ns.MainPanel.Widen(COLUMNS, 1)
 
+-- The two lists of records, which have no header.
+local ACCOUNT_COLUMNS = Theme.PlaceColumns({
+    { width = 124, justify = "LEFT" },
+    { width = 76, justify = "RIGHT" },
+    { width = 80, justify = "RIGHT" },
+})
+local LEVEL_COLUMNS = Theme.PlaceColumns({
+    { width = 60, justify = "LEFT" },
+    { width = 80, justify = "RIGHT" },
+    { width = 140, justify = "RIGHT" },
+})
+
 --------------------------------------------------------------------------------
 -- Helpers
 --------------------------------------------------------------------------------
@@ -97,24 +109,11 @@ end
 --------------------------------------------------------------------------------
 
 function Runs:CreateRow(index)
-    local row = CreateFrame("Button", nil, self.list)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
-    row:SetPoint("TOPRIGHT", 0, -(index - 1) * ROW_HEIGHT)
-    local highlight = Theme:CreateTexture(row, { 1, 1, 1, 0.05 }, "HIGHLIGHT")
-    highlight:SetAllPoints()
-
-    row.cells = {}
-    for i, column in ipairs(COLUMNS) do
-        local cell = Theme:CreateText(row, i == 1 and "normal" or "muted", column.justify)
-        cell:SetPoint("LEFT", column.x, 0)
-        cell:SetWidth(column.width)
-        row.cells[i] = cell
-    end
+    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, -(index - 1) * ROW_HEIGHT)
+    Theme:AddRowHighlight(row)
+    Theme:AddRowCells(row, COLUMNS)
     row:SetScript("OnEnter", ShowRunTooltip)
-    row:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
+    row:SetScript("OnLeave", Theme.HideTooltip)
     return row
 end
 
@@ -152,18 +151,7 @@ function Runs:BuildRuns(content)
         self.tiles[index] = tile
     end
 
-    self.headers = {}
-    for i, column in ipairs(COLUMNS) do
-        local header = Theme:CreateText(content, "label", column.justify)
-        header:SetPoint("TOPLEFT", column.x, TABLE_TOP + 22)
-        header:SetWidth(column.width)
-        Theme:SetLocalizedText(header, column.key)
-        self.headers[i] = header
-    end
-    local separator = Theme:CreateTexture(content, Theme.colors.border)
-    separator:SetPoint("TOPLEFT", 0, TABLE_TOP + 4)
-    separator:SetPoint("TOPRIGHT", 0, TABLE_TOP + 4)
-    separator:SetHeight(1)
+    Theme:CreateTableHeader(content, COLUMNS, TABLE_TOP + 22, TABLE_TOP + 4)
 
     self.list = CreateFrame("Frame", nil, content)
     self.list:SetPoint("TOPLEFT", 0, TABLE_TOP)
@@ -171,8 +159,7 @@ function Runs:BuildRuns(content)
     self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
     self.list:EnableMouseWheel(true)
     self.list:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, #(self.entries or {}) - VISIBLE_ROWS)
-        self.offset = ns.Clamp(self.offset - delta, 0, maxOffset)
+        self.offset = Theme.ClampOffset(self.offset - delta, #(self.entries or {}), VISIBLE_ROWS)
         self:RefreshTable()
     end)
     self.rows = {}
@@ -242,8 +229,7 @@ end
 
 function Runs:RefreshTable()
     local entries = self.entries
-    local maxOffset = math.max(0, #entries - VISIBLE_ROWS)
-    self.offset = ns.Clamp(self.offset or 0, 0, maxOffset)
+    self.offset = Theme.ClampOffset(self.offset or 0, #entries, VISIBLE_ROWS)
     local accent = Theme.Hex(Theme.colors.accent)
 
     for i, row in ipairs(self.rows) do
@@ -324,26 +310,15 @@ local function HolderName(key)
     return key and key:match("^[^-]+") or "?"
 end
 
---- Row of a records list. `widths` holds { width, justify } per cell.
-local function CreateRecordRow(parent, x, top, widths)
+--- Row of a records list, which takes half of the page.
+local function CreateRecordRow(parent, top, columns)
     local row = CreateFrame("Button", nil, parent)
     row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", x, top)
+    row:SetPoint("TOPLEFT", 0, top)
     row:SetWidth(COLUMN_WIDTH)
-    local highlight = Theme:CreateTexture(row, { 1, 1, 1, 0.05 }, "HIGHLIGHT")
-    highlight:SetAllPoints()
-    row.cells = {}
-    local cellX = 4
-    for i, spec in ipairs(widths) do
-        local cell = Theme:CreateText(row, i == 1 and "normal" or "muted", spec[2])
-        cell:SetPoint("LEFT", cellX, 0)
-        cell:SetWidth(spec[1])
-        row.cells[i] = cell
-        cellX = cellX + spec[1] + 4
-    end
-    row:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
+    Theme:AddRowHighlight(row)
+    Theme:AddRowCells(row, columns)
+    row:SetScript("OnLeave", Theme.HideTooltip)
     return row
 end
 
@@ -391,12 +366,7 @@ function Runs:BuildRecords(content)
     SectionTitle(content, "RECORDS_ACCOUNT", 0, top)
     self.accountRows = {}
     for i, kind in ipairs(ns.Records.KINDS) do
-        local row = CreateRecordRow(
-            content,
-            0,
-            top - 22 - (i - 1) * ROW_HEIGHT,
-            { { 124, "LEFT" }, { 76, "RIGHT" }, { 80, "RIGHT" } }
-        )
+        local row = CreateRecordRow(content, top - 22 - (i - 1) * ROW_HEIGHT, ACCOUNT_COLUMNS)
         row.kind = kind
         Theme:SetLocalizedText(row.cells[1], "RECORD_KIND_" .. kind)
         row:SetScript("OnEnter", ShowAccountRecordTooltip)
@@ -412,18 +382,12 @@ function Runs:BuildRecords(content)
     self.levelList:EnableMouseWheel(true)
     self.levelOffset = 0
     self.levelList:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, #(self.levelEntries or {}) - RECORD_ROWS)
-        self.levelOffset = ns.Clamp(self.levelOffset - delta, 0, maxOffset)
+        self.levelOffset = Theme.ClampOffset(self.levelOffset - delta, #(self.levelEntries or {}), RECORD_ROWS)
         self:RefreshLevelRecords()
     end)
     self.levelRows = {}
     for i = 1, RECORD_ROWS do
-        self.levelRows[i] = CreateRecordRow(
-            self.levelList,
-            0,
-            -(i - 1) * ROW_HEIGHT,
-            { { 60, "LEFT" }, { 80, "RIGHT" }, { 140, "RIGHT" } }
-        )
+        self.levelRows[i] = CreateRecordRow(self.levelList, -(i - 1) * ROW_HEIGHT, LEVEL_COLUMNS)
     end
     self.levelEmpty = Theme:CreateText(self.levelList, "muted", "CENTER")
     self.levelEmpty:SetPoint("CENTER")
@@ -436,7 +400,7 @@ end
 
 function Runs:RefreshLevelRecords()
     local entries = self.levelEntries
-    self.levelOffset = ns.Clamp(self.levelOffset, 0, math.max(0, #entries - RECORD_ROWS))
+    self.levelOffset = Theme.ClampOffset(self.levelOffset, #entries, RECORD_ROWS)
     for i, row in ipairs(self.levelRows) do
         local entry = entries[i + self.levelOffset]
         if entry then

@@ -106,28 +106,15 @@ end
 --------------------------------------------------------------------------------
 
 function Characters:CreateRow(index)
-    local row = CreateFrame("Button", nil, self.list)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
-    row:SetPoint("TOPRIGHT", 0, -(index - 1) * ROW_HEIGHT)
+    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, -(index - 1) * ROW_HEIGHT)
 
     row.selectedTexture = Theme:CreateTexture(row, Theme.colors.selection, "BACKGROUND")
     row.selectedTexture:SetAllPoints()
-    local highlight = Theme:CreateTexture(row, { 1, 1, 1, 0.05 }, "HIGHLIGHT")
-    highlight:SetAllPoints()
-
-    row.cells = {}
-    for i, column in ipairs(COLUMNS) do
-        local cell = Theme:CreateText(row, i == 1 and "normal" or "muted", column.justify)
-        cell:SetPoint("LEFT", column.x, 0)
-        cell:SetWidth(column.width)
-        row.cells[i] = cell
-    end
+    Theme:AddRowHighlight(row)
+    Theme:AddRowCells(row, COLUMNS)
 
     row:SetScript("OnEnter", ShowRowTooltip)
-    row:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
+    row:SetScript("OnLeave", Theme.HideTooltip)
     row:SetScript("OnClick", function(selfRow)
         ns.MainPanel:SetViewedKey(selfRow.key)
         self:Refresh()
@@ -139,17 +126,7 @@ function Characters:Build(content)
     self.content = content
     self.offset = 0
 
-    -- Header.
-    for _, column in ipairs(COLUMNS) do
-        local header = Theme:CreateText(content, "label", column.justify)
-        header:SetPoint("TOPLEFT", column.x, -4)
-        header:SetWidth(column.width)
-        Theme:SetLocalizedText(header, column.key)
-    end
-    local separator = Theme:CreateTexture(content, Theme.colors.border)
-    separator:SetPoint("TOPLEFT", 0, -22)
-    separator:SetPoint("TOPRIGHT", 0, -22)
-    separator:SetHeight(1)
+    Theme:CreateTableHeader(content, COLUMNS, -4, -22)
 
     -- Scrollable list (mouse wheel).
     self.list = CreateFrame("Frame", nil, content)
@@ -158,8 +135,7 @@ function Characters:Build(content)
     self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
     self.list:EnableMouseWheel(true)
     self.list:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, #(self.entries or {}) - VISIBLE_ROWS)
-        self.offset = ns.Clamp(self.offset - delta, 0, maxOffset)
+        self.offset = Theme.ClampOffset(self.offset - delta, #(self.entries or {}), VISIBLE_ROWS)
         self:Refresh()
     end)
     self.rows = {}
@@ -194,8 +170,7 @@ end
 
 function Characters:Refresh()
     self.entries = ns.Database:GetCharacterList()
-    local maxOffset = math.max(0, #self.entries - VISIBLE_ROWS)
-    self.offset = ns.Clamp(self.offset or 0, 0, maxOffset)
+    self.offset = Theme.ClampOffset(self.offset or 0, #self.entries, VISIBLE_ROWS)
     local viewedKey = ns.MainPanel:GetViewedKey()
 
     for i, row in ipairs(self.rows) do

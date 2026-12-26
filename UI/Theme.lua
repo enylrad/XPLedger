@@ -216,6 +216,78 @@ function Theme:AttachTileTooltip(tile)
 end
 
 --------------------------------------------------------------------------------
+-- Tables
+--------------------------------------------------------------------------------
+-- A column is { key, x, width, justify }: the locale key of its title, where it starts, its width and the side its
+-- texts keep to. A row is made of the pieces below, because each table adds its own between them.
+
+local COLUMN_GAP = 4
+local ROW_HIGHLIGHT = { 1, 1, 1, 0.05 }
+
+--- Places the columns one after another, for a table that does not say where each one starts.
+function Theme.PlaceColumns(columns)
+    local x = COLUMN_GAP
+    for _, column in ipairs(columns) do
+        column.x = x
+        x = x + column.width + COLUMN_GAP
+    end
+    return columns
+end
+
+--- Writes the title of every column at `top`, over a line at `lineTop`. Returns the titles.
+function Theme:CreateTableHeader(parent, columns, top, lineTop)
+    local titles = {}
+    for i, column in ipairs(columns) do
+        local title = self:CreateText(parent, "label", column.justify)
+        title:SetPoint("TOPLEFT", column.x, top)
+        title:SetWidth(column.width)
+        self:SetLocalizedText(title, column.key)
+        titles[i] = title
+    end
+    local line = self:CreateTexture(parent, self.colors.border)
+    line:SetPoint("TOPLEFT", 0, lineTop)
+    line:SetPoint("TOPRIGHT", 0, lineTop)
+    line:SetHeight(1)
+    return titles
+end
+
+--- Creates a row as wide as the frame that holds it.
+function Theme:CreateRow(frameType, parent, height, top)
+    local row = CreateFrame(frameType, nil, parent)
+    row:SetHeight(height)
+    row:SetPoint("TOPLEFT", 0, top)
+    row:SetPoint("TOPRIGHT", 0, top)
+    return row
+end
+
+--- Lights the row up while the pointer is over it.
+function Theme:AddRowHighlight(row)
+    local highlight = self:CreateTexture(row, ROW_HIGHLIGHT, "HIGHLIGHT")
+    highlight:SetAllPoints()
+end
+
+--- Gives the row a text for each column, in row.cells. The first one stands out.
+function Theme:AddRowCells(row, columns)
+    row.cells = {}
+    for i, column in ipairs(columns) do
+        local cell = self:CreateText(row, i == 1 and "normal" or "muted", column.justify)
+        cell:SetPoint("LEFT", column.x, 0)
+        cell:SetWidth(column.width)
+        row.cells[i] = cell
+    end
+end
+
+--- How many entries a list has scrolled past, once kept between its start and its last full page.
+function Theme.ClampOffset(offset, entryCount, rowCount)
+    return ns.Clamp(offset, 0, math.max(0, entryCount - rowCount))
+end
+
+--- The OnLeave of a row that shows a tooltip.
+function Theme.HideTooltip()
+    GameTooltip:Hide()
+end
+
+--------------------------------------------------------------------------------
 -- Localized texts (refreshed when the language changes at runtime)
 --------------------------------------------------------------------------------
 

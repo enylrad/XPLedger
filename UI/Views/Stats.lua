@@ -321,40 +321,18 @@ local function CreateTable(parent, columns, x, y, width, rows)
     tableFrame.offset = 0
     tableFrame.entries = {}
 
-    local offsetX = 4
-    for _, column in ipairs(columns) do
-        column.x = offsetX
-        offsetX = offsetX + column.width + 4
-        local header = Theme:CreateText(tableFrame, "label", column.justify)
-        header:SetPoint("TOPLEFT", column.x, 0)
-        header:SetWidth(column.width)
-        Theme:SetLocalizedText(header, column.key)
-    end
-    local separator = Theme:CreateTexture(tableFrame, Theme.colors.border)
-    separator:SetPoint("TOPLEFT", 0, -18)
-    separator:SetPoint("TOPRIGHT", 0, -18)
-    separator:SetHeight(1)
+    Theme:CreateTableHeader(tableFrame, Theme.PlaceColumns(columns), 0, -18)
 
     tableFrame.rows = {}
     for i = 1, rows do
-        local row = CreateFrame("Frame", nil, tableFrame)
-        row:SetHeight(ROW_HEIGHT)
-        row:SetPoint("TOPLEFT", 0, -22 - (i - 1) * ROW_HEIGHT)
-        row:SetPoint("TOPRIGHT", 0, -22 - (i - 1) * ROW_HEIGHT)
+        local row = Theme:CreateRow("Frame", tableFrame, ROW_HEIGHT, -22 - (i - 1) * ROW_HEIGHT)
         row:EnableMouse(true)
-        local highlight = Theme:CreateTexture(row, { 1, 1, 1, 0.05 }, "HIGHLIGHT")
-        highlight:SetAllPoints()
+        Theme:AddRowHighlight(row)
         local accent = Theme.colors.accent
         row.selectedTexture = Theme:CreateTexture(row, { accent[1], accent[2], accent[3], 0.12 }, "BACKGROUND")
         row.selectedTexture:SetAllPoints()
         row.selectedTexture:Hide()
-        row.cells = {}
-        for columnIndex, column in ipairs(columns) do
-            local cell = Theme:CreateText(row, columnIndex == 1 and "normal" or "muted", column.justify)
-            cell:SetPoint("LEFT", column.x, 0)
-            cell:SetWidth(column.width)
-            row.cells[columnIndex] = cell
-        end
+        Theme:AddRowCells(row, columns)
         row:SetScript("OnEnter", function(self)
             if self.entry and tableFrame.tooltip then
                 GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
@@ -362,9 +340,7 @@ local function CreateTable(parent, columns, x, y, width, rows)
                 GameTooltip:Show()
             end
         end)
-        row:SetScript("OnLeave", function()
-            GameTooltip:Hide()
-        end)
+        row:SetScript("OnLeave", Theme.HideTooltip)
         row:SetScript("OnMouseUp", function(self)
             if self.entry and tableFrame.onClick then
                 tableFrame.onClick(self.entry)
@@ -399,14 +375,14 @@ local function CreateTable(parent, columns, x, y, width, rows)
     --- `format(entry, rank)` returns the cell texts of a row.
     function tableFrame:SetEntries(entries, format, emptyKey)
         self.entries, self.format = entries, format
-        self.offset = ns.Clamp(self.offset, 0, math.max(0, #entries - #self.rows))
+        self.offset = Theme.ClampOffset(self.offset, #entries, #self.rows)
         self.empty:SetText(L[emptyKey])
         self:Redraw()
     end
 
     tableFrame:EnableMouseWheel(true)
     tableFrame:SetScript("OnMouseWheel", function(self, delta)
-        self.offset = ns.Clamp(self.offset - delta, 0, math.max(0, #self.entries - #self.rows))
+        self.offset = Theme.ClampOffset(self.offset - delta, #self.entries, #self.rows)
         self:Redraw()
     end)
     return tableFrame
@@ -456,8 +432,8 @@ function Stats:BuildSummary(page)
     end
     page:EnableMouseWheel(true)
     page:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, math.ceil(#SUMMARY / TILE_COLUMNS) - SUMMARY_ROWS)
-        self.summaryOffset = ns.Clamp(self.summaryOffset - delta, 0, maxOffset)
+        local rowCount = math.ceil(#SUMMARY / TILE_COLUMNS)
+        self.summaryOffset = Theme.ClampOffset(self.summaryOffset - delta, rowCount, SUMMARY_ROWS)
         self:LayoutSummary()
     end)
     self.summaryHint = Theme:CreateText(page, "muted")
