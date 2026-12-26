@@ -37,6 +37,7 @@
 local _, ns = ...
 
 local Database = ns:NewModule("Database")
+Database.isEssential = true -- without the saved data there is nothing to show, and nothing must be written
 
 local SCHEMA_VERSION = 1
 local FIRST_ARCHIVE_NUMBER = 2 -- "Name (2)": the first one is the character that has the name now

@@ -11,6 +11,8 @@ Forever: `game.key` is the name the addon gives the character in each. A file st
 `local suite = ...` and gets from it `test`, `equal`, `load` (the addon, before any event), `login` (with the saved
 variables given) and `game`, which is `tests/game.lua`: the player, the clock, the timers and the events. When `Core/`
 starts using another API of the game, its answer is added there as the client gives it, checked on warcraft.wiki.gg.
+An error inside a module or a handler does not stop the addon, but it fails the test, unless the test expects it and
+takes it with `game.takeErrors()`.
 
 | What | How it is checked |
 | --- | --- |

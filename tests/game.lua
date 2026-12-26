@@ -119,6 +119,31 @@ end
 -- Events
 --------------------------------------------------------------------------------
 
+local errors = {}
+
+--- What the addon hands its errors to. A test fails if one is left here.
+function _G.geterrorhandler()
+    return function(problem)
+        errors[#errors + 1] = tostring(problem)
+    end
+end
+
+--- Returns the errors the addon reported, and forgets them.
+function game.takeErrors()
+    local taken = errors
+    errors = {}
+    return taken
+end
+
+--- The one of the game hands its arguments to the function, unlike the one of Lua 5.1.
+local callProtected = xpcall
+function _G.xpcall(run, onError, ...)
+    local count, arguments = select("#", ...), { ... }
+    return callProtected(function()
+        return run(unpack(arguments, 1, count))
+    end, onError)
+end
+
 local frames = {}
 
 --- Sends an event to every frame that registered it.
