@@ -1,0 +1,237 @@
+--[[----------------------------------------------------------------------------
+    The game, as far as Core/ can see it: made-up answers for its API, a clock
+    that only moves when a test says so, and timers and events that follow it.
+
+    A test changes `game.player` or the other fields and then fires the event the
+    client would send. An API that is not here is nil, as it is in a flavor that
+    lacks it, so the addon takes the way it takes there.
+------------------------------------------------------------------------------]]
+
+local LOGIN_TIME = 1800000000 -- an arbitrary moment, in epoch seconds
+local RETAIL_INTERFACE = 120100
+local MAINLINE_PROJECT = 1
+
+local game = {
+    now = LOGIN_TIME,
+    uptime = 1000, -- GetTime() counts from another origin than time()
+    locale = "enUS",
+    interface = RETAIL_INTERFACE,
+    maxLevel = 90,
+    inInstance = false,
+    instanceType = "none",
+    chat = {}, -- lines printed in the chat
+    player = {
+        name = "Tester",
+        realm = "Testrealm",
+        guid = "Player-1234-00000001",
+        class = "MAGE",
+        race = "Human",
+        faction = "Alliance",
+        level = 10,
+        xp = 0,
+        maxXP = 1000,
+        rested = 0,
+        resting = false,
+        dead = false,
+    },
+}
+
+--------------------------------------------------------------------------------
+-- Clock and timers
+--------------------------------------------------------------------------------
+
+local timers = {}
+
+local function AddTimer(delay, callback, interval)
+    local timer = { at = game.uptime + delay, callback = callback, interval = interval, order = #timers }
+    timers[#timers + 1] = timer
+    return timer
+end
+
+--- Position of the next timer that is due by `limit`, or nil.
+local function NextTimer(limit)
+    local position
+    for i, timer in ipairs(timers) do
+        if timer.at <= limit and (not position or timer.at < timers[position].at) then
+            position = i
+        end
+    end
+    return position
+end
+
+--- Lets `seconds` go by, calling every timer at its moment.
+function game.advance(seconds)
+    local target = game.uptime + seconds
+    local position = NextTimer(target)
+    while position do
+        local timer = timers[position]
+        game.now, game.uptime = game.now + timer.at - game.uptime, timer.at
+        if timer.interval then
+            timer.at = timer.at + timer.interval
+        else
+            table.remove(timers, position)
+        end
+        timer.callback()
+        position = NextTimer(target)
+    end
+    game.now, game.uptime = game.now + target - game.uptime, target
+end
+
+_G.C_Timer = {
+    After = function(delay, callback)
+        AddTimer(delay, callback)
+    end,
+    NewTicker = function(interval, callback)
+        return AddTimer(interval, callback, interval)
+    end,
+}
+
+function _G.time()
+    return math.floor(game.now)
+end
+
+_G.GetServerTime = _G.time
+
+function _G.GetTime()
+    return game.uptime
+end
+
+-- In UTC, so that a test gives the same result on every machine.
+local formatDate = os.date
+function _G.date(format, moment)
+    return formatDate("!" .. (format or "%c"), moment or _G.time())
+end
+
+--------------------------------------------------------------------------------
+-- Events
+--------------------------------------------------------------------------------
+
+local frames = {}
+
+--- Sends an event to every frame that registered it.
+function game.fire(event, ...)
+    for _, frame in ipairs(frames) do
+        if frame.events[event] and frame.onEvent then
+            frame.onEvent(frame, event, ...)
+        end
+    end
+end
+
+function _G.CreateFrame()
+    local frame = { events = {} }
+    function frame:RegisterEvent(event)
+        self.events[event] = true
+    end
+    function frame:UnregisterAllEvents()
+        self.events = {}
+    end
+    function frame:SetScript(script, handler)
+        if script == "OnEvent" then
+            self.onEvent = handler
+        end
+    end
+    frames[#frames + 1] = frame
+    return frame
+end
+
+--------------------------------------------------------------------------------
+-- Client and player
+--------------------------------------------------------------------------------
+
+_G.WOW_PROJECT_MAINLINE = MAINLINE_PROJECT
+_G.WOW_PROJECT_ID = MAINLINE_PROJECT
+_G.SlashCmdList = {}
+_G.DEFAULT_CHAT_FRAME = {
+    AddMessage = function(_, text)
+        game.chat[#game.chat + 1] = text
+    end,
+}
+
+function _G.GetBuildInfo()
+    return "0.0.0", "0", "", game.interface
+end
+
+function _G.GetLocale()
+    return game.locale
+end
+
+function _G.wipe(list)
+    for key in pairs(list) do
+        list[key] = nil
+    end
+    return list
+end
+
+function _G.strtrim(text)
+    return (text:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+--- Makes a function of the game that answers with the current value of a field of the player.
+local function PlayerField(field)
+    return function()
+        return game.player[field]
+    end
+end
+
+_G.UnitLevel = PlayerField("level")
+_G.UnitXP = PlayerField("xp")
+_G.UnitXPMax = PlayerField("maxXP")
+_G.UnitGUID = PlayerField("guid")
+_G.UnitFactionGroup = PlayerField("faction")
+_G.UnitIsDead = PlayerField("dead")
+_G.GetNormalizedRealmName = PlayerField("realm")
+_G.IsResting = PlayerField("resting")
+
+function _G.UnitName()
+    return game.player.name, game.player.surname
+end
+
+function _G.UnitClass()
+    return game.player.class, game.player.class
+end
+
+function _G.UnitRace()
+    return game.player.race, game.player.race
+end
+
+--- The game answers nil, not 0, when the character is not rested.
+function _G.GetXPExhaustion()
+    return game.player.rested > 0 and game.player.rested or nil
+end
+
+function _G.GetMaxLevelForPlayerExpansion()
+    return game.maxLevel
+end
+
+function _G.IsInInstance()
+    return game.inInstance, game.instanceType
+end
+
+function _G.InCombatLockdown()
+    return false
+end
+
+function _G.UnitAffectingCombat()
+    return false
+end
+
+--- The answer comes later, with the TIME_PLAYED_MSG event, which a test fires itself.
+function _G.RequestTimePlayed() end
+
+function _G.UnitHealthMax()
+    return 100
+end
+
+function _G.UnitPowerType()
+    return 0, "MANA"
+end
+
+function _G.UnitPowerMax()
+    return 100
+end
+
+function _G.UnitStat()
+    return 10, 10
+end
+
+return game

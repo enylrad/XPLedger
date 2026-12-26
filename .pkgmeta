@@ -13,6 +13,7 @@ ignore:
   - AGENTS.md
   - CONTRIBUTING.md
   - docs
+  - tests
   - package.json
   - package-lock.json
   - stylua.toml

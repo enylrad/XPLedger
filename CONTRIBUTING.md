@@ -35,8 +35,8 @@ What makes one easy to accept:
 - **Every new text is in English and in Spanish**, in `Locales/`. If you do not write Spanish, say so and it will be
   added.
 - **Data saved by earlier versions still loads.**
-- A fix for a fault in `Core/` comes with a test that shows it, once the tests exist. Until then, describe how to
-  reproduce it.
+- A fix for a fault in `Core/` comes with a test that shows it, in `tests/`. `npm run test:core` runs them, without the
+  game.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`fix: keep the rested data on logout`). The
 owner reviews and merges every pull request, and publishes the versions.
