@@ -55,7 +55,7 @@ local ANNOY_DURATION = 2.5 -- seconds an annoyed line stays up
 -- turns into it for a few seconds (see Pet:Transform).
 -- It is crushed into a ball of Void, bursts open like a big bang, stays a
 -- horror for a while and implodes back into itself at the end.
-local RAGE_DURATION = 5.5 -- seconds of the whole transformation
+Pet.RAGE_DURATION = 5.5 -- seconds of the whole transformation
 local RAGE_CRUSH = 0.7 -- seconds being crushed into the ball
 local RAGE_BANG = 0.15 -- seconds bursting into the rage form
 local RAGE_SETTLE = 0.25 -- seconds settling down after the burst
@@ -87,7 +87,7 @@ local REACTIONS = {
     poke = { state = "happy", duration = 1.2, priority = 1 },
     annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
     jump = { state = "jump", duration = 0.6, priority = 1, lift = 7 },
-    rage = { state = "rage", duration = RAGE_DURATION, priority = 6, effect = "rage" },
+    rage = { state = "rage", duration = Pet.RAGE_DURATION, priority = 6, effect = "rage" },
     -- Fidgets while idle.
     idleYawn = { state = "yawn", duration = 2.2, priority = 0 },
     idleJuggle = { state = "juggle", duration = 4, priority = 0 },
@@ -168,12 +168,8 @@ Pet.GHOST_TINT = { 0.6, 0.85, 1, 0.55 }
 -- Helpers
 --------------------------------------------------------------------------------
 
-local function Settings()
-    return ns.settings.pet
-end
-
 function Pet:IsLocked()
-    return Settings().locked
+    return ns.settings.pet.locked
 end
 
 local function GetLevel()
@@ -200,7 +196,7 @@ end
 
 --- The chosen companion: "murloc" or "void".
 function Pet:GetSpecies()
-    local species = Settings().species
+    local species = ns.settings.pet.species
     return PetSprite.SHEETS[species] and species or "murloc"
 end
 
@@ -211,7 +207,7 @@ end
 
 --- Switches the companion and greets the player in its own words.
 function Pet:SetSpecies(species)
-    Settings().species = species
+    ns.settings.pet.species = species
     if self.frame then
         -- The rage form is drawn only on the sheet of the species that has it.
         if self:IsRaging() then
@@ -228,7 +224,7 @@ end
 
 --- Size of a sprite pixel in screen pixels.
 function Pet:GetPixel()
-    return Settings().scale
+    return ns.settings.pet.scale
 end
 
 --------------------------------------------------------------------------------
@@ -332,7 +328,7 @@ function Pet:SetupScripts(frame)
         selfFrame:StopMovingOrSizing()
         selfFrame.dragStoppedAt = GetTime()
         local point, _, relativePoint, x, y = selfFrame:GetPoint(1)
-        Settings().position = { point, relativePoint, ns.Round(x, 1), ns.Round(y, 1) }
+        ns.settings.pet.position = { point, relativePoint, ns.Round(x, 1), ns.Round(y, 1) }
     end)
     frame:SetScript("OnClick", function(selfFrame, button)
         -- Ignore the click generated when a drag ends over the frame.
@@ -341,7 +337,7 @@ function Pet:SetupScripts(frame)
         end
         if button == "RightButton" then
             self:SetLocked(not self:IsLocked())
-        elseif Settings().clickAction == "panel" and ns.MainPanel then
+        elseif ns.settings.pet.clickAction == "panel" and ns.MainPanel then
             ns.MainPanel:Toggle()
         else
             self:Poke()
@@ -427,12 +423,12 @@ function Pet:FillTooltip(tooltip)
     tooltip:AddLine(self:GetName(), accent[1], accent[2], accent[3])
     tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(self.level), 1, 1, 1)
     tooltip:AddLine(L["PET_STATE_" .. (self.state or "idle")], 0.6, 0.85, 1)
-    if Settings().summaryTooltip then
+    if ns.settings.pet.summaryTooltip then
         tooltip:AddLine(" ")
         ns.SummaryTooltip:Fill(tooltip, false)
     end
     tooltip:AddLine(" ")
-    local clickHint = Settings().clickAction == "panel" and "TOOLTIP_HINT_CLICK" or "PET_HINT_CLICK"
+    local clickHint = ns.settings.pet.clickAction == "panel" and "TOOLTIP_HINT_CLICK" or "PET_HINT_CLICK"
     tooltip:AddLine(L[clickHint], muted[1], muted[2], muted[3])
     local lockHint = self:IsLocked() and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
     tooltip:AddLine(lockHint, muted[1], muted[2], muted[3])
@@ -605,7 +601,7 @@ end
 --- happens in UpdateRage, the way back in EndRage).
 function Pet:Transform()
     if self:React("rage") then
-        self:Say(ns.PetTalk:Event("transform"), RAGE_DURATION)
+        self:Say(ns.PetTalk:Event("transform"), Pet.RAGE_DURATION)
     end
 end
 
@@ -696,7 +692,7 @@ function Pet:UpdateLife(silent)
     if (dead or ghost) and not wasDown then
         self.reaction, self.pendingOutcome, self.inCombat = nil, nil, false
         -- With the death count on, the count line comes from XPL_DEATH.
-        if not silent and not Settings().deathCount then
+        if not silent and not ns.settings.pet.deathCount then
             self:Say(ns.PetTalk:Event("dead"), 2.5)
         end
     elseif wasDown and not dead and not ghost and not silent then
@@ -888,7 +884,7 @@ function Pet:UpdateExperience(silent)
     if not frame then
         return
     end
-    local settings = Settings()
+    local settings = ns.settings.pet
     local xp, maxXP, level = ns.Tracker:GetSnapshot()
     local capped = Compat.IsExperienceBlocked()
     local progress = (xp and maxXP and maxXP > 0) and xp / maxXP or 0
@@ -925,13 +921,13 @@ end
 --------------------------------------------------------------------------------
 
 function Pet:ApplyPosition()
-    local position = Settings().position or DEFAULT_POSITION
+    local position = ns.settings.pet.position or DEFAULT_POSITION
     self.frame:ClearAllPoints()
     self.frame:SetPoint(position[1], UIParent, position[2], position[3], position[4])
 end
 
 function Pet:UpdateVisibility()
-    local settings = Settings()
+    local settings = ns.settings.pet
     local wanted = settings.enabled and (settings.showAtMaxLevel or not Compat.IsAtMaxLevel())
     local shown = wanted or self.demo ~= nil
     self.frame:SetShown(shown)
@@ -950,7 +946,7 @@ end
 function Pet:Refresh()
     self.sprite:SetSpecies(self:GetSpecies())
     local badge = self.frame.badge
-    badge:SetShown(Settings().badge)
+    badge:SetShown(ns.settings.pet.badge)
     badge.text:SetText(self.level)
     badge:SetWidth(math.max(13, badge.text:GetStringWidth() + 6))
     self:UpdateState()
@@ -970,7 +966,7 @@ function Pet:ApplySettings()
     if not self.frame then
         return
     end
-    local size = PetSprite.SIZE * Settings().scale
+    local size = PetSprite.SIZE * ns.settings.pet.scale
     self.frame:SetSize(size, size)
     self.offset = nil
     self:ApplyPosition()
@@ -981,8 +977,8 @@ end
 
 --- Shows or hides the pet permanently (saved setting).
 function Pet:SetEnabled(enabled)
-    Settings().enabled = enabled and true or false
-    Settings().asked = true
+    ns.settings.pet.enabled = enabled and true or false
+    ns.settings.pet.asked = true
     self:UpdateVisibility()
     if enabled then
         self:React("happy")
@@ -995,7 +991,7 @@ end
 
 --- Locks or unlocks the position, with visual and chat feedback.
 function Pet:SetLocked(locked)
-    Settings().locked = locked and true or false
+    ns.settings.pet.locked = locked and true or false
     if self.frame then
         self.frame.flash:Play()
         self:RefreshTooltip()
@@ -1005,7 +1001,7 @@ function Pet:SetLocked(locked)
 end
 
 function Pet:ResetPosition()
-    Settings().position = nil
+    ns.settings.pet.position = nil
     self:ApplyPosition()
     ns:Print(ns.L["PET_POSITION_RESET"])
 end
@@ -1043,7 +1039,7 @@ StaticPopupDialogs["XPLEDGER_PET_INTRO"] = {
         Pet:SetEnabled(true)
     end,
     OnCancel = function()
-        Settings().asked = true
+        ns.settings.pet.asked = true
         ns:Print(ns.L["PET_INTRO_DECLINED"])
     end,
     timeout = 0,
@@ -1053,11 +1049,11 @@ StaticPopupDialogs["XPLEDGER_PET_INTRO"] = {
 }
 
 function Pet:AskIfWanted()
-    if Settings().asked then
+    if ns.settings.pet.asked then
         return
     end
     C_Timer.After(INTRO_DELAY, function()
-        if not Settings().asked then
+        if not ns.settings.pet.asked then
             StaticPopup_Show("XPLEDGER_PET_INTRO", ns.L["PET_INTRO"])
         end
     end)
@@ -1162,7 +1158,7 @@ function Pet:RegisterEvents()
     end
 
     ns:RegisterMessage("XPL_DEATH", function(_, count)
-        if Settings().deathCount then
+        if ns.settings.pet.deathCount then
             self:Say(ns.PetTalk:DeathLine(count), 3)
         end
     end)
@@ -1185,7 +1181,7 @@ function Pet:RegisterEvents()
     ns:RegisterMessage("XPL_TICK", function()
         if self.frame:IsShown() then
             self:UpdateExperience()
-            if Settings().summaryTooltip then
+            if ns.settings.pet.summaryTooltip then
                 self:RefreshTooltip()
             end
         end
