@@ -17,6 +17,8 @@ local Sessions = ns:NewModule("Sessions")
 
 local MAX_SESSIONS = 30
 local MIN_DURATION = 300 -- shorter sessions without experience are not kept
+local LOGIN_SUMMARY_DELAY = 6 -- seconds until the chat burst of the login is over
+local MIN_RATE_ACTIVE = ns.MINUTE -- a shorter time says nothing about the pace
 
 -- Color codes of a rate above or below the one of the last session. The interface puts the ones of its style.
 Sessions.changeColors = { better = "", worse = "" }
@@ -48,7 +50,7 @@ end
 --- Builds the summary of a session table. `endLevel` is the level reached.
 function Sessions:Summarize(session, endLevel, live)
     local endedAt = live and time() or (session.lastUpdate or session.startedAt)
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local active = session.activeTime or 0
     if live then
         active = active + ns.Clamp(time() - (session.lastGainAt or session.startedAt), 0, afkSeconds)
@@ -60,7 +62,7 @@ function Sessions:Summarize(session, endLevel, live)
         active = active,
         xp = xp,
         levels = (endLevel and session.startLevel) and math.max(0, endLevel - session.startLevel) or 0,
-        rate = (xp > 0 and active >= 60) and xp / active * 3600 or nil,
+        rate = (xp > 0 and active >= MIN_RATE_ACTIVE) and xp / active * ns.HOUR or nil,
         source = TopKey(session.sources),
         runs = CountRuns(ns.char, session.startedAt, endedAt),
     }
@@ -84,7 +86,7 @@ function Sessions:Format(summary, previous)
         if previous and previous.rate and previous.rate > 0 then
             local change = (summary.rate / previous.rate - 1) * 100
             local color = change >= 0 and self.changeColors.better or self.changeColors.worse
-            rate = rate .. " " .. color .. L["SESSION_VS_LAST"]:format(math.floor(change + 0.5)) .. "|r"
+            rate = rate .. " " .. color .. L["SESSION_VS_LAST"]:format(ns.Round(change)) .. "|r"
         end
         parts[#parts + 1] = rate
     end
@@ -144,8 +146,7 @@ function Sessions:OnLogin()
     local summary = previous and self:Archive(previous)
     if summary and ns.settings.sessionSummary and summary.xp > 0 then
         local sessions = ns.char.sessions
-        -- Printed once the login chat burst is over.
-        C_Timer.After(6, function()
+        C_Timer.After(LOGIN_SUMMARY_DELAY, function()
             ns:Print(ns.L["SESSION_LAST"] .. " " .. self:Format(summary, sessions[#sessions - 1]))
         end)
     end

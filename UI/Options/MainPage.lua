@@ -10,7 +10,7 @@ local Options = ns.Options
 local Theme = ns.Theme
 local L = ns.L
 
-local COLUMN_X = Options.COLUMN_X
+local COLUMN_X, COLUMN_WIDTH = Options.COLUMN_X, Options.COLUMN_WIDTH
 local Notify, SectionTitle, Caption = Options.Notify, Options.SectionTitle, Options.Caption
 
 local function LauncherGetter(key)
@@ -96,9 +96,9 @@ function Options:BuildGeneral(panel, x, y)
         Notify()
     end)
     widgets.rateWindow:SetPoint("TOPLEFT", x, y - 132)
-    widgets.rateWindow:SetWidth(280)
+    widgets.rateWindow:SetWidth(COLUMN_WIDTH)
     local rateHelp = Caption(panel, "OPT_RATE_WINDOW_DESC", x, y - 180, "small")
-    rateHelp:SetWidth(280)
+    rateHelp:SetWidth(COLUMN_WIDTH)
     rateHelp:SetWordWrap(true)
 
     widgets.afk = Theme:CreateSlider(panel, "OPT_AFK", 1, 30, 1, function(value)
@@ -110,9 +110,9 @@ function Options:BuildGeneral(panel, x, y)
         Notify()
     end)
     widgets.afk:SetPoint("TOPLEFT", x, y - 212)
-    widgets.afk:SetWidth(280)
+    widgets.afk:SetWidth(COLUMN_WIDTH)
     local afkHelp = Caption(panel, "OPT_AFK_DESC", x, y - 260, "small")
-    afkHelp:SetWidth(280)
+    afkHelp:SetWidth(COLUMN_WIDTH)
     afkHelp:SetWordWrap(true)
 
     widgets.ding = Theme:CreateCheckbox(panel, "OPT_DING_SUMMARY", function()
@@ -163,17 +163,31 @@ function Options:BuildLauncher(panel, x, y)
     end, LauncherGetter("textMode"), LauncherSetter("textMode"))
     widgets.textMode:SetPoint("TOPLEFT", x, y - 130)
 
-    widgets.scale = Theme:CreateSlider(panel, "OPT_LAUNCHER_SCALE", 0.6, 2, 0.05, function(value)
-        return ("%d%%"):format(value * 100 + 0.5)
-    end, LauncherGetter("scale"), LauncherSetter("scale"))
+    widgets.scale = Theme:CreateSlider(
+        panel,
+        "OPT_LAUNCHER_SCALE",
+        0.6,
+        2,
+        0.05,
+        ns.FormatPercent,
+        LauncherGetter("scale"),
+        LauncherSetter("scale")
+    )
     widgets.scale:SetPoint("TOPLEFT", x, y - 170)
-    widgets.scale:SetWidth(280)
+    widgets.scale:SetWidth(COLUMN_WIDTH)
 
-    widgets.alpha = Theme:CreateSlider(panel, "OPT_LAUNCHER_ALPHA", 0.2, 1, 0.05, function(value)
-        return ("%d%%"):format(value * 100 + 0.5)
-    end, LauncherGetter("alpha"), LauncherSetter("alpha"))
+    widgets.alpha = Theme:CreateSlider(
+        panel,
+        "OPT_LAUNCHER_ALPHA",
+        0.2,
+        1,
+        0.05,
+        ns.FormatPercent,
+        LauncherGetter("alpha"),
+        LauncherSetter("alpha")
+    )
     widgets.alpha:SetPoint("TOPLEFT", x, y - 218)
-    widgets.alpha:SetWidth(280)
+    widgets.alpha:SetWidth(COLUMN_WIDTH)
 
     local resetPosition = Theme:CreateButton(panel, "OPT_RESET_POSITION", 160, 22, function()
         ns.Launcher:ResetPosition()
@@ -224,7 +238,7 @@ function Options:BuildAlerts(panel, x, y)
                 -- The label is .label in the Blizzard skin and .text in Minimal.
                 local label = check.label or check.text
                 if label then
-                    label:SetAlpha(enabled and 1 or 0.4)
+                    Options.SetDimmed(label, not enabled)
                 end
             end
         end
@@ -255,18 +269,25 @@ function Options:BuildAlerts(panel, x, y)
             parts[#parts + 1] = check
         end
 
-        widgets.levelUpScale = Theme:CreateSlider(panel, "OPT_LEVELUP_SCALE", 0.6, 1.2, 0.05, function(value)
-            return ("%d%%"):format(value * 100 + 0.5)
-        end, function()
-            return ns.settings.levelUpScale
-        end, function(value)
-            ns.settings.levelUpScale = value
-            -- Resize a summary on screen right away, to see the result.
-            local shown = _G.XPLedgerLevelUpFrame
-            if shown and shown:IsShown() then
-                shown:SetScale(value)
+        widgets.levelUpScale = Theme:CreateSlider(
+            panel,
+            "OPT_LEVELUP_SCALE",
+            0.6,
+            1.2,
+            0.05,
+            ns.FormatPercent,
+            function()
+                return ns.settings.levelUpScale
+            end,
+            function(value)
+                ns.settings.levelUpScale = value
+                -- Resize a summary on screen right away, to see the result.
+                local shown = _G.XPLedgerLevelUpFrame
+                if shown and shown:IsShown() then
+                    shown:SetScale(value)
+                end
             end
-        end)
+        )
         widgets.levelUpScale:SetPoint("TOPLEFT", x + 20, alertY - 30)
         widgets.levelUpScale:SetWidth(260)
         alertY = alertY - 54
@@ -281,7 +302,7 @@ function Options:BuildAlerts(panel, x, y)
     end
 
     local goalHelp = Caption(panel, "OPT_GOALS_DESC", x, alertY - 30, "small")
-    goalHelp:SetWidth(280)
+    goalHelp:SetWidth(COLUMN_WIDTH)
     goalHelp:SetWordWrap(true)
 end
 
@@ -325,7 +346,7 @@ function Options:BuildRanking(panel, x, y)
             if widget.SetEnabled then
                 widget:SetEnabled(enabled)
             end
-            widget:SetAlpha(enabled and 1 or 0.4)
+            Options.SetDimmed(widget, not enabled)
         end
     end
 
@@ -375,7 +396,7 @@ function Options:BuildRanking(panel, x, y)
     end)
 
     local help = Caption(panel, "OPT_RANK_DESC", x, y - 166, "small")
-    help:SetWidth(280)
+    help:SetWidth(COLUMN_WIDTH)
     help:SetWordWrap(true)
 
     self.updateRanking = UpdateEnabled

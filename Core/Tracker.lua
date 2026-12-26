@@ -35,10 +35,19 @@ local MIN_ACTIVE_SECONDS = 45
 -- Hard caps that keep the saved variables small.
 local MAX_SESSION_GAINS = 4000
 local MAX_RECENT_AMOUNTS = 25
+-- Gains dropped together, the oldest ones, when the list is full.
+local DROPPED_GAINS = MAX_SESSION_GAINS / 4
 -- Level jumps larger than this are treated as a boost, not as earned experience.
 local MAX_NATURAL_LEVEL_JUMP = 3
 -- Delay that lets source hints (chat messages, quest events) arrive.
 local CLASSIFY_DELAY = 0.5
+-- A timer may fire this much early.
+local TIMER_MARGIN = 0.05
+-- UnitLevel reports the new level this long after PLAYER_LEVEL_UP, and after the bar rolls over.
+local LEVEL_UP_DELAY = 0.2
+local ROLLOVER_DELAY = 0.3
+-- Seconds between two notes that the session is alive.
+local KEEP_ALIVE_INTERVAL = 10
 
 local snapshot = {} -- last known xp, maxXP, level and rested pool
 local pendingGains = {} -- gains waiting for classification
@@ -107,7 +116,7 @@ function Tracker:OnLogin()
     ns:RegisterEvent("PLAYER_LEVEL_UP", function(_, newLevel)
         pendingLevel = ns.SafeNumber(newLevel)
         -- UnitLevel may still report the old level inside this event.
-        C_Timer.After(0.2, function()
+        C_Timer.After(LEVEL_UP_DELAY, function()
             self:OnExperienceChanged()
         end)
     end)
@@ -146,7 +155,7 @@ function Tracker:OnLogin()
     local elapsed = 0
     C_Timer.NewTicker(1, function()
         elapsed = elapsed + 1
-        if elapsed % 10 == 0 then
+        if elapsed % KEEP_ALIVE_INTERVAL == 0 then
             self.session.lastUpdate = time()
         end
         ns:SendMessage("XPL_TICK")
@@ -216,7 +225,7 @@ function Tracker:OnExperienceChanged()
     -- the old level would be computed from the wrong baseline.
     if level == oldLevel and xp < oldXP and not self.rolloverRetry then
         self.rolloverRetry = true
-        C_Timer.After(0.3, function()
+        C_Timer.After(ROLLOVER_DELAY, function()
             self:OnExperienceChanged()
         end)
         return
@@ -259,7 +268,7 @@ function Tracker:FlushPendingGains()
     local remaining = {}
     for i = 1, #pendingGains do
         local gain = pendingGains[i]
-        if now - gain.clock >= CLASSIFY_DELAY - 0.05 then
+        if now - gain.clock >= CLASSIFY_DELAY - TIMER_MARGIN then
             if ns.Sources then
                 ns.Sources:Classify(gain)
             end
@@ -282,7 +291,7 @@ end
 --- Adds a classified gain to the session and broadcasts it.
 function Tracker:CommitGain(gain)
     local session = self.session
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local gap = gain.time - (session.lastGainAt or session.startedAt)
 
     session.activeTime = session.activeTime + ns.Clamp(gap, 0, afkSeconds)
@@ -303,10 +312,9 @@ function Tracker:CommitGain(gain)
     timeline.t[#timeline.t + 1] = gain.time
     timeline.a[#timeline.a + 1] = gain.amount
     if #timeline.t > MAX_SESSION_GAINS then
-        -- Drop the oldest quarter in one pass instead of shifting on every gain.
-        local drop = math.floor(MAX_SESSION_GAINS / 4)
+        -- In one pass, instead of shifting the list on every gain.
         local times, amounts = {}, {}
-        for i = drop + 1, #timeline.t do
+        for i = DROPPED_GAINS + 1, #timeline.t do
             times[#times + 1] = timeline.t[i]
             amounts[#amounts + 1] = timeline.a[i]
         end
@@ -326,7 +334,7 @@ end
 function Tracker:GetWindowRate(windowSeconds)
     local session = self.session
     local now = time()
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local windowStart = math.max(now - windowSeconds, session.startedAt)
     local times, amounts = session.gains.t, session.gains.a
 
@@ -346,18 +354,18 @@ function Tracker:GetWindowRate(windowSeconds)
     if xp <= 0 or active < MIN_ACTIVE_SECONDS then
         return nil, active, xp
     end
-    return xp / active * 3600, active, xp
+    return xp / active * ns.HOUR, active, xp
 end
 
 --- Computes the XP/hour over the whole session.
 function Tracker:GetSessionRate()
     local session = self.session
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local active = session.activeTime + ns.Clamp(time() - (session.lastGainAt or session.startedAt), 0, afkSeconds)
     if session.xp <= 0 or active < MIN_ACTIVE_SECONDS then
         return nil, active
     end
-    return session.xp / active * 3600, active
+    return session.xp / active * ns.HOUR, active
 end
 
 local function Average(list)
@@ -397,14 +405,14 @@ function Tracker:GetEstimate()
     estimate.progress = estimate.maxXP > 0 and estimate.xp / estimate.maxXP or 0
     estimate.atMaxLevel = estimate.level >= estimate.maxLevel
 
-    estimate.rate = self:GetWindowRate(ns.settings.rateWindow * 60)
+    estimate.rate = self:GetWindowRate(ns.settings.rateWindow * ns.MINUTE)
     estimate.sessionRate = self:GetSessionRate()
-    estimate.idle = time() - (session.lastGainAt or session.startedAt) > ns.settings.afkThreshold * 60
+    estimate.idle = time() - (session.lastGainAt or session.startedAt) > ns.settings.afkThreshold * ns.MINUTE
 
     -- Prefer the rolling rate; fall back to the session average.
     local rate = estimate.rate or estimate.sessionRate
     if rate and rate > 0 and not estimate.blocked then
-        estimate.eta = estimate.remaining / rate * 3600
+        estimate.eta = estimate.remaining / rate * ns.HOUR
     end
 
     -- Average reward per action: this session first, then the level history.

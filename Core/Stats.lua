@@ -30,7 +30,6 @@ local MAX_QUESTS = 15
 local MIN_ZONE_ACTIVE = 600 -- seconds before a zone rate is meaningful
 local MIN_SESSION_ACTIVE = 600
 local NIGHT_END_HOUR = 6 -- 00:00 to 05:59 counts as night
-local DAY = 86400
 
 --------------------------------------------------------------------------------
 -- Storage
@@ -114,7 +113,7 @@ function Stats:OnExperienceGained(gain)
     local amount = gain.amount
     local active = 0
     if self.lastGainAt then
-        active = ns.Clamp(gain.time - self.lastGainAt, 0, ns.settings.afkThreshold * 60)
+        active = ns.Clamp(gain.time - self.lastGainAt, 0, ns.settings.afkThreshold * ns.MINUTE)
     end
     self.lastGainAt = gain.time
 
@@ -277,7 +276,7 @@ local function Streaks(days)
     table.sort(times)
     local longest, run = 0, 0
     for i, noon in ipairs(times) do
-        if i > 1 and math.floor((noon - times[i - 1]) / DAY + 0.5) == 1 then
+        if i > 1 and ns.Round((noon - times[i - 1]) / ns.DAY) == 1 then
             run = run + 1
         else
             run = 1
@@ -287,7 +286,7 @@ local function Streaks(days)
     local current = 0
     local last = times[#times]
     local today = DayTime(DayKey(time()))
-    if last and today and math.floor((today - last) / DAY + 0.5) <= 1 then
+    if last and today and ns.Round((today - last) / ns.DAY) <= 1 then
         current = run
     end
     return longest, current, #times
@@ -427,7 +426,7 @@ end
 --- Computes the figures that depend on the aggregated totals.
 function Stats:Derive(data)
     data.averageLevel = data.completed > 0 and data.totalPlayed / data.completed or nil
-    data.averageRate = data.sessionActive >= MIN_SESSION_ACTIVE and data.sessionXP / data.sessionActive * 3600 or nil
+    data.averageRate = data.sessionActive >= MIN_SESSION_ACTIVE and data.sessionXP / data.sessionActive * ns.HOUR or nil
     data.averageSession = data.sessions > 0 and data.sessionTime / data.sessions or nil
     data.restedShare = data.xp > 0 and data.rested / data.xp or nil
     local mobXP, questXP = data.sources.mob or 0, data.sources.quest or 0
@@ -488,7 +487,7 @@ function Stats:Derive(data)
     -- Where.
     data.zoneList = SortedList(data.zones, "xp")
     for _, zone in ipairs(data.zoneList) do
-        zone.rate = zone.active >= MIN_ZONE_ACTIVE and zone.xp / zone.active * 3600 or nil
+        zone.rate = zone.active >= MIN_ZONE_ACTIVE and zone.xp / zone.active * ns.HOUR or nil
         if zone.rate and (not data.fastestZone or zone.rate > data.fastestZone.rate) then
             data.fastestZone = zone
         end

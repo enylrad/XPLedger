@@ -43,7 +43,10 @@ local Ranking = ns.Ranking
 
 local PROTOCOL = "4"
 local QUESTION_PROTOCOL = "5" -- another one, so that older versions ignore the question instead of misreading it
+local MAX_MESSAGE_LENGTH = 255 -- what the game lets an addon send at once
 local MAX_NAME_LENGTH = 64
+local MAX_CLASS_LENGTH = 20
+local HEADER_FIELDS = 4 -- protocol, kind, name and class, before the values
 
 -- Values after <CLASS>, per readable protocol.
 local LAYOUTS = {
@@ -130,7 +133,7 @@ end
 --- Parses a received line. Returns a message table, or nil when the line is
 --- not a valid message. `message.carried` lists the values the protocol has.
 function Ranking.Decode(text)
-    if type(text) ~= "string" or #text > 255 then
+    if type(text) ~= "string" or #text > MAX_MESSAGE_LENGTH then
         Ranking.Reject("text", text)
         return nil
     end
@@ -143,7 +146,7 @@ function Ranking.Decode(text)
         Ranking.Reject("protocol " .. tostring(fields[1]), text)
         return nil
     end
-    if #fields ~= #layout + 4 then
+    if #fields ~= #layout + HEADER_FIELDS then
         Ranking.Reject("fields " .. #fields, text)
         return nil
     end
@@ -162,13 +165,13 @@ function Ranking.Decode(text)
         Ranking.Reject("name", text)
         return nil
     end
-    if #class > 20 or not class:match("^[A-Z]+$") then
+    if #class > MAX_CLASS_LENGTH or not class:match("^[A-Z]+$") then
         Ranking.Reject("class", text)
         return nil
     end
     local message = { kind = kind, name = name, class = class, carried = {} }
     for index, key in ipairs(layout) do
-        local field, range = fields[index + 4], Ranking.VALUES[key]
+        local field, range = fields[index + HEADER_FIELDS], Ranking.VALUES[key]
         message.carried[key] = true
         if not (range.optional and field == "") then
             local value = ToInteger(field, range[1], range[2])

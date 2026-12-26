@@ -13,8 +13,6 @@ local _, ns = ...
 
 local Goals = ns:NewModule("Goals")
 
-local DAY = 86400
-
 --------------------------------------------------------------------------------
 -- Alerts
 --------------------------------------------------------------------------------
@@ -46,7 +44,7 @@ function Goals:SetLevelGoal(level, days)
     end
     ns.char.goal = {
         level = level,
-        deadline = days and time() + days * DAY or nil,
+        deadline = days and time() + days * ns.DAY or nil,
         setAt = time(),
     }
     ns:SendMessage("XPL_STATE_CHANGED")
@@ -89,7 +87,7 @@ function Goals:GetProjection(record)
     if goal.deadline then
         projection.timeLeft = goal.deadline - time()
         if projection.playedLeft and projection.timeLeft > 0 then
-            projection.hoursPerDay = projection.playedLeft / 3600 / math.max(1, projection.timeLeft / DAY)
+            projection.hoursPerDay = projection.playedLeft / ns.HOUR / math.max(1, projection.timeLeft / ns.DAY)
         end
     end
     return projection
@@ -113,7 +111,7 @@ function Goals:FormatGoal(record)
         if projection.timeLeft <= 0 then
             text = text .. "  ·  " .. L["GOAL_DEADLINE_PASSED"]
         elseif projection.hoursPerDay then
-            text = text .. "  ·  " .. L["GOAL_PER_DAY"]:format(ns.FormatDuration(projection.hoursPerDay * 3600))
+            text = text .. "  ·  " .. L["GOAL_PER_DAY"]:format(ns.FormatDuration(projection.hoursPerDay * ns.HOUR))
         end
     end
     return text

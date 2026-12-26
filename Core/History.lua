@@ -22,9 +22,11 @@ local _, ns = ...
 
 local History = ns:NewModule("History")
 
-local SAMPLE_INTERVAL = 60 -- at most one sample per minute
+local SAMPLE_INTERVAL = ns.MINUTE -- at most one sample per minute
 local MAX_SAMPLES = 3000
 local PLAYED_TIMEOUT = 5 -- seconds to wait for TIME_PLAYED_MSG
+local LOGIN_PLAYED_DELAY = 4 -- seconds until the login burst is over (other addons request /played too)
+local DING_PLAYED_DELAY = 1 -- seconds after a level up before asking the server for the exact figures
 local DING_SUMMARY_DELAY = 1.5 -- lets the last gains of the level be committed
 local RECENT_LEVELS = 5 -- levels averaged by the recent pace
 
@@ -116,7 +118,7 @@ function History:OnLevelUp(oldLevel, newLevel)
     self:AddSample()
 
     -- Refine the played values with the exact figures from the server.
-    C_Timer.After(1, function()
+    C_Timer.After(DING_PLAYED_DELAY, function()
         self:RequestPlayed()
     end)
 
@@ -369,7 +371,7 @@ function History:PrintLevelSummary(oldLevel, newLevel)
         ns:Print(
             L["DING_MAIN_SOURCE"],
             L["SOURCE_" .. source],
-            math.floor(share * 100 + 0.5),
+            ns.Percent(share),
             L["CONTEXT_" .. (context or "world")]
         )
     end
@@ -428,8 +430,7 @@ function History:OnLogin()
         self:AddSample()
     end)
 
-    -- Read /played once the login burst is over (other addons request it too).
-    C_Timer.After(4, function()
+    C_Timer.After(LOGIN_PLAYED_DELAY, function()
         self:RequestPlayed()
     end)
 end

@@ -21,7 +21,6 @@ local Records = ns:NewModule("Records")
 Records.KINDS = { "sessionRate", "bestHour", "biggestGain", "bestRun" }
 
 local MIN_SESSION_ACTIVE = 1800 -- seconds of play before a session rate counts
-local HOUR = 3600
 local MIN_RUN_DURATION = 300
 local CHECK_THROTTLE = 30
 local LEVEL_CHECK_DELAY = 6 -- waits for the refined /played after a ding
@@ -108,8 +107,8 @@ function Records:CheckSession()
         end
     end
 
-    if time() - session.startedAt >= HOUR then
-        local _, _, xp = tracker:GetWindowRate(HOUR)
+    if time() - session.startedAt >= ns.HOUR then
+        local _, _, xp = tracker:GetWindowRate(ns.HOUR)
         if xp and xp > 0 then
             local beaten, previous = Submit(records, "bestHour", xp)
             if beaten and not session.hourRecordAnnounced then

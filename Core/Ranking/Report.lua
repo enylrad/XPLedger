@@ -8,6 +8,8 @@ local _, ns = ...
 
 local Ranking = ns.Ranking
 
+local MAX_REJECTED_LENGTH = 120 -- of a refused message, in the report
+
 -- Counters of this login for `/xpl friends` (never saved).
 Ranking.diag = { sent = 0, failed = 0, received = 0, accepted = 0, rejected = {}, blockedWaits = 0, hellos = 0 }
 
@@ -16,7 +18,7 @@ function Ranking.Reject(reason, text)
     local diag = Ranking.diag
     diag.rejected[reason] = (diag.rejected[reason] or 0) + 1
     if type(text) == "string" then
-        diag.lastRejected = text:sub(1, 120)
+        diag.lastRejected = text:sub(1, MAX_REJECTED_LENGTH)
     end
 end
 

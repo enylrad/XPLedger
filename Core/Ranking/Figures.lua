@@ -12,6 +12,10 @@ local Ranking = ns.Ranking
 local MIN_EFFICIENCY_ACTIVE = 1800 -- active seconds before the efficiency means something
 local MIN_EFFICIENCY_LEVELS = 0.25
 
+-- The messages only carry whole numbers: a level is sent in thousandths, and the efficiency in hundredths.
+Ranking.PROGRESS_SCALE = 1000
+Ranking.EFFICIENCY_SCALE = 100
+
 -- Experience sources, in the order shown, and the value carrying each share.
 Ranking.SOURCES = {
     { source = "mob", key = "shareMob" },
@@ -31,7 +35,7 @@ function Ranking.GetProgress()
     if not xp or not maxXP or maxXP <= 0 then
         return nil
     end
-    return math.max(0, math.min(999, math.floor(xp / maxXP * 1000)))
+    return ns.Clamp(math.floor(xp / maxXP * Ranking.PROGRESS_SCALE), 0, Ranking.PROGRESS_SCALE - 1)
 end
 
 --- Finished runs of a character record that gave experience.
@@ -69,14 +73,14 @@ function Ranking.GetShares(record)
     local shares = {}
     for _, item in ipairs(Ranking.SOURCES) do
         local amount = ns.SafeNumber(sources[item.source]) or 0
-        shares[item.key] = math.floor(amount / sum * 100 + 0.5)
+        shares[item.key] = ns.Percent(amount / sum)
     end
     -- Unknown sources count as "other".
     local known = 0
     for _, item in ipairs(Ranking.SOURCES) do
         known = known + (ns.SafeNumber(sources[item.source]) or 0)
     end
-    shares.shareOther = math.floor(((ns.SafeNumber(sources.other) or 0) + sum - known) / sum * 100 + 0.5)
+    shares.shareOther = ns.Percent(((ns.SafeNumber(sources.other) or 0) + sum - known) / sum)
     return shares
 end
 
@@ -100,7 +104,7 @@ function Ranking.GetEfficiency(record)
     if type(times) ~= "table" or type(values) ~= "table" or #times < 2 or #values ~= #times then
         return nil
     end
-    local afkSeconds = (ns.SafeNumber(ns.settings.afkThreshold) or 5) * 60
+    local afkSeconds = (ns.SafeNumber(ns.settings.afkThreshold) or 5) * ns.MINUTE
     local active = 0
     for i = 2, #times do
         active = active + ns.Clamp((ns.SafeNumber(times[i]) or 0) - (ns.SafeNumber(times[i - 1]) or 0), 0, afkSeconds)
@@ -109,7 +113,7 @@ function Ranking.GetEfficiency(record)
     if active < MIN_EFFICIENCY_ACTIVE or levels < MIN_EFFICIENCY_LEVELS then
         return nil
     end
-    return levels / (active / 3600)
+    return levels / (active / ns.HOUR)
 end
 
 --- Values of the logged character, as LAYOUTS name them.
@@ -127,7 +131,7 @@ function Ranking.GetCurrentValues(level)
         kills = Ranking.Whole(totals.kills) or 0,
         quests = Ranking.Whole(totals.quests) or 0,
         runs = Ranking.CountRuns(ns.char),
-        efficiency = Ranking.Whole((Ranking.GetEfficiency(ns.char) or -1) * 100),
+        efficiency = Ranking.Whole((Ranking.GetEfficiency(ns.char) or -1) * Ranking.EFFICIENCY_SCALE),
         at = GetServerTime(),
     }
     for key, value in pairs(base) do

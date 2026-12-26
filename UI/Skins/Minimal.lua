@@ -455,7 +455,7 @@ function Skin:CreateSlider(parent, label, minValue, maxValue, step, formatter, g
     end
 
     slider:SetScript("OnValueChanged", function(_, value)
-        value = math.floor(value / step + 0.5) * step
+        value = ns.Round(value / step) * step
         holder.value:SetText(formatter(value))
         if not updating then
             setter(value)

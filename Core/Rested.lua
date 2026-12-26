@@ -19,9 +19,9 @@ local _, ns = ...
 local Rested = ns:NewModule("Rested")
 local Compat = ns.Compat
 
-local RESTED_RATE = 0.05 / (8 * 3600) -- fraction of the bar per second
+local RESTED_RATE = 0.05 / (8 * ns.HOUR) -- fraction of the bar per second
 local OUTSIDE_FACTOR = 0.25
-local MAX_FRACTION = 1.5
+Rested.MAX_FRACTION = 1.5 -- of the bar, when the pool is full
 
 --- Stores the rested state of the logged character.
 function Rested:Save()
@@ -65,13 +65,13 @@ function Rested:Estimate(record)
     end
     local rate = RESTED_RATE * (record.isResting and 1 or OUTSIDE_FACTOR)
     local elapsed = math.max(0, time() - record.restedAt)
-    local fraction = math.min(MAX_FRACTION, (record.restedXP or 0) / maxXP + elapsed * rate)
+    local fraction = math.min(Rested.MAX_FRACTION, (record.restedXP or 0) / maxXP + elapsed * rate)
     return fraction * maxXP, fraction, self:TimeToFull(fraction, record.isResting), record.isResting
 end
 
 --- Seconds until a pool at `fraction` of the bar reaches the cap offline.
 function Rested:TimeToFull(fraction, resting)
-    local missing = MAX_FRACTION - fraction
+    local missing = Rested.MAX_FRACTION - fraction
     if missing <= 0 then
         return 0
     end

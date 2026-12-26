@@ -29,7 +29,7 @@ local function Line(fields)
 end
 
 local function Round(value)
-    return value and math.floor(value + 0.5) or nil
+    return value and ns.Round(value) or nil
 end
 
 local function FormatDate(epoch)

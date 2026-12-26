@@ -79,6 +79,7 @@ local RESTED_CHANCE = 0.35 -- how often rested experience is the topic
 local CHEER_DURATION = 5 -- seconds the bubble stays up
 local POKE_DURATION = 1.8 -- the same for the short sound on a click
 local POKE_CHEER_CHANCE = 0.75 -- a click says a cheer this often (else a sound)
+local DEATH_HUNDRED = 100 -- past the milestones, only the hundreds have a line of their own
 local DEFAULT_INTERVAL = 300 -- seconds between cheers when nothing is set
 
 -- Choices of time between cheers, in seconds (the options' slider steps).
@@ -222,7 +223,7 @@ function PetTalk:DeathLine(count)
     if line then
         return line
     end
-    if count > 100 and count % 100 == 0 then
+    if count > DEATH_HUNDRED and count % DEATH_HUNDRED == 0 then
         line = self:Event("deathhundreds", count)
         if line then
             return line

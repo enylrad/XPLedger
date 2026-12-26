@@ -123,7 +123,7 @@ end
 
 --- Returns the color as a "|cffrrggbb" escape sequence.
 function Theme.Hex(color)
-    return ("|cff%02x%02x%02x"):format(color[1] * 255, color[2] * 255, color[3] * 255)
+    return ns.ColorCode(color[1], color[2], color[3])
 end
 
 --- Returns an inline color square usable inside any text ("|T...|t" escape).
@@ -132,9 +132,9 @@ function Theme.Swatch(color, size)
     return ("|TInterface\\Buttons\\WHITE8X8:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(
         size,
         size,
-        color[1] * 255,
-        color[2] * 255,
-        color[3] * 255
+        color[1] * ns.COLOR_MAX,
+        color[2] * ns.COLOR_MAX,
+        color[3] * ns.COLOR_MAX
     )
 end
 
@@ -144,6 +144,35 @@ function Theme:CreateTexture(parent, color, layer, sublevel)
     texture:SetTexture(self.WHITE)
     texture:SetVertexColor(color[1], color[2], color[3], color[4] or 1)
     return texture
+end
+
+--------------------------------------------------------------------------------
+-- Frames that can be dragged and locked
+--------------------------------------------------------------------------------
+
+local FLASH_ALPHA = 0.35
+local FLASH_OUT, FLASH_BACK = 0.12, 0.18 -- seconds
+local DRAG_CLICK = 0.2 -- seconds after a drag in which a click belongs to it
+
+--- A quick fade out and back, which answers when the frame is locked or unlocked.
+function Theme.CreateFlash(frame)
+    local flash = frame:CreateAnimationGroup()
+    local fade = flash:CreateAnimation("Alpha")
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(FLASH_ALPHA)
+    fade:SetDuration(FLASH_OUT)
+    fade:SetOrder(1)
+    local back = flash:CreateAnimation("Alpha")
+    back:SetFromAlpha(FLASH_ALPHA)
+    back:SetToAlpha(1)
+    back:SetDuration(FLASH_BACK)
+    back:SetOrder(2)
+    return flash
+end
+
+--- Returns true for the click that the game sends when a drag ends over the frame.
+function Theme.IsDragClick(frame)
+    return frame.dragStoppedAt ~= nil and GetTime() - frame.dragStoppedAt < DRAG_CLICK
 end
 
 --------------------------------------------------------------------------------

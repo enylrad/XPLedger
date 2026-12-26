@@ -182,6 +182,16 @@ end
 -- Generic helpers
 --------------------------------------------------------------------------------
 
+-- Seconds in each unit of time.
+ns.MINUTE = 60
+ns.HOUR = 60 * ns.MINUTE
+ns.DAY = 24 * ns.HOUR
+ns.WEEK = 7 * ns.DAY
+
+ns.COLOR_MAX = 255 -- each part of a color, in the codes of a text
+
+local PRECISE_MINUTES = 10 -- a precise duration tells the seconds below these minutes
+
 --- Clamps a number into the [low, high] range.
 function ns.Clamp(value, low, high)
     if value < low then
@@ -196,6 +206,16 @@ end
 function ns.Round(value, decimals)
     local factor = 10 ^ (decimals or 0)
     return math.floor(value * factor + 0.5) / factor
+end
+
+--- A share (0 to 1) as a whole percentage.
+function ns.Percent(share)
+    return ns.Round(share * 100)
+end
+
+--- The same as a text: 0.45 -> "45%".
+function ns.FormatPercent(share)
+    return ("%d%%"):format(ns.Percent(share))
 end
 
 --- Recursively fills missing keys of `target` with copies of `defaults`.
@@ -236,12 +256,12 @@ function ns.FormatNumber(value)
     elseif absolute >= 1e3 then
         return ("%.1fk"):format(value / 1e3)
     end
-    return tostring(math.floor(value + 0.5))
+    return tostring(ns.Round(value))
 end
 
 --- Formats a number with thousands separators (1234567 -> 1,234,567).
 function ns.FormatInteger(value)
-    value = math.floor((value or 0) + 0.5)
+    value = ns.Round(value or 0)
     if BreakUpLargeNumbers then
         return BreakUpLargeNumbers(value)
     end
@@ -261,18 +281,18 @@ function ns.FormatDuration(seconds, precise)
     if not seconds or seconds ~= seconds or seconds == math.huge or seconds < 0 then
         return L["DURATION_UNKNOWN"]
     end
-    seconds = math.floor(seconds + 0.5)
-    local days = math.floor(seconds / 86400)
-    local hours = math.floor((seconds % 86400) / 3600)
-    local minutes = math.floor((seconds % 3600) / 60)
-    local secs = seconds % 60
+    seconds = ns.Round(seconds)
+    local days = math.floor(seconds / ns.DAY)
+    local hours = math.floor((seconds % ns.DAY) / ns.HOUR)
+    local minutes = math.floor((seconds % ns.HOUR) / ns.MINUTE)
+    local secs = seconds % ns.MINUTE
 
     if days > 0 then
         return L["DURATION_DAYS_HOURS"]:format(days, hours)
     elseif hours > 0 then
         return L["DURATION_HOURS_MINUTES"]:format(hours, minutes)
     elseif minutes > 0 then
-        if precise and minutes < 10 then
+        if precise and minutes < PRECISE_MINUTES then
             return L["DURATION_MINUTES_SECONDS"]:format(minutes, secs)
         end
         return L["DURATION_MINUTES"]:format(minutes)
@@ -300,12 +320,17 @@ function ns.FormatShortDate(moment, withClock)
     return FormatMoment(ns.L["DATE_SHORT"], moment, withClock)
 end
 
+--- The code that starts a color inside a text. The game gives each part of a color from 0 to 1.
+function ns.ColorCode(red, green, blue)
+    return ("|cff%02x%02x%02x"):format(red * ns.COLOR_MAX, green * ns.COLOR_MAX, blue * ns.COLOR_MAX)
+end
+
 --- Returns the colored name of a class using the client's class colors.
 function ns.ColorizeByClass(text, classFile)
     local colors = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
     local color = classFile and colors and colors[classFile]
     if color then
-        return ("|cff%02x%02x%02x%s|r"):format(color.r * 255, color.g * 255, color.b * 255, text)
+        return ns.ColorCode(color.r, color.g, color.b) .. text .. "|r"
     end
     return text
 end

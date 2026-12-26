@@ -237,7 +237,7 @@ function Runs:GetRate(run)
     if run.xp <= 0 or duration < MIN_DURATION then
         return nil
     end
-    return run.xp / duration * 3600
+    return run.xp / duration * ns.HOUR
 end
 
 --- Aggregates the finished runs of a record. When `level` is given only the
@@ -260,7 +260,7 @@ function Runs:GetStats(record, level)
         stats.averageXP = stats.xp / stats.count
         stats.averageDuration = stats.duration / stats.count
         if stats.duration > 0 then
-            stats.rate = stats.xp / stats.duration * 3600
+            stats.rate = stats.xp / stats.duration * ns.HOUR
         end
     end
     return stats

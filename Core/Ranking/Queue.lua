@@ -15,6 +15,7 @@ local Ranking = ns.Ranking
 local SEND_INTERVAL = 0.5 -- seconds between two messages
 local BLOCKED_RETRY = 5 -- seconds to wait while the game blocks them or puts them off
 local MAX_BLOCKED_WAIT = 120 -- seconds waiting for the lockdown before sending anyway
+local MAX_ERROR_LENGTH = 120 -- of an error, in the report
 
 local queue = {} -- { target, kind, text }, oldest first
 local flushing = false
@@ -51,7 +52,7 @@ local function Flush()
             diag.blockedWaits = diag.blockedWaits + (blockedSince and 1 or 0)
         else
             diag.failed = diag.failed + 1
-            diag.lastError = problem and tostring(problem):sub(1, 120) or "?"
+            diag.lastError = problem and tostring(problem):sub(1, MAX_ERROR_LENGTH) or "?"
         end
     end
     blockedSince = nil
