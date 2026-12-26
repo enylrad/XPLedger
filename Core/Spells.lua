@@ -33,7 +33,7 @@ local _, ns = ...
 
 local Spells = ns:NewModule("Spells")
 
-local CACHE_VERSION = 2
+local CACHE_VERSION = 2 -- 0.5.2 and older empty a cache without it, and a player may go back to one of them
 local SERVICE_TYPES = { "available", "unavailable", "used" }
 local KEPT_TYPES = { available = true, unavailable = true, used = true }
 local SCAN_THROTTLE = 1 -- seconds
@@ -263,9 +263,7 @@ end
 --------------------------------------------------------------------------------
 
 function Spells:OnInitialize()
-    local cache = ns.db.trainerCache
-    -- Older layouts were keyed by spell name, which breaks across languages.
-    if type(cache) ~= "table" or cache.version ~= CACHE_VERSION then
+    if type(ns.db.trainerCache) ~= "table" then
         ns.db.trainerCache = { version = CACHE_VERSION }
     end
 end

@@ -387,8 +387,8 @@ function History:OnLogin()
         self:EnsureLevel(level, (xp or 0) > 0)
         self:AddSample()
     elseif level then
-        -- Older versions opened a record for the level cap; drop it when it
-        -- never held real data. The levels before it are kept untouched.
+        -- The cap may have been higher at another login (a trial account has a
+        -- lower one). Drop the record opened then if it never held real data.
         local record = ns.char.levels[level]
         if record and not record.playedEnd and (record.xp or 0) == 0 then
             ns.char.levels[level] = nil
