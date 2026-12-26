@@ -46,7 +46,7 @@ test("the login says hello to the friends online, with the progress of the chara
     suite.login({ settings = { ranking = { enabled = true } } })
     game.advance(LOGIN_WAIT)
     -- No rate, time left, /played, efficiency or sources yet: those are empty.
-    local expected = "4;H;Tester-Testrealm;MAGE;10;250;0;;;;0;0;0;;;;;;;1800000008"
+    local expected = "4;H;" .. game.key .. ";MAGE;10;250;0;;;;0;0;0;;;;;;;1800000008"
     equal(game.sent, { { target = FRIEND_ACCOUNT, prefix = "XPLedger", text = expected } })
 end)
 
@@ -110,7 +110,7 @@ end)
 
 test("a message in the name of a character of the account changes nothing", function()
     local ns = LoginSharing()
-    Receive(Message({ [NAME] = "Tester-Testrealm" }))
+    Receive(Message({ [NAME] = game.key }))
     equal(ns.db.ranking.members, {})
     equal(ns.char.level, 10)
 end)
@@ -126,8 +126,8 @@ test("the ranking puts the highest first, and those without a value last", funct
         end
         return keys
     end
-    equal(Order("deaths"), { "First-Realm", "Second-Realm", "Tester-Testrealm" })
-    equal(Order("level"), { "Second-Realm", "First-Realm", "Tester-Testrealm" })
+    equal(Order("deaths"), { "First-Realm", "Second-Realm", game.key })
+    equal(Order("level"), { "Second-Realm", "First-Realm", game.key })
     -- The own character has no /played yet, so it has no speed.
-    equal(Order("speed"), { "Second-Realm", "First-Realm", "Tester-Testrealm" })
+    equal(Order("speed"), { "Second-Realm", "First-Realm", game.key })
 end)

@@ -6,7 +6,8 @@ Nothing here can run the game. A test loads the Lua of `Core/` outside it, with 
 made-up answers, so only logic can be tested. No coverage figure is asked for: no tool measures it without a native Lua,
 and `UI/` only runs inside the client.
 
-`npm run test:core` runs every `tests/*_test.lua` in Lua 5.1, each test in a new one. A file starts with
+`npm run test:core` runs every `tests/*_test.lua` in Lua 5.1, each test in a new one, once as Retail and once as
+Forever: `game.key` is the name the addon gives the character in each. A file starts with
 `local suite = ...` and gets from it `test`, `equal`, `load` (the addon, before any event), `login` (with the saved
 variables given) and `game`, which is `tests/game.lua`: the player, the clock, the timers and the events. When `Core/`
 starts using another API of the game, its answer is added there as the client gives it, checked on warcraft.wiki.gg.
