@@ -15,6 +15,7 @@ local function Message(changes)
     return table.concat(fields, ";")
 end
 
+local QUESTION = "5;Q;" .. FRIEND .. ";MAGE"
 local KIND, NAME, CLASS, LEVEL, PROGRESS, DEATHS, ETA, SENT_AT = 2, 3, 4, 5, 6, 7, 9, 20
 
 --- Logs in with sharing on and one friend online, and forgets the hello of the login.
@@ -40,23 +41,65 @@ test("nothing is sent until the player turns sharing on", function()
     equal(ns.db.ranking.members, {})
 end)
 
-test("the login says hello to the friends online, with the progress of the character", function()
+test("the login only asks the friends online who shares, without the progress of the character", function()
     game.friends = { { id = FRIEND_ACCOUNT, name = "Friend", realm = "Testrealm" } }
     game.player.xp = 250
     suite.login({ settings = { ranking = { enabled = true } } })
     game.advance(LOGIN_WAIT)
-    -- No rate, time left, /played, efficiency or sources yet: those are empty.
-    local expected = "4;H;" .. game.key .. ";MAGE;10;250;0;;;;0;0;0;;;;;;;1800000008"
+    local expected = "5;Q;" .. game.key .. ";MAGE"
     equal(game.sent, { { target = FRIEND_ACCOUNT, prefix = "XPLedger", text = expected } })
 end)
 
-test("a hello is answered and its sender joins the ranking", function()
+test("a friend who never answers never gets the progress", function()
+    local ns = LoginSharing()
+    ns:SendMessage("XPL_LEVEL_UP", 10, 11)
+    ns:SendMessage("XPL_DEATH")
+    game.advance(3600)
+    equal(#game.sent > 0, true, "it is asked again")
+    for _, message in ipairs(game.sent) do
+        equal(message.text, "5;Q;" .. game.key .. ";MAGE")
+    end
+end)
+
+test("a friend who asks gets the progress, and is not in the ranking until it sends its own", function()
+    game.player.xp = 250
+    local ns = LoginSharing()
+    Receive(QUESTION)
+    -- No rate, time left, /played, efficiency or sources yet: those are empty.
+    local expected = "4;U;" .. game.key .. ";MAGE;10;250;0;;;;0;0;0;;;;;;;1800000010"
+    equal(game.sent, { { target = FRIEND_ACCOUNT, prefix = "XPLedger", text = expected } })
+    equal(ns.db.ranking.members, {})
+end)
+
+test("the first answer of a friend is answered with the own progress, and the next ones are not", function()
+    local ns = LoginSharing()
+    Receive(Message())
+    equal(#game.sent, 1)
+    equal(game.sent[1].text:sub(1, 4), "4;U;")
+    Receive(Message())
+    equal(#game.sent, 1)
+    local member = ns.db.ranking.members[FRIEND]
+    equal({ member.level, member.progress, member.deaths, member.efficiency }, { 20, 500, 3, 85 })
+end)
+
+test("the hello of an older version, which carries its progress, is answered and joins the ranking", function()
     local ns = LoginSharing()
     Receive(Message({ [KIND] = "H" }))
     equal(#game.sent, 1)
     equal(game.sent[1].text:sub(1, 4), "4;U;")
-    local member = ns.db.ranking.members[FRIEND]
-    equal({ member.level, member.progress, member.deaths, member.efficiency }, { 20, 500, 3, 85 })
+    equal(ns.db.ranking.members[FRIEND].level, 20)
+end)
+
+test("a question that waits does not replace the progress that waits, nor the other way round", function()
+    local ns = LoginSharing()
+    Receive(Message())
+    game.sent, game.messagesBlocked = {}, true
+    ns:SendMessage("XPL_DEATH_SYNC")
+    ns.Ranking:SayHello()
+    ns:SendMessage("XPL_DEATH_SYNC")
+    game.messagesBlocked = false
+    game.advance(10)
+    equal({ #game.sent, game.sent[1].text:sub(1, 4), game.sent[2].text:sub(1, 4) }, { 2, "5;Q;", "4;U;" })
 end)
 
 test("the messages of older versions are still read", function()
@@ -84,6 +127,9 @@ test("a malformed or hostile message is dropped", function()
         ["empty"] = "",
         ["not separated"] = "hello",
         ["protocol 1"] = "1;H;group;Friend-Testrealm",
+        ["question with a value"] = QUESTION .. ";1",
+        ["question of protocol 4"] = Message({ [KIND] = "Q" }),
+        ["progress without values"] = "5;U;" .. FRIEND .. ";MAGE",
         ["one value less"] = Message():match("^(.*);"),
         ["one value more"] = Message() .. ";1",
         ["too long"] = Message({ [SENT_AT] = ("0"):rep(255) .. _G.time() }),

@@ -159,7 +159,7 @@ local commands = {
             return
         end
         if args == "hello" or args == "hola" then
-            ns.Ranking:Announce("H")
+            ns.Ranking:SayHello()
         elseif args == "test" or args == "prueba" then
             ns.Ranking:SelfTest()
         end

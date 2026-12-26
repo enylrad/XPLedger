@@ -9,10 +9,12 @@
 
     Everything travels as hidden Battle.net addon data (Compat.
     SendBattleNetData). Light on traffic:
-      - H goes to every Battle.net friend online in WoW, to find who shares;
-      - everything else only goes to the friends that answered (peers);
-      - a pending message is replaced by the next one to the same friend,
-        except L and D, which only give way to a newer one of their kind;
+      - Q goes to every Battle.net friend online in WoW, to find who shares.
+        It says who asks and nothing about the progress;
+      - everything else only goes to the friends that share (peers): the
+        ones who asked or sent their own progress;
+      - a pending message gives way to a newer one of its kind, and U to any
+        that carries the progress;
       - one message every SEND_INTERVAL at most. One that the game puts off
         (too many messages, or blocked in an instance) waits and is tried
         again;
@@ -21,14 +23,19 @@
 
     Messages are one line of `;` separated fields:
 
+      5;Q;<Name-Realm>;<CLASS>
+
       4;<kind>;<Name-Realm>;<CLASS>;<level>;<progress>;<deaths>;<xp/hour>;
         <eta>;<played>;<kills>;<quests>;<runs>;<efficiency>;<% mob>;<% quest>;
         <% exploration>;<% pet battle>;<% other>;<server time>
 
-      H  hello: sent on login and when sharing is turned on; the friends
+      Q  question: sent on login and when sharing is turned on; the friends
          who share answer with U
-      U  update: as the answer to H (to that friend only), and while
-         gaining experience
+      U  update: as the answer to Q, H or the first message of a friend (to
+         that friend only), and while gaining experience
+      H  hello of 0.5.1 and older, in place of Q: it carried the progress to
+         every friend. Only read. Those versions do not understand Q, so
+         they are found when they say hello
       L  level up: like U, and the friends may be told
       D  death: like U, and the friends may be told
 
@@ -53,7 +60,7 @@
     looked up among the online Battle.net friends by character name. A
     message in the name of a character its sender is not playing is dropped,
     so nobody writes in the row of another friend. The
-    hello is repeated now and then (HELLO_INTERVAL), so a lost one does not
+    question is repeated now and then (HELLO_INTERVAL), so a lost one does not
     leave the session without peers. `/xpl friends` prints the counters of
     Ranking.diag to find out why nothing arrives.
 
@@ -73,6 +80,7 @@ local Ranking = ns:NewModule("Ranking")
 
 local PREFIX = "XPLedger"
 local PROTOCOL = "4"
+local QUESTION_PROTOCOL = "5" -- another one, so that older versions ignore the question instead of misreading it
 local SEND_INTERVAL = 0.5 -- seconds between two messages
 local BLOCKED_RETRY = 5 -- seconds to wait while the game blocks them or puts them off
 local LOGIN_DELAY = 8 -- seconds after login before saying hello
@@ -109,6 +117,7 @@ local LAYOUTS = {
         "shareOther",
         "at",
     },
+    [QUESTION_PROTOCOL] = {},
 }
 
 -- Range of every value; `optional` values may be empty.
@@ -137,9 +146,9 @@ local PER_LEVEL = { progress = true, eta = true }
 local MIN_EFFICIENCY_ACTIVE = 1800 -- active seconds before the efficiency means something
 local MIN_EFFICIENCY_LEVELS = 0.25
 
-local KINDS = { H = true, U = true, L = true, D = true }
--- Kinds the friends may be told about, so one that waits is not replaced by a plain update.
-local NOTICE_KINDS = { L = true, D = true }
+-- Kinds of the messages that carry the progress. The question is the only one that does not.
+local PROGRESS_KINDS = { H = true, U = true, L = true, D = true }
+local QUESTION = "Q"
 
 -- Experience sources, in the order shown, and the value carrying each share.
 Ranking.SOURCES = {
@@ -203,7 +212,7 @@ function Ranking:SetEnabled(enabled)
         wipe(peers)
     end
     ns:SendMessage("XPL_RANKING_CHANGED")
-    self:Announce("H")
+    self:SayHello()
 end
 
 --------------------------------------------------------------------------------
@@ -324,6 +333,10 @@ local function CurrentValues(level)
     return values
 end
 
+local function EncodeQuestion()
+    return table.concat({ QUESTION_PROTOCOL, QUESTION, ns.charKey, ns.char.class or "UNKNOWN" }, ";")
+end
+
 local function Encode(kind, level)
     local values = CurrentValues(level)
     local fields = { PROTOCOL, kind, ns.charKey, ns.char.class or "UNKNOWN" }
@@ -372,7 +385,11 @@ function Ranking.Decode(text)
         return nil
     end
     local kind, name, class = fields[2], fields[3], fields[4]
-    if not KINDS[kind] then
+    local isKnownKind = PROGRESS_KINDS[kind]
+    if fields[1] == QUESTION_PROTOCOL then
+        isKnownKind = kind == QUESTION
+    end
+    if not isKnownKind then
         Reject("kind", text)
         return nil
     end
@@ -449,11 +466,11 @@ local function Flush()
 end
 
 local function Enqueue(target, kind, text)
-    -- Every message carries all the progress, so the ones it leaves out of date go. It is always added at the end:
-    -- the friend keeps what the last one says.
+    -- Every message but the question carries all the progress, so the ones it leaves out of date go. It is always
+    -- added at the end: the friend keeps what the last one says.
     for i = #queue, 1, -1 do
         local item = queue[i]
-        if item.target == target and (item.kind == kind or not NOTICE_KINDS[item.kind]) then
+        if item.target == target and (item.kind == kind or item.kind == "U" and kind ~= QUESTION) then
             table.remove(queue, i)
         end
     end
@@ -464,8 +481,20 @@ local function Enqueue(target, kind, text)
     end
 end
 
---- Sends a message of `kind`: H to every Battle.net friend online in WoW
---- (to find who shares), anything else only to the friends who answered.
+--- Asks every Battle.net friend online in WoW whether it shares.
+function Ranking:SayHello()
+    if not self:IsActive() or not ns.char then
+        return
+    end
+    self.diag.hellos = self.diag.hellos + 1
+    self.diag.lastHelloAt = time()
+    local text = EncodeQuestion()
+    ns.Compat.ForEachOnlineWoWFriend(function(target)
+        Enqueue(target, QUESTION, text)
+    end)
+end
+
+--- Sends the progress as a message of `kind` (U, L or D) to the friends who share.
 --- `level` overrides the level read from the game (right after a level up).
 function Ranking:Announce(kind, level)
     if not self:IsActive() or not ns.char then
@@ -479,16 +508,8 @@ function Ranking:Announce(kind, level)
         return
     end
     lastProgressAt, lastProgress = time(), Ranking.GetProgress()
-    if kind == "H" then
-        self.diag.hellos = self.diag.hellos + 1
-        self.diag.lastHelloAt = time()
-        ns.Compat.ForEachOnlineWoWFriend(function(target)
-            Enqueue(target, kind, text)
-        end)
-    else
-        for target in pairs(peers) do
-            Enqueue(target, kind, text)
-        end
+    for target in pairs(peers) do
+        Enqueue(target, kind, text)
     end
 end
 
@@ -528,7 +549,7 @@ local function CanNotify(message, sender)
     return true
 end
 
---- Sends the own progress to a friend who said hello.
+--- Sends the own progress to a friend who shares.
 local function Answer(sender)
     local diag = Ranking.diag
     local ok, reply = pcall(Encode, "U")
@@ -624,8 +645,9 @@ function Ranking:OnData(text, sender)
         end
     end
     if sender then
-        peers[sender] = true
-        if message.kind == "H" then
+        -- A friend who sends its progress for the first time does not have the one of this character yet.
+        if not peers[sender] or message.kind == QUESTION or message.kind == "H" then
+            peers[sender] = true
             Answer(sender)
         end
         -- Checked after answering: the friend shares, although the game may still show the character it left.
@@ -636,6 +658,10 @@ function Ranking:OnData(text, sender)
         end
     end
     diag.accepted = diag.accepted + 1
+    if message.kind == QUESTION then
+        ns:SendMessage("XPL_RANKING_CHANGED")
+        return
+    end
     local members = Members()
     local member = members[message.name]
     if not member then
@@ -854,7 +880,7 @@ function Ranking:OnLogin()
     end)
     -- Battle.net friends are not known right away after logging in.
     C_Timer.After(LOGIN_DELAY, function()
-        self:Announce("H")
+        self:SayHello()
         self:ScheduleHello()
     end)
 end
@@ -864,7 +890,7 @@ end
 function Ranking:ScheduleHello()
     local delay = self:CountPeers() > 0 and HELLO_INTERVAL_PEERS or HELLO_INTERVAL
     C_Timer.After(delay, function()
-        self:Announce("H")
+        self:SayHello()
         self:ScheduleHello()
     end)
 end
@@ -879,10 +905,7 @@ function Ranking:SelfTest()
     local id = ns.Compat.GetOwnGameAccountID()
     self.diag.selfTest = id and "sent" or "no own account"
     if id then
-        local ok, text = pcall(Encode, "H")
-        if ok then
-            Enqueue(id, "H", text)
-        end
+        Enqueue(id, QUESTION, EncodeQuestion())
     end
 end
 
