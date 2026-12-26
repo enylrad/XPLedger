@@ -46,8 +46,8 @@ Nothing here can run the game, so no check replaces this.
 
 ## Pull requests
 
-- **`develop` takes squash merges**, and the title of the pull request is the commit that stays. A pull request from
-  outside the project may be merged as it comes, with a merge commit, so that its author keeps the commit.
+- **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. GitHub makes whoever
+  opened the pull request the author of that commit, also when they are from outside the project.
 - **`master` only takes the merge commit of a release**: see [RELEASING.md](RELEASING.md).
 - **One at a time**: `gh pr list --state open` says if there is another, and a non-empty list means stop. The pull
   requests Dependabot opens count too: it opens at most one for the actions and one for the npm tools, each with all
