@@ -36,3 +36,18 @@ test("a session leaves out the time away, and only the one being played counts s
     equal(ns.Sessions:Summarize(session, 10, true).active, 360, "being played")
     equal(ns.Sessions:Summarize(session, 10).active, 300, "finished")
 end)
+
+test("a finished session takes the place of the oldest one when there are thirty", function()
+    local ns = suite.login()
+    for i = 1, 30 do
+        ns.char.sessions[i] = Summary(i)
+    end
+    game.player.xp = 500
+    game.fire("PLAYER_XP_UPDATE", "player")
+    game.advance(60)
+    game.logout()
+    game.advance(HOUR)
+    ns = suite.login(_G.XPLedgerDB)
+    local sessions = ns.char.sessions
+    equal({ #sessions, sessions[1].xp, sessions[29].xp, sessions[30].xp }, { 30, 2, 30, 500 })
+end)

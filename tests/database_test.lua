@@ -82,3 +82,71 @@ test("a renamed character keeps its history", function()
     equal({ ns.charKey, ns.char.totals.xp }, { Key("Renamed"), 5000 })
     equal(ns.db.characters[KEY], nil)
 end)
+
+--------------------------------------------------------------------------------
+-- Records without a realm
+--------------------------------------------------------------------------------
+
+--- A list of entries that started one second after another, from `first` to `last`.
+local function StartedAt(first, last)
+    local list = {}
+    for moment = first, last do
+        list[#list + 1] = { startedAt = moment, endedAt = moment }
+    end
+    return list
+end
+
+--- Quests by the experience each one gave.
+local function QuestsWorth(...)
+    local quests = {}
+    for i, xp in ipairs({ ... }) do
+        quests[i] = { id = xp, title = "Quest " .. xp, xp = xp, level = 40, at = 1 }
+    end
+    return quests
+end
+
+--- Logs in a character with two records: `older`, and `newer` saved later without the realm.
+local function LoginWithTwoRecords(older, newer)
+    game.player.level = 41
+    local saved = SavedCharacter(older)
+    local record = SavedCharacter(newer).characters[KEY]
+    record.realm, record.level = "", 41
+    saved.characters[(KEY:gsub("Testrealm$", ""))] = record
+    return suite.login(saved)
+end
+
+local function Ends(list)
+    return { count = #list, first = list[1].startedAt, last = list[#list].startedAt }
+end
+
+test("a character saved apart, without its realm, is one again with everything it did", function()
+    local ns = LoginWithTwoRecords(
+        { runs = StartedAt(1, 3), sessions = StartedAt(1, 2), stats = { quests = QuestsWorth(300, 100) } },
+        { runs = StartedAt(4, 5), sessions = StartedAt(3, 3), stats = { quests = QuestsWorth(200) } }
+    )
+    equal({ ns.charKey, ns.char.level, ns.char.totals.xp }, { KEY, 41, 10000 })
+    equal(Ends(ns.char.runs), { count = 5, first = 1, last = 5 }, "runs")
+    equal(Ends(ns.char.sessions), { count = 3, first = 1, last = 3 }, "sessions")
+    equal(ns.char.stats.quests, QuestsWorth(300, 200, 100), "quests")
+    local records = 0
+    for _ in pairs(ns.db.characters) do
+        records = records + 1
+    end
+    equal(records, 1, "records")
+end)
+
+test("two records that do not fit in one keep the newest runs and sessions, and the best quests", function()
+    local ns = LoginWithTwoRecords({
+        runs = StartedAt(1, 150),
+        sessions = StartedAt(1, 20),
+        stats = { quests = QuestsWorth(190, 170, 150, 130, 110, 90, 70, 50, 30, 10) },
+    }, {
+        runs = StartedAt(151, 250),
+        sessions = StartedAt(21, 40),
+        stats = { quests = QuestsWorth(200, 180, 160, 140, 120, 100, 80, 60, 40, 20) },
+    })
+    equal(Ends(ns.char.runs), { count = 200, first = 51, last = 250 }, "runs")
+    equal(Ends(ns.char.sessions), { count = 30, first = 11, last = 40 }, "sessions")
+    local best = QuestsWorth(200, 190, 180, 170, 160, 150, 140, 130, 120, 110, 100, 90, 80, 70, 60)
+    equal(ns.char.stats.quests, best, "quests")
+end)

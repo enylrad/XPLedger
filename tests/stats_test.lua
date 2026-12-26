@@ -82,3 +82,21 @@ test("the time in a zone counts up to five minutes between two gains", function(
     game.now = game.now - 7200
     equal(ActiveAfter(0), 360, "with the clock of the computer set back")
 end)
+
+test("only the fifteen best rewarded quests are kept, the best one first", function()
+    local ns = suite.login()
+    for id = 1, 17 do
+        ns:SendMessage("XPL_XP_GAINED", {
+            amount = id * 10,
+            action = id * 10,
+            level = 10,
+            time = _G.time(),
+            rested = 0,
+            context = "world",
+            source = "quest",
+            questID = id,
+        })
+    end
+    local quests = ns.char.stats.quests
+    equal({ #quests, quests[1].id, quests[15].id }, { 15, 17, 3 })
+end)
