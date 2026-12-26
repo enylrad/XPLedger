@@ -20,10 +20,11 @@ local _, ns = ...
 local PetSprite = {}
 ns.PetSprite = PetSprite
 
+local TEXTURE_DIR = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Pet\\"
+
 PetSprite.SIZE = 32
 PetSprite.COLUMNS = 4
 PetSprite.ROWS = 32
-PetSprite.TEXTURE_DIR = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Pet\\"
 
 -- Every species and the sheet it is drawn from, in the order of the options.
 -- A new species also needs its own phrases, written for its personality, in
@@ -41,7 +42,7 @@ PetSprite.RAGE_FORMS = {
     void = true,
 }
 
-PetSprite.ANIMATIONS = {
+local ANIMATIONS = {
     idle = { row = 0, fps = 3, sequence = { 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 4, 4, 2 } },
     happy = { row = 1, fps = 8, sequence = { 1, 2, 3, 4 } },
     party = { row = 2, fps = 6, sequence = { 1, 2, 3, 4 } },
@@ -68,7 +69,6 @@ PetSprite.ANIMATIONS = {
     -- Crushed into a ball of Void on the way into the rage form (and out).
     collapse = { row = 26, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4 },
 }
-local ANIMATIONS = PetSprite.ANIMATIONS
 
 local Sprite = {}
 Sprite.__index = Sprite
@@ -95,7 +95,7 @@ end
 
 --- Path of a species' sheet (unknown species fall back to the murloc).
 function PetSprite.GetTexture(species)
-    return PetSprite.TEXTURE_DIR .. (PetSprite.SHEETS[species] or PetSprite.SHEETS.murloc)
+    return TEXTURE_DIR .. (PetSprite.SHEETS[species] or PetSprite.SHEETS.murloc)
 end
 
 function Sprite:SetSpecies(species)

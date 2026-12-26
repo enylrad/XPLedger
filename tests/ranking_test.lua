@@ -179,6 +179,23 @@ test("the ranking puts the highest first, and those without a value last", funct
     equal(Order("speed"), { "Second-Realm", "First-Realm", game.key })
 end)
 
+test("the pace of a friend shows for a quarter of an hour, and the time left goes down meanwhile", function()
+    local ns = LoginSharing()
+    Receive(Message()) -- 9000 of experience an hour and 1200 seconds left, a second ago
+    local function Pace()
+        for _, entry in ipairs(ns.Ranking:GetEntries()) do
+            if entry.key == FRIEND then
+                return { entry.level, entry.rate, entry.eta }
+            end
+        end
+    end
+    equal(Pace(), { 20, 9000, 1199 })
+    game.advance(899)
+    equal(Pace(), { 20, 9000, 300 })
+    game.advance(1)
+    equal(Pace(), { 20 }, "it may not be playing any more")
+end)
+
 --------------------------------------------------------------------------------
 -- Sending
 --------------------------------------------------------------------------------

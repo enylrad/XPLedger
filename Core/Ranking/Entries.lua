@@ -8,8 +8,7 @@ local _, ns = ...
 
 local Ranking = ns.Ranking
 
-Ranking.RATE_FRESH = 900 -- seconds: an older XP/hour is not shown
-
+local RATE_FRESH = 900 -- seconds: an older XP/hour is not shown
 local MIN_SPEED_PLAYED = 600 -- seconds played before the speed means something
 
 --- Progress of another character of the account, from its last sample
@@ -95,7 +94,7 @@ local function FriendEntry(key, member)
     end
     -- The pace only means something while the friend is still playing.
     local age = member.seen and time() - member.seen
-    if age and age <= Ranking.RATE_FRESH then
+    if age and age <= RATE_FRESH then
         entry.rate = member.rate
         entry.eta = member.eta and math.max(0, member.eta - age) or nil
     end
