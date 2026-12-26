@@ -5,6 +5,9 @@
 import { createReport, listFiles, parseLua, stringValue, walk } from './lib.mjs';
 
 const BASE_LOCALE = 'enUS';
+/** The texts that are formats of `date()`. Each language orders a date its own way, with these parts. */
+const DATE_PREFIX = 'DATE_';
+const DATE_TOKENS = new Set(['%d', '%m', '%b', '%Y']);
 const report = createReport('locales');
 
 /** `ns.<tableName>.<code> = { ... }` in a file, as { code, table }. */
@@ -80,6 +83,18 @@ function readLocales(files, tableName) {
     return locales;
 }
 
+/** A format of `date()` that has a part the game may not know. */
+function checkDateFormats(locales) {
+    for (const { file, texts } of locales.values()) {
+        for (const [name, text] of texts) {
+            const unknown = formatTokens(text).split(' ').filter((token) => !DATE_TOKENS.has(token));
+            if (name.startsWith(DATE_PREFIX) && unknown.length > 0) {
+                report.problem(`${file}: ${name} is a date and cannot take "${unknown.join(' ')}".`);
+            }
+        }
+    }
+}
+
 /** Every language has the same texts as the base one, each taking the same values. */
 function compareWithBase(locales) {
     const base = locales.get(BASE_LOCALE);
@@ -95,7 +110,7 @@ function compareWithBase(locales) {
             const text = locale.texts.get(name);
             if (text === undefined) {
                 report.problem(`${locale.file}: ${name} is missing (it is in ${base.file}).`);
-            } else if (formatTokens(text) !== formatTokens(baseText)) {
+            } else if (!name.startsWith(DATE_PREFIX) && formatTokens(text) !== formatTokens(baseText)) {
                 report.problem(
                     `${locale.file}: ${name} takes "${formatTokens(text)}" but ${BASE_LOCALE} takes "${formatTokens(baseText)}".`,
                 );
@@ -164,6 +179,7 @@ const codeFiles = luaFiles.filter((file) => !file.startsWith('Locales/'));
 const texts = readLocales(textFiles, 'Locales');
 const phrases = readLocales(phraseFiles, 'PetPhrases');
 compareWithBase(texts);
+checkDateFormats(texts);
 compareWithBase(phrases);
 
 const baseTexts = texts.get(BASE_LOCALE)?.texts ?? new Map();

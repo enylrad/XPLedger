@@ -16,6 +16,10 @@ ns.Locales.enUS = {
     DURATION_MINUTES_SECONDS = "%dm %ds",
     DURATION_SECONDS = "%ds",
 
+    -- Dates, for date(). The month has a name because English is also read where the day goes first.
+    DATE_FULL = "%b %d, %Y",
+    DATE_SHORT = "%b %d",
+
     -- Slash command help
     HELP_HEADER = "Commands:",
     HELP_TOGGLE = "/xpl - open or close the main window",

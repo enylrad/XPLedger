@@ -534,7 +534,7 @@ end
 --- Formats a "YYYY-MM-DD" key as a local date.
 function Stats.FormatDay(key)
     local t = DayTime(key)
-    return t and date("%d/%m/%Y", t) or key
+    return t and ns.FormatDate(t) or key
 end
 
 --------------------------------------------------------------------------------

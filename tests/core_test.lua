@@ -67,3 +67,25 @@ test("texts follow the language of the game, and English where there is none", f
     game.locale = "deDE"
     equal(suite.load().activeLocale, "enUS")
 end)
+
+local MARCH_9_2026_AT_18_05 = 1773079500
+
+test("a date follows the order of the active language", function()
+    local ns = suite.load()
+    local moment = MARCH_9_2026_AT_18_05
+    ns:SetLocale("enUS")
+    equal(ns.FormatDate(moment), "Mar 09, 2026")
+    equal(ns.FormatShortDate(moment, true), "Mar 09 18:05")
+    ns:SetLocale("esES")
+    equal(ns.FormatDate(moment, true), "09/03/2026 18:05")
+    equal(ns.FormatShortDate(moment), "09/03")
+end)
+
+test("the day a goal was reached is written in the active language", function()
+    local ns = suite.load()
+    local record = { goal = { level = 20, reachedAt = MARCH_9_2026_AT_18_05 } }
+    ns:SetLocale("enUS")
+    equal(ns.Goals:FormatGoal(record):find("Mar 09, 2026", 1, true) ~= nil, true)
+    ns:SetLocale("esES")
+    equal(ns.Goals:FormatGoal(record):find("09/03/2026", 1, true) ~= nil, true)
+end)

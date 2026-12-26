@@ -14,6 +14,10 @@ ns.Locales.esES = {
     DURATION_MINUTES_SECONDS = "%dm %ds",
     DURATION_SECONDS = "%ds",
 
+    -- Dates, for date()
+    DATE_FULL = "%d/%m/%Y",
+    DATE_SHORT = "%d/%m",
+
     -- Slash command help
     HELP_HEADER = "Comandos:",
     HELP_TOGGLE = "/xpl - abre o cierra la ventana principal",
