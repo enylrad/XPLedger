@@ -13,6 +13,7 @@
           realms     = { [serverID] = "Realm" },  -- realm of each server ID seen
                                                   -- (for clients that hide it)
           characters = {
+              -- "Name (2)-Realm" is a deleted character whose name another one took.
               ["Name-Realm"] = {
                   guid, name, surname, realm, class, race, faction, flavor, level,
                   firstSeen, lastSeen,
@@ -38,6 +39,7 @@ local _, ns = ...
 local Database = ns:NewModule("Database")
 
 local SCHEMA_VERSION = 1
+local FIRST_ARCHIVE_NUMBER = 2 -- "Name (2)": the first one is the character that has the name now
 
 local DEFAULT_SETTINGS = {
     locale = "auto",
@@ -165,6 +167,31 @@ local function FindByGUID(guid, realm)
             return key
         end
     end
+end
+
+--- True when `record` belongs to a deleted character whose name the logged one took. Another GUID is not enough:
+--- the game may give a character a new one. But no character loses levels or changes its class.
+local function BelongsToAnother(record, guid, realm)
+    if not guid or not record.guid or record.guid == guid then
+        return false
+    end
+    local level = ns.SafeNumber(UnitLevel("player"))
+    local _, classFile = UnitClass("player")
+    return FindByGUID(guid, realm) ~= nil
+        or (record.class ~= nil and record.class ~= classFile)
+        or (level ~= nil and level < (record.level or 0))
+end
+
+--- Moves a record out of the way of a new character with the same name: "Name-Realm" becomes "Name (2)-Realm".
+local function Archive(key, realm)
+    local fullName = key:sub(1, -#realm - 2)
+    local number = FIRST_ARCHIVE_NUMBER
+    local archivedKey
+    repeat
+        archivedKey = ("%s (%d)-%s"):format(fullName, number, realm)
+        number = number + 1
+    until ns.db.characters[archivedKey] == nil
+    Rekey(key, archivedKey)
 end
 
 --------------------------------------------------------------------------------
@@ -409,6 +436,10 @@ function Database:OnLogin()
     self:RepairRealmless()
     local key, name, realm, surname = ns.Compat.GetCharacterKey(resolved)
     local record = ns.db.characters[key]
+    if type(record) == "table" and BelongsToAnother(record, guid, realm) then
+        Archive(key, realm)
+        record = nil
+    end
     if type(record) ~= "table" and guid then
         -- The GUID survives renames (and a surname read late on Forever).
         local oldKey = FindByGUID(guid, realm)
