@@ -165,12 +165,25 @@ function Launcher:ApplyPosition()
     self.frame:SetPoint(position[1], UIParent, position[2], position[3], position[4])
 end
 
+--- Changes the scale and leaves the launcher where it is: the offsets of a frame are measured in its own scale.
+local function ApplyScale(frame)
+    local scale = Settings().scale
+    -- The first time, the saved position already belongs to the saved scale.
+    if frame.appliedScale and frame.appliedScale ~= scale then
+        local ratio = frame.appliedScale / scale
+        local position = GetSavedPosition() or DEFAULT_POSITION
+        SavePosition({ position[1], position[2], position[3] * ratio, position[4] * ratio })
+    end
+    frame.appliedScale = scale
+    frame:SetScale(scale)
+end
+
 function Launcher:ApplySettings()
     local frame = self.frame
     if not frame then
         return
     end
-    frame:SetScale(Settings().scale)
+    ApplyScale(frame)
     frame:SetAlpha(Settings().alpha)
     self:ApplyPosition()
     self:UpdateVisibility()
@@ -217,7 +230,8 @@ end
 --------------------------------------------------------------------------------
 
 local function FormatRate(rate)
-    return rate and (ns.FormatNumber(rate) .. "/h") or ("-- /h")
+    local L = ns.L
+    return L["RATE_PER_HOUR"]:format(rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"])
 end
 
 --- Returns the primary and secondary texts of a text mode (eta, percent,
@@ -243,7 +257,7 @@ function Launcher.BuildTexts(estimate, mode)
     elseif mode == "rate" then
         return FormatRate(rate), percent .. "  ·  " .. eta
     elseif mode == "remaining" then
-        return ns.FormatNumber(estimate.remaining) .. " XP", percent .. "  ·  " .. eta
+        return L["SESSION_XP"]:format(ns.FormatNumber(estimate.remaining)), percent .. "  ·  " .. eta
     end
     return eta, percent .. "  ·  " .. FormatRate(rate)
 end
@@ -252,8 +266,9 @@ end
 --- overlay and end of the completed quests overlay. Also used by the pet.
 function Launcher.GetBarValues(estimate)
     local progress = ns.Clamp(estimate.progress, 0, 1)
-    local restedEnd = estimate.maxXP > 0 and ns.Clamp((estimate.xp + estimate.rested) / estimate.maxXP, 0, 1) or 0
-    local questEnd = estimate.maxXP > 0 and ns.Clamp((estimate.xp + (estimate.questReadyXP or 0)) / estimate.maxXP, 0, 1) or 0
+    local hasBar = estimate.maxXP > 0
+    local restedEnd = hasBar and ns.Clamp((estimate.xp + estimate.rested) / estimate.maxXP, 0, 1) or 0
+    local questEnd = hasBar and ns.Clamp((estimate.xp + (estimate.questReadyXP or 0)) / estimate.maxXP, 0, 1) or 0
     return progress, math.max(progress, restedEnd), math.max(progress, questEnd)
 end
 
@@ -290,9 +305,13 @@ function Launcher:OnLogin()
         self:UpdateVisibility()
         self:Update()
     end
-    ns:RegisterMessage("XPL_TICK", function() self:Update() end)
+    ns:RegisterMessage("XPL_TICK", function()
+        self:Update()
+    end)
     ns:RegisterMessage("XPL_STATE_CHANGED", Refresh)
     ns:RegisterMessage("XPL_XP_GAINED", Refresh)
     ns:RegisterMessage("XPL_LOCALE_CHANGED", Refresh)
-    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function() self:ApplySettings() end)
+    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function()
+        self:ApplySettings()
+    end)
 end

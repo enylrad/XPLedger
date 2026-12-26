@@ -63,10 +63,18 @@ local function Flat(frame, background, border)
     for i = 1, 4 do
         edges[i] = Theme:CreateTexture(frame, border, "BORDER", 7)
     end
-    edges[1]:SetPoint("TOPLEFT"); edges[1]:SetPoint("TOPRIGHT"); edges[1]:SetHeight(1)
-    edges[2]:SetPoint("BOTTOMLEFT"); edges[2]:SetPoint("BOTTOMRIGHT"); edges[2]:SetHeight(1)
-    edges[3]:SetPoint("TOPLEFT"); edges[3]:SetPoint("BOTTOMLEFT"); edges[3]:SetWidth(1)
-    edges[4]:SetPoint("TOPRIGHT"); edges[4]:SetPoint("BOTTOMRIGHT"); edges[4]:SetWidth(1)
+    edges[1]:SetPoint("TOPLEFT")
+    edges[1]:SetPoint("TOPRIGHT")
+    edges[1]:SetHeight(1)
+    edges[2]:SetPoint("BOTTOMLEFT")
+    edges[2]:SetPoint("BOTTOMRIGHT")
+    edges[2]:SetHeight(1)
+    edges[3]:SetPoint("TOPLEFT")
+    edges[3]:SetPoint("BOTTOMLEFT")
+    edges[3]:SetWidth(1)
+    edges[4]:SetPoint("TOPRIGHT")
+    edges[4]:SetPoint("BOTTOMRIGHT")
+    edges[4]:SetWidth(1)
     frame.flatEdges = edges
     frame.flatBorderColor = border
 end
@@ -152,12 +160,16 @@ function Skin:CreateWindow(name, contentWidth, contentHeight)
     close.text:SetFont(self.FONT, 16, "")
     close.text:SetPoint("CENTER")
     close.text:SetText("×")
-    close:SetScript("OnEnter", function() close.text:SetTextColor(1, 1, 1) end)
+    close:SetScript("OnEnter", function()
+        close.text:SetTextColor(1, 1, 1)
+    end)
     close:SetScript("OnLeave", function()
         local muted = Theme.colors.muted
         close.text:SetTextColor(muted[1], muted[2], muted[3])
     end)
-    close:SetScript("OnClick", function() frame:Hide() end)
+    close:SetScript("OnClick", function()
+        frame:Hide()
+    end)
 
     local separator = Theme:CreateTexture(frame, Theme.colors.border)
     separator:SetPoint("TOPLEFT", 1, -62)
@@ -202,7 +214,9 @@ function Skin:CreateTab(window, label, onClick)
         local color = Theme.colors.text
         self.text:SetTextColor(color[1], color[2], color[3])
     end)
-    tab:SetScript("OnLeave", function(self) self:SetSelected(self.selected) end)
+    tab:SetScript("OnLeave", function(self)
+        self:SetSelected(self.selected)
+    end)
     tab:SetScript("OnClick", onClick)
     tab:SetSelected(false)
     tab:UpdateWidth()
@@ -233,8 +247,12 @@ function Skin:CreateButton(parent, label, width, height, onClick)
         self:SetLocalizedText(button.text, label)
     end
 
-    button:SetScript("OnEnter", function(selfButton) SetFlatBackground(selfButton, Theme.colors.surfaceHover) end)
-    button:SetScript("OnLeave", function(selfButton) SetFlatBackground(selfButton, Theme.colors.surface) end)
+    button:SetScript("OnEnter", function(selfButton)
+        SetFlatBackground(selfButton, Theme.colors.surfaceHover)
+    end)
+    button:SetScript("OnLeave", function(selfButton)
+        SetFlatBackground(selfButton, Theme.colors.surface)
+    end)
     if onClick then
         button:SetScript("OnClick", onClick)
     end
@@ -278,7 +296,9 @@ function Skin:CreateSegmented(parent, options, getter, setter)
         previous = button
     end
 
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", function() holder:Refresh() end)
+    ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+        holder:Refresh()
+    end)
     holder:Refresh()
     return holder
 end
@@ -312,7 +332,8 @@ function Skin:CreateXPBar(parent)
 
     local track = Theme:CreateTexture(bar, Theme.colors.track, "ARTWORK", 0)
     track:SetAllPoints()
-    local rested = Theme:CreateTexture(bar, { Theme.colors.rested[1], Theme.colors.rested[2], Theme.colors.rested[3], 0.55 }, "ARTWORK", 1)
+    local restedColor = Theme.colors.rested
+    local rested = Theme:CreateTexture(bar, { restedColor[1], restedColor[2], restedColor[3], 0.55 }, "ARTWORK", 1)
     rested:SetPoint("TOP")
     rested:SetPoint("BOTTOM")
     local questColor = Theme.sourceColors.quest
@@ -377,8 +398,12 @@ function Skin:CreateCheckbox(parent, label, getter, setter)
         setter(not getter())
         self:Refresh()
     end)
-    check:SetScript("OnEnter", function() SetFlatBorder(box, Theme.colors.accent) end)
-    check:SetScript("OnLeave", function() SetFlatBorder(box, { 1, 1, 1, 0.2 }) end)
+    check:SetScript("OnEnter", function()
+        SetFlatBorder(box, Theme.colors.accent)
+    end)
+    check:SetScript("OnLeave", function()
+        SetFlatBorder(box, { 1, 1, 1, 0.2 })
+    end)
     check:Refresh()
     return check
 end
@@ -473,7 +498,9 @@ function Skin:CreateDropdown(parent, width, options, getter, setter)
     menu:SetWidth(width)
     menu:EnableMouse(true)
     menu:Hide()
-    menu:SetScript("OnHide", function() Theme:GetMenuBlocker():Hide() end)
+    menu:SetScript("OnHide", function()
+        Theme:GetMenuBlocker():Hide()
+    end)
     menu.items = {}
 
     function dropdown:Refresh()
@@ -535,9 +562,13 @@ function Skin:CreateDropdown(parent, width, options, getter, setter)
             OpenMenu()
         end
     end)
-    dropdown:HookScript("OnHide", function() menu:Hide() end)
+    dropdown:HookScript("OnHide", function()
+        menu:Hide()
+    end)
 
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", function() dropdown:Refresh() end)
+    ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+        dropdown:Refresh()
+    end)
     dropdown:Refresh()
     return dropdown
 end

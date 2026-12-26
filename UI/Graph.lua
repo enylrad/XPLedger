@@ -24,7 +24,7 @@ local Theme = ns.Theme
 local PADDING_LEFT, PADDING_RIGHT, PADDING_TOP, PADDING_BOTTOM = 44, 10, 8, 20
 local GRID_LINES = 4
 local MAX_LINE_POINTS = 240
-local MIN_SEGMENT = 2          -- pixels: shorter segments are merged into the next one
+local MIN_SEGMENT = 2 -- pixels: shorter segments are merged into the next one
 local BAR_GAP_RATIO = 0.3
 
 local GraphMixin = {}
@@ -126,7 +126,9 @@ function Graph:Create(parent)
     frame.highlight = Theme:CreateTexture(frame.plot, { 1, 1, 1, 0.05 }, "BACKGROUND")
     frame.highlight:Hide()
 
-    frame.plot:SetScript("OnEnter", function() frame.hovering = true end)
+    frame.plot:SetScript("OnEnter", function()
+        frame.hovering = true
+    end)
     frame.plot:SetScript("OnLeave", function()
         frame.hovering = false
         frame:ClearHover()
@@ -136,7 +138,9 @@ function Graph:Create(parent)
             frame:UpdateHover()
         end
     end)
-    frame:SetScript("OnSizeChanged", function() frame:Render() end)
+    frame:SetScript("OnSizeChanged", function()
+        frame:Render()
+    end)
     return frame
 end
 
@@ -191,6 +195,8 @@ end
 function GraphMixin:Render()
     ReleaseAll(self)
     self:ClearHover()
+    -- What the mouse finds. It stays empty when there is nothing to draw.
+    self.scaled, self.barSlots = nil, nil
     local data = self.data
     local width, height = self.plot:GetWidth(), self.plot:GetHeight()
     if not data or not width or width <= 0 or height <= 0 then
@@ -295,8 +301,12 @@ function GraphMixin:RenderLines(width, height)
             yMin, yMax = math.min(yMin, point[2]), math.max(yMax, point[2])
         end
     end
-    if data.yMin then yMin = math.min(yMin, data.yMin) end
-    if data.yMax then yMax = math.max(yMax, data.yMax) end
+    if data.yMin then
+        yMin = math.min(yMin, data.yMin)
+    end
+    if data.yMax then
+        yMax = math.max(yMax, data.yMax)
+    end
     if xMax <= xMin then
         xMax = xMin + 1
     end

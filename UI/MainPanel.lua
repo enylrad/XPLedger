@@ -165,7 +165,6 @@ function MainPanel:Build()
         frame.tabs[view.id] = tab
         previous = tab
     end
-    self:UpdateTabs()
 
     -- One content frame per view, created when the view is first shown.
     frame.contents = {}
@@ -182,6 +181,7 @@ function MainPanel:Build()
     end)
 
     self.frame = frame
+    self:UpdateTabs()
     self:ApplyPosition()
     self:SelectView(ns.settings.panel.tab)
 end
@@ -370,10 +370,18 @@ end
 --------------------------------------------------------------------------------
 
 function MainPanel:OnLogin()
-    ns:RegisterMessage("XPL_XP_GAINED", function() self:Refresh() end)
-    ns:RegisterMessage("XPL_STATE_CHANGED", function() self:Refresh() end)
-    ns:RegisterMessage("XPL_RUN_FINISHED", function() self:Refresh() end)
-    ns:RegisterMessage("XPL_RANKING_CHANGED", function() self:UpdateTabs() end)
+    ns:RegisterMessage("XPL_XP_GAINED", function()
+        self:Refresh()
+    end)
+    ns:RegisterMessage("XPL_STATE_CHANGED", function()
+        self:Refresh()
+    end)
+    ns:RegisterMessage("XPL_RUN_FINISHED", function()
+        self:Refresh()
+    end)
+    ns:RegisterMessage("XPL_RANKING_CHANGED", function()
+        self:UpdateTabs()
+    end)
     ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
         if key == self.viewedKey and not ns.db.characters[key] then
             self.viewedKey = nil

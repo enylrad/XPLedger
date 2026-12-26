@@ -122,8 +122,13 @@ end
 --- Returns an inline color square usable inside any text ("|T...|t" escape).
 function Theme.Swatch(color, size)
     size = size or 10
-    return ("|TInterface\\Buttons\\WHITE8X8:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(size, size,
-        color[1] * 255, color[2] * 255, color[3] * 255)
+    return ("|TInterface\\Buttons\\WHITE8X8:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(
+        size,
+        size,
+        color[1] * 255,
+        color[2] * 255,
+        color[3] * 255
+    )
 end
 
 --- Creates a solid color texture.
@@ -214,7 +219,9 @@ function Theme:GetMenuBlocker()
         menuBlocker:SetAllPoints(UIParent)
         menuBlocker:SetFrameStrata("FULLSCREEN_DIALOG")
         menuBlocker:RegisterForClicks("AnyUp")
-        menuBlocker:SetScript("OnClick", function() Theme:CloseMenus() end)
+        menuBlocker:SetScript("OnClick", function()
+            Theme:CloseMenus()
+        end)
         menuBlocker:Hide()
     end
     return menuBlocker
@@ -260,7 +267,9 @@ local function CreateTextDialog()
     editBox:SetAutoFocus(false)
     editBox:SetFontObject(ChatFontNormal or GameFontHighlightSmall)
     editBox:SetWidth(500)
-    editBox:SetScript("OnEscapePressed", function() dialog:Hide() end)
+    editBox:SetScript("OnEscapePressed", function()
+        dialog:Hide()
+    end)
     -- Read only: any edit restores the exported text.
     editBox:SetScript("OnTextChanged", function(self, userInput)
         if userInput then

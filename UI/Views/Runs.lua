@@ -21,7 +21,7 @@ local VISIBLE_ROWS = 9
 local TILES_TOP = -28
 local TABLE_TOP = -110
 local RECORD_ROWS = 9
-local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2  -- two columns, 20 px apart
+local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2 -- two columns, 20 px apart
 
 local MODES = {
     { value = "runs", label = "RUNS_MODE_RUNS" },
@@ -75,14 +75,19 @@ local function ShowRunTooltip(row)
         GameTooltip:AddLine(run.difficulty, muted[1], muted[2], muted[3])
     end
     Row(L["RUNS_KIND"], L["RUNS_KIND_" .. (run.kind or "dungeon")])
-    Row(L["RUNS_STARTED"], date("%d/%m %H:%M", run.startedAt))
+    Row(L["RUNS_STARTED"], ns.FormatShortDate(run.startedAt, true))
     Row(L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(run)))
     Row(L["RUNS_COL_XP"], ns.FormatInteger(run.xp))
     Row(L["RUNS_KILLS"], ns.FormatInteger(run.kills))
     Row(L["RUNS_QUESTS"], ns.FormatInteger(run.quests))
     if not run.endedAt then
-        GameTooltip:AddLine(run.leftAt and L["RUNS_OUTSIDE"] or L["RUNS_IN_PROGRESS"],
-            Theme.colors.accent[1], Theme.colors.accent[2], Theme.colors.accent[3], true)
+        GameTooltip:AddLine(
+            run.leftAt and L["RUNS_OUTSIDE"] or L["RUNS_IN_PROGRESS"],
+            Theme.colors.accent[1],
+            Theme.colors.accent[2],
+            Theme.colors.accent[3],
+            true
+        )
     end
     GameTooltip:Show()
 end
@@ -107,7 +112,9 @@ function Runs:CreateRow(index)
         row.cells[i] = cell
     end
     row:SetScript("OnEnter", ShowRunTooltip)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     return row
 end
 
@@ -118,12 +125,12 @@ function Runs:Build(content)
     self.title = Theme:CreateText(content, "heading")
     self.title:SetPoint("TOPLEFT", 0, -4)
 
-    self.mode = Theme:CreateSegmented(content, MODES,
-        function() return ns.settings.panel.runsMode end,
-        function(value)
-            ns.settings.panel.runsMode = value
-            self:Refresh()
-        end)
+    self.mode = Theme:CreateSegmented(content, MODES, function()
+        return ns.settings.panel.runsMode
+    end, function(value)
+        ns.settings.panel.runsMode = value
+        self:Refresh()
+    end)
     self.mode:SetPoint("TOPRIGHT", 0, 0)
 
     self.runsFrame = CreateFrame("Frame", nil, content)
@@ -192,11 +199,21 @@ function Runs:RefreshTiles(record)
     tiles[1].value:SetText(ns.FormatInteger(stats.count))
     tiles[2].value:SetText(FormatRate(stats.rate))
     tiles[3].value:SetText(stats.averageXP and ns.FormatNumber(stats.averageXP) or L["DURATION_UNKNOWN"])
-    tiles[3].tooltip = stats.averageDuration and function(tooltip)
-        local muted = Theme.colors.muted
-        tooltip:AddDoubleLine(L["RUNS_AVG_DURATION"], ns.FormatDuration(stats.averageDuration),
-            muted[1], muted[2], muted[3], 1, 1, 1)
-    end or nil
+    tiles[3].tooltip = stats.averageDuration
+            and function(tooltip)
+                local muted = Theme.colors.muted
+                tooltip:AddDoubleLine(
+                    L["RUNS_AVG_DURATION"],
+                    ns.FormatDuration(stats.averageDuration),
+                    muted[1],
+                    muted[2],
+                    muted[3],
+                    1,
+                    1,
+                    1
+                )
+            end
+        or nil
 
     local best = stats.best
     if best then
@@ -205,8 +222,16 @@ function Runs:RefreshTiles(record)
             local muted = Theme.colors.muted
             tooltip:AddLine(best.name or "?", 1, 1, 1)
             tooltip:AddDoubleLine(L["RUNS_COL_RATE"], FormatRate(stats.bestRate), muted[1], muted[2], muted[3], 1, 1, 1)
-            tooltip:AddDoubleLine(L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(best)),
-                muted[1], muted[2], muted[3], 1, 1, 1)
+            tooltip:AddDoubleLine(
+                L["RUNS_COL_DURATION"],
+                ns.FormatDuration(ns.Runs:GetDuration(best)),
+                muted[1],
+                muted[2],
+                muted[3],
+                1,
+                1,
+                1
+            )
             tooltip:AddDoubleLine(L["RUNS_COL_LEVEL"], best.level or "?", muted[1], muted[2], muted[3], 1, 1, 1)
         end
     else
@@ -234,7 +259,7 @@ function Runs:RefreshTable()
             row.cells[3]:SetText(ns.FormatDuration(ns.Runs:GetDuration(run)))
             row.cells[4]:SetText(ns.FormatInteger(run.xp))
             row.cells[5]:SetText(FormatRate(ns.Runs:GetRate(run)))
-            row.cells[6]:SetText(date("%d/%m %H:%M", run.startedAt))
+            row.cells[6]:SetText(ns.FormatShortDate(run.startedAt, true))
             row:Show()
         else
             row:Hide()
@@ -276,10 +301,18 @@ end
 
 -- Formats the value of each account record.
 local RECORD_FORMATS = {
-    sessionRate = function(entry) return ns.FormatNumber(entry.value) .. " /h" end,
-    bestHour = function(entry) return ns.FormatInteger(entry.value) .. " XP" end,
-    biggestGain = function(entry) return ns.FormatInteger(entry.value) .. " XP" end,
-    bestRun = function(entry) return ns.FormatNumber(entry.value) .. " /h" end,
+    sessionRate = function(entry)
+        return L["RATE_PER_HOUR"]:format(ns.FormatNumber(entry.value))
+    end,
+    bestHour = function(entry)
+        return L["SESSION_XP"]:format(ns.FormatInteger(entry.value))
+    end,
+    biggestGain = function(entry)
+        return L["SESSION_XP"]:format(ns.FormatInteger(entry.value))
+    end,
+    bestRun = function(entry)
+        return L["RATE_PER_HOUR"]:format(ns.FormatNumber(entry.value))
+    end,
 }
 
 --- Colored name of the character holding a record.
@@ -308,7 +341,9 @@ local function CreateRecordRow(parent, x, top, widths)
         row.cells[i] = cell
         cellX = cellX + spec[1] + 4
     end
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     return row
 end
 
@@ -325,7 +360,7 @@ local function ShowAccountRecordTooltip(row)
         GameTooltip:AddDoubleLine(L["RUNS_COL_NAME"], entry.name, muted[1], muted[2], muted[3], 1, 1, 1)
     end
     GameTooltip:AddDoubleLine(L["RECORDS_HOLDER"], HolderName(entry.key), muted[1], muted[2], muted[3], 1, 1, 1)
-    GameTooltip:AddDoubleLine(L["RUNS_COL_DATE"], date("%d/%m/%Y", entry.at), muted[1], muted[2], muted[3], 1, 1, 1)
+    GameTooltip:AddDoubleLine(L["RUNS_COL_DATE"], ns.FormatDate(entry.at), muted[1], muted[2], muted[3], 1, 1, 1)
     GameTooltip:Show()
 end
 
@@ -356,8 +391,12 @@ function Runs:BuildRecords(content)
     SectionTitle(content, "RECORDS_ACCOUNT", 0, top)
     self.accountRows = {}
     for i, kind in ipairs(ns.Records.KINDS) do
-        local row = CreateRecordRow(content, 0, top - 22 - (i - 1) * ROW_HEIGHT,
-            { { 124, "LEFT" }, { 76, "RIGHT" }, { 80, "RIGHT" } })
+        local row = CreateRecordRow(
+            content,
+            0,
+            top - 22 - (i - 1) * ROW_HEIGHT,
+            { { 124, "LEFT" }, { 76, "RIGHT" }, { 80, "RIGHT" } }
+        )
         row.kind = kind
         Theme:SetLocalizedText(row.cells[1], "RECORD_KIND_" .. kind)
         row:SetScript("OnEnter", ShowAccountRecordTooltip)
@@ -379,8 +418,12 @@ function Runs:BuildRecords(content)
     end)
     self.levelRows = {}
     for i = 1, RECORD_ROWS do
-        self.levelRows[i] = CreateRecordRow(self.levelList, 0, -(i - 1) * ROW_HEIGHT,
-            { { 60, "LEFT" }, { 80, "RIGHT" }, { 140, "RIGHT" } })
+        self.levelRows[i] = CreateRecordRow(
+            self.levelList,
+            0,
+            -(i - 1) * ROW_HEIGHT,
+            { { 60, "LEFT" }, { 80, "RIGHT" }, { 140, "RIGHT" } }
+        )
     end
     self.levelEmpty = Theme:CreateText(self.levelList, "muted", "CENTER")
     self.levelEmpty:SetPoint("CENTER")
@@ -412,8 +455,9 @@ function Runs:RefreshRecords(record)
     self.goalText:SetText(ns.Goals:FormatGoal(record) or L["GOAL_NONE"])
     local sessionGoal = ns.settings.goals.sessionXP
     if record == ns.char and sessionGoal > 0 then
-        self.sessionGoalText:SetText(L["GOAL_SESSION_STATUS"]:format(
-            ns.FormatInteger(ns.Tracker:GetSession().xp), ns.FormatInteger(sessionGoal)))
+        self.sessionGoalText:SetText(
+            L["GOAL_SESSION_STATUS"]:format(ns.FormatInteger(ns.Tracker:GetSession().xp), ns.FormatInteger(sessionGoal))
+        )
     else
         self.sessionGoalText:SetText(L["GOAL_SESSION_HINT"])
     end

@@ -27,9 +27,9 @@ local MAX_DAYS = 400
 local MAX_ZONES = 150
 local MAX_MOBS = 300
 local MAX_QUESTS = 15
-local MIN_ZONE_ACTIVE = 600     -- seconds before a zone rate is meaningful
+local MIN_ZONE_ACTIVE = 600 -- seconds before a zone rate is meaningful
 local MIN_SESSION_ACTIVE = 600
-local NIGHT_END_HOUR = 6        -- 00:00 to 05:59 counts as night
+local NIGHT_END_HOUR = 6 -- 00:00 to 05:59 counts as night
 local DAY = 86400
 
 --------------------------------------------------------------------------------
@@ -65,8 +65,9 @@ local function Bucket(map, key, template)
     return bucket
 end
 
---- Removes the entry with the lowest `field` once a map grows past `limit`.
-local function Trim(map, limit, field)
+--- Makes room for a new entry in a map that holds `limit`: the one with the lowest `field` goes. Call it before
+--- adding the new one, which starts with the lowest value and would be the one to go.
+local function MakeRoom(map, limit, field)
     local count, lowestKey, lowest = 0, nil, math.huge
     for key, entry in pairs(map) do
         count = count + 1
@@ -75,7 +76,7 @@ local function Trim(map, limit, field)
             lowestKey, lowest = key, value
         end
     end
-    if count > limit and lowestKey then
+    if count >= limit and lowestKey then
         map[lowestKey] = nil
     end
 end
@@ -140,34 +141,32 @@ function Stats:OnExperienceGained(gain)
     end
 
     if gain.zone and gain.zone ~= "" then
-        local isNew = stats.zones[gain.zone] == nil
+        if not stats.zones[gain.zone] then
+            MakeRoom(stats.zones, MAX_ZONES, "xp")
+        end
         local zone = Bucket(stats.zones, gain.zone, { xp = true, kills = true, quests = true, active = true })
         zone.xp, zone.active = zone.xp + amount, zone.active + active
-        if gain.source == "mob" then
+        if gain.action and gain.source == "mob" then
             zone.kills = zone.kills + 1
-        elseif gain.source == "quest" then
+        elseif gain.action and gain.source == "quest" then
             zone.quests = zone.quests + 1
-        end
-        if isNew then
-            Trim(stats.zones, MAX_ZONES, "xp")
         end
     end
 
     if gain.source == "mob" and gain.mobName then
-        local isNew = stats.mobs[gain.mobName] == nil
-        local mob = Bucket(stats.mobs, gain.mobName, { kills = true, xp = true })
-        mob.kills, mob.xp = mob.kills + 1, mob.xp + amount
-        if isNew then
-            Trim(stats.mobs, MAX_MOBS, "kills")
+        if not stats.mobs[gain.mobName] then
+            MakeRoom(stats.mobs, MAX_MOBS, "kills")
         end
+        local mob = Bucket(stats.mobs, gain.mobName, { kills = true, xp = true })
+        mob.kills, mob.xp = mob.kills + (gain.action and 1 or 0), mob.xp + amount
     end
 
-    if gain.source == "quest" and gain.questID then
+    if gain.action and gain.source == "quest" and gain.questID then
         self:AddQuest(stats, gain)
     end
 
-    if not stats.biggestGain or amount > stats.biggestGain.amount then
-        stats.biggestGain = { amount = amount, source = gain.source, level = gain.level, at = gain.time }
+    if gain.action and (not stats.biggestGain or gain.action > stats.biggestGain.amount) then
+        stats.biggestGain = { amount = gain.action, source = gain.source, level = gain.level, at = gain.time }
     end
 end
 
@@ -176,21 +175,25 @@ function Stats:AddQuest(stats, gain)
     local quests = stats.quests
     for _, quest in ipairs(quests) do
         if quest.id == gain.questID then
-            if gain.amount > quest.xp then
-                quest.xp, quest.level, quest.at = gain.amount, gain.level, gain.time
+            if gain.action > quest.xp then
+                quest.xp, quest.level, quest.at = gain.action, gain.level, gain.time
             end
-            table.sort(quests, function(a, b) return a.xp > b.xp end)
+            table.sort(quests, function(a, b)
+                return a.xp > b.xp
+            end)
             return
         end
     end
     quests[#quests + 1] = {
         id = gain.questID,
         title = QuestTitle(gain.questID),
-        xp = gain.amount,
+        xp = gain.action,
         level = gain.level,
         at = gain.time,
     }
-    table.sort(quests, function(a, b) return a.xp > b.xp end)
+    table.sort(quests, function(a, b)
+        return a.xp > b.xp
+    end)
     while #quests > MAX_QUESTS do
         table.remove(quests)
     end
@@ -314,13 +317,27 @@ end
 function Stats:Build(entries)
     local data = {
         characters = #entries,
-        xp = 0, kills = 0, quests = 0, rested = 0,
-        sources = {}, contexts = {},
-        completed = 0, totalPlayed = 0,
-        sessions = 0, sessionTime = 0, sessionXP = 0, sessionActive = 0,
-        runs = 0, runNames = {},
+        xp = 0,
+        kills = 0,
+        quests = 0,
+        rested = 0,
+        sources = {},
+        contexts = {},
+        completed = 0,
+        totalPlayed = 0,
+        sessions = 0,
+        sessionTime = 0,
+        sessionXP = 0,
+        sessionActive = 0,
+        runs = 0,
+        runNames = {},
         deaths = 0,
-        weekday = {}, hour = {}, days = {}, zones = {}, mobs = {}, questList = {},
+        weekday = {},
+        hour = {},
+        days = {},
+        zones = {},
+        mobs = {},
+        questList = {},
     }
 
     for _, entry in ipairs(entries) do
@@ -376,8 +393,8 @@ function Stats:Build(entries)
         if type(stats) == "table" then
             if stats.biggestGain then
                 local gain = stats.biggestGain
-                data.biggestGain = Best(data.biggestGain, gain.amount, key,
-                    { source = gain.source, level = gain.level, at = gain.at })
+                data.biggestGain =
+                    Best(data.biggestGain, gain.amount, key, { source = gain.source, level = gain.level, at = gain.at })
             end
             data.deaths = data.deaths + (stats.deaths or 0)
             for level, count in pairs(stats.deathLevels or {}) do
@@ -392,8 +409,12 @@ function Stats:Build(entries)
             end
             for _, quest in ipairs(stats.quests or {}) do
                 data.questList[#data.questList + 1] = {
-                    id = quest.id, title = quest.title or QuestTitle(quest.id),
-                    xp = quest.xp, level = quest.level, at = quest.at, key = key,
+                    id = quest.id,
+                    title = quest.title or QuestTitle(quest.id),
+                    xp = quest.xp,
+                    level = quest.level,
+                    at = quest.at,
+                    key = key,
                 }
             end
         end
@@ -485,7 +506,9 @@ function Stats:Derive(data)
             data.richestMob = mob
         end
     end
-    table.sort(data.questList, function(a, b) return a.xp > b.xp end)
+    table.sort(data.questList, function(a, b)
+        return a.xp > b.xp
+    end)
     data.topQuest = data.questList[1]
 end
 
@@ -511,7 +534,7 @@ end
 --- Formats a "YYYY-MM-DD" key as a local date.
 function Stats.FormatDay(key)
     local t = DayTime(key)
-    return t and date("%d/%m/%Y", t) or key
+    return t and ns.FormatDate(t) or key
 end
 
 --------------------------------------------------------------------------------
@@ -520,8 +543,12 @@ end
 
 function Stats:OnLogin()
     Store(ns.char)
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain) self:OnExperienceGained(gain) end)
-    ns:RegisterEvent("PLAYER_DEAD", function() self:OnDeath() end)
+    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+        self:OnExperienceGained(gain)
+    end)
+    ns:RegisterEvent("PLAYER_DEAD", function()
+        self:OnDeath()
+    end)
     ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
         if key == ns.charKey then
             self.lastGainAt = nil

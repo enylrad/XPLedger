@@ -111,7 +111,7 @@ function Goals:FormatGoal(record)
         return nil
     end
     if projection.reachedAt then
-        return L["GOAL_REACHED_ON"]:format(projection.level, date("%d/%m/%Y", projection.reachedAt))
+        return L["GOAL_REACHED_ON"]:format(projection.level, ns.FormatDate(projection.reachedAt))
     end
     local text = L["GOAL_STATUS"]:format(projection.level, ("%.1f"):format(projection.levelsLeft))
     if projection.playedLeft then
@@ -138,8 +138,11 @@ function Goals:OnLevelUp(_, newLevel)
         local text = ns.L["ALERT_LEVEL_GOAL"]:format(goal.level)
         if goal.deadline then
             local margin = goal.deadline - goal.reachedAt
-            text = text .. " " .. (margin >= 0 and ns.L["ALERT_GOAL_EARLY"] or ns.L["ALERT_GOAL_LATE"])
-                :format(ns.FormatDuration(math.abs(margin)))
+            text = text
+                .. " "
+                .. (margin >= 0 and ns.L["ALERT_GOAL_EARLY"] or ns.L["ALERT_GOAL_LATE"]):format(
+                    ns.FormatDuration(math.abs(margin))
+                )
         end
         self:Alert("goals", text)
     end
@@ -150,8 +153,10 @@ function Goals:OnExperienceGained()
     local session = ns.Tracker:GetSession()
     if target > 0 and not session.goalReached and session.xp >= target then
         session.goalReached = true
-        self:Alert("goals", ns.L["ALERT_SESSION_GOAL"]:format(ns.FormatInteger(target),
-            ns.FormatDuration(time() - session.startedAt)))
+        self:Alert(
+            "goals",
+            ns.L["ALERT_SESSION_GOAL"]:format(ns.FormatInteger(target), ns.FormatDuration(time() - session.startedAt))
+        )
     end
 end
 
@@ -172,7 +177,13 @@ end
 
 function Goals:OnLogin()
     self.lastRested = ns.Compat.GetRestedExperience()
-    ns:RegisterEvent("UPDATE_EXHAUSTION", function() self:OnRestedChanged() end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, oldLevel, newLevel) self:OnLevelUp(oldLevel, newLevel) end)
-    ns:RegisterMessage("XPL_XP_GAINED", function() self:OnExperienceGained() end)
+    ns:RegisterEvent("UPDATE_EXHAUSTION", function()
+        self:OnRestedChanged()
+    end)
+    ns:RegisterMessage("XPL_LEVEL_UP", function(_, oldLevel, newLevel)
+        self:OnLevelUp(oldLevel, newLevel)
+    end)
+    ns:RegisterMessage("XPL_XP_GAINED", function()
+        self:OnExperienceGained()
+    end)
 end

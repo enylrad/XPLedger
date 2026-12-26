@@ -12,7 +12,7 @@ local L = ns.L
 
 local Sources = { id = "sources", label = "TAB_SOURCES", followsSelection = true }
 
-local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2  -- two columns, 20 px apart
+local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2 -- two columns, 20 px apart
 local COLUMN_GAP = 20
 local ROW_HEIGHT = 36
 
@@ -118,12 +118,12 @@ function Sources:Build(content)
     self.counts = Theme:CreateText(content, "muted")
     self.counts:SetPoint("TOPLEFT", 0, -4)
 
-    self.scope = Theme:CreateSegmented(content, SCOPES,
-        function() return ns.settings.panel.sourcesScope end,
-        function(value)
-            ns.settings.panel.sourcesScope = value
-            self:Refresh()
-        end)
+    self.scope = Theme:CreateSegmented(content, SCOPES, function()
+        return ns.settings.panel.sourcesScope
+    end, function(value)
+        ns.settings.panel.sourcesScope = value
+        self:Refresh()
+    end)
     self.scope:SetPoint("TOPRIGHT", 0, 0)
 
     self.bySource = CreateColumn(content, "SOURCES_BY_SOURCE", ns.Sources.SOURCES, Theme.sourceColors, "SOURCE_")
@@ -146,7 +146,8 @@ function Sources:Refresh()
 
     self.bySource:SetValues(data.sources or {})
     self.byContext:SetValues(data.contexts or {})
-    self.counts:SetText(L["SOURCES_COUNTS"]:format(ns.FormatInteger(data.kills or 0), ns.FormatInteger(data.quests or 0)))
+    local kills, quests = ns.FormatInteger(data.kills or 0), ns.FormatInteger(data.quests or 0)
+    self.counts:SetText(L["SOURCES_COUNTS"]:format(kills, quests))
 end
 
 ns.MainPanel:RegisterView(Sources)

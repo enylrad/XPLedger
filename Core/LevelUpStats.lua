@@ -6,11 +6,10 @@
     Every gain comes from the PLAYER_LEVEL_UP payload, which carries plain
     numbers even in combat (when WoW Forever turns UnitStat and friends into
     secret values):
-      classic   level, health, power, talents, str, agi, sta, int, spi
-      mainline  level, health, power, talents, pvpSlots, str, agi, sta, int, spi
-    (WoW Forever uses the mainline layout.) The layout is told apart by the
-    number of values. A before/after snapshot only fills what the payload
-    lacks.
+      level, health, power, talents, pvpSlots, str, agi, sta, int[, spi]
+    Every flavor sends them in this order, also Classic, where pvpSlots is
+    always 0. Some builds leave the spirit out, so the number of values says
+    nothing. A before/after snapshot only fills what the payload lacks.
 
     Broadcasts XPL_LEVEL_STATS(result) once the client has settled, where
       result = { level, health, power, powerToken, talents, stats = { [1..5] } }
@@ -22,13 +21,14 @@ local _, ns = ...
 local LevelUpStats = ns:NewModule("LevelUpStats")
 
 local STAT_COUNT = 5
+local FIRST_STAT = 6 -- place of the strength in the payload
 -- XPL_LEVEL_UP already fires a moment after PLAYER_LEVEL_UP; this extra wait
 -- lets the client finish updating the character's stats.
 local SETTLE_DELAY = 0.5
 
 local snapshot
-local payload       -- values carried by the last PLAYER_LEVEL_UP, by level
-local pendingLevel  -- highest level reached while the timer is running
+local payload -- values carried by the last PLAYER_LEVEL_UP, by level
+local pendingLevel -- highest level reached while the timer is running
 local lastResult
 
 local function TakeSnapshot()
@@ -112,15 +112,10 @@ function LevelUpStats:OnLogin()
     end)
 
     ns:RegisterEvent("PLAYER_LEVEL_UP", function(_, ...)
-        local count = select("#", ...)
         local level, health, power, talents = ...
-        -- Mainline inserts the PvP talent slots before the stats.
-        local firstStat = count >= 10 and 6 or 5
         local stats = {}
-        if count >= firstStat + STAT_COUNT - 1 then
-            for i = 1, STAT_COUNT do
-                stats[i] = (select(firstStat + i - 1, ...))
-            end
+        for i = 1, STAT_COUNT do
+            stats[i] = ns.SafeNumber((select(FIRST_STAT + i - 1, ...)))
         end
         local gained = {
             level = ns.SafeNumber(level),
@@ -129,9 +124,6 @@ function LevelUpStats:OnLogin()
             talents = ns.SafeNumber(talents),
             stats = stats,
         }
-        for i = 1, STAT_COUNT do
-            stats[i] = ns.SafeNumber(stats[i])
-        end
         -- Several levels before Settle runs: add the gains up.
         if payload then
             gained.health = Sum(payload.health, gained.health)

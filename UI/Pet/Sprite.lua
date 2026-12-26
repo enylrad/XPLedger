@@ -73,8 +73,8 @@ local ANIMATIONS = PetSprite.ANIMATIONS
 local Sprite = {}
 Sprite.__index = Sprite
 
-local function CreateSheetTexture(parent, sublevel)
-    local texture = parent:CreateTexture(nil, "ARTWORK", nil, sublevel)
+local function CreateSheetTexture(parent)
+    local texture = parent:CreateTexture(nil, "ARTWORK")
     -- Keep the pixels crisp at any scale.
     if texture.SetSnapToPixelGrid then
         texture:SetSnapToPixelGrid(false)
@@ -86,11 +86,7 @@ end
 --- Creates an animated companion filling `parent`.
 function PetSprite.Create(parent)
     local sprite = setmetatable({ parent = parent, elapsed = 0, step = 1, scale = 1, x = 0, y = 0 }, Sprite)
-    sprite.texture = CreateSheetTexture(parent, 0)
-    -- Additive copy of the frame, used to make the companion glow.
-    sprite.glow = CreateSheetTexture(parent, 1)
-    sprite.glow:SetBlendMode("ADD")
-    sprite.glow:SetAlpha(0)
+    sprite.texture = CreateSheetTexture(parent)
     sprite:SetOffset(0, 0)
     sprite:SetSpecies("murloc")
     sprite:SetAnimation("idle")
@@ -110,9 +106,7 @@ function Sprite:SetSpecies(species)
         return
     end
     self.species = species
-    for _, texture in ipairs({ self.texture, self.glow }) do
-        texture:SetTexture(PetSprite.GetTexture(species), nil, nil, "NEAREST")
-    end
+    self.texture:SetTexture(PetSprite.GetTexture(species), nil, nil, "NEAREST")
     self:ShowFrame()
 end
 
@@ -140,7 +134,6 @@ function Sprite:ShowFrame()
     local left, right = column / PetSprite.COLUMNS, (column + cells) / PetSprite.COLUMNS
     local top, bottom = row / PetSprite.ROWS, (row + cells) / PetSprite.ROWS
     self.texture:SetTexCoord(left, right, top, bottom)
-    self.glow:SetTexCoord(left, right, top, bottom)
 end
 
 function Sprite:Update(elapsed)
@@ -178,16 +171,14 @@ function Sprite:SetScale(scale)
 end
 
 function Sprite:Anchor()
-    local x, y, scale = self.x, self.y, self.scale
-    for _, texture in ipairs({ self.texture, self.glow }) do
-        texture:ClearAllPoints()
-        if scale == 1 then
-            texture:SetPoint("TOPLEFT", self.parent, "TOPLEFT", x, y)
-            texture:SetPoint("BOTTOMRIGHT", self.parent, "BOTTOMRIGHT", x, y)
-        else
-            local width, height = self.parent:GetSize()
-            texture:SetPoint("BOTTOM", self.parent, "BOTTOM", x, y)
-            texture:SetSize(width * scale, height * scale)
-        end
+    local texture, x, y, scale = self.texture, self.x, self.y, self.scale
+    texture:ClearAllPoints()
+    if scale == 1 then
+        texture:SetPoint("TOPLEFT", self.parent, "TOPLEFT", x, y)
+        texture:SetPoint("BOTTOMRIGHT", self.parent, "BOTTOMRIGHT", x, y)
+    else
+        local width, height = self.parent:GetSize()
+        texture:SetPoint("BOTTOM", self.parent, "BOTTOM", x, y)
+        texture:SetSize(width * scale, height * scale)
     end
 end

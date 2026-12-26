@@ -117,8 +117,7 @@ end
 
 --- Returns true when the current target is a dead enemy (secret-safe).
 function Compat.IsTargetDead()
-    return IsTrue(UnitExists("target")) and IsTrue(UnitIsDead("target"))
-        and IsTrue(UnitCanAttack("player", "target"))
+    return IsTrue(UnitExists("target")) and IsTrue(UnitIsDead("target")) and IsTrue(UnitCanAttack("player", "target"))
 end
 
 --- Returns the player's health as a fraction, or nil when the client hides it.
@@ -178,9 +177,7 @@ end
 --- Returns current xp, xp needed for the level and the level.
 --- Any of them is nil when the client hands out a secret value.
 function Compat.GetPlayerExperience()
-    return ns.SafeNumber(UnitXP("player")),
-        ns.SafeNumber(UnitXPMax("player")),
-        ns.SafeNumber(UnitLevel("player"))
+    return ns.SafeNumber(UnitXP("player")), ns.SafeNumber(UnitXPMax("player")), ns.SafeNumber(UnitLevel("player"))
 end
 
 --- Returns the rested experience pool (0 when not rested).
@@ -315,7 +312,7 @@ end
 -- Statistics
 --------------------------------------------------------------------------------
 
-local TOTAL_DEATHS_STATISTIC = 60  -- Statistics > Deaths > Total deaths
+local TOTAL_DEATHS_STATISTIC = 60 -- Statistics > Deaths > Total deaths
 
 --- Total deaths of the logged character as the game's statistics count them,
 --- or nil when the client has no statistics (or no value yet, "--").
@@ -367,8 +364,14 @@ end
 --- Battle.net friend that is online in World of Warcraft.
 function Compat.ForEachOnlineWoWFriend(callback)
     local battleNet = C_BattleNet
-    if not (BNGetNumFriends and battleNet and battleNet.GetFriendNumGameAccounts
-        and battleNet.GetFriendGameAccountInfo) then
+    if
+        not (
+            BNGetNumFriends
+            and battleNet
+            and battleNet.GetFriendNumGameAccounts
+            and battleNet.GetFriendGameAccountInfo
+        )
+    then
         return
     end
     local wow = _G.BNET_CLIENT_WOW or "WoW"
@@ -385,19 +388,41 @@ function Compat.ForEachOnlineWoWFriend(callback)
     end
 end
 
+-- Answers of the client that mean "not now": the same message may go out later.
+local TEMPORARY_REFUSALS = { AddonMessageThrottle = true, ChannelThrottle = true, AddOnMessageLockdown = true }
+
+--- Name of a value of Enum.SendAddonMessageResult, or nil when the client does not know it.
+local function SendResultName(result)
+    local results = Enum and Enum.SendAddonMessageResult
+    for name, value in pairs(results or {}) do
+        if value == result then
+            return name
+        end
+    end
+    return nil
+end
+
 --- Sends hidden addon data to a Battle.net game account. Nothing shows in
---- the chat. Returns true when the call did not fail, or false and the
---- reason; then what the client returned and the function used (for
---- diagnostics: some clients answer with a result code).
+--- the chat. Returns "sent", "later" (the client puts it off) or "failed",
+--- and the reason when it was not sent; then what the client returned and the
+--- function used, for diagnostics. A client that gives no result code is
+--- taken to have sent it.
 function Compat.SendBattleNetData(gameAccountID, prefix, text)
     local name = (C_BattleNet and C_BattleNet.SendGameData) and "C_BattleNet.SendGameData"
         or (_G.BNSendGameData and "BNSendGameData")
     local send = (C_BattleNet and C_BattleNet.SendGameData) or _G.BNSendGameData
     if not send then
-        return false, "no send function"
+        return "failed", "no send function"
     end
     local ok, result = pcall(send, gameAccountID, prefix, text)
-    return ok, not ok and result or nil, ok and result, name
+    if not ok then
+        return "failed", result, nil, name
+    end
+    local answer = SendResultName(result)
+    if not answer or answer == "Success" then
+        return "sent", nil, result, name
+    end
+    return TEMPORARY_REFUSALS[answer] and "later" or "failed", answer, result, name
 end
 
 --- Game account of the player in Battle.net, or nil (to test sending).
@@ -422,6 +447,30 @@ local function PlainRealm(realm)
     return (ns.SafeString(realm) or ""):gsub("[%s%-']", ""):lower()
 end
 
+--- First name of a character, without its surname.
+local function FirstName(name)
+    local separator = name:find(Compat.GetSurnameSeparator(), 1, true)
+    return separator and name:sub(1, separator - 1) or name
+end
+
+--- Compares names in lower case. The game may show a character with its surname or without it.
+local function IsSameName(shown, name)
+    return shown == name or shown == FirstName(name) or FirstName(shown) == name
+end
+
+--- Says whether a Battle.net friend is playing the character `name` in that game account: true, false, or nil when
+--- the game does not tell. The realm is left out, because Forever gives none.
+function Compat.IsFriendPlaying(gameAccountID, name)
+    local isPlaying
+    Compat.ForEachOnlineWoWFriend(function(id, info)
+        local shown = (ns.SafeString(info.characterName) or ""):lower()
+        if id == gameAccountID and shown ~= "" then
+            isPlaying = IsSameName(shown, name:lower())
+        end
+    end)
+    return isPlaying
+end
+
 --- Game account of the online Battle.net friend playing `name` (a full
 --- name, or a first name and surname) on `realm`, or nil when none or more
 --- than one match.
@@ -430,11 +479,10 @@ function Compat.FindWoWFriendAccount(name, realm)
         return nil
     end
     local wanted = name:lower()
-    local first = wanted:match("^(%S+)") or wanted
     local found, count = nil, 0
     Compat.ForEachOnlineWoWFriend(function(id, info)
         local character = (ns.SafeString(info and info.characterName) or ""):lower()
-        if character ~= "" and (character == wanted or character == first) then
+        if character ~= "" and IsSameName(character, wanted) then
             local theirs, mine = PlainRealm(info.realmName), PlainRealm(realm)
             if theirs == "" or mine == "" or theirs == mine then
                 found, count = id, count + 1

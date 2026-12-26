@@ -14,6 +14,10 @@ ns.Locales.esES = {
     DURATION_MINUTES_SECONDS = "%dm %ds",
     DURATION_SECONDS = "%ds",
 
+    -- Dates, for date()
+    DATE_FULL = "%d/%m/%Y",
+    DATE_SHORT = "%d/%m",
+
     -- Slash command help
     HELP_HEADER = "Comandos:",
     HELP_TOGGLE = "/xpl - abre o cierra la ventana principal",
@@ -52,6 +56,7 @@ ns.Locales.esES = {
     -- Shortcut button
     LEVEL_SHORT = "Nv %d",
     LAUNCHER_MAX_LEVEL = "Nivel máximo",
+    RATE_PER_HOUR = "%s/h",
     LAUNCHER_IDLE = "Inactivo",
     LAUNCHER_LOCKED = "Acceso directo bloqueado. Haz clic derecho otra vez para desbloquearlo.",
     LAUNCHER_UNLOCKED = "Acceso directo desbloqueado. Arrástralo para moverlo.",

@@ -22,11 +22,11 @@ local _, ns = ...
 
 local History = ns:NewModule("History")
 
-local SAMPLE_INTERVAL = 60      -- at most one sample per minute
+local SAMPLE_INTERVAL = 60 -- at most one sample per minute
 local MAX_SAMPLES = 3000
-local PLAYED_TIMEOUT = 5        -- seconds to wait for TIME_PLAYED_MSG
-local DING_SUMMARY_DELAY = 1.5  -- lets the last gains of the level be committed
-local RECENT_LEVELS = 5          -- levels averaged by the recent pace
+local PLAYED_TIMEOUT = 5 -- seconds to wait for TIME_PLAYED_MSG
+local DING_SUMMARY_DELAY = 1.5 -- lets the last gains of the level be committed
+local RECENT_LEVELS = 5 -- levels averaged by the recent pace
 
 local suppressedChatFrames = {}
 local playedRequestPending = false
@@ -88,10 +88,10 @@ function History:OnExperienceGained(gain)
     AddTo(totals.sources, gain.source, gain.amount)
     AddTo(totals.contexts, gain.context, gain.amount)
 
-    if gain.source == "mob" then
+    if gain.action and gain.source == "mob" then
         record.kills = record.kills + 1
         totals.kills = totals.kills + 1
-    elseif gain.source == "quest" then
+    elseif gain.action and gain.source == "quest" then
         record.quests = record.quests + 1
         totals.quests = totals.quests + 1
     end
@@ -116,10 +116,14 @@ function History:OnLevelUp(oldLevel, newLevel)
     self:AddSample()
 
     -- Refine the played values with the exact figures from the server.
-    C_Timer.After(1, function() self:RequestPlayed() end)
+    C_Timer.After(1, function()
+        self:RequestPlayed()
+    end)
 
     if ns.settings.dingSummary then
-        C_Timer.After(DING_SUMMARY_DELAY, function() self:PrintLevelSummary(oldLevel, newLevel) end)
+        C_Timer.After(DING_SUMMARY_DELAY, function()
+            self:PrintLevelSummary(oldLevel, newLevel)
+        end)
     end
 end
 
@@ -278,8 +282,7 @@ function History:GetRecentPace(record, count)
     for i = #completed, math.max(1, #completed - count + 1), -1 do
         recentSum, recentCount = recentSum + completed[i].played, recentCount + 1
     end
-    return last, previousCount > 0 and sum / previousCount or nil,
-        recentCount > 0 and recentSum / recentCount or nil
+    return last, previousCount > 0 and sum / previousCount or nil, recentCount > 0 and recentSum / recentCount or nil
 end
 
 --------------------------------------------------------------------------------
@@ -356,14 +359,19 @@ function History:PrintLevelSummary(oldLevel, newLevel)
     end
     local played = self:GetLevelPlayed(ns.char, oldLevel)
     local realTime = (not record.partial and record.startedAt and record.endedAt)
-        and (record.endedAt - record.startedAt) or nil
+            and (record.endedAt - record.startedAt)
+        or nil
     ns:Print(L["DING_SUMMARY"], newLevel, ns.FormatDuration(played), ns.FormatDuration(realTime))
 
     local source, share = self:GetTopSource(record)
     local context = TopEntry(record.contexts)
     if source then
-        ns:Print(L["DING_MAIN_SOURCE"], L["SOURCE_" .. source], math.floor(share * 100 + 0.5),
-            L["CONTEXT_" .. (context or "world")])
+        ns:Print(
+            L["DING_MAIN_SOURCE"],
+            L["SOURCE_" .. source],
+            math.floor(share * 100 + 0.5),
+            L["CONTEXT_" .. (context or "world")]
+        )
     end
 end
 
@@ -385,8 +393,12 @@ function History:OnLogin()
         end
     end
 
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain) self:OnExperienceGained(gain) end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, oldLevel, newLevel) self:OnLevelUp(oldLevel, newLevel) end)
+    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+        self:OnExperienceGained(gain)
+    end)
+    ns:RegisterMessage("XPL_LEVEL_UP", function(_, oldLevel, newLevel)
+        self:OnLevelUp(oldLevel, newLevel)
+    end)
     ns:RegisterMessage("XPL_LEVEL_CHANGED", function(_, oldLevel, newLevel)
         CloseLevel(oldLevel)
         ns.char.level = newLevel
@@ -403,7 +415,9 @@ function History:OnLogin()
         end
     end)
 
-    ns:RegisterEvent("TIME_PLAYED_MSG", function(_, total, thisLevel) self:OnTimePlayed(total, thisLevel) end)
+    ns:RegisterEvent("TIME_PLAYED_MSG", function(_, total, thisLevel)
+        self:OnTimePlayed(total, thisLevel)
+    end)
     ns:RegisterEvent("PLAYER_LOGOUT", function()
         ns.char.lastSeen = time()
         local played = self:GetPlayedNow()
@@ -415,5 +429,7 @@ function History:OnLogin()
     end)
 
     -- Read /played once the login burst is over (other addons request it too).
-    C_Timer.After(4, function() self:RequestPlayed() end)
+    C_Timer.After(4, function()
+        self:RequestPlayed()
+    end)
 end

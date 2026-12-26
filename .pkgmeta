@@ -7,7 +7,16 @@ manual-changelog:
 
 ignore:
   - tools
+  - tooling
   - README.md
+  - CLAUDE.md
+  - AGENTS.md
+  - CONTRIBUTING.md
+  - docs
+  - tests
+  - package.json
+  - package-lock.json
+  - stylua.toml
   - .gitattributes
   - .gitignore
   - .github

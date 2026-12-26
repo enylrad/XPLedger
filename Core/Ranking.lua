@@ -9,22 +9,33 @@
 
     Everything travels as hidden Battle.net addon data (Compat.
     SendBattleNetData). Light on traffic:
-      - H goes to every Battle.net friend online in WoW, to find who shares;
-      - everything else only goes to the friends that answered (peers);
-      - one pending message per friend, sent at most every SEND_INTERVAL;
+      - Q goes to every Battle.net friend online in WoW, to find who shares.
+        It says who asks and nothing about the progress;
+      - everything else only goes to the friends that share (peers): the
+        ones who asked or sent their own progress;
+      - a pending message gives way to a newer one of its kind, and U to any
+        that carries the progress;
+      - one message every SEND_INTERVAL at most. One that the game puts off
+        (too many messages, or blocked in an instance) waits and is tried
+        again;
       - progress updates at most every PROGRESS_INTERVAL, and only when the
         progress moved at least PROGRESS_STEP.
 
     Messages are one line of `;` separated fields:
 
+      5;Q;<Name-Realm>;<CLASS>
+
       4;<kind>;<Name-Realm>;<CLASS>;<level>;<progress>;<deaths>;<xp/hour>;
         <eta>;<played>;<kills>;<quests>;<runs>;<efficiency>;<% mob>;<% quest>;
         <% exploration>;<% pet battle>;<% other>;<server time>
 
-      H  hello: sent on login and when sharing is turned on; the friends
+      Q  question: sent on login and when sharing is turned on; the friends
          who share answer with U
-      U  update: as the answer to H (to that friend only), and while
-         gaining experience
+      U  update: as the answer to Q, H or the first message of a friend (to
+         that friend only), and while gaining experience
+      H  hello of 0.5.1 and older, in place of Q: it carried the progress to
+         every friend. Only read. Those versions do not understand Q, so
+         they are found when they say hello
       L  level up: like U, and the friends may be told
       D  death: like U, and the friends may be told
 
@@ -46,8 +57,10 @@
     Received names never carry UI escape sequences.
 
     When the game does not give the sender as a plain number, the sender is
-    looked up among the online Battle.net friends by character name. The
-    hello is repeated now and then (HELLO_INTERVAL), so a lost one does not
+    looked up among the online Battle.net friends by character name. A
+    message in the name of a character its sender is not playing is dropped,
+    so nobody writes in the row of another friend. The
+    question is repeated now and then (HELLO_INTERVAL), so a lost one does not
     leave the session without peers. `/xpl friends` prints the counters of
     Ranking.diag to find out why nothing arrives.
 
@@ -67,27 +80,44 @@ local Ranking = ns:NewModule("Ranking")
 
 local PREFIX = "XPLedger"
 local PROTOCOL = "4"
-local SEND_INTERVAL = 0.5     -- seconds between two messages
-local BLOCKED_RETRY = 5       -- seconds to wait while the game blocks them
-local LOGIN_DELAY = 8         -- seconds after login before saying hello
-local FRESH_NOTICE = 120      -- older deaths and level ups update the ranking silently
+local QUESTION_PROTOCOL = "5" -- another one, so that older versions ignore the question instead of misreading it
+local SEND_INTERVAL = 0.5 -- seconds between two messages
+local BLOCKED_RETRY = 5 -- seconds to wait while the game blocks them or puts them off
+local LOGIN_DELAY = 8 -- seconds after login before saying hello
+local FRESH_NOTICE = 120 -- older deaths and level ups update the ranking silently
+local NOTICE_INTERVAL = 30 -- seconds between two notices of the same kind from one friend
 local MAX_MEMBERS = 200
 local MAX_NAME_LENGTH = 64
 local PROGRESS_INTERVAL = 300 -- seconds between two progress updates
-local PROGRESS_STEP = 20      -- thousandths of a level worth an update
-local HELLO_INTERVAL = 600    -- seconds between hellos while no friend answered
+local PROGRESS_STEP = 20 -- thousandths of a level worth an update
+local HELLO_INTERVAL = 600 -- seconds between hellos while no friend answered
 local HELLO_INTERVAL_PEERS = 1800 -- the same once some friend did
-local MAX_BLOCKED_WAIT = 120  -- seconds waiting for the lockdown before sending anyway
-Ranking.RATE_FRESH = 900      -- seconds: an older XP/hour is not shown
+local MAX_BLOCKED_WAIT = 120 -- seconds waiting for the lockdown before sending anyway
+Ranking.RATE_FRESH = 900 -- seconds: an older XP/hour is not shown
 
 -- Values after <CLASS>, per readable protocol.
 local LAYOUTS = {
     ["2"] = { "level", "deaths", "at" },
     ["3"] = { "level", "progress", "deaths", "at" },
     ["4"] = {
-        "level", "progress", "deaths", "rate", "eta", "played", "kills", "quests", "runs", "efficiency",
-        "shareMob", "shareQuest", "shareExploration", "sharePetbattle", "shareOther", "at",
+        "level",
+        "progress",
+        "deaths",
+        "rate",
+        "eta",
+        "played",
+        "kills",
+        "quests",
+        "runs",
+        "efficiency",
+        "shareMob",
+        "shareQuest",
+        "shareExploration",
+        "sharePetbattle",
+        "shareOther",
+        "at",
     },
+    [QUESTION_PROTOCOL] = {},
 }
 
 -- Range of every value; `optional` values may be empty.
@@ -113,10 +143,12 @@ local VALUES = {
 -- Values that belong to one level: dropped when an older message moves
 -- the member to another level without them.
 local PER_LEVEL = { progress = true, eta = true }
-local MIN_EFFICIENCY_ACTIVE = 1800  -- active seconds before the efficiency means something
+local MIN_EFFICIENCY_ACTIVE = 1800 -- active seconds before the efficiency means something
 local MIN_EFFICIENCY_LEVELS = 0.25
 
-local KINDS = { H = true, U = true, L = true, D = true }
+-- Kinds of the messages that carry the progress. The question is the only one that does not.
+local PROGRESS_KINDS = { H = true, U = true, L = true, D = true }
+local QUESTION = "Q"
 
 -- Experience sources, in the order shown, and the value carrying each share.
 Ranking.SOURCES = {
@@ -127,10 +159,11 @@ Ranking.SOURCES = {
     { source = "other", key = "shareOther" },
 }
 
-local queue = {}
+local queue = {} -- { target, kind, text }, oldest first
 local flushing = false
 local blockedSince
-local peers = {}  -- game accounts that sent a valid message this login
+local peers = {} -- game accounts that sent a valid message this login
+local lastNoticeAt = {} -- by sender and kind
 local lastProgressAt = 0
 local lastProgress
 
@@ -179,7 +212,7 @@ function Ranking:SetEnabled(enabled)
         wipe(peers)
     end
     ns:SendMessage("XPL_RANKING_CHANGED")
-    self:Announce("H")
+    self:SayHello()
 end
 
 --------------------------------------------------------------------------------
@@ -300,6 +333,10 @@ local function CurrentValues(level)
     return values
 end
 
+local function EncodeQuestion()
+    return table.concat({ QUESTION_PROTOCOL, QUESTION, ns.charKey, ns.char.class or "UNKNOWN" }, ";")
+end
+
 local function Encode(kind, level)
     local values = CurrentValues(level)
     local fields = { PROTOCOL, kind, ns.charKey, ns.char.class or "UNKNOWN" }
@@ -348,7 +385,11 @@ function Ranking.Decode(text)
         return nil
     end
     local kind, name, class = fields[2], fields[3], fields[4]
-    if not KINDS[kind] then
+    local isKnownKind = PROGRESS_KINDS[kind]
+    if fields[1] == QUESTION_PROTOCOL then
+        isKnownKind = kind == QUESTION
+    end
+    if not isKnownKind then
         Reject("kind", text)
         return nil
     end
@@ -390,27 +431,33 @@ local function Flush()
     end
     if ns.Compat.IsAddonMessagingBlocked() then
         blockedSince = blockedSince or time()
+        -- After waiting long enough it tries anyway: a stuck lockdown must not stop sharing.
         if time() - blockedSince < MAX_BLOCKED_WAIT then
             C_Timer.After(BLOCKED_RETRY, Flush)
             return
         end
-        -- Waited long enough: a stuck lockdown must not stop sharing.
-        Ranking.diag.blockedWaits = Ranking.diag.blockedWaits + 1
     end
-    blockedSince = nil
-    local item = table.remove(queue, 1)
+    local item = queue[1]
     if item then
         local diag = Ranking.diag
-        local ok, problem, result, used = ns.Compat.SendBattleNetData(item.target, PREFIX, item.text)
+        local status, problem, result, used = ns.Compat.SendBattleNetData(item.target, PREFIX, item.text)
         diag.sendFunction = used
         diag.lastResult = result == nil and "nil" or tostring(result)
-        if ok then
+        if status == "later" then
+            blockedSince = nil
+            C_Timer.After(BLOCKED_RETRY, Flush)
+            return
+        end
+        table.remove(queue, 1)
+        if status == "sent" then
             diag.sent = diag.sent + 1
+            diag.blockedWaits = diag.blockedWaits + (blockedSince and 1 or 0)
         else
             diag.failed = diag.failed + 1
             diag.lastError = problem and tostring(problem):sub(1, 120) or "?"
         end
     end
+    blockedSince = nil
     if #queue > 0 then
         C_Timer.After(SEND_INTERVAL, Flush)
     else
@@ -418,23 +465,36 @@ local function Flush()
     end
 end
 
-local function Enqueue(target, text)
-    -- One pending message per friend is enough: keep the newest.
-    for _, item in ipairs(queue) do
-        if item.target == target then
-            item.text = text
-            return
+local function Enqueue(target, kind, text)
+    -- Every message but the question carries all the progress, so the ones it leaves out of date go. It is always
+    -- added at the end: the friend keeps what the last one says.
+    for i = #queue, 1, -1 do
+        local item = queue[i]
+        if item.target == target and (item.kind == kind or item.kind == "U" and kind ~= QUESTION) then
+            table.remove(queue, i)
         end
     end
-    queue[#queue + 1] = { target = target, text = text }
+    queue[#queue + 1] = { target = target, kind = kind, text = text }
     if not flushing then
         flushing = true
         C_Timer.After(0, Flush)
     end
 end
 
---- Sends a message of `kind`: H to every Battle.net friend online in WoW
---- (to find who shares), anything else only to the friends who answered.
+--- Asks every Battle.net friend online in WoW whether it shares.
+function Ranking:SayHello()
+    if not self:IsActive() or not ns.char then
+        return
+    end
+    self.diag.hellos = self.diag.hellos + 1
+    self.diag.lastHelloAt = time()
+    local text = EncodeQuestion()
+    ns.Compat.ForEachOnlineWoWFriend(function(target)
+        Enqueue(target, QUESTION, text)
+    end)
+end
+
+--- Sends the progress as a message of `kind` (U, L or D) to the friends who share.
 --- `level` overrides the level read from the game (right after a level up).
 function Ranking:Announce(kind, level)
     if not self:IsActive() or not ns.char then
@@ -448,16 +508,8 @@ function Ranking:Announce(kind, level)
         return
     end
     lastProgressAt, lastProgress = time(), Ranking.GetProgress()
-    if kind == "H" then
-        self.diag.hellos = self.diag.hellos + 1
-        self.diag.lastHelloAt = time()
-        ns.Compat.ForEachOnlineWoWFriend(function(target)
-            Enqueue(target, text)
-        end)
-    else
-        for target in pairs(peers) do
-            Enqueue(target, text)
-        end
+    for target in pairs(peers) do
+        Enqueue(target, kind, text)
     end
 end
 
@@ -465,12 +517,48 @@ end
 -- Receiving
 --------------------------------------------------------------------------------
 
-local function CountMembers()
-    local count = 0
-    for _ in pairs(Members()) do
-        count = count + 1
+--- Drops the members not seen for longest until there is room for another one.
+local function MakeRoomForMember()
+    local members = Members()
+    local count, oldestKey, oldestSeen
+    repeat
+        count, oldestKey, oldestSeen = 0, nil, math.huge
+        for key, member in pairs(members) do
+            count = count + 1
+            local seen = ns.SafeNumber(member.seen) or 0
+            if seen < oldestSeen then
+                oldestKey, oldestSeen = key, seen
+            end
+        end
+        if count >= MAX_MEMBERS then
+            members[oldestKey] = nil
+        end
+    until count <= MAX_MEMBERS
+end
+
+--- True when the player may be told about this message now. The ranking is updated anyway.
+local function CanNotify(message, sender)
+    if math.abs(GetServerTime() - message.at) > FRESH_NOTICE then
+        return false
     end
-    return count
+    local source = message.kind .. (sender or message.name)
+    if lastNoticeAt[source] and time() - lastNoticeAt[source] < NOTICE_INTERVAL then
+        return false
+    end
+    lastNoticeAt[source] = time()
+    return true
+end
+
+--- Sends the own progress to a friend who shares.
+local function Answer(sender)
+    local diag = Ranking.diag
+    local ok, reply = pcall(Encode, "U")
+    if ok then
+        Enqueue(sender, "U", reply)
+    else
+        diag.encodeErrors = (diag.encodeErrors or 0) + 1
+        diag.lastEncodeError = tostring(reply):sub(1, 160)
+    end
 end
 
 local function SplitKey(key)
@@ -513,9 +601,9 @@ end
 --- message shows in the middle of the screen (never in the chat).
 function Ranking:Notify(message, event, textKey, value)
     local name = ns.ColorizeByClass(Ranking.NoticeName(message.name), message.class)
-    if ns.Pet and ns.Pet.SayFriend and ns.Pet:SayFriend(event, name, value) then
-        -- The pet said it.
-    elseif RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING then
+    local saidByPet = ns.Pet and ns.Pet.SayFriend and ns.Pet:SayFriend(event, name, value)
+    local canShowNotice = RaidNotice_AddMessage and RaidWarningFrame and ChatTypeInfo and ChatTypeInfo.RAID_WARNING
+    if not saidByPet and canShowNotice then
         RaidNotice_AddMessage(RaidWarningFrame, ns.L[textKey]:format(name, value), ChatTypeInfo.RAID_WARNING)
     end
     if ns.settings.alerts.sound and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
@@ -546,7 +634,6 @@ function Ranking:OnData(text, sender)
         Reject("own character")
         return
     end
-    diag.accepted = diag.accepted + 1
     sender = ns.SafeNumber(sender)
     if not sender then
         -- Some clients hide the sender: find it among the online friends.
@@ -558,14 +645,27 @@ function Ranking:OnData(text, sender)
         end
     end
     if sender then
-        peers[sender] = true
+        -- A friend who sends its progress for the first time does not have the one of this character yet.
+        if not peers[sender] or message.kind == QUESTION or message.kind == "H" then
+            peers[sender] = true
+            Answer(sender)
+        end
+        -- Checked after answering: the friend shares, although the game may still show the character it left.
+        local character = SplitKey(message.name)
+        if ns.Compat.IsFriendPlaying(sender, character) == false then
+            Reject("name of another character")
+            return
+        end
+    end
+    diag.accepted = diag.accepted + 1
+    if message.kind == QUESTION then
+        ns:SendMessage("XPL_RANKING_CHANGED")
+        return
     end
     local members = Members()
     local member = members[message.name]
     if not member then
-        if CountMembers() >= MAX_MEMBERS then
-            return
-        end
+        MakeRoomForMember()
         member = {}
         members[message.name] = member
     end
@@ -586,18 +686,9 @@ function Ranking:OnData(text, sender)
     end
     ns:SendMessage("XPL_RANKING_CHANGED")
 
-    local fresh = math.abs(GetServerTime() - message.at) <= FRESH_NOTICE
-    if message.kind == "H" and sender then
-        local ok, reply = pcall(Encode, "U")
-        if ok then
-            Enqueue(sender, reply)
-        else
-            diag.encodeErrors = (diag.encodeErrors or 0) + 1
-            diag.lastEncodeError = tostring(reply):sub(1, 160)
-        end
-    elseif message.kind == "D" and fresh and Settings().notifyDeaths then
+    if message.kind == "D" and Settings().notifyDeaths and CanNotify(message, sender) then
         self:NotifyDeath(message)
-    elseif message.kind == "L" and fresh and Settings().notifyLevels then
+    elseif message.kind == "L" and Settings().notifyLevels and CanNotify(message, sender) then
         self:NotifyLevel(message)
     end
 end
@@ -639,10 +730,18 @@ function Ranking.GetSpeed(entry)
 end
 
 local SORTS = {
-    deaths = function(entry) return entry.deaths end,
-    level = function(entry) return (entry.level or 0) + (entry.progress or 0) / 1000 end,
-    speed = function(entry) return Ranking.GetSpeed(entry) end,
-    optimization = function(entry) return entry.efficiency end,
+    deaths = function(entry)
+        return entry.deaths
+    end,
+    level = function(entry)
+        return (entry.level or 0) + (entry.progress or 0) / 1000
+    end,
+    speed = function(entry)
+        return Ranking.GetSpeed(entry)
+    end,
+    optimization = function(entry)
+        return entry.efficiency
+    end,
 }
 
 local function OwnEntry(key, record)
@@ -767,13 +866,21 @@ function Ranking:OnLogin()
             end
         end
     end)
-    ns:RegisterMessage("XPL_DEATH", function() self:Announce("D") end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel) self:Announce("L", ns.SafeNumber(newLevel)) end)
-    ns:RegisterMessage("XPL_DEATH_SYNC", function() self:Announce("U") end)
-    ns:RegisterMessage("XPL_XP_GAINED", function() self:OnExperienceGained() end)
+    ns:RegisterMessage("XPL_DEATH", function()
+        self:Announce("D")
+    end)
+    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel)
+        self:Announce("L", ns.SafeNumber(newLevel))
+    end)
+    ns:RegisterMessage("XPL_DEATH_SYNC", function()
+        self:Announce("U")
+    end)
+    ns:RegisterMessage("XPL_XP_GAINED", function()
+        self:OnExperienceGained()
+    end)
     -- Battle.net friends are not known right away after logging in.
     C_Timer.After(LOGIN_DELAY, function()
-        self:Announce("H")
+        self:SayHello()
         self:ScheduleHello()
     end)
 end
@@ -783,7 +890,7 @@ end
 function Ranking:ScheduleHello()
     local delay = self:CountPeers() > 0 and HELLO_INTERVAL_PEERS or HELLO_INTERVAL
     C_Timer.After(delay, function()
-        self:Announce("H")
+        self:SayHello()
         self:ScheduleHello()
     end)
 end
@@ -798,10 +905,7 @@ function Ranking:SelfTest()
     local id = ns.Compat.GetOwnGameAccountID()
     self.diag.selfTest = id and "sent" or "no own account"
     if id then
-        local ok, text = pcall(Encode, "H")
-        if ok then
-            Enqueue(id, text)
-        end
+        Enqueue(id, QUESTION, EncodeQuestion())
     end
 end
 
@@ -810,13 +914,18 @@ end
 function Ranking:PrintReport()
     local L, diag = ns.L, self.diag
     local online = 0
-    ns.Compat.ForEachOnlineWoWFriend(function() online = online + 1 end)
+    ns.Compat.ForEachOnlineWoWFriend(function()
+        online = online + 1
+    end)
     local function Line(key, ...)
         DEFAULT_CHAT_FRAME:AddMessage("  " .. L[key]:format(...))
     end
     ns:Print(L["RANK_DIAG_HEADER"])
-    Line("RANK_DIAG_SHARING", L[self:IsActive() and "RANK_DIAG_YES" or "RANK_DIAG_NO"],
-        L[ns.Compat.IsAddonMessagingBlocked() and "RANK_DIAG_YES" or "RANK_DIAG_NO"])
+    Line(
+        "RANK_DIAG_SHARING",
+        L[self:IsActive() and "RANK_DIAG_YES" or "RANK_DIAG_NO"],
+        L[ns.Compat.IsAddonMessagingBlocked() and "RANK_DIAG_YES" or "RANK_DIAG_NO"]
+    )
     Line("RANK_DIAG_FRIENDS", online, self:CountPeers())
     Line("RANK_DIAG_SENT", diag.hellos, diag.sent, diag.failed, diag.blockedWaits)
     if diag.lastError then

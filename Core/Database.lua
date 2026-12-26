@@ -13,6 +13,7 @@
           realms     = { [serverID] = "Realm" },  -- realm of each server ID seen
                                                   -- (for clients that hide it)
           characters = {
+              -- "Name (2)-Realm" is a deleted character whose name another one took.
               ["Name-Realm"] = {
                   guid, name, surname, realm, class, race, faction, flavor, level,
                   firstSeen, lastSeen,
@@ -36,32 +37,34 @@
 local _, ns = ...
 
 local Database = ns:NewModule("Database")
+Database.isEssential = true -- without the saved data there is nothing to show, and nothing must be written
 
 local SCHEMA_VERSION = 1
+local FIRST_ARCHIVE_NUMBER = 2 -- "Name (2)": the first one is the character that has the name now
 
 local DEFAULT_SETTINGS = {
     locale = "auto",
-    style = "blizzard",   -- interface skin: "blizzard" (native) or "minimal"
-    rateWindow = 15,      -- minutes used by the rolling XP/hour rate
-    afkThreshold = 5,     -- minutes without XP after which time stops counting
+    style = "blizzard", -- interface skin: "blizzard" (native) or "minimal"
+    rateWindow = 15, -- minutes used by the rolling XP/hour rate
+    afkThreshold = 5, -- minutes without XP after which time stops counting
     dingSummary = true,
     silentPlayed = true,
     sessionSummary = true,
     levelUpSplash = true, -- level up summary in the middle of the screen (Forever)
-    levelUpScale = 1,     -- size of that summary
-    levelUpParts = {      -- what that summary shows
-        portrait = true,  -- portrait and name
+    levelUpScale = 1, -- size of that summary
+    levelUpParts = { -- what that summary shows
+        portrait = true, -- portrait and name
         stats = true,
         spells = true,
         zones = true,
     },
     goals = {
-        sessionXP = 0,    -- experience goal per session, 0 = off
+        sessionXP = 0, -- experience goal per session, 0 = off
     },
     alerts = {
-        rested = true,    -- the rested pool ran out
-        goals = true,     -- level or session goal reached
-        records = true,   -- a personal best was beaten
+        rested = true, -- the rested pool ran out
+        goals = true, -- level or session goal reached
+        records = true, -- a personal best was beaten
         milestones = true, -- every 10 levels
         sound = true,
     },
@@ -75,25 +78,25 @@ local DEFAULT_SETTINGS = {
     },
     pet = {
         enabled = false,
-        asked = false,    -- the first run question was answered
+        asked = false, -- the first run question was answered
         locked = false,
-        scale = 2,        -- screen pixels per sprite pixel
+        scale = 2, -- screen pixels per sprite pixel
         -- position = { point, relativePoint, x, y } once moved
-        bar = true,       -- experience bar under the pet
+        bar = true, -- experience bar under the pet
         textMode = "none", -- text under the pet: none or a launcher text mode
-        badge = true,     -- level badge
+        badge = true, -- level badge
         clickAction = "poke", -- left-click: "poke" (say hello) or "panel"
         summaryTooltip = false, -- experience summary in the tooltip
         showAtMaxLevel = true, -- keep the pet at the level cap (the shortcut hides)
         species = "murloc", -- companion: "murloc" or "void" (Nihil)
-        cheer = false,    -- says a cheering line now and then
+        cheer = false, -- says a cheering line now and then
         cheerSeconds = 300, -- time between cheers (20 s to 30 min, see PetTalk.INTERVALS)
-        locale = "auto",  -- language of what the pet says: "auto" (the addon's) or a locale
-        harsh = false,    -- "unfiltered" voice of the species that have one (Nihil): harsher lines
+        locale = "auto", -- language of what the pet says: "auto" (the addon's) or a locale
+        harsh = false, -- "unfiltered" voice of the species that have one (Nihil): harsher lines
         deathCount = true, -- says how many times the character has died, on each death
     },
-    ranking = {           -- friends ranking over Battle.net, see Ranking
-        enabled = false,  -- share progress with Battle.net friends; shows the Friends tab
+    ranking = { -- friends ranking over Battle.net, see Ranking
+        enabled = false, -- share progress with Battle.net friends; shows the Friends tab
         notifyDeaths = true, -- tell when a friend who shares dies
         notifyLevels = true, -- tell when a friend who shares levels up
     },
@@ -165,6 +168,31 @@ local function FindByGUID(guid, realm)
             return key
         end
     end
+end
+
+--- True when `record` belongs to a deleted character whose name the logged one took. Another GUID is not enough:
+--- the game may give a character a new one. But no character loses levels or changes its class.
+local function BelongsToAnother(record, guid, realm)
+    if not guid or not record.guid or record.guid == guid then
+        return false
+    end
+    local level = ns.SafeNumber(UnitLevel("player"))
+    local _, classFile = UnitClass("player")
+    return FindByGUID(guid, realm) ~= nil
+        or (record.class ~= nil and record.class ~= classFile)
+        or (level ~= nil and level < (record.level or 0))
+end
+
+--- Moves a record out of the way of a new character with the same name: "Name-Realm" becomes "Name (2)-Realm".
+local function Archive(key, realm)
+    local fullName = key:sub(1, -#realm - 2)
+    local number = FIRST_ARCHIVE_NUMBER
+    local archivedKey
+    repeat
+        archivedKey = ("%s (%d)-%s"):format(fullName, number, realm)
+        number = number + 1
+    until ns.db.characters[archivedKey] == nil
+    Rekey(key, archivedKey)
 end
 
 --------------------------------------------------------------------------------
@@ -252,13 +280,12 @@ local function MergeLevel(older, newer)
         elseif (key == "sources" or key == "contexts") and type(value) == "table" then
             older[key] = type(older[key]) == "table" and older[key] or {}
             AddNumbers(older[key], value)
-        elseif key == "partial" then
-            -- The older part holds the start of the level: keep its flag.
         elseif key == "startedAt" or key == "playedStart" then
             older[key] = older[key] or value
         elseif key == "endedAt" or key == "playedEnd" then
             older[key] = value
-        elseif older[key] == nil then
+        elseif key ~= "partial" and older[key] == nil then
+            -- `partial` is left out: the older part holds the start of the level, so its flag stays.
             older[key] = value
         end
     end
@@ -296,14 +323,19 @@ local function MergeRecords(older, newer)
             for _, quest in ipairs(stats.quests) do
                 into.quests[#into.quests + 1] = quest
             end
-            table.sort(into.quests, function(a, b) return (tonumber(a.xp) or 0) > (tonumber(b.xp) or 0) end)
+            table.sort(into.quests, function(a, b)
+                return (tonumber(a.xp) or 0) > (tonumber(b.xp) or 0)
+            end)
             while #into.quests > MAX_QUESTS do
                 table.remove(into.quests)
             end
         end
         local gain, best = stats.biggestGain, into.biggestGain
-        if type(gain) == "table" and (type(best) ~= "table" or (tonumber(gain.amount) or 0) > (tonumber(best.amount) or 0)) then
-            into.biggestGain = gain
+        if type(gain) == "table" then
+            local isBigger = type(best) ~= "table" or (tonumber(gain.amount) or 0) > (tonumber(best.amount) or 0)
+            if isBigger then
+                into.biggestGain = gain
+            end
         end
     end
     -- Progress over time, runs and sessions.
@@ -318,7 +350,9 @@ local function MergeRecords(older, newer)
         for i = 1, #samples.t do
             points[#points + 1] = { samples.t[i], samples.v[i] }
         end
-        table.sort(points, function(a, b) return (tonumber(a[1]) or 0) < (tonumber(b[1]) or 0) end)
+        table.sort(points, function(a, b)
+            return (tonumber(a[1]) or 0) < (tonumber(b[1]) or 0)
+        end)
         into.t, into.v = {}, {}
         for i, point in ipairs(points) do
             into.t[i], into.v[i] = point[1], point[2]
@@ -336,9 +370,19 @@ local function MergeRecords(older, newer)
         older.pendingSessions[#older.pendingSessions + 1] = older.session
     end
     -- Everything else: the newer record is the current state.
-    local handled = { levels = true, totals = true, stats = true, samples = true, runs = true,
-        sessions = true, deathCount = true, realm = true, firstSeen = true, guid = true,
-        pendingSessions = true }
+    local handled = {
+        levels = true,
+        totals = true,
+        stats = true,
+        samples = true,
+        runs = true,
+        sessions = true,
+        deathCount = true,
+        realm = true,
+        firstSeen = true,
+        guid = true,
+        pendingSessions = true,
+    }
     for key, value in pairs(newer) do
         if not handled[key] then
             older[key] = value
@@ -393,6 +437,10 @@ function Database:OnLogin()
     self:RepairRealmless()
     local key, name, realm, surname = ns.Compat.GetCharacterKey(resolved)
     local record = ns.db.characters[key]
+    if type(record) == "table" and BelongsToAnother(record, guid, realm) then
+        Archive(key, realm)
+        record = nil
+    end
     if type(record) ~= "table" and guid then
         -- The GUID survives renames (and a surname read late on Forever).
         local oldKey = FindByGUID(guid, realm)

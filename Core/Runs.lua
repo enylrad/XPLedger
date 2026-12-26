@@ -7,7 +7,9 @@
     period (a corpse run, a quick trip to a vendor) continues the same run,
     unless it is a new run of the same instance:
       - the instance was reset (system message, INSTANCE_RESET_SUCCESS);
-      - the run was completed (LFG_COMPLETION_REWARD, SCENARIO_COMPLETED);
+      - the run was completed (LFG_COMPLETION_REWARD, SCENARIO_COMPLETED) and
+        the character came in again. Until it leaves, what it gains still
+        belongs to that run, also after a /reload;
       - the creatures belong to another copy of the instance. The copy is
         read from creature GUIDs (Creature-0-<server>-<map>-<copy>-...): after
         a re-entry the run goes on provisionally, counting what is gained in
@@ -20,20 +22,21 @@
       runs = { <run>, ... }     finished runs, oldest first
       <run> = { instanceID, name, kind, difficulty, level, startedAt,
                 endedAt, leftAt, xp, kills, quests,
-                copy, completed, pausedAt, resume = { at, xp, kills, quests } }
+                copy, completed, pausedAt, resume = { at, xp, kills, quests },
+                loggedOut }     left by a logout or a /reload, not on foot
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local Runs = ns:NewModule("Runs")
 
-local REENTRY_GRACE = 600   -- seconds outside that still continue the run
+local REENTRY_GRACE = 600 -- seconds outside that still continue the run
 local MAX_RUNS = 200
-local MIN_DURATION = 60     -- shorter runs without experience are discarded
+local MIN_DURATION = 60 -- shorter runs without experience are discarded
 
 Runs.KINDS = { party = "dungeon", scenario = "scenario" }
 
-local closeScheduled = false  -- a timer will re-check the run after the grace period
+local closeScheduled = false -- a timer will re-check the run after the grace period
 local resetPattern
 
 --------------------------------------------------------------------------------
@@ -65,7 +68,7 @@ function Runs:Finish()
     end
     ns.char.activeRun = nil
     run.endedAt = run.leftAt or time()
-    run.leftAt, run.pausedAt, run.resume = nil, nil, nil
+    run.leftAt, run.pausedAt, run.resume, run.loggedOut = nil, nil, nil, nil
     if run.xp <= 0 and run.endedAt - run.startedAt < MIN_DURATION then
         return
     end
@@ -79,7 +82,8 @@ function Runs:Finish()
 end
 
 --- Starts, continues, pauses or finishes the active run after a zone change.
-function Runs:Update()
+--- `hasTravelled` is true after a loading screen that is not a login or a /reload.
+function Runs:Update(hasTravelled)
     local now = time()
     local run = ns.char.activeRun
     local info = ns.Compat.GetInstanceInfo()
@@ -92,7 +96,9 @@ function Runs:Update()
     end
 
     if tracked then
-        if run and run.instanceID == info.instanceID and not run.completed then
+        local cameInAgain = run and (hasTravelled or (run.leftAt and not run.loggedOut))
+        if run and run.instanceID == info.instanceID and not (run.completed and cameInAgain) then
+            run.loggedOut = nil
             if run.leftAt then
                 -- Back in: the same run unless the creatures say otherwise.
                 run.pausedAt = run.leftAt
@@ -119,9 +125,9 @@ end
 
 local function Count(target, gain)
     target.xp = target.xp + gain.amount
-    if gain.source == "mob" then
+    if gain.action and gain.source == "mob" then
         target.kills = target.kills + 1
-    elseif gain.source == "quest" then
+    elseif gain.action and gain.source == "quest" then
         target.quests = target.quests + 1
     end
 end
@@ -265,28 +271,46 @@ end
 --------------------------------------------------------------------------------
 
 function Runs:OnLogin()
-    local function Update() self:Update() end
-    ns:RegisterEvent("PLAYER_ENTERING_WORLD", Update)
+    local function Update()
+        self:Update()
+    end
+    ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
+        self:Update(not isLogin and not isReload)
+    end)
     ns:RegisterEvent("ZONE_CHANGED_NEW_AREA", Update)
     -- Logging out counts as leaving: the offline time must not extend the run.
     ns:RegisterEvent("PLAYER_LOGOUT", function()
         local run = ns.char.activeRun
         if run and not run.leftAt then
-            run.leftAt = time()
+            run.leftAt, run.loggedOut = time(), true
         end
     end)
 
     if type(_G.INSTANCE_RESET_SUCCESS) == "string" then
         resetPattern = ns.FormatToPattern(_G.INSTANCE_RESET_SUCCESS)
     end
-    ns:RegisterEvent("CHAT_MSG_SYSTEM", function(_, text) self:OnSystemMessage(text) end)
-    ns:RegisterEvent("LFG_COMPLETION_REWARD", function() self:OnCompleted() end)
-    ns:RegisterEvent("SCENARIO_COMPLETED", function() self:OnCompleted() end)
-    ns:RegisterEvent("PLAYER_TARGET_CHANGED", function() self:OnUnitSeen("target") end)
-    ns:RegisterEvent("UPDATE_MOUSEOVER_UNIT", function() self:OnUnitSeen("mouseover") end)
-    ns:RegisterEvent("NAME_PLATE_UNIT_ADDED", function(_, unit) self:OnUnitSeen(unit) end)
+    ns:RegisterEvent("CHAT_MSG_SYSTEM", function(_, text)
+        self:OnSystemMessage(text)
+    end)
+    ns:RegisterEvent("LFG_COMPLETION_REWARD", function()
+        self:OnCompleted()
+    end)
+    ns:RegisterEvent("SCENARIO_COMPLETED", function()
+        self:OnCompleted()
+    end)
+    ns:RegisterEvent("PLAYER_TARGET_CHANGED", function()
+        self:OnUnitSeen("target")
+    end)
+    ns:RegisterEvent("UPDATE_MOUSEOVER_UNIT", function()
+        self:OnUnitSeen("mouseover")
+    end)
+    ns:RegisterEvent("NAME_PLATE_UNIT_ADDED", function(_, unit)
+        self:OnUnitSeen(unit)
+    end)
 
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain) self:OnExperienceGained(gain) end)
+    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+        self:OnExperienceGained(gain)
+    end)
     ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
         if key == ns.charKey then
             ns.char.activeRun = nil

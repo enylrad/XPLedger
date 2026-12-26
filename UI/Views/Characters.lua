@@ -64,10 +64,26 @@ local function ShowRowTooltip(row)
     GameTooltip:AddLine(ns.MainPanel.FormatCharacterName(record, true))
     local pool, fraction, fullIn, resting = ns.Rested:Estimate(record)
     if pool then
-        GameTooltip:AddDoubleLine(L["TOOLTIP_RESTED"], ("%s (%d%%)"):format(ns.FormatInteger(pool),
-            math.floor(fraction * 100 + 0.5)), muted[1], muted[2], muted[3], 1, 1, 1)
-        GameTooltip:AddDoubleLine(L["RESTED_FULL_IN"], fullIn == 0 and L["RESTED_FULL"] or ns.FormatDuration(fullIn),
-            muted[1], muted[2], muted[3], 1, 1, 1)
+        GameTooltip:AddDoubleLine(
+            L["TOOLTIP_RESTED"],
+            ("%s (%d%%)"):format(ns.FormatInteger(pool), math.floor(fraction * 100 + 0.5)),
+            muted[1],
+            muted[2],
+            muted[3],
+            1,
+            1,
+            1
+        )
+        GameTooltip:AddDoubleLine(
+            L["RESTED_FULL_IN"],
+            fullIn == 0 and L["RESTED_FULL"] or ns.FormatDuration(fullIn),
+            muted[1],
+            muted[2],
+            muted[3],
+            1,
+            1,
+            1
+        )
         GameTooltip:AddLine(resting and L["RESTED_IN_INN"] or L["RESTED_OUTSIDE"], muted[1], muted[2], muted[3], true)
         if record ~= ns.char then
             GameTooltip:AddLine(L["RESTED_ESTIMATED"], muted[1], muted[2], muted[3], true)
@@ -109,7 +125,9 @@ function Characters:CreateRow(index)
     end
 
     row:SetScript("OnEnter", ShowRowTooltip)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     row:SetScript("OnClick", function(selfRow)
         ns.MainPanel:SetViewedKey(selfRow.key)
         self:Refresh()

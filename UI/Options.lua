@@ -22,7 +22,9 @@ local function Notify()
 end
 
 local function LauncherGetter(key)
-    return function() return ns.settings.launcher[key] end
+    return function()
+        return ns.settings.launcher[key]
+    end
 end
 
 local function LauncherSetter(key)
@@ -33,7 +35,9 @@ local function LauncherSetter(key)
 end
 
 local function PetGetter(key)
-    return function() return ns.settings.pet[key] end
+    return function()
+        return ns.settings.pet[key]
+    end
 end
 
 local function PetSetter(key)
@@ -91,7 +95,9 @@ function Options:BuildPanel(panel)
             options[#options + 1] = { value = code, label = L["LANGUAGE_" .. code] }
         end
         return options
-    end, function() return ns.settings.locale end, function(value)
+    end, function()
+        return ns.settings.locale
+    end, function(value)
         ns.settings.locale = value
         ns:SetLocale(value)
     end)
@@ -104,7 +110,9 @@ function Options:BuildPanel(panel)
             options[#options + 1] = { value = style, label = L["STYLE_" .. style] }
         end
         return options
-    end, function() return ns.settings.style end, function(value)
+    end, function()
+        return ns.settings.style
+    end, function(value)
         if value == ns.settings.style then
             return
         end
@@ -114,40 +122,46 @@ function Options:BuildPanel(panel)
     end)
     widgets.style:SetPoint("TOPLEFT", x, y - 96)
 
-    widgets.rateWindow = Theme:CreateSlider(panel, "OPT_RATE_WINDOW", 5, 60, 5,
-        function(value) return L["MINUTES_VALUE"]:format(value) end,
-        function() return ns.settings.rateWindow end,
-        function(value)
-            ns.settings.rateWindow = value
-            Notify()
-        end)
+    widgets.rateWindow = Theme:CreateSlider(panel, "OPT_RATE_WINDOW", 5, 60, 5, function(value)
+        return L["MINUTES_VALUE"]:format(value)
+    end, function()
+        return ns.settings.rateWindow
+    end, function(value)
+        ns.settings.rateWindow = value
+        Notify()
+    end)
     widgets.rateWindow:SetPoint("TOPLEFT", x, y - 132)
     widgets.rateWindow:SetWidth(280)
     local rateHelp = Caption(panel, "OPT_RATE_WINDOW_DESC", x, y - 180, "small")
     rateHelp:SetWidth(280)
     rateHelp:SetWordWrap(true)
 
-    widgets.afk = Theme:CreateSlider(panel, "OPT_AFK", 1, 30, 1,
-        function(value) return L["MINUTES_VALUE"]:format(value) end,
-        function() return ns.settings.afkThreshold end,
-        function(value)
-            ns.settings.afkThreshold = value
-            Notify()
-        end)
+    widgets.afk = Theme:CreateSlider(panel, "OPT_AFK", 1, 30, 1, function(value)
+        return L["MINUTES_VALUE"]:format(value)
+    end, function()
+        return ns.settings.afkThreshold
+    end, function(value)
+        ns.settings.afkThreshold = value
+        Notify()
+    end)
     widgets.afk:SetPoint("TOPLEFT", x, y - 212)
     widgets.afk:SetWidth(280)
     local afkHelp = Caption(panel, "OPT_AFK_DESC", x, y - 260, "small")
     afkHelp:SetWidth(280)
     afkHelp:SetWordWrap(true)
 
-    widgets.ding = Theme:CreateCheckbox(panel, "OPT_DING_SUMMARY",
-        function() return ns.settings.dingSummary end,
-        function(value) ns.settings.dingSummary = value end)
+    widgets.ding = Theme:CreateCheckbox(panel, "OPT_DING_SUMMARY", function()
+        return ns.settings.dingSummary
+    end, function(value)
+        ns.settings.dingSummary = value
+    end)
     widgets.ding:SetPoint("TOPLEFT", x, y - 296)
 
-    widgets.played = Theme:CreateCheckbox(panel, "OPT_PLAYED_SILENT",
-        function() return ns.settings.silentPlayed end,
-        function(value) ns.settings.silentPlayed = value end)
+    widgets.played = Theme:CreateCheckbox(panel, "OPT_PLAYED_SILENT", function()
+        return ns.settings.silentPlayed
+    end, function(value)
+        ns.settings.silentPlayed = value
+    end)
     widgets.played:SetPoint("TOPLEFT", x, y - 322)
 
     ----------------------------------------------------------------- Launcher
@@ -164,7 +178,12 @@ function Options:BuildPanel(panel)
     end)
     widgets.lock:SetPoint("TOPLEFT", x, y - 54)
 
-    widgets.perCharacter = Theme:CreateCheckbox(panel, "OPT_LAUNCHER_PER_CHAR", LauncherGetter("perCharacter"), LauncherSetter("perCharacter"))
+    widgets.perCharacter = Theme:CreateCheckbox(
+        panel,
+        "OPT_LAUNCHER_PER_CHAR",
+        LauncherGetter("perCharacter"),
+        LauncherSetter("perCharacter")
+    )
     widgets.perCharacter:SetPoint("TOPLEFT", x, y - 80)
 
     Caption(panel, "OPT_LAUNCHER_TEXT", x, y - 114)
@@ -177,15 +196,15 @@ function Options:BuildPanel(panel)
     end, LauncherGetter("textMode"), LauncherSetter("textMode"))
     widgets.textMode:SetPoint("TOPLEFT", x, y - 130)
 
-    widgets.scale = Theme:CreateSlider(panel, "OPT_LAUNCHER_SCALE", 0.6, 2, 0.05,
-        function(value) return ("%d%%"):format(value * 100 + 0.5) end,
-        LauncherGetter("scale"), LauncherSetter("scale"))
+    widgets.scale = Theme:CreateSlider(panel, "OPT_LAUNCHER_SCALE", 0.6, 2, 0.05, function(value)
+        return ("%d%%"):format(value * 100 + 0.5)
+    end, LauncherGetter("scale"), LauncherSetter("scale"))
     widgets.scale:SetPoint("TOPLEFT", x, y - 170)
     widgets.scale:SetWidth(280)
 
-    widgets.alpha = Theme:CreateSlider(panel, "OPT_LAUNCHER_ALPHA", 0.2, 1, 0.05,
-        function(value) return ("%d%%"):format(value * 100 + 0.5) end,
-        LauncherGetter("alpha"), LauncherSetter("alpha"))
+    widgets.alpha = Theme:CreateSlider(panel, "OPT_LAUNCHER_ALPHA", 0.2, 1, 0.05, function(value)
+        return ("%d%%"):format(value * 100 + 0.5)
+    end, LauncherGetter("alpha"), LauncherSetter("alpha"))
     widgets.alpha:SetPoint("TOPLEFT", x, y - 218)
     widgets.alpha:SetWidth(280)
 
@@ -207,17 +226,21 @@ function Options:BuildPanel(panel)
         { "sound", "OPT_ALERT_SOUND" },
     }) do
         local kind = entry[1]
-        local check = Theme:CreateCheckbox(panel, entry[2],
-            function() return ns.settings.alerts[kind] end,
-            function(value) ns.settings.alerts[kind] = value end)
+        local check = Theme:CreateCheckbox(panel, entry[2], function()
+            return ns.settings.alerts[kind]
+        end, function(value)
+            ns.settings.alerts[kind] = value
+        end)
         check:SetPoint("TOPLEFT", x, alertY)
         widgets["alert_" .. kind] = check
         alertY = alertY - 24
     end
 
-    widgets.sessionSummary = Theme:CreateCheckbox(panel, "OPT_SESSION_SUMMARY",
-        function() return ns.settings.sessionSummary end,
-        function(value) ns.settings.sessionSummary = value end)
+    widgets.sessionSummary = Theme:CreateCheckbox(panel, "OPT_SESSION_SUMMARY", function()
+        return ns.settings.sessionSummary
+    end, function(value)
+        ns.settings.sessionSummary = value
+    end)
     widgets.sessionSummary:SetPoint("TOPLEFT", x, alertY)
 
     -- Level up summary. It only pops up on its own in WoW Forever, but it is
@@ -236,12 +259,12 @@ function Options:BuildPanel(panel)
                 end
             end
         end
-        widgets.levelUpSplash = Theme:CreateCheckbox(panel, "OPT_LEVELUP_SPLASH",
-            function() return ns.settings.levelUpSplash end,
-            function(value)
-                ns.settings.levelUpSplash = value
-                UpdateParts()
-            end)
+        widgets.levelUpSplash = Theme:CreateCheckbox(panel, "OPT_LEVELUP_SPLASH", function()
+            return ns.settings.levelUpSplash
+        end, function(value)
+            ns.settings.levelUpSplash = value
+            UpdateParts()
+        end)
         widgets.levelUpSplash:SetPoint("TOPLEFT", x, alertY)
 
         -- What the summary shows, indented under it.
@@ -253,25 +276,28 @@ function Options:BuildPanel(panel)
         }) do
             local key = entry[1]
             alertY = alertY - 24
-            local check = Theme:CreateCheckbox(panel, entry[2],
-                function() return ns.settings.levelUpParts[key] end,
-                function(value) ns.settings.levelUpParts[key] = value end)
+            local check = Theme:CreateCheckbox(panel, entry[2], function()
+                return ns.settings.levelUpParts[key]
+            end, function(value)
+                ns.settings.levelUpParts[key] = value
+            end)
             check:SetPoint("TOPLEFT", x + 20, alertY)
             widgets["levelUp_" .. key] = check
             parts[#parts + 1] = check
         end
 
-        widgets.levelUpScale = Theme:CreateSlider(panel, "OPT_LEVELUP_SCALE", 0.6, 1.2, 0.05,
-            function(value) return ("%d%%"):format(value * 100 + 0.5) end,
-            function() return ns.settings.levelUpScale end,
-            function(value)
-                ns.settings.levelUpScale = value
-                -- Resize a summary on screen right away, to see the result.
-                local shown = _G.XPLedgerLevelUpFrame
-                if shown and shown:IsShown() then
-                    shown:SetScale(value)
-                end
-            end)
+        widgets.levelUpScale = Theme:CreateSlider(panel, "OPT_LEVELUP_SCALE", 0.6, 1.2, 0.05, function(value)
+            return ("%d%%"):format(value * 100 + 0.5)
+        end, function()
+            return ns.settings.levelUpScale
+        end, function(value)
+            ns.settings.levelUpScale = value
+            -- Resize a summary on screen right away, to see the result.
+            local shown = _G.XPLedgerLevelUpFrame
+            if shown and shown:IsShown() then
+                shown:SetScale(value)
+            end
+        end)
         widgets.levelUpScale:SetPoint("TOPLEFT", x + 20, alertY - 30)
         widgets.levelUpScale:SetWidth(260)
         alertY = alertY - 54
@@ -335,24 +361,28 @@ function Options:BuildRanking(panel, x, y)
         end
     end
 
-    widgets.rankShare = Theme:CreateCheckbox(panel, "OPT_RANK_SHARE",
-        function() return ns.settings.ranking.enabled end,
-        function(value)
-            Ranking:SetEnabled(value)
-            UpdateEnabled()
-            Options:Refresh()
-        end)
+    widgets.rankShare = Theme:CreateCheckbox(panel, "OPT_RANK_SHARE", function()
+        return ns.settings.ranking.enabled
+    end, function(value)
+        Ranking:SetEnabled(value)
+        UpdateEnabled()
+        Options:Refresh()
+    end)
     widgets.rankShare:SetPoint("TOPLEFT", x, y - 28)
 
-    widgets.rankNotify = Theme:CreateCheckbox(panel, "OPT_RANK_NOTIFY",
-        function() return ns.settings.ranking.notifyDeaths end,
-        function(value) ns.settings.ranking.notifyDeaths = value end)
+    widgets.rankNotify = Theme:CreateCheckbox(panel, "OPT_RANK_NOTIFY", function()
+        return ns.settings.ranking.notifyDeaths
+    end, function(value)
+        ns.settings.ranking.notifyDeaths = value
+    end)
     widgets.rankNotify:SetPoint("TOPLEFT", x + 20, y - 54)
     dependents[#dependents + 1] = widgets.rankNotify
 
-    widgets.rankNotifyLevels = Theme:CreateCheckbox(panel, "OPT_RANK_NOTIFY_LEVELS",
-        function() return ns.settings.ranking.notifyLevels end,
-        function(value) ns.settings.ranking.notifyLevels = value end)
+    widgets.rankNotifyLevels = Theme:CreateCheckbox(panel, "OPT_RANK_NOTIFY_LEVELS", function()
+        return ns.settings.ranking.notifyLevels
+    end, function(value)
+        ns.settings.ranking.notifyLevels = value
+    end)
     widgets.rankNotifyLevels:SetPoint("TOPLEFT", x + 20, y - 80)
     dependents[#dependents + 1] = widgets.rankNotifyLevels
 
@@ -372,7 +402,9 @@ function Options:BuildRanking(panel, x, y)
         text:SetText(ns.settings.ranking.enabled and L["OPT_RANK_STATUS"]:format(Ranking:CountPeers()) or "")
     end
     widgets.rankStatus = status
-    ns:RegisterMessage("XPL_RANKING_CHANGED", function() status:Refresh() end)
+    ns:RegisterMessage("XPL_RANKING_CHANGED", function()
+        status:Refresh()
+    end)
 
     local help = Caption(panel, "OPT_RANK_DESC", x, y - 166, "small")
     help:SetWidth(280)
@@ -416,7 +448,8 @@ function Options:BuildPetPanel(panel)
     end)
     widgets.lock:SetPoint("TOPLEFT", x, y - 54)
 
-    widgets.maxLevel = Theme:CreateCheckbox(panel, "OPT_PET_MAX_LEVEL", PetGetter("showAtMaxLevel"), PetSetter("showAtMaxLevel"))
+    widgets.maxLevel =
+        Theme:CreateCheckbox(panel, "OPT_PET_MAX_LEVEL", PetGetter("showAtMaxLevel"), PetSetter("showAtMaxLevel"))
     widgets.maxLevel:SetPoint("TOPLEFT", x, y - 80)
 
     Caption(panel, "OPT_PET_SPECIES", x, y - 114)
@@ -426,7 +459,9 @@ function Options:BuildPetPanel(panel)
             options[#options + 1] = { value = species, label = L["PET_SPECIES_" .. species] }
         end
         return options
-    end, function() return ns.Pet:GetSpecies() end, function(value)
+    end, function()
+        return ns.Pet:GetSpecies()
+    end, function(value)
         ns.Pet:SetSpecies(value)
         if self.refreshPetPreview then
             self.refreshPetPreview()
@@ -437,9 +472,9 @@ function Options:BuildPetPanel(panel)
     end)
     widgets.species:SetPoint("TOPLEFT", x, y - 130)
 
-    widgets.scale = Theme:CreateSlider(panel, "OPT_PET_SCALE", 1, 4, 0.5,
-        function(value) return ("%gx"):format(value) end,
-        PetGetter("scale"), PetSetter("scale"))
+    widgets.scale = Theme:CreateSlider(panel, "OPT_PET_SCALE", 1, 4, 0.5, function(value)
+        return ("%gx"):format(value)
+    end, PetGetter("scale"), PetSetter("scale"))
     widgets.scale:SetPoint("TOPLEFT", x, y - 180)
     widgets.scale:SetWidth(280)
 
@@ -498,7 +533,8 @@ function Options:BuildPetPanel(panel)
     self.updatePetHarsh = UpdateHarsh
     UpdateHarsh()
 
-    widgets.deathCount = Theme:CreateCheckbox(talk, "OPT_PET_DEATH_COUNT", PetGetter("deathCount"), PetSetter("deathCount"))
+    widgets.deathCount =
+        Theme:CreateCheckbox(talk, "OPT_PET_DEATH_COUNT", PetGetter("deathCount"), PetSetter("deathCount"))
     widgets.deathCount:SetPoint("TOPLEFT", 0, -158)
 
     local function UpdateCheer()
@@ -519,22 +555,21 @@ function Options:BuildPetPanel(panel)
         end
         return L["OPT_PET_CHEER_MINUTES"]:format(seconds / 60)
     end
-    widgets.cheerInterval = Theme:CreateSlider(talk, "OPT_PET_CHEER_INTERVAL", 1, #intervals, 1,
-        function(step) return IntervalText(math.floor(step + 0.5)) end,
-        function()
-            -- The step closest to the saved number of seconds.
-            local seconds, best = ns.PetTalk:GetInterval(), 1
-            for step, value in ipairs(intervals) do
-                if math.abs(value - seconds) < math.abs(intervals[best] - seconds) then
-                    best = step
-                end
+    widgets.cheerInterval = Theme:CreateSlider(talk, "OPT_PET_CHEER_INTERVAL", 1, #intervals, 1, function(step)
+        return IntervalText(math.floor(step + 0.5))
+    end, function()
+        -- The step closest to the saved number of seconds.
+        local seconds, best = ns.PetTalk:GetInterval(), 1
+        for step, value in ipairs(intervals) do
+            if math.abs(value - seconds) < math.abs(intervals[best] - seconds) then
+                best = step
             end
-            return best
-        end,
-        function(step)
-            ns.settings.pet.cheerSeconds = intervals[math.floor(step + 0.5)] or intervals[#intervals]
-            ns.PetTalk:Reschedule()
-        end)
+        end
+        return best
+    end, function(step)
+        ns.settings.pet.cheerSeconds = intervals[math.floor(step + 0.5)] or intervals[#intervals]
+        ns.PetTalk:Reschedule()
+    end)
     widgets.cheerInterval:SetPoint("TOPLEFT", 20, -218)
     widgets.cheerInterval:SetWidth(260)
     UpdateCheer()
@@ -625,7 +660,8 @@ function Options:BuildPetPanel(panel)
     end, PetGetter("clickAction"), PetSetter("clickAction"))
     widgets.clickAction:SetPoint("TOPLEFT", x, y - 154)
 
-    widgets.summaryTooltip = Theme:CreateCheckbox(panel, "OPT_PET_SUMMARY", PetGetter("summaryTooltip"), PetSetter("summaryTooltip"))
+    widgets.summaryTooltip =
+        Theme:CreateCheckbox(panel, "OPT_PET_SUMMARY", PetGetter("summaryTooltip"), PetSetter("summaryTooltip"))
     widgets.summaryTooltip:SetPoint("TOPLEFT", x, y - 188)
 
     local replaceHelp = Caption(panel, "OPT_PET_REPLACE_DESC", x, y - 218, "small")
@@ -665,7 +701,9 @@ local function CreateScrollPage(page)
         content:SetWidth(width)
     end)
     -- Open dropdown menus would stay behind while the page moves.
-    scroll:HookScript("OnVerticalScroll", function() Theme:CloseMenus() end)
+    scroll:HookScript("OnVerticalScroll", function()
+        Theme:CloseMenus()
+    end)
     page.scroll, page.content = scroll, content
     return content
 end
@@ -704,22 +742,30 @@ local function CreatePage(name, build, isBuilt)
         end
         Options:Refresh()
         -- Positions are only known once the frame is laid out.
-        C_Timer.After(0, function() FitContent(content) end)
+        C_Timer.After(0, function()
+            FitContent(content)
+        end)
     end)
-    page:SetScript("OnHide", function() Theme:CloseMenus() end)
+    page:SetScript("OnHide", function()
+        Theme:CloseMenus()
+    end)
     return page
 end
 
 function Options:OnLogin()
-    local panel = CreatePage(ns.title,
-        function(content) self:BuildPanel(content) end,
-        function() return self.widgets ~= nil end)
+    local panel = CreatePage(ns.title, function(content)
+        self:BuildPanel(content)
+    end, function()
+        return self.widgets ~= nil
+    end)
     self.panel = panel
 
     -- The pet has its own page under the addon's entry.
-    local petPanel = CreatePage(L["OPT_SECTION_PET"],
-        function(content) self:BuildPetPanel(content) end,
-        function() return self.petWidgets ~= nil end)
+    local petPanel = CreatePage(L["OPT_SECTION_PET"], function(content)
+        self:BuildPetPanel(content)
+    end, function()
+        return self.petWidgets ~= nil
+    end)
     petPanel.parent = ns.title
     self.petPanel = petPanel
 

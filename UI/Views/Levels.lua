@@ -123,21 +123,42 @@ local function AddCharacterLines(tooltip, record, level)
     end
     local muted = Theme.colors.muted
     tooltip:AddLine(ns.MainPanel.FormatCharacterName(record))
-    tooltip:AddDoubleLine(L["LEVEL_PLAYED"], ns.FormatDuration(ns.History:GetLevelPlayed(record, level)),
-        muted[1], muted[2], muted[3], 1, 1, 1)
+    tooltip:AddDoubleLine(
+        L["LEVEL_PLAYED"],
+        ns.FormatDuration(ns.History:GetLevelPlayed(record, level)),
+        muted[1],
+        muted[2],
+        muted[3],
+        1,
+        1,
+        1
+    )
     if not entry.partial and entry.startedAt and entry.endedAt then
-        tooltip:AddDoubleLine(L["LEVEL_REAL"], ns.FormatDuration(entry.endedAt - entry.startedAt),
-            muted[1], muted[2], muted[3], 1, 1, 1)
+        tooltip:AddDoubleLine(
+            L["LEVEL_REAL"],
+            ns.FormatDuration(entry.endedAt - entry.startedAt),
+            muted[1],
+            muted[2],
+            muted[3],
+            1,
+            1,
+            1
+        )
     end
     if (entry.xp or 0) > 0 then
         tooltip:AddDoubleLine(L["LEVEL_XP"], ns.FormatInteger(entry.xp), muted[1], muted[2], muted[3], 1, 1, 1)
     end
     if (entry.kills or 0) > 0 or (entry.quests or 0) > 0 then
-        tooltip:AddLine(L["SOURCES_COUNTS"]:format(ns.FormatInteger(entry.kills or 0),
-            ns.FormatInteger(entry.quests or 0)), muted[1], muted[2], muted[3])
+        tooltip:AddLine(
+            L["SOURCES_COUNTS"]:format(ns.FormatInteger(entry.kills or 0), ns.FormatInteger(entry.quests or 0)),
+            muted[1],
+            muted[2],
+            muted[3]
+        )
     end
     if (entry.rested or 0) > 0 then
-        tooltip:AddDoubleLine(L["TOOLTIP_RESTED"], ns.FormatInteger(entry.rested), muted[1], muted[2], muted[3], 1, 1, 1)
+        local restedText = ns.FormatInteger(entry.rested)
+        tooltip:AddDoubleLine(L["TOOLTIP_RESTED"], restedText, muted[1], muted[2], muted[3], 1, 1, 1)
     end
     if not entry.playedEnd then
         tooltip:AddLine(L["LEVELS_IN_PROGRESS"], Theme.colors.accent[1], Theme.colors.accent[2], Theme.colors.accent[3])
@@ -190,7 +211,9 @@ function Levels:CreateRow(index)
         end
         GameTooltip:Show()
     end)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     return row
 end
 
@@ -218,7 +241,9 @@ function Levels:Build(content)
             end
         end
         return options
-    end, function() return self.compareKey or false end, function(value)
+    end, function()
+        return self.compareKey or false
+    end, function(value)
         self.compareKey = value or nil
         self:Refresh()
     end)
@@ -318,8 +343,12 @@ function Levels:RefreshGraph(record, compare, primaryColor, compareColor)
         series = series,
         yMin = 0,
         emptyText = L["LEVELS_EMPTY"],
-        xFormatter = function(value) return L["LEVEL_SHORT"]:format(math.floor(value + 0.5)) end,
-        yFormatter = function(value) return ("%g%s"):format(ns.Round(value, 1), unitSuffix) end,
+        xFormatter = function(value)
+            return L["LEVEL_SHORT"]:format(math.floor(value + 0.5))
+        end,
+        yFormatter = function(value)
+            return ("%g%s"):format(ns.Round(value, 1), unitSuffix)
+        end,
         tooltip = function(tooltip, point)
             local muted = Theme.colors.muted
             if not point.level then
@@ -328,8 +357,16 @@ function Levels:RefreshGraph(record, compare, primaryColor, compareColor)
                 return
             end
             tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(point.level), 1, 1, 1)
-            tooltip:AddDoubleLine(L["LEVELS_CUMULATIVE"], ns.FormatDuration(point.seconds),
-                muted[1], muted[2], muted[3], 1, 1, 1)
+            tooltip:AddDoubleLine(
+                L["LEVELS_CUMULATIVE"],
+                ns.FormatDuration(point.seconds),
+                muted[1],
+                muted[2],
+                muted[3],
+                1,
+                1,
+                1
+            )
             AddCharacterLines(tooltip, record, point.level)
             if compare then
                 tooltip:AddLine(" ")
@@ -376,15 +413,20 @@ function Levels:RefreshTable()
             cells[1]:SetTextColor(levelColor[1], levelColor[2], levelColor[3])
 
             cells[2]:SetText(ns.FormatDuration(played))
-            local realTime = not entry.partial and entry.startedAt and entry.endedAt
-                and entry.endedAt - entry.startedAt or nil
+            local realTime = not entry.partial and entry.startedAt and entry.endedAt and entry.endedAt - entry.startedAt
+                or nil
             cells[3]:SetText(ns.FormatDuration(realTime))
             cells[4]:SetText((entry.xp or 0) > 0 and ns.FormatInteger(entry.xp) or L["DURATION_UNKNOWN"])
 
             local source, share = ns.History:GetTopSource(entry)
             if source then
-                cells[5]:SetText(("%s %s %d%%"):format(Theme.Swatch(Theme.sourceColors[source] or muted, 8),
-                    L["SOURCE_" .. source], math.floor(share * 100 + 0.5)))
+                cells[5]:SetText(
+                    ("%s %s %d%%"):format(
+                        Theme.Swatch(Theme.sourceColors[source] or muted, 8),
+                        L["SOURCE_" .. source],
+                        math.floor(share * 100 + 0.5)
+                    )
+                )
             else
                 cells[5]:SetText(L["DURATION_UNKNOWN"])
             end
@@ -418,9 +460,10 @@ function Levels:RefreshTiles(record, compare)
     tiles[1].value:SetText(stats.completed > 0 and ns.FormatDuration(stats.totalPlayed) or L["DURATION_UNKNOWN"])
 
     local current = record.level and ns.History:GetLevelPlayed(record, record.level)
-    tiles[2].value:SetText(current
-        and ("%s  ·  %s"):format(L["LEVEL_SHORT"]:format(record.level), ns.FormatDuration(current))
-        or L["DURATION_UNKNOWN"])
+    tiles[2].value:SetText(
+        current and ("%s  ·  %s"):format(L["LEVEL_SHORT"]:format(record.level), ns.FormatDuration(current))
+            or L["DURATION_UNKNOWN"]
+    )
 
     local last, previousAverage, recentAverage = ns.History:GetRecentPace(record)
     tiles[3].tooltip = nil
@@ -432,13 +475,40 @@ function Levels:RefreshTiles(record, compare)
             text = ("%s %s%+d%%|r"):format(text, color, math.floor(change + 0.5))
             tiles[3].tooltip = function(tooltip)
                 local muted = Theme.colors.muted
-                tooltip:AddDoubleLine(L["LEVEL_SHORT"]:format(last.level), ns.FormatDuration(last.played),
-                    muted[1], muted[2], muted[3], 1, 1, 1)
-                tooltip:AddDoubleLine(L["LEVELS_PREVIOUS_AVG"], ns.FormatDuration(previousAverage),
-                    muted[1], muted[2], muted[3], 1, 1, 1)
-                tooltip:AddDoubleLine(L["LEVELS_COL_DIFF"], ("%s%s (%+d%%)|r"):format(color,
-                    FormatDiff(last.played - previousAverage), math.floor(change + 0.5)),
-                    muted[1], muted[2], muted[3], 1, 1, 1)
+                tooltip:AddDoubleLine(
+                    L["LEVEL_SHORT"]:format(last.level),
+                    ns.FormatDuration(last.played),
+                    muted[1],
+                    muted[2],
+                    muted[3],
+                    1,
+                    1,
+                    1
+                )
+                tooltip:AddDoubleLine(
+                    L["LEVELS_PREVIOUS_AVG"],
+                    ns.FormatDuration(previousAverage),
+                    muted[1],
+                    muted[2],
+                    muted[3],
+                    1,
+                    1,
+                    1
+                )
+                tooltip:AddDoubleLine(
+                    L["LEVELS_COL_DIFF"],
+                    ("%s%s (%+d%%)|r"):format(
+                        color,
+                        FormatDiff(last.played - previousAverage),
+                        math.floor(change + 0.5)
+                    ),
+                    muted[1],
+                    muted[2],
+                    muted[3],
+                    1,
+                    1,
+                    1
+                )
             end
         end
         tiles[3].value:SetText(text)
@@ -462,9 +532,13 @@ function Levels:RefreshTiles(record, compare)
             tiles[4].value:SetText(text)
             tiles[4].tooltip = function(tooltip)
                 tooltip:AddLine(text, 1, 1, 1)
-                tooltip:AddLine(L["LEVELS_DIFF_TOTAL_DESC"]:format(common,
-                    ns.MainPanel.FormatCharacterName(compare)), Theme.colors.muted[1],
-                    Theme.colors.muted[2], Theme.colors.muted[3], true)
+                tooltip:AddLine(
+                    L["LEVELS_DIFF_TOTAL_DESC"]:format(common, ns.MainPanel.FormatCharacterName(compare)),
+                    Theme.colors.muted[1],
+                    Theme.colors.muted[2],
+                    Theme.colors.muted[3],
+                    true
+                )
             end
         else
             tiles[4].value:SetText(L["DURATION_UNKNOWN"])
@@ -476,7 +550,8 @@ end
 
 function Levels:Refresh()
     local record = ns.MainPanel:GetViewedRecord()
-    if self.compareKey and (self.compareKey == ns.MainPanel:GetViewedKey() or not ns.db.characters[self.compareKey]) then
+    local comparesItself = self.compareKey == ns.MainPanel:GetViewedKey()
+    if self.compareKey and (comparesItself or not ns.db.characters[self.compareKey]) then
         self.compareKey = nil
     end
     local compare = self:GetCompareRecord()
@@ -489,8 +564,14 @@ function Levels:Refresh()
     end
 
     if compare then
-        self.legend:SetText(("%s %s     %s %s"):format(Theme.Swatch(primaryColor), ns.MainPanel.FormatCharacterName(record),
-            Theme.Swatch(compareColor), ns.MainPanel.FormatCharacterName(compare)))
+        self.legend:SetText(
+            ("%s %s     %s %s"):format(
+                Theme.Swatch(primaryColor),
+                ns.MainPanel.FormatCharacterName(record),
+                Theme.Swatch(compareColor),
+                ns.MainPanel.FormatCharacterName(compare)
+            )
+        )
     else
         self.legend:SetText("")
     end

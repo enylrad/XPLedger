@@ -1,0 +1,5 @@
+# Commits that only change how the code is written. `git blame --ignore-revs-file .git-blame-ignore-revs` skips them,
+# and GitHub does so by itself.
+
+# style: format the Lua code with StyLua (#5)
+10ad208e86dbb6e0ba1bd53bde971231d7b8d917

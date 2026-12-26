@@ -25,9 +25,22 @@ local function PrintHelp()
     local L = ns.L
     ns:Print(L["HELP_HEADER"])
     for _, line in ipairs({
-        "HELP_TOGGLE", "HELP_OPTIONS", "HELP_LOCK", "HELP_UNLOCK",
-        "HELP_SHOW", "HELP_HIDE", "HELP_RESET", "HELP_GOAL", "HELP_GOAL_SESSION",
-        "HELP_GOAL_CLEAR", "HELP_SESSION", "HELP_EXPORT", "HELP_PET", "HELP_LEVELUP", "HELP_FRIENDS", "HELP_HELP",
+        "HELP_TOGGLE",
+        "HELP_OPTIONS",
+        "HELP_LOCK",
+        "HELP_UNLOCK",
+        "HELP_SHOW",
+        "HELP_HIDE",
+        "HELP_RESET",
+        "HELP_GOAL",
+        "HELP_GOAL_SESSION",
+        "HELP_GOAL_CLEAR",
+        "HELP_SESSION",
+        "HELP_EXPORT",
+        "HELP_PET",
+        "HELP_LEVELUP",
+        "HELP_FRIENDS",
+        "HELP_HELP",
     }) do
         DEFAULT_CHAT_FRAME:AddMessage("  " .. L[line])
     end
@@ -42,8 +55,12 @@ local function GoalCommand(args)
         ns:Print(text or L["GOAL_NONE"])
         local sessionGoal = ns.settings.goals.sessionXP
         if sessionGoal > 0 then
-            ns:Print(L["GOAL_SESSION_STATUS"]:format(ns.FormatInteger(ns.Tracker:GetSession().xp),
-                ns.FormatInteger(sessionGoal)))
+            ns:Print(
+                L["GOAL_SESSION_STATUS"]:format(
+                    ns.FormatInteger(ns.Tracker:GetSession().xp),
+                    ns.FormatInteger(sessionGoal)
+                )
+            )
         end
     elseif first == "clear" then
         Goals:ClearLevelGoal()
@@ -85,24 +102,64 @@ end
 -- Maps each subcommand to its action. Modules are resolved lazily because the
 -- UI modules are optional from the point of view of the bootstrap.
 local commands = {
-    [""] = function() if ns.MainPanel then ns.MainPanel:Toggle() end end,
-    options = function() if ns.Options then ns.Options:Open() end end,
-    config = function() if ns.Options then ns.Options:Open() end end,
-    lock = function() if ns.Launcher then ns.Launcher:SetLocked(true) end end,
-    unlock = function() if ns.Launcher then ns.Launcher:SetLocked(false) end end,
-    show = function() if ns.Launcher then ns.Launcher:SetShown(true) end end,
-    hide = function() if ns.Launcher then ns.Launcher:SetShown(false) end end,
-    reset = function() if ns.Launcher then ns.Launcher:ResetPosition() end end,
+    [""] = function()
+        if ns.MainPanel then
+            ns.MainPanel:Toggle()
+        end
+    end,
+    options = function()
+        if ns.Options then
+            ns.Options:Open()
+        end
+    end,
+    config = function()
+        if ns.Options then
+            ns.Options:Open()
+        end
+    end,
+    lock = function()
+        if ns.Launcher then
+            ns.Launcher:SetLocked(true)
+        end
+    end,
+    unlock = function()
+        if ns.Launcher then
+            ns.Launcher:SetLocked(false)
+        end
+    end,
+    show = function()
+        if ns.Launcher then
+            ns.Launcher:SetShown(true)
+        end
+    end,
+    hide = function()
+        if ns.Launcher then
+            ns.Launcher:SetShown(false)
+        end
+    end,
+    reset = function()
+        if ns.Launcher then
+            ns.Launcher:ResetPosition()
+        end
+    end,
     goal = GoalCommand,
-    export = function(args) if ns.Export then ns.Export:Show(args == "runs" and "runs" or "levels") end end,
-    session = function() if ns.Sessions then ns.Sessions:PrintCurrent() end end,
+    export = function(args)
+        if ns.Export then
+            ns.Export:Show(args == "runs" and "runs" or "levels")
+        end
+    end,
+    session = function()
+        if ns.Sessions then
+            ns.Sessions:PrintCurrent()
+        end
+    end,
     pet = PetCommand,
     friends = function(args)
         if not ns.Ranking then
             return
         end
         if args == "hello" or args == "hola" then
-            ns.Ranking:Announce("H")
+            ns.Ranking:SayHello()
         elseif args == "test" or args == "prueba" then
             ns.Ranking:SelfTest()
         end

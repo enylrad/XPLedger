@@ -1,12 +1,14 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Rested experience
-    Remembers the rested pool of every character when it logs out, so the
-    pool of the alts can be estimated while they are offline.
+    Remembers the rested pool of every character, so the pool of the alts can
+    be estimated while they are offline. It is saved each time it changes:
+    some clients (Forever 1.60.1) already read every value as 0 at logout.
 
     Stored in the character record:
       restedXP, restedMax    pool and size of the level bar at the last reading
-      restedAt               epoch seconds of the last reading
+      restedAt               epoch seconds when that pool was last true
       isResting              true when the character was in an inn or a city
+      atMaxLevel             true at the level cap, where there is no pool
 
     Offline accumulation follows the game rules: 5% of the level bar every
     8 hours while resting (a quarter of that elsewhere), up to 150% of the bar.
@@ -17,22 +19,30 @@ local _, ns = ...
 local Rested = ns:NewModule("Rested")
 local Compat = ns.Compat
 
-local RESTED_RATE = 0.05 / (8 * 3600)   -- fraction of the bar per second
+local RESTED_RATE = 0.05 / (8 * 3600) -- fraction of the bar per second
 local OUTSIDE_FACTOR = 0.25
 local MAX_FRACTION = 1.5
 
 --- Stores the rested state of the logged character.
 function Rested:Save()
-    local xp, maxXP, level = Compat.GetPlayerExperience()
-    if not maxXP or maxXP <= 0 or not level then
+    local _, maxXP, level = Compat.GetPlayerExperience()
+    if not level then
         return
     end
     local char = ns.char
+    if level >= Compat.GetMaxLevel() then
+        -- Before looking at the bar: at the cap it may have no size.
+        char.atMaxLevel = true
+        return
+    end
+    if not maxXP or maxXP <= 0 then
+        return
+    end
     char.restedXP = Compat.GetRestedExperience()
     char.restedMax = maxXP
     char.restedAt = time()
     char.isResting = Compat.IsResting()
-    char.atMaxLevel = level >= Compat.GetMaxLevel() or nil
+    char.atMaxLevel = nil
 end
 
 --- Estimates the rested pool of a character record.
@@ -70,6 +80,16 @@ end
 
 function Rested:OnLogin()
     self:Save()
-    ns:RegisterEvent("PLAYER_UPDATE_RESTING", function() self:Save() end)
-    ns:RegisterEvent("PLAYER_LOGOUT", function() self:Save() end)
+    local function Save()
+        self:Save()
+    end
+    ns:RegisterEvent("PLAYER_UPDATE_RESTING", Save)
+    ns:RegisterEvent("UPDATE_EXHAUSTION", Save)
+    -- A gain spends the pool, and after a level up the bar has another size.
+    ns:RegisterMessage("XPL_XP_GAINED", Save)
+    ns:RegisterEvent("PLAYER_LOGOUT", function()
+        self:Save()
+        -- Even if nothing could be read, the saved pool was true until now: it only grows from here.
+        ns.char.restedAt = time()
+    end)
 end

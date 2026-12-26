@@ -22,8 +22,8 @@ Skin.palette = {
     surfaceHover = { 0.16, 0.16, 0.16, 0.9 },
     border = { 1, 0.82, 0, 0.22 },
     accent = { 1, 0.82, 0, 1 },
-    xp = { 0.58, 0.0, 0.55, 1 },        -- Blizzard experience bar, normal state
-    rested = { 0.0, 0.39, 0.88, 1 },    -- Blizzard experience bar, rested state
+    xp = { 0.58, 0.0, 0.55, 1 }, -- Blizzard experience bar, normal state
+    rested = { 0.0, 0.39, 0.88, 1 }, -- Blizzard experience bar, rested state
     levelBox = { 0, 0, 0, 0.35 },
     text = { 1, 1, 1, 1 },
     muted = { 0.62, 0.62, 0.62, 1 },
@@ -31,8 +31,8 @@ Skin.palette = {
     track = { 0, 0, 0, 0.55 },
     selection = { 1, 0.82, 0, 0.12 },
     warning = { 1, 0.5, 0.25, 1 },
-    better = { 0.25, 1, 0.25, 1 },      -- GREEN_FONT_COLOR-like
-    worse = { 1, 0.25, 0.25, 1 },       -- RED_FONT_COLOR-like
+    better = { 0.25, 1, 0.25, 1 }, -- GREEN_FONT_COLOR-like
+    worse = { 1, 0.25, 0.25, 1 }, -- RED_FONT_COLOR-like
 }
 
 Skin.metrics = {
@@ -55,21 +55,27 @@ local FONT_ROLES = {
 local TOOLTIP_BACKDROP = {
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    tile = true, tileSize = 16, edgeSize = 16,
+    tile = true,
+    tileSize = 16,
+    edgeSize = 16,
     insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 
 local DIALOG_BACKDROP = {
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
     edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-    tile = true, tileSize = 32, edgeSize = 32,
+    tile = true,
+    tileSize = 32,
+    edgeSize = 32,
     insets = { left = 11, right = 12, top = 12, bottom = 11 },
 }
 
 local SLIDER_BACKDROP = {
     bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
     edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
-    tile = true, tileSize = 8, edgeSize = 8,
+    tile = true,
+    tileSize = 8,
+    edgeSize = 8,
     insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
 
@@ -204,7 +210,9 @@ function Skin:CreateWindow(name, contentWidth, contentHeight)
     frame.inset = inset
 
     if frame.CloseButton then
-        frame.CloseButton:SetScript("OnClick", function() frame:Hide() end)
+        frame.CloseButton:SetScript("OnClick", function()
+            frame:Hide()
+        end)
     end
 
     frame.subtitle = self:CreateText(frame, "label", "RIGHT")
@@ -323,7 +331,9 @@ function Skin:CreateSegmented(parent, options, getter, setter)
         previous = button
     end
 
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", function() holder:Refresh() end)
+    ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+        holder:Refresh()
+    end)
     holder:Refresh()
     return holder
 end
@@ -353,7 +363,7 @@ end
 --- the normal state, blue while rested, with a translucent rested overlay.
 function Skin:CreateXPBar(parent)
     local palette = Skin.palette
-    local bar = CreateFrame("StatusBar", nil, parent)   -- rested overlay
+    local bar = CreateFrame("StatusBar", nil, parent) -- rested overlay
     bar:SetHeight(Theme.metrics.launcher.barHeight)
     bar:SetStatusBarTexture(STATUSBAR_TEXTURE)
     bar:SetStatusBarColor(palette.rested[1], palette.rested[2], palette.rested[3], 0.35)
@@ -425,7 +435,8 @@ end
 --- Modern settings slider with stepper arrows (mainline-API clients).
 local function CreateModernSlider(self, parent, label, minValue, maxValue, step, formatter, getter, setter)
     local mixin = MinimalSliderWithSteppersMixin
-    if not mixin or not mixin.Event or not mixin.Label or not Theme.HasTemplate("MinimalSliderWithSteppersTemplate") then
+    local hasTemplate = Theme.HasTemplate("MinimalSliderWithSteppersTemplate")
+    if not mixin or not mixin.Event or not mixin.Label or not hasTemplate then
         return nil
     end
 
@@ -441,7 +452,11 @@ local function CreateModernSlider(self, parent, label, minValue, maxValue, step,
     slider:SetHeight(20)
 
     local steps = math.max(1, math.floor((maxValue - minValue) / step + 0.5))
-    local formatters = { [mixin.Label.Right] = function(value) return formatter(value) end }
+    local formatters = {
+        [mixin.Label.Right] = function(value)
+            return formatter(value)
+        end,
+    }
     local ok = pcall(slider.Init, slider, getter(), minValue, maxValue, steps, formatters)
     if not ok then
         holder:Hide()
@@ -534,9 +549,11 @@ function Skin:CreateDropdown(parent, width, options, getter, setter)
             dropdown:SetupMenu(function(_, root)
                 for _, option in ipairs(options()) do
                     local text = option.color and (Theme.Hex(option.color) .. option.label .. "|r") or option.label
-                    root:CreateRadio(text,
-                        function() return getter() == option.value end,
-                        function() setter(option.value) end)
+                    root:CreateRadio(text, function()
+                        return getter() == option.value
+                    end, function()
+                        setter(option.value)
+                    end)
                 end
             end)
             function dropdown:Refresh()
@@ -544,7 +561,9 @@ function Skin:CreateDropdown(parent, width, options, getter, setter)
                     self:GenerateMenu()
                 end
             end
-            ns:RegisterMessage("XPL_LOCALE_CHANGED", function() dropdown:Refresh() end)
+            ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+                dropdown:Refresh()
+            end)
             return dropdown
         end
     end

@@ -20,11 +20,11 @@ local Records = ns:NewModule("Records")
 -- Order and locale keys of the global records, also used by the UI.
 Records.KINDS = { "sessionRate", "bestHour", "biggestGain", "bestRun" }
 
-local MIN_SESSION_ACTIVE = 1800  -- seconds of play before a session rate counts
+local MIN_SESSION_ACTIVE = 1800 -- seconds of play before a session rate counts
 local HOUR = 3600
 local MIN_RUN_DURATION = 300
 local CHECK_THROTTLE = 30
-local LEVEL_CHECK_DELAY = 6      -- waits for the refined /played after a ding
+local LEVEL_CHECK_DELAY = 6 -- waits for the refined /played after a ding
 local MILESTONE_STEP = 10
 
 --------------------------------------------------------------------------------
@@ -78,8 +78,14 @@ function Records:CheckLevel(level)
     end
     local beaten, previous = Submit(Store().levels, level, played, true)
     if beaten then
-        Announce(previous, ns.L["RECORD_LEVEL"]:format(level, ns.FormatDuration(played),
-            ns.FormatDuration(previous and previous.value)))
+        Announce(
+            previous,
+            ns.L["RECORD_LEVEL"]:format(
+                level,
+                ns.FormatDuration(played),
+                ns.FormatDuration(previous and previous.value)
+            )
+        )
     end
 end
 
@@ -95,8 +101,10 @@ function Records:CheckSession()
         -- Announce once per session; later improvements are stored quietly.
         if beaten and not session.rateRecordAnnounced then
             session.rateRecordAnnounced = true
-            Announce(previous, L["RECORD_SESSION_RATE"]:format(ns.FormatNumber(rate),
-                ns.FormatNumber(previous and previous.value)))
+            Announce(
+                previous,
+                L["RECORD_SESSION_RATE"]:format(ns.FormatNumber(rate), ns.FormatNumber(previous and previous.value))
+            )
         end
     end
 
@@ -106,8 +114,10 @@ function Records:CheckSession()
             local beaten, previous = Submit(records, "bestHour", xp)
             if beaten and not session.hourRecordAnnounced then
                 session.hourRecordAnnounced = true
-                Announce(previous, L["RECORD_BEST_HOUR"]:format(ns.FormatInteger(xp),
-                    ns.FormatInteger(previous and previous.value)))
+                Announce(
+                    previous,
+                    L["RECORD_BEST_HOUR"]:format(ns.FormatInteger(xp), ns.FormatInteger(previous and previous.value))
+                )
             end
         end
     end
@@ -115,7 +125,9 @@ end
 
 function Records:CheckGain(gain)
     -- Rewards grow with the level, so this one is kept without announcing it.
-    Submit(Store(), "biggestGain", gain.amount)
+    if gain.action then
+        Submit(Store(), "biggestGain", gain.action)
+    end
     local now = GetTime()
     if not self.lastCheck or now - self.lastCheck >= CHECK_THROTTLE then
         self.lastCheck = now
@@ -133,8 +145,14 @@ function Records:CheckRun(run)
     end
     local beaten, previous = Submit(Store(), "bestRun", rate, false, { name = run.name })
     if beaten then
-        Announce(previous, ns.L["RECORD_RUN"]:format(run.name or "?", ns.FormatNumber(rate),
-            ns.FormatNumber(previous and previous.value)))
+        Announce(
+            previous,
+            ns.L["RECORD_RUN"]:format(
+                run.name or "?",
+                ns.FormatNumber(rate),
+                ns.FormatNumber(previous and previous.value)
+            )
+        )
     end
 end
 
@@ -161,7 +179,9 @@ function Records:GetLevelRecords()
     for level, entry in pairs(Store().levels) do
         list[#list + 1] = { level = level, value = entry.value, key = entry.key, at = entry.at }
     end
-    table.sort(list, function(a, b) return a.level < b.level end)
+    table.sort(list, function(a, b)
+        return a.level < b.level
+    end)
     return list
 end
 
@@ -204,11 +224,19 @@ function Records:OnInitialize()
 end
 
 function Records:OnLogin()
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain) self:CheckGain(gain) end)
-    ns:RegisterMessage("XPL_RUN_FINISHED", function(_, run) self:CheckRun(run) end)
+    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+        self:CheckGain(gain)
+    end)
+    ns:RegisterMessage("XPL_RUN_FINISHED", function(_, run)
+        self:CheckRun(run)
+    end)
     ns:RegisterMessage("XPL_LEVEL_UP", function(_, oldLevel, newLevel)
-        C_Timer.After(LEVEL_CHECK_DELAY, function() self:CheckLevel(oldLevel) end)
+        C_Timer.After(LEVEL_CHECK_DELAY, function()
+            self:CheckLevel(oldLevel)
+        end)
         self:CheckMilestone(newLevel)
     end)
-    ns:RegisterMessage("XPL_DATA_RESET", function(_, key) self:ForgetCharacter(key) end)
+    ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
+        self:ForgetCharacter(key)
+    end)
 end

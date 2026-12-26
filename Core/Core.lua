@@ -16,6 +16,16 @@ ns.title = "XPLedger"
 _G.XPLedger = ns
 
 --------------------------------------------------------------------------------
+-- Errors
+--------------------------------------------------------------------------------
+
+--- Calls a function so that its error is told to the game, as any other one, but does not stop the caller: a fault
+--- in one part of the addon must not take the rest with it. Returns false when it failed.
+local function CallIsolated(run, ...)
+    return (xpcall(run, geterrorhandler(), ...))
+end
+
+--------------------------------------------------------------------------------
 -- Module registry
 --------------------------------------------------------------------------------
 
@@ -23,7 +33,10 @@ _G.XPLedger = ns
 -- optional lifecycle hooks in registration order (which follows the TOC order):
 --   module:OnInitialize()  saved variables are available (ADDON_LOADED)
 --   module:OnLogin()       character data is available (PLAYER_LOGIN)
+-- A module with `isEssential` is one the rest cannot work without: if one of
+-- its hooks fails, no other hook is called.
 ns.modules = {}
+local hasEssentialFailed = false
 
 --- Creates and registers a new module, also reachable as ns[name].
 function ns:NewModule(name)
@@ -37,8 +50,11 @@ end
 function ns:CallModules(hook, ...)
     for i = 1, #ns.modules do
         local module = ns.modules[i]
-        if module[hook] then
-            module[hook](module, ...)
+        if hasEssentialFailed then
+            return
+        end
+        if module[hook] and not CallIsolated(module[hook], module, ...) then
+            hasEssentialFailed = module.isEssential == true
         end
     end
 end
@@ -117,7 +133,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         return
     end
     for i = 1, #handlers do
-        handlers[i](event, ...)
+        CallIsolated(handlers[i], event, ...)
     end
 end)
 
@@ -144,7 +160,7 @@ function ns:SendMessage(message, ...)
         return
     end
     for i = 1, #handlers do
-        handlers[i](message, ...)
+        CallIsolated(handlers[i], message, ...)
     end
 end
 
@@ -262,6 +278,26 @@ function ns.FormatDuration(seconds, precise)
         return L["DURATION_MINUTES"]:format(minutes)
     end
     return L["DURATION_SECONDS"]:format(secs)
+end
+
+local CLOCK_FORMAT = " %H:%M"
+
+local function FormatMoment(dateFormat, moment, withClock)
+    return date(withClock and dateFormat .. CLOCK_FORMAT or dateFormat, moment)
+end
+
+--- Formats a moment as a date with its year, in the order of the active language.
+--- @param moment number
+--- @param withClock boolean|nil include the time of the day
+function ns.FormatDate(moment, withClock)
+    return FormatMoment(ns.L["DATE_FULL"], moment, withClock)
+end
+
+--- Formats a moment as a day and a month, for what is recent or has little room.
+--- @param moment number
+--- @param withClock boolean|nil include the time of the day
+function ns.FormatShortDate(moment, withClock)
+    return FormatMoment(ns.L["DATE_SHORT"], moment, withClock)
 end
 
 --- Returns the colored name of a class using the client's class colors.

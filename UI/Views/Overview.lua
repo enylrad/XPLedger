@@ -131,12 +131,12 @@ function Overview:Build(content)
     progressTitle:SetPoint("TOPLEFT", 0, -76)
     Theme:SetLocalizedText(progressTitle, "GRAPH_PROGRESS_TITLE")
 
-    self.range = Theme:CreateSegmented(content, RANGES,
-        function() return ns.settings.panel.range end,
-        function(value)
-            ns.settings.panel.range = value
-            self:RefreshGraphs()
-        end)
+    self.range = Theme:CreateSegmented(content, RANGES, function()
+        return ns.settings.panel.range
+    end, function(value)
+        ns.settings.panel.range = value
+        self:RefreshGraphs()
+    end)
     self.range:SetPoint("TOPRIGHT", 0, -72)
 
     self.progressGraph = ns.Graph:Create(content)
@@ -190,17 +190,23 @@ function Overview:RefreshGraphs()
     local range = ns.settings.panel.range
     local points = BuildProgressPoints(range)
     local span = #points > 1 and (points[#points][1] - points[1][1]) or 0
-    local timeFormat = span > 2 * 86400 and "%d/%m" or "%H:%M"
+    local showsDays = span > 2 * 86400
 
     self.progressGraph:SetData({
         kind = "line",
         series = { { points = points, color = Theme.colors.accent } },
         yFormatter = FormatLevelValue,
-        xFormatter = function(value) return date(timeFormat, value) end,
+        xFormatter = function(value)
+            return showsDays and ns.FormatShortDate(value) or date("%H:%M", value)
+        end,
         tooltip = function(tooltip, point)
-            tooltip:AddLine(date("%d/%m %H:%M", point[1]), 1, 1, 1)
-            tooltip:AddLine(L["GRAPH_POINT_LEVEL"]:format(point[2]), Theme.colors.accent[1],
-                Theme.colors.accent[2], Theme.colors.accent[3])
+            tooltip:AddLine(ns.FormatShortDate(point[1], true), 1, 1, 1)
+            tooltip:AddLine(
+                L["GRAPH_POINT_LEVEL"]:format(point[2]),
+                Theme.colors.accent[1],
+                Theme.colors.accent[2],
+                Theme.colors.accent[3]
+            )
         end,
     })
 

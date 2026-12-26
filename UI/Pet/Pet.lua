@@ -37,33 +37,33 @@ local PetSprite = ns.PetSprite
 
 local DEFAULT_POSITION = { "CENTER", "CENTER", 0, -150 }
 
-local POLL_INTERVAL = 0.25    -- seconds between checks of the player's situation
-local INTRO_DELAY = 3         -- seconds after login before asking about the pet
-local DEMO_STEP = 2           -- seconds per state in /xpl pet demo
-local OUTCOME_DELAY = 1       -- wait for the kill experience after a fight
-local LOW_HEALTH = 0.3        -- panic below this health fraction
-local EXCITED_PROGRESS = 0.9  -- nervous when the level bar is this full
-local IDLE_DELAY = 20         -- seconds idle before the first fidget
+local POLL_INTERVAL = 0.25 -- seconds between checks of the player's situation
+local INTRO_DELAY = 3 -- seconds after login before asking about the pet
+local DEMO_STEP = 2 -- seconds per state in /xpl pet demo
+local OUTCOME_DELAY = 1 -- wait for the kill experience after a fight
+local LOW_HEALTH = 0.3 -- panic below this health fraction
+local EXCITED_PROGRESS = 0.9 -- nervous when the level bar is this full
+local IDLE_DELAY = 20 -- seconds idle before the first fidget
 local IDLE_MIN, IDLE_MAX = 15, 30
-local SPEECH_WIDTH = 190      -- longest line of the speech bubble before it wraps
+local SPEECH_WIDTH = 190 -- longest line of the speech bubble before it wraps
 -- Clicking the pet over and over annoys it (see Pet:Poke).
-local ANNOY_GAP = 1.5         -- a click this soon after the previous one adds to the streak
-local ANNOY_AFTER = 3         -- clicks in a row it takes calmly
-local ANNOY_RESET = 4         -- seconds without clicks before it calms down
-local ANNOY_DURATION = 2.5    -- seconds an annoyed line stays up
+local ANNOY_GAP = 1.5 -- a click this soon after the previous one adds to the streak
+local ANNOY_AFTER = 3 -- clicks in a row it takes calmly
+local ANNOY_RESET = 4 -- seconds without clicks before it calms down
+local ANNOY_DURATION = 2.5 -- seconds an annoyed line stays up
 -- Past its last annoyed line, a species with a rage form (PetSprite.RAGE_FORMS)
 -- turns into it for a few seconds (see Pet:Transform).
 -- It is crushed into a ball of Void, bursts open like a big bang, stays a
 -- horror for a while and implodes back into itself at the end.
-local RAGE_DURATION = 5.5     -- seconds of the whole transformation
-local RAGE_CRUSH = 0.7        -- seconds being crushed into the ball
-local RAGE_BANG = 0.15        -- seconds bursting into the rage form
-local RAGE_SETTLE = 0.25      -- seconds settling down after the burst
-local RAGE_IMPLODE = 0.4      -- seconds imploding back at the end
-local RAGE_SCALE = 2          -- size of the rage form (its frames are 2x2 cells)
-local RAGE_OVERSHOOT = 2.25   -- size right after the burst
-local BALL_SCALE = 0.55       -- size of the ball of Void
-local CALM_DURATION = 3.5     -- seconds the line after the rage stays up
+local RAGE_DURATION = 5.5 -- seconds of the whole transformation
+local RAGE_CRUSH = 0.7 -- seconds being crushed into the ball
+local RAGE_BANG = 0.15 -- seconds bursting into the rage form
+local RAGE_SETTLE = 0.25 -- seconds settling down after the burst
+local RAGE_IMPLODE = 0.4 -- seconds imploding back at the end
+local RAGE_SCALE = 2 -- size of the rage form (its frames are 2x2 cells)
+local RAGE_OVERSHOOT = 2.25 -- size right after the burst
+local BALL_SCALE = 0.55 -- size of the ball of Void
+local CALM_DURATION = 3.5 -- seconds the line after the rage stays up
 
 -- Temporary reactions. A reaction does not interrupt another one with a
 -- higher priority. `effect` overrides the particles of the state, `lift` is
@@ -100,25 +100,66 @@ local IDLE_FIDGETS = { "idleYawn", "idleJuggle", "idleScratch", "idleEat" }
 -- Emote tokens (the same in every language) and the reaction they trigger.
 local EMOTES = {
     DANCE = "dance",
-    WAVE = "wave", HELLO = "wave", BYE = "wave", GREET = "wave",
-    CHEER = "cheer", APPLAUD = "cheer", CLAP = "cheer",
-    ROAR = "roar", FLEX = "roar", CHARGE = "roar", VICTORY = "roar",
+    WAVE = "wave",
+    HELLO = "wave",
+    BYE = "wave",
+    GREET = "wave",
+    CHEER = "cheer",
+    APPLAUD = "cheer",
+    CLAP = "cheer",
+    ROAR = "roar",
+    FLEX = "roar",
+    CHARGE = "roar",
+    VICTORY = "roar",
     SLEEP = "nap",
-    KISS = "love", LOVE = "love", HUG = "love",
+    KISS = "love",
+    LOVE = "love",
+    HUG = "love",
     EAT = "eat",
-    YAWN = "yawn", TIRED = "yawn",
+    YAWN = "yawn",
+    TIRED = "yawn",
 }
 
 -- Fishing spells of every expansion (the localized name is also checked).
 local FISHING_SPELLS = {
-    [7620] = true, [7731] = true, [7732] = true, [18248] = true, [33095] = true, [51294] = true,
-    [88868] = true, [110410] = true, [131474] = true, [131490] = true, [158743] = true, [271990] = true,
+    [7620] = true,
+    [7731] = true,
+    [7732] = true,
+    [18248] = true,
+    [33095] = true,
+    [51294] = true,
+    [88868] = true,
+    [110410] = true,
+    [131474] = true,
+    [131490] = true,
+    [158743] = true,
+    [271990] = true,
 }
 
 -- Every state, in the order of the demo and of the options preview.
 Pet.STATES = {
-    "idle", "happy", "party", "fight", "victory", "relief", "panic", "dead", "ghost", "revive",
-    "swim", "fish", "eat", "sleep", "rest", "dance", "wave", "yawn", "juggle", "scratch", "excited", "jump",
+    "idle",
+    "happy",
+    "party",
+    "fight",
+    "victory",
+    "relief",
+    "panic",
+    "dead",
+    "ghost",
+    "revive",
+    "swim",
+    "fish",
+    "eat",
+    "sleep",
+    "rest",
+    "dance",
+    "wave",
+    "yawn",
+    "juggle",
+    "scratch",
+    "excited",
+    "jump",
 }
 
 Pet.GHOST_TINT = { 0.6, 0.85, 1, 0.55 }
@@ -209,7 +250,9 @@ function Pet:Build()
     frame:Hide()
 
     self.sprite = PetSprite.Create(frame)
-    self.effects = ns.PetEffects.Create(frame, function() return self:GetPixel() end)
+    self.effects = ns.PetEffects.Create(frame, function()
+        return self:GetPixel()
+    end)
 
     -- Level badge in the bottom right corner.
     local badge = CreateFrame("Frame", nil, frame)
@@ -367,8 +410,15 @@ function Pet.HeartIcon(size)
     local sheetWidth = PetSprite.SIZE * PetSprite.COLUMNS
     local sheetHeight = PetSprite.SIZE * PetSprite.ROWS
     local top = (PetSprite.ROWS - 1) * PetSprite.SIZE
-    return ("|T%s:%d:%d:0:0:%d:%d:0:8:%d:%d|t"):format(PetSprite.GetTexture("murloc"), size, size,
-        sheetWidth, sheetHeight, top, top + 8)
+    return ("|T%s:%d:%d:0:0:%d:%d:0:8:%d:%d|t"):format(
+        PetSprite.GetTexture("murloc"),
+        size,
+        size,
+        sheetWidth,
+        sheetHeight,
+        top,
+        top + 8
+    )
 end
 
 function Pet:FillTooltip(tooltip)
@@ -384,7 +434,8 @@ function Pet:FillTooltip(tooltip)
     tooltip:AddLine(" ")
     local clickHint = Settings().clickAction == "panel" and "TOOLTIP_HINT_CLICK" or "PET_HINT_CLICK"
     tooltip:AddLine(L[clickHint], muted[1], muted[2], muted[3])
-    tooltip:AddLine(self:IsLocked() and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"], muted[1], muted[2], muted[3])
+    local lockHint = self:IsLocked() and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
+    tooltip:AddLine(lockHint, muted[1], muted[2], muted[3])
     if not self:IsLocked() then
         tooltip:AddLine(L["TOOLTIP_HINT_DRAG"], muted[1], muted[2], muted[3])
     end
@@ -450,7 +501,6 @@ function Pet:UpdateState(force)
     end
     self.state, self.effect = state, effect
     self.sprite:SetAnimation(state, force)
-    self.sprite.glow:SetAlpha(0)
     if state == "ghost" then
         self.sprite:SetTint(unpack(Pet.GHOST_TINT))
     else
@@ -537,7 +587,9 @@ function Pet:Poke()
     local annoyed = (self.annoyStep or 0) > 0 or self.pokeStreak > ANNOY_AFTER
     if annoyed then
         self.annoyStep = (self.annoyStep or 0) + 1
-        if self.annoyStep > ns.PetTalk:GetAnnoyedCount() and PetSprite.RAGE_FORMS[self:GetSpecies()] then
+        -- A fight ends the rage form (see Poll), so it does not start in one.
+        local canRage = PetSprite.RAGE_FORMS[self:GetSpecies()] and not self.inCombat
+        if canRage and self.annoyStep > ns.PetTalk:GetAnnoyedCount() then
             self:Transform()
             return
         end
@@ -562,13 +614,21 @@ function Pet:IsRaging()
     return reaction ~= nil and reaction.name == "rage" and GetTime() < reaction.untilTime
 end
 
---- Back to its usual size after the rage form, a little ashamed. Combat or
---- death cut it short without a word.
-function Pet:EndRage()
+--- Leaves the rage form at once, without a word.
+function Pet:StopRage()
+    if self.reaction and self.reaction.name == "rage" then
+        self.reaction = nil
+    end
     self.raging = false
     self.annoyStep, self.pokeStreak = 0, 0
     self.sprite:SetScale(1)
     self:PlaceSpeech(1)
+end
+
+--- Back to its usual size after the rage form, a little ashamed. Combat or
+--- death cut it short without a word.
+function Pet:EndRage()
+    self:StopRage()
     if self.dead or self.ghost or self.inCombat then
         self.frame.speech:Hide()
     else
@@ -678,14 +738,14 @@ function Pet:ResolveOutcome(won)
 end
 
 function Pet:OnExperienceGained(gain)
-    if gain.source == "mob" then
+    if gain.action and gain.source == "mob" then
         self:Remember("kill")
         if self.inCombat then
             self.combatKills = (self.combatKills or 0) + 1
         elseif self.pendingOutcome then
             self:ResolveOutcome(true)
         end
-    elseif gain.source == "quest" then
+    elseif gain.action and gain.source == "quest" then
         self:Remember("quest")
         self:React("quest")
     end
@@ -877,6 +937,11 @@ function Pet:UpdateVisibility()
     self.frame:SetShown(shown)
     self.frame.selection:SetShown(shown and self.editing == true)
     if not shown then
+        -- Nothing updates it while it is hidden, so it would come back in the middle of its rage.
+        if self.raging or self:IsRaging() then
+            self:StopRage()
+            self:UpdateState()
+        end
         self.effects:Clear()
         self.frame.speech:Hide()
     end
@@ -958,8 +1023,12 @@ function Pet:SetupEditMode()
     if not (EventRegistry and EventRegistry.RegisterCallback and EditModeManagerFrame) then
         return
     end
-    EventRegistry:RegisterCallback("EditMode.Enter", function() self:SetEditing(true) end, self)
-    EventRegistry:RegisterCallback("EditMode.Exit", function() self:SetEditing(false) end, self)
+    EventRegistry:RegisterCallback("EditMode.Enter", function()
+        self:SetEditing(true)
+    end, self)
+    EventRegistry:RegisterCallback("EditMode.Exit", function()
+        self:SetEditing(false)
+    end, self)
 end
 
 --------------------------------------------------------------------------------
@@ -970,7 +1039,9 @@ StaticPopupDialogs["XPLEDGER_PET_INTRO"] = {
     text = "%s",
     button1 = YES,
     button2 = NO,
-    OnAccept = function() Pet:SetEnabled(true) end,
+    OnAccept = function()
+        Pet:SetEnabled(true)
+    end,
     OnCancel = function()
         Settings().asked = true
         ns:Print(ns.L["PET_INTRO_DECLINED"])
@@ -1029,10 +1100,16 @@ function Pet:OnLevelUp(newLevel)
 end
 
 function Pet:RegisterEvents()
-    ns:RegisterEvent("PLAYER_REGEN_DISABLED", function() self:OnCombatStart() end)
-    ns:RegisterEvent("PLAYER_REGEN_ENABLED", function() self:OnCombatEnd() end)
+    ns:RegisterEvent("PLAYER_REGEN_DISABLED", function()
+        self:OnCombatStart()
+    end)
+    ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+        self:OnCombatEnd()
+    end)
     for _, event in ipairs({ "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST" }) do
-        ns:RegisterEvent(event, function() self:UpdateLife() end)
+        ns:RegisterEvent(event, function()
+            self:UpdateLife()
+        end)
     end
     ns:RegisterEvent("PLAYER_FLAGS_CHANGED", function(_, unit)
         if unit == "player" then
@@ -1069,13 +1146,19 @@ function Pet:RegisterEvents()
 
     -- Jumps and emotes have no events: follow the functions that perform them.
     if JumpOrAscendStart then
-        hooksecurefunc("JumpOrAscendStart", function() self:OnJump() end)
+        hooksecurefunc("JumpOrAscendStart", function()
+            self:OnJump()
+        end)
     end
     if C_ChatInfo and C_ChatInfo.PerformEmote then
-        hooksecurefunc(C_ChatInfo, "PerformEmote", function(token) self:OnEmote(token) end)
+        hooksecurefunc(C_ChatInfo, "PerformEmote", function(token)
+            self:OnEmote(token)
+        end)
     end
     if DoEmote then
-        hooksecurefunc("DoEmote", function(token) self:OnEmote(token) end)
+        hooksecurefunc("DoEmote", function(token)
+            self:OnEmote(token)
+        end)
     end
 
     ns:RegisterMessage("XPL_DEATH", function(_, count)
@@ -1083,12 +1166,22 @@ function Pet:RegisterEvents()
             self:Say(ns.PetTalk:DeathLine(count), 3)
         end
     end)
-    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel) self:OnLevelUp(newLevel) end)
+    ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel)
+        self:OnLevelUp(newLevel)
+    end)
     -- Boosts and level squishes: follow the new level without celebrating.
-    ns:RegisterMessage("XPL_LEVEL_CHANGED", function(_, _, newLevel) self:SetLevel(newLevel) end)
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain) self:OnExperienceGained(gain) end)
-    ns:RegisterMessage("XPL_STATE_CHANGED", function() self:UpdateExperience() end)
-    ns:RegisterMessage("XPL_LOCALE_CHANGED", function() self:UpdateExperience(true) end)
+    ns:RegisterMessage("XPL_LEVEL_CHANGED", function(_, _, newLevel)
+        self:SetLevel(newLevel)
+    end)
+    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+        self:OnExperienceGained(gain)
+    end)
+    ns:RegisterMessage("XPL_STATE_CHANGED", function()
+        self:UpdateExperience()
+    end)
+    ns:RegisterMessage("XPL_LOCALE_CHANGED", function()
+        self:UpdateExperience(true)
+    end)
     ns:RegisterMessage("XPL_TICK", function()
         if self.frame:IsShown() then
             self:UpdateExperience()
@@ -1097,7 +1190,9 @@ function Pet:RegisterEvents()
             end
         end
     end)
-    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function() self:ApplySettings() end)
+    ns:RegisterMessage("XPL_SETTINGS_CHANGED", function()
+        self:ApplySettings()
+    end)
 end
 
 --------------------------------------------------------------------------------

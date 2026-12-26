@@ -1,0 +1,49 @@
+# Versions and releases
+
+**One release per batch of work.** Changes land in `develop` and ship together, not after every pull request. **Always
+ask the owner before publishing**: pushing a `v*` tag uploads the addon to CurseForge within seconds, and a published
+file cannot be taken back.
+
+1. **Version**, on a `release/<version>` branch from `develop`. In `XPLedger.toc`, raise `## Version:`: the middle
+   number (`0.5.1` → `0.6.0`) for something new, the last one (`0.5.1` → `0.5.2`) for fixes only. It is what players see
+   in the options.
+2. **Notes.** Add the version at the top of `CHANGELOG.md`, twice: `## [version] - date` in English and
+   `## [version] - date (Español)` in Spanish. CurseForge shows them to players as the notes of the file, so they are
+   written for the player: what they will notice and which fault was fixed, told as what they saw. Nothing technical,
+   and nothing a player cannot notice. See [texts.md](../.claude/rules/texts.md).
+3. **If a new version of the game is out**, add its number to `## Interface:` in the TOC, after trying the addon on it.
+4. **Commit** `chore(release): <version>` and open a pull request into `develop`. `npm run check` refuses a version on
+   which the TOC and the changelog disagree, or notes that miss a language.
+5. **The owner tries the build in the game**: the `XPLedger` artifact of that pull request's CI run is the addon exactly
+   as it would be published. See [WORKFLOW.md](WORKFLOW.md).
+6. **Into `master`.** Once it is merged:
+   ```shell
+   gh pr create --base master --head develop --title "chore(release): <version>" --body-file <notes>
+   ```
+   with the notes of the version as the description. The owner merges it with a merge commit.
+7. **Tag**, when the owner says so, on the merge commit of `master`:
+   ```shell
+   git fetch origin && git switch master && git pull
+   git tag -a v<version> -m "XPLedger <version>" && git push origin v<version>
+   ```
+   The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
+   `master` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge
+   and to the releases of GitHub, with the notes of that version only.
+8. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest* and that the file is
+   on CurseForge with its notes. Then go back: `git switch develop`.
+
+## If a release goes wrong
+
+If the Release run failed before its "Package and upload" step, nothing was published.
+
+A published file cannot be replaced. Fix the fault and publish the next version, with the last number raised. Never move
+or delete a tag that was pushed.
+
+## Secrets
+
+| Secret | Lives in | If it leaks |
+| --- | --- | --- |
+| `CF_API_KEY`, the CurseForge API token | The secrets of the repository on GitHub | Anybody can upload files to the CurseForge project. Revoke it in CurseForge, under the account's API tokens, and create another |
+
+Add a row for each new secret. None is ever in the repository, not even in a test. The owner creates them and types
+them into GitHub; an AI assistant never does.

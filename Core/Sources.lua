@@ -33,6 +33,8 @@ local HINT_BEFORE = 2.0
 local HINT_AFTER = 0.6
 -- Experience shortly after leaving combat still counts as a kill.
 local POST_COMBAT_GRACE = 3.0
+-- Part of a gain by which the announced reward of a quest may differ.
+local AMOUNT_TOLERANCE = 0.15
 -- Hints older than this are discarded.
 local HINT_LIFETIME = 10
 
@@ -67,7 +69,9 @@ local function BuildPatterns()
     AddPattern(explorationPatterns, _G.ERR_ZONE_EXPLORED_XP)
 
     -- Longer patterns are more specific: test them first.
-    local function ByLength(a, b) return #a > #b end
+    local function ByLength(a, b)
+        return #a > #b
+    end
     table.sort(killPatterns, ByLength)
     table.sort(unnamedPatterns, ByLength)
 end
@@ -137,7 +141,11 @@ local function OnCombatExperience(_, text)
 end
 
 local function OnQuestTurnedIn(_, questID, xpReward)
-    AddHint("quest", ns.SafeNumber(xpReward), { questID = ns.SafeNumber(questID) })
+    xpReward = ns.SafeNumber(xpReward)
+    if xpReward == 0 then
+        return -- no gain will come from it
+    end
+    AddHint("quest", xpReward, { questID = ns.SafeNumber(questID) })
 end
 
 local function OnSystemMessage(_, text)
@@ -152,8 +160,12 @@ function Sources:OnLogin()
     ns:RegisterEvent("CHAT_MSG_COMBAT_XP_GAIN", OnCombatExperience)
     ns:RegisterEvent("QUEST_TURNED_IN", OnQuestTurnedIn)
     ns:RegisterEvent("CHAT_MSG_SYSTEM", OnSystemMessage)
-    ns:RegisterEvent("PLAYER_REGEN_DISABLED", function() lastCombatClock = GetTime() end)
-    ns:RegisterEvent("PLAYER_REGEN_ENABLED", function() lastCombatClock = GetTime() end)
+    ns:RegisterEvent("PLAYER_REGEN_DISABLED", function()
+        lastCombatClock = GetTime()
+    end)
+    ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+        lastCombatClock = GetTime()
+    end)
 end
 
 --------------------------------------------------------------------------------
@@ -161,23 +173,20 @@ end
 --------------------------------------------------------------------------------
 
 --- Returns the first unconsumed hint of a kind inside the gain window. When
---- `amount` is given, a hint carrying a matching amount is preferred.
+--- `amount` is given, only a hint that carries a matching amount.
 local function FindHint(gain, kind, amount)
-    local fallback
     for i = 1, #hints do
         local hint = hints[i]
         local offset = hint.clock - gain.clock
         if not hint.consumed and hint.kind == kind and offset >= -HINT_BEFORE and offset <= HINT_AFTER then
-            if not amount or not hint.amount then
-                fallback = fallback or hint
-            elseif math.abs(hint.amount - amount) <= math.max(1, amount * 0.15) then
+            if not amount then
                 return hint
-            else
-                fallback = fallback or hint
+            elseif hint.amount and math.abs(hint.amount - amount) <= math.max(1, amount * AMOUNT_TOLERANCE) then
+                return hint
             end
         end
     end
-    return fallback
+    return nil
 end
 
 --- Consumes every hint of a kind inside the gain window. Used to swallow the
@@ -192,23 +201,34 @@ local function ConsumeAll(gain, kind)
     end
 end
 
+local function ClassifyAsQuest(gain, hint)
+    hint.consumed = true
+    ConsumeAll(gain, "combat")
+    gain.source = "quest"
+    gain.questID = hint.questID
+end
+
 local function RecentlyInCombat(gain)
     return gain.inCombat or (gain.clock - lastCombatClock) <= POST_COMBAT_GRACE
 end
 
 --- Sets gain.source based on the collected hints. gain.context is already set.
 function Sources:Classify(gain)
+    local firstPart = gain.firstPart
+    if firstPart then
+        -- The rest of a gain that crossed a level: its hint was used by the first part, classified just before.
+        gain.source, gain.mobName, gain.questID = firstPart.source, firstPart.mobName, firstPart.questID
+        return
+    end
+
     if gain.inPetBattle then
         gain.source = "petbattle"
         return
     end
 
-    local hint = FindHint(gain, "quest", gain.amount)
+    local hint = FindHint(gain, "quest", gain.action)
     if hint then
-        hint.consumed = true
-        ConsumeAll(gain, "combat")
-        gain.source = "quest"
-        gain.questID = hint.questID
+        ClassifyAsQuest(gain, hint)
         return
     end
 
@@ -224,6 +244,13 @@ function Sources:Classify(gain)
         hint.consumed = true
         gain.source = "mob"
         gain.mobName = hint.mobName
+        return
+    end
+
+    -- A reward with a bonus, or one the game hides, does not match its amount. Nothing else explains the gain.
+    hint = FindHint(gain, "quest")
+    if hint then
+        ClassifyAsQuest(gain, hint)
         return
     end
 

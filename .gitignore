@@ -11,3 +11,13 @@ Thumbs.db
 
 # Generated preview of the pet sprites (tools/pet/build-pets.js)
 tools/pet/preview.png
+
+# Tools installed by tools/setup.ps1 and by npm
+tools/bin/
+node_modules/
+
+# Secrets: the packager reads its upload tokens from here when it runs on a computer
+.env
+
+# Personal settings of Claude Code
+.claude/settings.local.json
