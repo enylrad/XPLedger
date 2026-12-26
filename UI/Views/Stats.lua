@@ -661,8 +661,8 @@ function Stats:RefreshWhen(data)
             tooltip:AddLine(title(group.key), 1, 1, 1)
             AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(group.xp))
             AddRow(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(group.active))
-            if group.active >= 60 then
-                AddRow(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(group.xp / group.active * 3600))
+            if group.active >= ns.MINUTE then
+                AddRow(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(group.xp / group.active * ns.HOUR))
             end
         end
     end

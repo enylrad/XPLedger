@@ -282,7 +282,7 @@ end
 --- Adds a classified gain to the session and broadcasts it.
 function Tracker:CommitGain(gain)
     local session = self.session
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local gap = gain.time - (session.lastGainAt or session.startedAt)
 
     session.activeTime = session.activeTime + ns.Clamp(gap, 0, afkSeconds)
@@ -326,7 +326,7 @@ end
 function Tracker:GetWindowRate(windowSeconds)
     local session = self.session
     local now = time()
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local windowStart = math.max(now - windowSeconds, session.startedAt)
     local t, a = session.gains.t, session.gains.a
 
@@ -346,18 +346,18 @@ function Tracker:GetWindowRate(windowSeconds)
     if xp <= 0 or active < MIN_ACTIVE_SECONDS then
         return nil, active, xp
     end
-    return xp / active * 3600, active, xp
+    return xp / active * ns.HOUR, active, xp
 end
 
 --- Computes the XP/hour over the whole session.
 function Tracker:GetSessionRate()
     local session = self.session
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local active = session.activeTime + ns.Clamp(time() - (session.lastGainAt or session.startedAt), 0, afkSeconds)
     if session.xp <= 0 or active < MIN_ACTIVE_SECONDS then
         return nil, active
     end
-    return session.xp / active * 3600, active
+    return session.xp / active * ns.HOUR, active
 end
 
 local function Average(list)
@@ -397,14 +397,14 @@ function Tracker:GetEstimate()
     estimate.progress = estimate.maxXP > 0 and estimate.xp / estimate.maxXP or 0
     estimate.atMaxLevel = estimate.level >= estimate.maxLevel
 
-    estimate.rate = self:GetWindowRate(ns.settings.rateWindow * 60)
+    estimate.rate = self:GetWindowRate(ns.settings.rateWindow * ns.MINUTE)
     estimate.sessionRate = self:GetSessionRate()
-    estimate.idle = time() - (session.lastGainAt or session.startedAt) > ns.settings.afkThreshold * 60
+    estimate.idle = time() - (session.lastGainAt or session.startedAt) > ns.settings.afkThreshold * ns.MINUTE
 
     -- Prefer the rolling rate; fall back to the session average.
     local rate = estimate.rate or estimate.sessionRate
     if rate and rate > 0 and not estimate.blocked then
-        estimate.eta = estimate.remaining / rate * 3600
+        estimate.eta = estimate.remaining / rate * ns.HOUR
     end
 
     -- Average reward per action: this session first, then the level history.

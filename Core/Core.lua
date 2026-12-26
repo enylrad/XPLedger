@@ -182,6 +182,12 @@ end
 -- Generic helpers
 --------------------------------------------------------------------------------
 
+-- Seconds in each unit of time.
+ns.MINUTE = 60
+ns.HOUR = 60 * ns.MINUTE
+ns.DAY = 24 * ns.HOUR
+ns.WEEK = 7 * ns.DAY
+
 --- Clamps a number into the [low, high] range.
 function ns.Clamp(value, low, high)
     if value < low then
@@ -262,10 +268,10 @@ function ns.FormatDuration(seconds, precise)
         return L["DURATION_UNKNOWN"]
     end
     seconds = math.floor(seconds + 0.5)
-    local days = math.floor(seconds / 86400)
-    local hours = math.floor((seconds % 86400) / 3600)
-    local minutes = math.floor((seconds % 3600) / 60)
-    local secs = seconds % 60
+    local days = math.floor(seconds / ns.DAY)
+    local hours = math.floor((seconds % ns.DAY) / ns.HOUR)
+    local minutes = math.floor((seconds % ns.HOUR) / ns.MINUTE)
+    local secs = seconds % ns.MINUTE
 
     if days > 0 then
         return L["DURATION_DAYS_HOURS"]:format(days, hours)

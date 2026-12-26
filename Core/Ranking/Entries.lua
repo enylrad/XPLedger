@@ -27,7 +27,7 @@ function Ranking.GetSpeed(entry)
     if not entry.level or not entry.played or entry.played < 600 then
         return nil
     end
-    return (entry.level - 1 + (entry.progress or 0) / 1000) / (entry.played / 3600)
+    return (entry.level - 1 + (entry.progress or 0) / 1000) / (entry.played / ns.HOUR)
 end
 
 local SORTS = {

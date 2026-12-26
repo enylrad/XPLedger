@@ -166,10 +166,10 @@ function Options:BuildPetTalk(panel, help)
     local intervals = ns.PetTalk.INTERVALS
     local function IntervalText(step)
         local seconds = intervals[step] or intervals[#intervals]
-        if seconds < 60 then
+        if seconds < ns.MINUTE then
             return L["OPT_PET_CHEER_SECONDS"]:format(seconds)
         end
-        return L["OPT_PET_CHEER_MINUTES"]:format(seconds / 60)
+        return L["OPT_PET_CHEER_MINUTES"]:format(seconds / ns.MINUTE)
     end
     widgets.cheerInterval = Theme:CreateSlider(talk, "OPT_PET_CHEER_INTERVAL", 1, #intervals, 1, function(step)
         return IntervalText(math.floor(step + 0.5))

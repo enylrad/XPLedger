@@ -14,6 +14,7 @@ local Overview = { id = "overview", label = "TAB_OVERVIEW" }
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
 local TILE_GAP = 8
 local MAX_RATE_BLOCKS = 36
+local BLOCK_STEP_MINUTES = 5 -- a block lasts this, or a multiple of it in a long session
 local GRAPH_REFRESH_SECONDS = 30
 
 local RANGES = {
@@ -37,9 +38,9 @@ end
 local function GetRangeStart(range)
     local now = time()
     if range == "day" then
-        return now - 86400
+        return now - ns.DAY
     elseif range == "week" then
-        return now - 7 * 86400
+        return now - ns.WEEK
     elseif range == "all" then
         return 0
     end
@@ -72,9 +73,10 @@ end
 local function BuildRateBlocks()
     local session = ns.Tracker:GetSession()
     local now = time()
-    local elapsed = math.max(60, now - session.startedAt)
-    local blockMinutes = math.max(5, 5 * math.ceil(elapsed / 60 / MAX_RATE_BLOCKS / 5))
-    local blockSeconds = blockMinutes * 60
+    local elapsed = math.max(ns.MINUTE, now - session.startedAt)
+    local steps = math.max(1, math.ceil(elapsed / ns.MINUTE / MAX_RATE_BLOCKS / BLOCK_STEP_MINUTES))
+    local blockMinutes = steps * BLOCK_STEP_MINUTES
+    local blockSeconds = blockMinutes * ns.MINUTE
     local count = math.max(1, math.ceil(elapsed / blockSeconds))
 
     local sums = {}
@@ -91,9 +93,9 @@ local function BuildRateBlocks()
     for index = 1, count do
         local blockStart = session.startedAt + (index - 1) * blockSeconds
         local blockEnd = math.min(now, blockStart + blockSeconds)
-        local duration = math.max(60, blockEnd - blockStart)
+        local duration = math.max(ns.MINUTE, blockEnd - blockStart)
         local xp = sums[index] or 0
-        local rate = xp * 3600 / duration
+        local rate = xp * ns.HOUR / duration
         groups[index] = {
             label = date("%H:%M", blockStart),
             stacks = { { { value = rate, color = accent } } },
@@ -190,7 +192,7 @@ function Overview:RefreshGraphs()
     local range = ns.settings.panel.range
     local points = BuildProgressPoints(range)
     local span = #points > 1 and (points[#points][1] - points[1][1]) or 0
-    local showsDays = span > 2 * 86400
+    local showsDays = span > 2 * ns.DAY
 
     self.progressGraph:SetData({
         kind = "line",

@@ -22,7 +22,7 @@ local _, ns = ...
 
 local History = ns:NewModule("History")
 
-local SAMPLE_INTERVAL = 60 -- at most one sample per minute
+local SAMPLE_INTERVAL = ns.MINUTE -- at most one sample per minute
 local MAX_SAMPLES = 3000
 local PLAYED_TIMEOUT = 5 -- seconds to wait for TIME_PLAYED_MSG
 local DING_SUMMARY_DELAY = 1.5 -- lets the last gains of the level be committed

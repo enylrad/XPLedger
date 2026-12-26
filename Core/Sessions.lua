@@ -17,6 +17,7 @@ local Sessions = ns:NewModule("Sessions")
 
 local MAX_SESSIONS = 30
 local MIN_DURATION = 300 -- shorter sessions without experience are not kept
+local MIN_RATE_ACTIVE = ns.MINUTE -- a shorter time says nothing about the pace
 
 -- Color codes of a rate above or below the one of the last session. The interface puts the ones of its style.
 Sessions.changeColors = { better = "", worse = "" }
@@ -48,7 +49,7 @@ end
 --- Builds the summary of a session table. `endLevel` is the level reached.
 function Sessions:Summarize(session, endLevel, live)
     local endedAt = live and time() or (session.lastUpdate or session.startedAt)
-    local afkSeconds = ns.settings.afkThreshold * 60
+    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
     local active = session.activeTime or 0
     if live then
         active = active + ns.Clamp(time() - (session.lastGainAt or session.startedAt), 0, afkSeconds)
@@ -60,7 +61,7 @@ function Sessions:Summarize(session, endLevel, live)
         active = active,
         xp = xp,
         levels = (endLevel and session.startLevel) and math.max(0, endLevel - session.startLevel) or 0,
-        rate = (xp > 0 and active >= 60) and xp / active * 3600 or nil,
+        rate = (xp > 0 and active >= MIN_RATE_ACTIVE) and xp / active * ns.HOUR or nil,
         source = TopKey(session.sources),
         runs = CountRuns(ns.char, session.startedAt, endedAt),
     }

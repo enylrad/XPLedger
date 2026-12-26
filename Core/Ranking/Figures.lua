@@ -100,7 +100,7 @@ function Ranking.GetEfficiency(record)
     if type(t) ~= "table" or type(v) ~= "table" or #t < 2 or #v ~= #t then
         return nil
     end
-    local afkSeconds = (ns.SafeNumber(ns.settings.afkThreshold) or 5) * 60
+    local afkSeconds = (ns.SafeNumber(ns.settings.afkThreshold) or 5) * ns.MINUTE
     local active = 0
     for i = 2, #t do
         active = active + ns.Clamp((ns.SafeNumber(t[i]) or 0) - (ns.SafeNumber(t[i - 1]) or 0), 0, afkSeconds)
@@ -109,7 +109,7 @@ function Ranking.GetEfficiency(record)
     if active < MIN_EFFICIENCY_ACTIVE or levels < MIN_EFFICIENCY_LEVELS then
         return nil
     end
-    return levels / (active / 3600)
+    return levels / (active / ns.HOUR)
 end
 
 --- Values of the logged character, as LAYOUTS name them.

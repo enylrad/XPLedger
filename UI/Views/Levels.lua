@@ -61,10 +61,10 @@ end
 
 --- Picks the axis unit so labels stay readable.
 local function ChooseUnit(maxSeconds)
-    if maxSeconds >= 7200 then
-        return 3600, "h"
+    if maxSeconds >= 2 * ns.HOUR then
+        return ns.HOUR, "h"
     end
-    return 60, "m"
+    return ns.MINUTE, "m"
 end
 
 --- Formats a signed duration difference as "+1h 20m" / "-5m".
