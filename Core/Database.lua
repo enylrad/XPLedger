@@ -5,7 +5,7 @@
 
     Layout:
       XPLedgerDB = {
-          schema     = <number>,
+          schema     = <number>,          -- of the last migration it went through, see MIGRATIONS
           settings   = { ... see DEFAULT_SETTINGS ... },
           records    = { ... see Records ... },
           trainerCache = { ... see Spells ... },
@@ -45,7 +45,6 @@ Database.MAX_RUNS = 200
 Database.MAX_SESSIONS = 30
 Database.MAX_QUESTS = 15
 
-local SCHEMA_VERSION = 1
 local FIRST_ARCHIVE_NUMBER = 2 -- "Name (2)": the first one is the character that has the name now
 
 local DEFAULT_SETTINGS = {
@@ -127,10 +126,51 @@ local CHARACTER_DEFAULTS = {
     stats = {},
 }
 
--- Ordered list of migrations. Each entry upgrades the database to `version`.
+--------------------------------------------------------------------------------
+-- Migrations
+--------------------------------------------------------------------------------
+
+local FIRST_SCHEMA = 1 -- what 0.5.2 and older saved, whatever the shape of the data
+local TRAINER_CACHE_BY_ID = 2 -- the version in a trainer cache that is keyed by spell ID
+
+-- Changes of the shape of the saved data, in order. Each one runs once, before any module reads the data, which may be
+-- as any older version left it, or damaged. One that was published is never edited: another change is another entry.
+-- What depends on who logs in is not here, because only the game tells it: the realm and the surname are put right in
+-- Database:OnLogin, and the level cap in History:OnLogin.
 local MIGRATIONS = {
-    -- { version = 2, run = function(db) ... end },
+    {
+        -- The trainer cache was keyed by spell name, which breaks across languages.
+        version = 2,
+        run = function(db)
+            local cache = db.trainerCache
+            if type(cache) == "table" and cache.version ~= TRAINER_CACHE_BY_ID then
+                db.trainerCache = nil
+            end
+        end,
+    },
+    {
+        -- The ranking of 0.4.0 was for the friends with the same group code.
+        version = 3,
+        run = function(db)
+            local ranking = type(db.settings) == "table" and db.settings.ranking
+            if type(ranking) == "table" then
+                ranking.code = nil
+            end
+        end,
+    },
 }
+
+local function Migrate(db)
+    if type(db.schema) ~= "number" then
+        db.schema = FIRST_SCHEMA
+    end
+    for _, migration in ipairs(MIGRATIONS) do
+        if db.schema < migration.version then
+            migration.run(db)
+            db.schema = migration.version
+        end
+    end
+end
 
 --------------------------------------------------------------------------------
 -- Lifecycle
@@ -139,11 +179,11 @@ local MIGRATIONS = {
 function Database:OnInitialize()
     local db = _G.XPLedgerDB
     if type(db) ~= "table" then
-        db = { schema = SCHEMA_VERSION }
+        db = { schema = MIGRATIONS[#MIGRATIONS].version }
         _G.XPLedgerDB = db
     end
 
-    self:Migrate(db)
+    Migrate(db)
 
     db.settings = ns.ApplyDefaults(type(db.settings) == "table" and db.settings or {}, DEFAULT_SETTINGS)
     db.characters = type(db.characters) == "table" and db.characters or {}
@@ -478,21 +518,6 @@ function Database:OnLogin()
 
     ns.char = record
     ns.charKey = key
-end
-
---------------------------------------------------------------------------------
--- Schema migrations
---------------------------------------------------------------------------------
-
-function Database:Migrate(db)
-    db.schema = db.schema or SCHEMA_VERSION
-    for i = 1, #MIGRATIONS do
-        local migration = MIGRATIONS[i]
-        if db.schema < migration.version then
-            migration.run(db)
-            db.schema = migration.version
-        end
-    end
 end
 
 --------------------------------------------------------------------------------

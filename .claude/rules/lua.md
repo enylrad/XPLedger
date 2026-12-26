@@ -26,8 +26,8 @@ paths:
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends an
   `XPL_*` message with `ns:SendMessage`, and `UI/` listens. Logic comes with its test.
 - **What is saved outlives the version.** `XPLedgerDB` is read by every later version: a change of its shape is a
-  migration with its number in `Core/Database.lua`, with a test that loads the old shape. Every list that grows has a
-  named cap.
+  new entry in `MIGRATIONS` (`Core/Database.lua`), with a test that loads the old shape, and never a check in the module
+  that reads it. Every list that grows has a named cap.
 - **Nothing protected.** No change to a secure frame in combat (`InCombatLockdown`), no replacing a function of the game
   (`hooksecurefunc` only), nothing that plays for the player.
 - **What another player sends is not trusted.** An addon message has a version, fits its size limit, and every field is

@@ -321,8 +321,6 @@ function Ranking:OnInitialize()
         ns.db.ranking = data
     end
     data.members = type(data.members) == "table" and data.members or {}
-    -- 0.4.0 had group codes.
-    ns.settings.ranking.code = nil
 end
 
 function Ranking:OnLogin()

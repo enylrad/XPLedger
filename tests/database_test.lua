@@ -176,3 +176,71 @@ test("two records that do not fit in one keep the newest runs and sessions, and 
     local best = QuestsWorth(200, 190, 180, 170, 160, 150, 140, 130, 120, 110, 100, 90, 80, 70, 60)
     equal(ns.char.stats.quests, best, "quests")
 end)
+
+--------------------------------------------------------------------------------
+-- Data of earlier versions
+--------------------------------------------------------------------------------
+
+local SCHEMA = 3 -- the number of the last migration
+
+test("the group code of 0.4.0 goes, and what the player chose for the ranking stays", function()
+    local saved = SavedCharacter()
+    saved.schema = 1
+    saved.settings = { ranking = { enabled = true, notifyDeaths = false, code = "ABC234" } }
+    saved.ranking =
+        { members = { ["Friend-Testrealm"] = { class = "ROGUE", level = 12, deaths = 3, seen = 1, at = 1 } } }
+    local ns = suite.login(saved)
+    equal(ns.settings.ranking, { enabled = true, notifyDeaths = false, notifyLevels = true })
+    equal(ns.db.ranking.members["Friend-Testrealm"].deaths, 3, "deaths of a friend")
+    equal(ns.db.schema, SCHEMA)
+end)
+
+test("what the trainers taught is kept from any published version", function()
+    local saved = SavedCharacter()
+    saved.schema = 1
+    saved.trainerCache = { version = 2, MAGE = { Human = { [116] = { level = 4, cost = 100 } } } }
+    local ns = suite.login(saved)
+    equal(ns.db.trainerCache, { version = 2, MAGE = { Human = { [116] = { level = 4, cost = 100 } } } })
+end)
+
+test("what the trainers taught goes if it was saved by name, which each language writes its own way", function()
+    local saved = SavedCharacter()
+    saved.schema = 1
+    saved.trainerCache = { MAGE = { Human = { Frostbolt = { level = 4, cost = 100 } } } }
+    local ns = suite.login(saved)
+    equal(ns.db.trainerCache, { version = 2 })
+end)
+
+test("a player who starts now has nothing to bring up to date", function()
+    local ns = suite.login()
+    equal({ ns.db.schema, ns.db.trainerCache.version }, { SCHEMA, 2 })
+end)
+
+test("data without its number is taken as the oldest, and its character is not lost", function()
+    for _, schema in ipairs({ false, "damaged" }) do
+        local saved = SavedCharacter()
+        saved.schema = schema or nil
+        saved.settings = { ranking = { enabled = true, code = "ABC234" } }
+        local ns = suite.login(saved)
+        equal({ ns.db.schema, ns.settings.ranking.code }, { SCHEMA, nil })
+        equal(ns.db.characters[KEY].totals.xp, 5000)
+        game.logout()
+    end
+end)
+
+test("damaged data loads all the same", function()
+    for _, damaged in ipairs({ { settings = 1, trainerCache = 1 }, { settings = { ranking = 1 } } }) do
+        local saved = SavedCharacter()
+        saved.schema, saved.settings, saved.trainerCache = 1, damaged.settings, damaged.trainerCache
+        local ns = suite.login(saved)
+        equal({ ns.settings.ranking.enabled, ns.db.trainerCache, ns.char.totals.xp }, { false, { version = 2 }, 5000 })
+        game.logout()
+    end
+end)
+
+test("data of a later version, after going back to this one, loads and keeps its number", function()
+    local saved = SavedCharacter()
+    saved.schema = SCHEMA + 1
+    local ns = suite.login(saved)
+    equal({ ns.db.schema, ns.char.totals.xp }, { SCHEMA + 1, 5000 })
+end)
