@@ -8,13 +8,13 @@
     murloc-art.js) and fills the same sheet rows.
 */
 
-const M = require('./murloc-art');
+const murloc = require('./murloc-art');
 
-const { SIZE, PAD, Canvas, ellipse, line, stamp, stampCentered, roundShade, mouthRows } = M;
+const { SIZE, PAD, Canvas, ellipse, line, stamp, stampCentered, roundShade, mouthRows } = murloc;
 
 // Colors on top of the murloc palette (same letters, so the shared stamps and
 // props work unchanged).
-const PALETTE = Object.assign({}, M.PALETTE, {
+const PALETTE = Object.assign({}, murloc.PALETTE, {
     K: [24, 12, 46, 255],    // outline
     G: [106, 70, 184, 255],  // body
     g: [68, 40, 130, 255],   // body shade
@@ -47,7 +47,7 @@ const VOID = {
 };
 
 // A Void hatchling's arms float a bit further out than a murloc's.
-const ARMS = Object.assign({}, M.ARMS, {
+const ARMS = Object.assign({}, murloc.ARMS, {
     down: [-3, 2.5],
     rest: [-2.5, 4],
 });
@@ -81,10 +81,10 @@ function taper(canvas, x1, y1, r1, x2, y2, r2, color) {
         for (let x = Math.floor(Math.min(x1, x2) - reach); x <= Math.ceil(Math.max(x1, x2) + reach); x++) {
             const px = x + 0.5;
             const py = y + 0.5;
-            const t = Math.max(0, Math.min(1, ((px - x1) * lx + (py - y1) * ly) / length2));
-            const dx = px - (x1 + lx * t);
-            const dy = py - (y1 + ly * t);
-            const radius = r1 + (r2 - r1) * t;
+            const along = Math.max(0, Math.min(1, ((px - x1) * lx + (py - y1) * ly) / length2));
+            const dx = px - (x1 + lx * along);
+            const dy = py - (y1 + ly * along);
+            const radius = r1 + (r2 - r1) * along;
             if (dx * dx + dy * dy <= radius * radius) {
                 canvas.set(x, y, color);
             }
@@ -118,10 +118,10 @@ function tendrilSway(pose) {
     }
 }
 
-function drawFigure(S, pose) {
+function drawFigure(shape, pose) {
     const lift = (pose.squash ? 1 : 0) + (pose.slump || 0);
-    const cx = S.cx;
-    const cy = S.cy + lift;
+    const cx = shape.cx;
+    const cy = shape.cy + lift;
     const figure = new Canvas(PAD);
     const layer = (draw, shade = true) => {
         const canvas = new Canvas(PAD);
@@ -131,45 +131,48 @@ function drawFigure(S, pose) {
         }
         figure.draw(canvas.outline());
     };
-    const headTop = { x: cx, y: cy - S.ry };
+    const headTop = { x: cx, y: cy - shape.ry };
 
     // Tendril arms. One that stays outside is part of the silhouette; one
     // that crosses the body is thinner and gets its own contour.
     const hand = (name, side) => {
         const [ox, oy] = ARMS[name];
-        const sx = cx + side * S.arm.dx;
-        const sy = cy + S.arm.dy;
-        const hx = sx - side * ox * S.arm.reach;
-        const hy = sy + oy * S.arm.reach;
-        const crosses = side * (hx + 0.5 - cx) < S.rx - 1.5;
+        const sx = cx + side * shape.arm.dx;
+        const sy = cy + shape.arm.dy;
+        const hx = sx - side * ox * shape.arm.reach;
+        const hy = sy + oy * shape.arm.reach;
+        const crosses = side * (hx + 0.5 - cx) < shape.rx - 1.5;
         return {
-            bx: cx + side * (S.rx - 1.5), by: sy, hx, hy, crosses,
-            base: crosses ? 2 : S.arm.base,
+            bx: cx + side * (shape.rx - 1.5), by: sy, hx, hy, crosses,
+            base: crosses ? 2 : shape.arm.base,
         };
     };
     const left = hand((pose.arms && pose.arms[0]) || 'down', -1);
     const right = hand((pose.arms && pose.arms[1]) || 'down', 1);
-    const drawArm = (c, arm) => taper(c, arm.bx, arm.by, arm.base, arm.hx, arm.hy, Math.min(arm.base, S.arm.tip), 'G');
+    const drawArm = (canvas, arm) => taper(canvas, arm.bx, arm.by, arm.base,
+        arm.hx, arm.hy, Math.min(arm.base, shape.arm.tip), 'G');
 
     // Body: round belly-head, horns, tendrils and the arms outside.
-    layer((c) => {
+    layer((canvas) => {
         [-1, 1].forEach((side) => {
-            const H = S.horns;
-            taper(c, cx + side * H.dx, cy + H.dy, H.base, cx + side * H.tipDx, cy + H.tipY, H.tip, 'G');
+            const horns = shape.horns;
+            taper(canvas, cx + side * horns.dx, cy + horns.dy, horns.base,
+                cx + side * horns.tipDx, cy + horns.tipY, horns.tip, 'G');
         });
         const sway = tendrilSway(pose);
-        const T = S.tendrils;
-        T.xs.forEach((ox, i) => {
-            const bottom = pose.legs === 'sit' ? T.bottom - 1 : T.bottom;
+        const tendrils = shape.tendrils;
+        tendrils.xs.forEach((ox, i) => {
+            const bottom = pose.legs === 'sit' ? tendrils.bottom - 1 : tendrils.bottom;
             const length = i === 1 ? 0 : 0.6; // the middle one hangs a bit lower
-            taper(c, cx + ox, cy + T.top, T.base, cx + ox * 1.15 + sway[i], bottom - length, T.tip, 'G');
+            taper(canvas, cx + ox, cy + tendrils.top, tendrils.base,
+                cx + ox * 1.15 + sway[i], bottom - length, tendrils.tip, 'G');
         });
         [left, right].forEach((arm) => {
             if (!arm.crosses) {
-                drawArm(c, arm);
+                drawArm(canvas, arm);
             }
         });
-        ellipse(c, cx, cy, S.rx, S.ry, roundShade('G', 'g', 'h'));
+        ellipse(canvas, cx, cy, shape.rx, shape.ry, roundShade('G', 'g', 'h'));
     });
 
     // Starry specks: the Void shining through.
@@ -184,62 +187,64 @@ function drawFigure(S, pose) {
     // Face.
     const eyesName = pose.eyes || 'open';
     const eyes = EYES[eyesName];
-    const eyesY = Math.round(cy + S.eyes.dy);
+    const eyesY = Math.round(cy + shape.eyes.dy);
     const shift = EYE_SHIFT[eyesName] || 0;
-    stamp(figure, eyes, S.eyes.x + shift, eyesY);
-    stamp(figure, eyes, SIZE - S.eyes.x - eyes[0].length + shift, eyesY, !UNMIRRORED_EYES[eyesName]);
-    const cheekY = Math.round(cy + S.cheeks.dy);
-    stamp(figure, ['qq'], S.cheeks.x, cheekY);
-    stamp(figure, ['qq'], SIZE - S.cheeks.x - 2, cheekY);
+    stamp(figure, eyes, shape.eyes.x + shift, eyesY);
+    stamp(figure, eyes, SIZE - shape.eyes.x - eyes[0].length + shift, eyesY, !UNMIRRORED_EYES[eyesName]);
+    const cheekY = Math.round(cy + shape.cheeks.dy);
+    stamp(figure, ['qq'], shape.cheeks.x, cheekY);
+    stamp(figure, ['qq'], SIZE - shape.cheeks.x - 2, cheekY);
     const mouth = voidMouth(pose.mouth || 'closed');
-    stamp(figure, mouth, Math.round(16 - mouth[0].length / 2), Math.round(cy + S.mouth.dy));
+    stamp(figure, mouth, Math.round(16 - mouth[0].length / 2), Math.round(cy + shape.mouth.dy));
 
     if (pose.hat) {
-        layer((c) => stamp(c, M.PARTY_HAT, 14, Math.round(headTop.y) - 5), false);
+        layer((canvas) => stamp(canvas, murloc.PARTY_HAT, 14, Math.round(headTop.y) - 5), false);
     }
     if (pose.sweat) {
-        layer((c) => stamp(c, M.PROPS.sweat, cx + S.rx - 2, cy - S.ry + 2), false);
+        layer((canvas) => stamp(canvas, murloc.PROPS.sweat, cx + shape.rx - 2, cy - shape.ry + 2), false);
     }
     if (pose.stars !== undefined) {
         const spots = pose.stars ? [[-7, -1], [0, -4], [7, -1]] : [[-4, -3], [4, -3]];
-        layer((c) => spots.forEach(([ox, oy]) => stampCentered(c, M.PROPS.star, headTop.x + ox, headTop.y + oy)), false);
+        layer((canvas) => spots.forEach(([ox, oy]) => {
+            stampCentered(canvas, murloc.PROPS.star, headTop.x + ox, headTop.y + oy);
+        }), false);
     }
     if (pose.juggle !== undefined) {
-        layer((c) => M.juggleFish(pose.juggle).forEach(([ox, oy], i) => {
-            stampCentered(c, M.PROPS.fishSide, headTop.x + ox, headTop.y + oy - 1, i % 2 === 1);
+        layer((canvas) => murloc.juggleFish(pose.juggle).forEach(([ox, oy], i) => {
+            stampCentered(canvas, murloc.PROPS.fishSide, headTop.x + ox, headTop.y + oy - 1, i % 2 === 1);
         }), false);
     }
 
     // What the right hand holds: a little Void orb staff when fighting.
     if (pose.weapon) {
-        const W = S.weapon;
-        layer((c) => {
+        const weapon = shape.weapon;
+        layer((canvas) => {
             const topX = right.hx + 2;
-            const topY = right.hy - W.length + 4;
-            line(c, right.hx + 0.5, right.hy + 3, topX, topY, 'w');
-            stamp(c, ['.' + W.tip + '.', W.tip + W.tip + W.tip, '.' + W.tip + '.'],
+            const topY = right.hy - weapon.length + 4;
+            line(canvas, right.hx + 0.5, right.hy + 3, topX, topY, 'w');
+            stamp(canvas, ['.' + weapon.tip + '.', weapon.tip + weapon.tip + weapon.tip, '.' + weapon.tip + '.'],
                 Math.round(topX) - 1, Math.round(topY) - 3);
         }, false);
     }
     if (pose.prop === 'rod') {
         const tipX = right.hx + 5;
         const rodTop = right.hy - 12;
-        layer((c) => line(c, right.hx, right.hy + 3, tipX, rodTop, 'w'), false);
+        layer((canvas) => line(canvas, right.hx, right.hy + 3, tipX, rodTop, 'w'), false);
         if (pose.bobber) {
             line(figure, tipX + 1, rodTop + 1, tipX + 1, pose.bobber - 1, 'L');
-            layer((c) => stamp(c, M.PROPS.bobber, tipX + 1, pose.bobber), false);
+            layer((canvas) => stamp(canvas, murloc.PROPS.bobber, tipX + 1, pose.bobber), false);
         }
     } else if (pose.prop === 'mug') {
-        layer((c) => stamp(c, M.PROPS.mug, right.hx - 1, right.hy - 3), false);
+        layer((canvas) => stamp(canvas, murloc.PROPS.mug, right.hx - 1, right.hy - 3), false);
     } else if (pose.prop) {
-        const rows = M.PROPS[pose.prop];
-        layer((c) => stamp(c, rows, right.hx - 1, right.hy - rows.length + 1), false);
+        const rows = murloc.PROPS[pose.prop];
+        layer((canvas) => stamp(canvas, rows, right.hx - 1, right.hy - rows.length + 1), false);
     }
 
     // Arms in front of the body.
     [left, right].forEach((arm) => {
         if (arm.crosses) {
-            layer((c) => drawArm(c, arm));
+            layer((canvas) => drawArm(canvas, arm));
         }
     });
 
@@ -247,10 +252,10 @@ function drawFigure(S, pose) {
 }
 
 function compose(pose) {
-    const S = VOID;
+    const shape = VOID;
     const out = new Canvas();
-    let figure = drawFigure(S, pose);
-    const shadow = pose.noShadow ? 0 : S.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
+    let figure = drawFigure(shape, pose);
+    const shadow = pose.noShadow ? 0 : shape.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
     if (pose.shear) {
         figure = figure.sheared(pose.shear);
     }
@@ -297,7 +302,7 @@ const RAGE_SPECKS = [[-11, -4], [-7, 6], [-14, 1], [-5, -8]];
 const RAGE_EYE = ['KK....', '.KKK..', 'PsPPKK', 'PPPPPP', '.PPPP.'];
 
 /** Three dark claws at the end of an arm, pointing away from the elbow. */
-function claws(c, elbow, hand) {
+function claws(canvas, elbow, hand) {
     const dx = hand[0] - elbow[0];
     const dy = hand[1] - elbow[1];
     const length = Math.hypot(dx, dy) || 1;
@@ -306,7 +311,7 @@ function claws(c, elbow, hand) {
     [-0.55, 0, 0.55].forEach((spread) => {
         const ax = ux * Math.cos(spread) - uy * Math.sin(spread);
         const ay = ux * Math.sin(spread) + uy * Math.cos(spread);
-        taper(c, hand[0] + ax * 2, hand[1] + ay * 2, 1.4, hand[0] + ax * 7, hand[1] + ay * 7, 0.5, 'd');
+        taper(canvas, hand[0] + ax * 2, hand[1] + ay * 2, 1.4, hand[0] + ax * 7, hand[1] + ay * 7, 0.5, 'd');
     });
 }
 
@@ -327,18 +332,19 @@ function composeRage(frame) {
 
     // Smoke tail swirling up from a pool of Void on the ground.
     const sway = [-2, 0, 2, 0][frame.tail % 4];
-    layer((c) => {
-        ellipse(c, cx, 59.5, 12, 3, 'v');
-        taper(c, cx + sway, 57, 3, cx - sway * 0.5, chestY + 9, 7, 'v');
-        [[-5, 52, 2.4], [5, 52, 2.4], [-6, 46, 2.2], [6, 46, 2.2], [-10, 57, 2], [10, 57, 2]].forEach(([ox, y, r], i) => {
-            ellipse(c, cx + ox + (i % 2 ? -sway : sway) * 0.5, y, r, r * 0.8, 'v');
+    layer((canvas) => {
+        ellipse(canvas, cx, 59.5, 12, 3, 'v');
+        taper(canvas, cx + sway, 57, 3, cx - sway * 0.5, chestY + 9, 7, 'v');
+        const puffs = [[-5, 52, 2.4], [5, 52, 2.4], [-6, 46, 2.2], [6, 46, 2.2], [-10, 57, 2], [10, 57, 2]];
+        puffs.forEach(([ox, y, radius], i) => {
+            ellipse(canvas, cx + ox + (i % 2 ? -sway : sway) * 0.5, y, radius, radius * 0.8, 'v');
         });
     }, 'v', 'd', 'V');
 
     // Dark spikes behind the shoulders.
     const spikes = [[-17, -3, -27, -16], [-12, -6, -16, -20], [-6, -7, -5, -16]];
-    layer((c) => spikes.forEach(([x1, y1, x2, y2]) => [-1, 1].forEach((side) => {
-        taper(c, cx + side * x1, shoulderY + y1, 2.6, cx + side * x2, shoulderY + y2, 0.6, 'v');
+    layer((canvas) => spikes.forEach(([x1, y1, x2, y2]) => [-1, 1].forEach((side) => {
+        taper(canvas, cx + side * x1, shoulderY + y1, 2.6, cx + side * x2, shoulderY + y2, 0.6, 'v');
     })), 'v', 'd', 'V');
 
     // Hulking torso, huge shoulders and long arms in one layer (no seams).
@@ -347,24 +353,24 @@ function composeRage(frame) {
         const at = ([x, y]) => [side < 0 ? x : RAGE_SIZE - x, y + frame.hunch];
         return { shoulder: [cx + side * 13, shoulderY], elbow: at(pose.elbow), hand: at(pose.hand) };
     });
-    layer((c) => {
+    layer((canvas) => {
         arms.forEach(({ shoulder, elbow, hand }) => {
-            taper(c, shoulder[0], shoulder[1], 5.5, elbow[0], elbow[1], 3.6, 'V');
-            taper(c, elbow[0], elbow[1], 3.6, hand[0], hand[1], 2.6, 'V');
-            ellipse(c, hand[0], hand[1], 3.2, 3, 'V');
+            taper(canvas, shoulder[0], shoulder[1], 5.5, elbow[0], elbow[1], 3.6, 'V');
+            taper(canvas, elbow[0], elbow[1], 3.6, hand[0], hand[1], 2.6, 'V');
+            ellipse(canvas, hand[0], hand[1], 3.2, 3, 'V');
         });
-        ellipse(c, cx, chestY - 1, 15, 9.5, shade);
-        taper(c, cx, chestY + 4, 10, cx, chestY + 11, 6.5, 'V');
-        [-1, 1].forEach((side) => ellipse(c, cx + side * 13, shoulderY, 8.5, 7, shade));
+        ellipse(canvas, cx, chestY - 1, 15, 9.5, shade);
+        taper(canvas, cx, chestY + 4, 10, cx, chestY + 11, 6.5, 'V');
+        [-1, 1].forEach((side) => ellipse(canvas, cx + side * 13, shoulderY, 8.5, 7, shade));
     });
-    layer((c) => arms.forEach(({ elbow, hand }) => claws(c, elbow, hand)), 'd', 'P', 'v');
+    layer((canvas) => arms.forEach(({ elbow, hand }) => claws(canvas, elbow, hand)), 'd', 'P', 'v');
 
     // Small sunken head with Nihil's horns, grown long and curved.
-    layer((c) => [-1, 1].forEach((side) => {
-        taper(c, cx + side * 5, headY - 4, 2.4, cx + side * 10, headY - 11, 1.6, 'V');
-        taper(c, cx + side * 10, headY - 11, 1.6, cx + side * 10, headY - 18, 0.6, 'V');
+    layer((canvas) => [-1, 1].forEach((side) => {
+        taper(canvas, cx + side * 5, headY - 4, 2.4, cx + side * 10, headY - 11, 1.6, 'V');
+        taper(canvas, cx + side * 10, headY - 11, 1.6, cx + side * 10, headY - 18, 0.6, 'V');
     }));
-    layer((c) => ellipse(c, cx, headY, 9, 7, shade));
+    layer((canvas) => ellipse(canvas, cx, headY, 9, 7, shade));
 
     // A hole of pure Void in the chest, with faint stars inside.
     ellipse(figure, cx, chestY + 1, 5.4, 4.6, 'K');
@@ -425,11 +431,11 @@ function composeCollapse(frame) {
     } else {
         // Crushed into Void: a dark core with a violet rim and a few specks.
         ellipse(ball, BALL.x, BALL.y, radius, radius, (nx, ny) => {
-            const d = Math.hypot(nx, ny);
-            if (d > 0.82) {
+            const distance = Math.hypot(nx, ny);
+            if (distance > 0.82) {
                 return nx * 0.5 + ny * 0.85 > 0.4 ? 'g' : 'G';
             }
-            return d > 0.55 || frame.stage === 2 ? 'v' : 'P';
+            return distance > 0.55 || frame.stage === 2 ? 'v' : 'P';
         });
         ball.outline();
         const specks = frame.stage === 2 ? [[-3, -2], [2, 3], [3, -3]] : [[-2, -1], [1, 2]];

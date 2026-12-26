@@ -55,11 +55,11 @@ local function Gain(new, old)
 end
 
 --- Adds two optional numbers (nil when both are missing).
-local function Sum(a, b)
-    if a == nil then
-        return b
+local function Sum(first, second)
+    if first == nil then
+        return second
     end
-    return a + (b or 0)
+    return first + (second or 0)
 end
 
 --- Returns the value when it is a positive plain number.

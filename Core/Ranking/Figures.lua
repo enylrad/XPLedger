@@ -96,16 +96,16 @@ end
 --- AFK threshold, as the Tracker does.
 function Ranking.GetEfficiency(record)
     local samples = type(record) == "table" and type(record.samples) == "table" and record.samples
-    local t, v = samples and samples.t, samples and samples.v
-    if type(t) ~= "table" or type(v) ~= "table" or #t < 2 or #v ~= #t then
+    local times, values = samples and samples.t, samples and samples.v
+    if type(times) ~= "table" or type(values) ~= "table" or #times < 2 or #values ~= #times then
         return nil
     end
     local afkSeconds = (ns.SafeNumber(ns.settings.afkThreshold) or 5) * 60
     local active = 0
-    for i = 2, #t do
-        active = active + ns.Clamp((ns.SafeNumber(t[i]) or 0) - (ns.SafeNumber(t[i - 1]) or 0), 0, afkSeconds)
+    for i = 2, #times do
+        active = active + ns.Clamp((ns.SafeNumber(times[i]) or 0) - (ns.SafeNumber(times[i - 1]) or 0), 0, afkSeconds)
     end
-    local levels = (ns.SafeNumber(v[#v]) or 0) - (ns.SafeNumber(v[1]) or 0)
+    local levels = (ns.SafeNumber(values[#values]) or 0) - (ns.SafeNumber(values[1]) or 0)
     if active < MIN_EFFICIENCY_ACTIVE or levels < MIN_EFFICIENCY_LEVELS then
         return nil
     end

@@ -102,196 +102,198 @@ end
 local SUMMARY = {
     {
         "STATS_XP_TOTAL",
-        function(d)
-            return ns.FormatInteger(d.xp)
+        function(data)
+            return ns.FormatInteger(data.xp)
         end,
     },
     {
         "STATS_PLAYED",
-        function(d)
-            return ns.FormatDuration(d.totalPlayed > 0 and d.totalPlayed or nil)
+        function(data)
+            return ns.FormatDuration(data.totalPlayed > 0 and data.totalPlayed or nil)
         end,
     },
     {
         "STATS_LEVELS_DONE",
-        function(d)
-            return ns.FormatInteger(d.completed)
+        function(data)
+            return ns.FormatInteger(data.completed)
         end,
     },
     {
         "STATS_LEVEL_AVERAGE",
-        function(d)
-            return ns.FormatDuration(d.averageLevel)
+        function(data)
+            return ns.FormatDuration(data.averageLevel)
         end,
     },
     {
         "STATS_LEVEL_FASTEST",
-        function(d)
-            local e = d.fastest
-            if not e then
+        function(data)
+            local entry = data.fastest
+            if not entry then
                 return UNKNOWN()
             end
-            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(e.level), ns.FormatDuration(e.value)), HolderTooltip(e)
+            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(entry.level), ns.FormatDuration(entry.value)),
+                HolderTooltip(entry)
         end,
     },
     {
         "STATS_LEVEL_SLOWEST",
-        function(d)
-            local e = d.slowest
-            if not e then
+        function(data)
+            local entry = data.slowest
+            if not entry then
                 return UNKNOWN()
             end
-            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(e.level), ns.FormatDuration(e.value)), HolderTooltip(e)
+            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(entry.level), ns.FormatDuration(entry.value)),
+                HolderTooltip(entry)
         end,
     },
     {
         "STATS_RATE_AVERAGE",
-        function(d)
-            return Rate(d.averageRate)
+        function(data)
+            return Rate(data.averageRate)
         end,
     },
     {
         "STATS_SESSION_BEST",
-        function(d)
-            local e = d.bestSession
-            if not e then
+        function(data)
+            local entry = data.bestSession
+            if not entry then
                 return UNKNOWN()
             end
-            return Rate(e.value),
-                HolderTooltip(e, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(e.at))
+            return Rate(entry.value),
+                HolderTooltip(entry, function(tooltip)
+                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
                 end)
         end,
     },
     {
         "STATS_SESSION_LONGEST",
-        function(d)
-            local e = d.longestSession
-            if not e then
+        function(data)
+            local entry = data.longestSession
+            if not entry then
                 return UNKNOWN()
             end
-            return ns.FormatDuration(e.value),
-                HolderTooltip(e, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(e.at))
+            return ns.FormatDuration(entry.value),
+                HolderTooltip(entry, function(tooltip)
+                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
                 end)
         end,
     },
     {
         "STATS_SESSIONS",
-        function(d)
-            return ns.FormatInteger(d.sessions)
+        function(data)
+            return ns.FormatInteger(data.sessions)
         end,
     },
     {
         "STATS_SESSION_AVERAGE",
-        function(d)
-            return ns.FormatDuration(d.averageSession)
+        function(data)
+            return ns.FormatDuration(data.averageSession)
         end,
     },
     {
         "STATS_BIGGEST_GAIN",
-        function(d)
-            local e = d.biggestGain
-            if not e then
+        function(data)
+            local entry = data.biggestGain
+            if not entry then
                 return UNKNOWN()
             end
-            return ns.FormatInteger(e.value),
-                HolderTooltip(e, function(tooltip)
-                    AddRow(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (e.source or "other")])
-                    AddRow(tooltip, L["STATS_LEVEL"], e.level or "?")
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(e.at, true))
+            return ns.FormatInteger(entry.value),
+                HolderTooltip(entry, function(tooltip)
+                    AddRow(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (entry.source or "other")])
+                    AddRow(tooltip, L["STATS_LEVEL"], entry.level or "?")
+                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at, true))
                 end)
         end,
     },
     {
         "STATS_RESTED_SHARE",
-        function(d)
-            return Percent(d.restedShare)
+        function(data)
+            return Percent(data.restedShare)
         end,
     },
     {
         "STATS_DEATHS",
-        function(d)
-            return ns.FormatInteger(d.deaths)
+        function(data)
+            return ns.FormatInteger(data.deaths)
         end,
     },
     {
         "STATS_DEADLIEST",
-        function(d)
-            local e = d.deadliest
-            if not e then
+        function(data)
+            local entry = data.deadliest
+            if not entry then
                 return UNKNOWN()
             end
-            return L["STATS_DEADLIEST_VALUE"]:format(e.level, e.value), HolderTooltip(e)
+            return L["STATS_DEADLIEST_VALUE"]:format(entry.level, entry.value), HolderTooltip(entry)
         end,
     },
     {
         "STATS_KILLS",
-        function(d)
-            return ns.FormatInteger(d.kills)
+        function(data)
+            return ns.FormatInteger(data.kills)
         end,
     },
     {
         "STATS_QUESTS",
-        function(d)
-            return ns.FormatInteger(d.quests)
+        function(data)
+            return ns.FormatInteger(data.quests)
         end,
     },
     {
         "STATS_KILL_AVERAGE",
-        function(d)
-            return Rate(d.averageKill)
+        function(data)
+            return Rate(data.averageKill)
         end,
     },
     {
         "STATS_QUEST_AVERAGE",
-        function(d)
-            return Rate(d.averageQuest)
+        function(data)
+            return Rate(data.averageQuest)
         end,
     },
     {
         "STATS_RUNS",
-        function(d)
-            return ns.FormatInteger(d.runs)
+        function(data)
+            return ns.FormatInteger(data.runs)
         end,
     },
     {
         "STATS_RUN_FAVORITE",
-        function(d)
-            local e = d.favoriteRun
-            if not e then
+        function(data)
+            local entry = data.favoriteRun
+            if not entry then
                 return UNKNOWN()
             end
-            return e.name,
+            return entry.name,
                 function(tooltip)
-                    AddRow(tooltip, L["STATS_TIMES"], ns.FormatInteger(e.count))
+                    AddRow(tooltip, L["STATS_TIMES"], ns.FormatInteger(entry.count))
                 end
         end,
     },
     {
         "STATS_RUN_BEST",
-        function(d)
-            local e = d.bestRun
-            if not e then
+        function(data)
+            local entry = data.bestRun
+            if not entry then
                 return UNKNOWN()
             end
-            return ("%s · %s"):format(Rate(e.value), e.name or "?"), HolderTooltip(e)
+            return ("%s · %s"):format(Rate(entry.value), entry.name or "?"), HolderTooltip(entry)
         end,
     },
     {
         "STATS_INSTANCE_SHARE",
-        function(d)
-            return Percent(d.instanceShare)
+        function(data)
+            return Percent(data.instanceShare)
         end,
     },
     {
         "STATS_TOP_SOURCE",
-        function(d)
-            local e = d.topSource
-            if not e then
+        function(data)
+            local entry = data.topSource
+            if not entry then
                 return UNKNOWN()
             end
-            return ("%s · %s"):format(L["SOURCE_" .. e.source], Percent(e.share))
+            return ("%s · %s"):format(L["SOURCE_" .. entry.source], Percent(entry.share))
         end,
     },
 }
@@ -347,11 +349,11 @@ local function CreateTable(parent, columns, x, y, width, rows)
         row.selectedTexture:SetAllPoints()
         row.selectedTexture:Hide()
         row.cells = {}
-        for c, column in ipairs(columns) do
-            local cell = Theme:CreateText(row, c == 1 and "normal" or "muted", column.justify)
+        for columnIndex, column in ipairs(columns) do
+            local cell = Theme:CreateText(row, columnIndex == 1 and "normal" or "muted", column.justify)
             cell:SetPoint("LEFT", column.x, 0)
             cell:SetWidth(column.width)
-            row.cells[c] = cell
+            row.cells[columnIndex] = cell
         end
         row:SetScript("OnEnter", function(self)
             if self.entry and tableFrame.tooltip then
@@ -382,8 +384,8 @@ local function CreateTable(parent, columns, x, y, width, rows)
             row.entry = entry
             if entry then
                 local values = self.format(entry, i + self.offset)
-                for c, cell in ipairs(row.cells) do
-                    cell:SetText(values[c] or "")
+                for columnIndex, cell in ipairs(row.cells) do
+                    cell:SetText(values[columnIndex] or "")
                 end
                 row.selectedTexture:SetShown(self.isSelected ~= nil and self.isSelected(entry) == true)
                 row:Show()

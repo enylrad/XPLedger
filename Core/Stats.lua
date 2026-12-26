@@ -82,13 +82,13 @@ local function MakeRoom(map, limit, field)
 end
 
 --- Monday-first weekday of an epoch time (1 = Monday ... 7 = Sunday).
-local function Weekday(t)
-    local day = tonumber(date("%w", t))
+local function Weekday(moment)
+    local day = tonumber(date("%w", moment))
     return day == 0 and 7 or day
 end
 
-local function DayKey(t)
-    return date("%Y-%m-%d", t)
+local function DayKey(moment)
+    return date("%Y-%m-%d", moment)
 end
 
 --- Epoch time of the noon of a "YYYY-MM-DD" key (noon avoids DST edges).
@@ -178,8 +178,8 @@ function Stats:AddQuest(stats, gain)
             if gain.action > quest.xp then
                 quest.xp, quest.level, quest.at = gain.action, gain.level, gain.time
             end
-            table.sort(quests, function(a, b)
-                return a.xp > b.xp
+            table.sort(quests, function(first, second)
+                return first.xp > second.xp
             end)
             return
         end
@@ -191,8 +191,8 @@ function Stats:AddQuest(stats, gain)
         level = gain.level,
         at = gain.time,
     }
-    table.sort(quests, function(a, b)
-        return a.xp > b.xp
+    table.sort(quests, function(first, second)
+        return first.xp > second.xp
     end)
     while #quests > MAX_QUESTS do
         table.remove(quests)
@@ -235,16 +235,16 @@ local function SortedList(map, field)
     local list = {}
     for name, entry in pairs(map) do
         local item = { name = name }
-        for k, v in pairs(entry) do
-            item[k] = v
+        for key, value in pairs(entry) do
+            item[key] = value
         end
         list[#list + 1] = item
     end
-    table.sort(list, function(a, b)
-        if a[field] ~= b[field] then
-            return a[field] > b[field]
+    table.sort(list, function(first, second)
+        if first[field] ~= second[field] then
+            return first[field] > second[field]
         end
-        return a.name < b.name
+        return first.name < second.name
     end)
     return list
 end
@@ -269,15 +269,15 @@ end
 local function Streaks(days)
     local times = {}
     for key in pairs(days) do
-        local t = DayTime(key)
-        if t then
-            times[#times + 1] = t
+        local noon = DayTime(key)
+        if noon then
+            times[#times + 1] = noon
         end
     end
     table.sort(times)
     local longest, run = 0, 0
-    for i, t in ipairs(times) do
-        if i > 1 and math.floor((t - times[i - 1]) / DAY + 0.5) == 1 then
+    for i, noon in ipairs(times) do
+        if i > 1 and math.floor((noon - times[i - 1]) / DAY + 0.5) == 1 then
             run = run + 1
         else
             run = 1
@@ -506,8 +506,8 @@ function Stats:Derive(data)
             data.richestMob = mob
         end
     end
-    table.sort(data.questList, function(a, b)
-        return a.xp > b.xp
+    table.sort(data.questList, function(first, second)
+        return first.xp > second.xp
     end)
     data.topQuest = data.questList[1]
 end
@@ -533,8 +533,8 @@ end
 
 --- Formats a "YYYY-MM-DD" key as a local date.
 function Stats.FormatDay(key)
-    local t = DayTime(key)
-    return t and ns.FormatDate(t) or key
+    local noon = DayTime(key)
+    return noon and ns.FormatDate(noon) or key
 end
 
 --------------------------------------------------------------------------------

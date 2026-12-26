@@ -152,8 +152,8 @@ function Sprite:Update(elapsed)
 end
 
 --- Tints the murloc (the ghost); no arguments restores the normal colors.
-function Sprite:SetTint(r, g, b, alpha)
-    self.texture:SetVertexColor(r or 1, g or 1, b or 1)
+function Sprite:SetTint(red, green, blue, alpha)
+    self.texture:SetVertexColor(red or 1, green or 1, blue or 1)
     self.texture:SetAlpha(alpha or 1)
 end
 

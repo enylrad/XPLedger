@@ -307,11 +307,11 @@ function Spells:GetNewForLevel(level)
         geterrorhandler()(err)
     end
 
-    table.sort(list, function(a, b)
-        if a.name == b.name then
-            return (a.rank or "") < (b.rank or "")
+    table.sort(list, function(first, second)
+        if first.name == second.name then
+            return (first.rank or "") < (second.rank or "")
         end
-        return a.name < b.name
+        return first.name < second.name
     end)
     return list
 end
