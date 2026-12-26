@@ -4,12 +4,15 @@
   "description": "Development checks for the XPLedger addon. Nothing here ships to players.",
   "scripts": {
     "lint": "node tools/checks/lint.mjs",
+    "format": "stylua .",
+    "format:check": "stylua --check .",
     "check:locales": "node tools/checks/locales.mjs",
     "check:toc": "node tools/checks/toc.mjs",
     "check:release": "node tools/checks/release.mjs",
     "check": "npm run lint && npm run check:locales && npm run check:toc && npm run check:release"
   },
   "devDependencies": {
+    "@johnnymorganz/stylua-bin": "2.7.0",
     "luaparse": "0.3.1"
   }
 }
