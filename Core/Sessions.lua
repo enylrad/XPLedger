@@ -50,11 +50,7 @@ end
 --- Builds the summary of a session table. `endLevel` is the level reached.
 function Sessions:Summarize(session, endLevel, live)
     local endedAt = live and time() or (session.lastUpdate or session.startedAt)
-    local afkSeconds = ns.settings.afkThreshold * ns.MINUTE
-    local active = session.activeTime or 0
-    if live then
-        active = active + ns.Clamp(time() - (session.lastGainAt or session.startedAt), 0, afkSeconds)
-    end
+    local active = live and ns.Tracker.GetActiveTime(session) or session.activeTime or 0
     local xp = session.xp or 0
     return {
         startedAt = session.startedAt,

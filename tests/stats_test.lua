@@ -1,5 +1,5 @@
 local suite = ...
-local test, equal = suite.test, suite.equal
+local test, equal, game = suite.test, suite.equal, suite.game
 
 local MAX_MOBS = 300
 local MAX_ZONES = 150
@@ -67,4 +67,18 @@ test("nothing is dropped while there is room", function()
     local ns = LoginWithStats({ mobs = mobs })
     Kill(ns, "Hogger")
     equal(Count(ns.char.stats.mobs), MAX_MOBS)
+end)
+
+test("the time in a zone counts up to five minutes between two gains", function()
+    local ns = suite.login()
+    local function ActiveAfter(seconds)
+        game.advance(seconds)
+        Kill(ns, "Hogger", "Elwynn Forest")
+        return ns.char.stats.zones["Elwynn Forest"].active
+    end
+    equal(ActiveAfter(0), 0, "the first gain")
+    equal(ActiveAfter(60), 60, "a minute later")
+    equal(ActiveAfter(3600), 360, "an hour later")
+    game.now = game.now - 7200
+    equal(ActiveAfter(0), 360, "with the clock of the computer set back")
 end)

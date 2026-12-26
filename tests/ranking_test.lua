@@ -356,3 +356,11 @@ test("a full ranking makes room for a new friend with the one not seen for longe
     end
     equal({ count, members[FRIEND].level, members["Old7-Realm"] }, { MAX_MEMBERS, 20 })
 end)
+
+test("the optimization leaves out the time away between two samples", function()
+    local ns = suite.login()
+    -- A level in an hour, with a sample every ten minutes: each one counts five, so it took half an hour.
+    local times = { 0, 600, 1200, 1800, 2400, 3000, 3600 }
+    local values = { 10, 10.1, 10.2, 10.4, 10.6, 10.8, 11 }
+    equal(ns.Ranking.GetEfficiency({ samples = { t = times, v = values } }), 2)
+end)
