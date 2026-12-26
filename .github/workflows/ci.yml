@@ -50,19 +50,23 @@ jobs:
           cache: npm
       # A squash merge takes its message from the title or from the commits, so both are looked at. A pull request
       # from a fork is left out: its author is not bound by the conventions of this repository, and the owner
-      # chooses the message when merging it.
+      # chooses the message when merging it. A release brings to master the commits that develop already has, which
+      # cannot change any more, so only its title is.
       - name: Commit messages and title
         if: github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork
         env:
           TITLE: ${{ github.event.pull_request.title }}
+          BASE_BRANCH: ${{ github.base_ref }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           failed=0
           node tooling/bin/check-commit-message.ts <(printf '%s' "$TITLE") || failed=1
-          for commit in $(git rev-list "$BASE..$HEAD"); do
-            node tooling/bin/check-commit-message.ts <(git log -1 --format=%B "$commit") || failed=1
-          done
+          if [ "$BASE_BRANCH" != master ]; then
+            for commit in $(git rev-list "$BASE..$HEAD"); do
+              node tooling/bin/check-commit-message.ts <(git log -1 --format=%B "$commit") || failed=1
+            done
+          fi
           exit "$failed"
       - name: Install luacheck
         run: |
