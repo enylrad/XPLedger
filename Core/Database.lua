@@ -41,27 +41,27 @@ local SCHEMA_VERSION = 1
 
 local DEFAULT_SETTINGS = {
     locale = "auto",
-    style = "blizzard",   -- interface skin: "blizzard" (native) or "minimal"
-    rateWindow = 15,      -- minutes used by the rolling XP/hour rate
-    afkThreshold = 5,     -- minutes without XP after which time stops counting
+    style = "blizzard", -- interface skin: "blizzard" (native) or "minimal"
+    rateWindow = 15, -- minutes used by the rolling XP/hour rate
+    afkThreshold = 5, -- minutes without XP after which time stops counting
     dingSummary = true,
     silentPlayed = true,
     sessionSummary = true,
     levelUpSplash = true, -- level up summary in the middle of the screen (Forever)
-    levelUpScale = 1,     -- size of that summary
-    levelUpParts = {      -- what that summary shows
-        portrait = true,  -- portrait and name
+    levelUpScale = 1, -- size of that summary
+    levelUpParts = { -- what that summary shows
+        portrait = true, -- portrait and name
         stats = true,
         spells = true,
         zones = true,
     },
     goals = {
-        sessionXP = 0,    -- experience goal per session, 0 = off
+        sessionXP = 0, -- experience goal per session, 0 = off
     },
     alerts = {
-        rested = true,    -- the rested pool ran out
-        goals = true,     -- level or session goal reached
-        records = true,   -- a personal best was beaten
+        rested = true, -- the rested pool ran out
+        goals = true, -- level or session goal reached
+        records = true, -- a personal best was beaten
         milestones = true, -- every 10 levels
         sound = true,
     },
@@ -75,25 +75,25 @@ local DEFAULT_SETTINGS = {
     },
     pet = {
         enabled = false,
-        asked = false,    -- the first run question was answered
+        asked = false, -- the first run question was answered
         locked = false,
-        scale = 2,        -- screen pixels per sprite pixel
+        scale = 2, -- screen pixels per sprite pixel
         -- position = { point, relativePoint, x, y } once moved
-        bar = true,       -- experience bar under the pet
+        bar = true, -- experience bar under the pet
         textMode = "none", -- text under the pet: none or a launcher text mode
-        badge = true,     -- level badge
+        badge = true, -- level badge
         clickAction = "poke", -- left-click: "poke" (say hello) or "panel"
         summaryTooltip = false, -- experience summary in the tooltip
         showAtMaxLevel = true, -- keep the pet at the level cap (the shortcut hides)
         species = "murloc", -- companion: "murloc" or "void" (Nihil)
-        cheer = false,    -- says a cheering line now and then
+        cheer = false, -- says a cheering line now and then
         cheerSeconds = 300, -- time between cheers (20 s to 30 min, see PetTalk.INTERVALS)
-        locale = "auto",  -- language of what the pet says: "auto" (the addon's) or a locale
-        harsh = false,    -- "unfiltered" voice of the species that have one (Nihil): harsher lines
+        locale = "auto", -- language of what the pet says: "auto" (the addon's) or a locale
+        harsh = false, -- "unfiltered" voice of the species that have one (Nihil): harsher lines
         deathCount = true, -- says how many times the character has died, on each death
     },
-    ranking = {           -- friends ranking over Battle.net, see Ranking
-        enabled = false,  -- share progress with Battle.net friends; shows the Friends tab
+    ranking = { -- friends ranking over Battle.net, see Ranking
+        enabled = false, -- share progress with Battle.net friends; shows the Friends tab
         notifyDeaths = true, -- tell when a friend who shares dies
         notifyLevels = true, -- tell when a friend who shares levels up
     },
@@ -295,7 +295,9 @@ local function MergeRecords(older, newer)
             for _, quest in ipairs(stats.quests) do
                 into.quests[#into.quests + 1] = quest
             end
-            table.sort(into.quests, function(a, b) return (tonumber(a.xp) or 0) > (tonumber(b.xp) or 0) end)
+            table.sort(into.quests, function(a, b)
+                return (tonumber(a.xp) or 0) > (tonumber(b.xp) or 0)
+            end)
             while #into.quests > MAX_QUESTS do
                 table.remove(into.quests)
             end
@@ -320,7 +322,9 @@ local function MergeRecords(older, newer)
         for i = 1, #samples.t do
             points[#points + 1] = { samples.t[i], samples.v[i] }
         end
-        table.sort(points, function(a, b) return (tonumber(a[1]) or 0) < (tonumber(b[1]) or 0) end)
+        table.sort(points, function(a, b)
+            return (tonumber(a[1]) or 0) < (tonumber(b[1]) or 0)
+        end)
         into.t, into.v = {}, {}
         for i, point in ipairs(points) do
             into.t[i], into.v[i] = point[1], point[2]
@@ -338,9 +342,19 @@ local function MergeRecords(older, newer)
         older.pendingSessions[#older.pendingSessions + 1] = older.session
     end
     -- Everything else: the newer record is the current state.
-    local handled = { levels = true, totals = true, stats = true, samples = true, runs = true,
-        sessions = true, deathCount = true, realm = true, firstSeen = true, guid = true,
-        pendingSessions = true }
+    local handled = {
+        levels = true,
+        totals = true,
+        stats = true,
+        samples = true,
+        runs = true,
+        sessions = true,
+        deathCount = true,
+        realm = true,
+        firstSeen = true,
+        guid = true,
+        pendingSessions = true,
+    }
     for key, value in pairs(newer) do
         if not handled[key] then
             older[key] = value

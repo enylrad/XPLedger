@@ -43,8 +43,12 @@ function Broker:OnLogin()
         label = "XP",
         text = "",
         icon = ICON,
-        OnClick = function(_, button) HandleClick(button) end,
-        OnTooltipShow = function(tooltip) ns.SummaryTooltip:Fill(tooltip, false) end,
+        OnClick = function(_, button)
+            HandleClick(button)
+        end,
+        OnTooltipShow = function(tooltip)
+            ns.SummaryTooltip:Fill(tooltip, false)
+        end,
     })
 
     local lastText

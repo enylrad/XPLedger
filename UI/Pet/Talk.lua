@@ -72,12 +72,12 @@ local PetTalk = {}
 ns.PetTalk = PetTalk
 ns.PetPhrases = ns.PetPhrases or {}
 
-local JITTER = 0.2           -- cheers come up to 20% earlier or later
-local RETRY_DELAY = 30       -- seconds to wait when the moment is not right
-local RECENT_WINDOW = 120    -- seconds a kill, quest or dance stays "recent"
-local RESTED_CHANCE = 0.35   -- how often rested experience is the topic
-local CHEER_DURATION = 5     -- seconds the bubble stays up
-local POKE_DURATION = 1.8    -- the same for the short sound on a click
+local JITTER = 0.2 -- cheers come up to 20% earlier or later
+local RETRY_DELAY = 30 -- seconds to wait when the moment is not right
+local RECENT_WINDOW = 120 -- seconds a kill, quest or dance stays "recent"
+local RESTED_CHANCE = 0.35 -- how often rested experience is the topic
+local CHEER_DURATION = 5 -- seconds the bubble stays up
+local POKE_DURATION = 1.8 -- the same for the short sound on a click
 local POKE_CHEER_CHANCE = 0.75 -- a click says a cheer this often (else a sound)
 local DEFAULT_INTERVAL = 300 -- seconds between cheers when nothing is set
 
@@ -86,8 +86,20 @@ PetTalk.INTERVALS = { 20, 30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800 }
 
 -- Contexts every species has phrases for, in no particular order.
 PetTalk.CONTEXTS = {
-    "general", "combat", "danger", "kill", "quest", "dungeon", "resting",
-    "swimming", "fishing", "dancing", "flying", "dead", "almost", "rested",
+    "general",
+    "combat",
+    "danger",
+    "kill",
+    "quest",
+    "dungeon",
+    "resting",
+    "swimming",
+    "fishing",
+    "dancing",
+    "flying",
+    "dead",
+    "almost",
+    "rested",
 }
 
 -- Shuffle bag of every phrase list, by the list itself: the indexes still

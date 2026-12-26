@@ -36,7 +36,9 @@ local DETAILS
 -- Formatting
 --------------------------------------------------------------------------------
 
-local UNKNOWN = function() return L["DURATION_UNKNOWN"] end
+local UNKNOWN = function()
+    return L["DURATION_UNKNOWN"]
+end
 
 --- Level with the part of it done: "23 (45%)".
 local function LevelText(entry)
@@ -79,7 +81,12 @@ end
 
 DETAILS = {
     { "STATS_COL_LEVEL", LevelText },
-    { "RANK_COL_DEATHS", function(entry) return ns.FormatInteger(entry.deaths) end },
+    {
+        "RANK_COL_DEATHS",
+        function(entry)
+            return ns.FormatInteger(entry.deaths)
+        end,
+    },
     { "STATS_COL_RATE", RateText },
     {
         "RANK_EFFICIENCY",
@@ -87,12 +94,32 @@ DETAILS = {
             return entry.efficiency and L["RANK_EFFICIENCY_VALUE"]:format(entry.efficiency) or UNKNOWN()
         end,
     },
-    { "STAT_ETA", function(entry) return entry.eta and ns.FormatDuration(entry.eta) or UNKNOWN() end },
+    {
+        "STAT_ETA",
+        function(entry)
+            return entry.eta and ns.FormatDuration(entry.eta) or UNKNOWN()
+        end,
+    },
     { "RANK_PLAYED", PlayedText },
     { "RANK_SPEED", SpeedText },
-    { "STATS_KILLS", function(entry) return CountText(entry.kills) end },
-    { "STATS_QUESTS", function(entry) return CountText(entry.quests) end },
-    { "STATS_RUNS", function(entry) return CountText(entry.runs) end },
+    {
+        "STATS_KILLS",
+        function(entry)
+            return CountText(entry.kills)
+        end,
+    },
+    {
+        "STATS_QUESTS",
+        function(entry)
+            return CountText(entry.quests)
+        end,
+    },
+    {
+        "STATS_RUNS",
+        function(entry)
+            return CountText(entry.runs)
+        end,
+    },
 }
 
 --- "Enemigos 62% · Misiones 30% · ..." with the source colors, skipping
@@ -123,12 +150,12 @@ end
 function Friends:Build(content)
     self.content = content
 
-    self.sortSelector = Theme:CreateSegmented(content, SORTS,
-        function() return ns.settings.panel.rankingSort end,
-        function(value)
-            ns.settings.panel.rankingSort = value
-            self:Refresh()
-        end)
+    self.sortSelector = Theme:CreateSegmented(content, SORTS, function()
+        return ns.settings.panel.rankingSort
+    end, function(value)
+        ns.settings.panel.rankingSort = value
+        self:Refresh()
+    end)
     self.sortSelector:SetPoint("TOPLEFT", 0, 0)
 
     local options = Theme:CreateButton(content, "RANK_OPTIONS", 100, 22, function()
@@ -170,8 +197,11 @@ function Friends:Build(content)
         tile:SetWidth(tileWidth)
         local column = (index - 1) % DETAIL_COLUMNS
         local row = math.floor((index - 1) / DETAIL_COLUMNS)
-        tile:SetPoint("TOPLEFT", column * (tileWidth + Blocks.TILE_GAP),
-            DETAIL_TOP - 20 - row * (Blocks.TILE_HEIGHT + Blocks.TILE_GAP))
+        tile:SetPoint(
+            "TOPLEFT",
+            column * (tileWidth + Blocks.TILE_GAP),
+            DETAIL_TOP - 20 - row * (Blocks.TILE_HEIGHT + Blocks.TILE_GAP)
+        )
         self.tiles[index] = tile
     end
 
@@ -215,17 +245,28 @@ function Friends:Refresh()
         if entry.mine then
             name = name .. " " .. accent .. "(" .. L["RANK_MINE"] .. ")|r"
         end
-        return { rank .. ".", name, LevelText(entry), ns.FormatInteger(entry.deaths), RateText(entry),
-            PlayedText(entry), SeenText(entry) }
+        return {
+            rank .. ".",
+            name,
+            LevelText(entry),
+            ns.FormatInteger(entry.deaths),
+            RateText(entry),
+            PlayedText(entry),
+            SeenText(entry),
+        }
     end, "STATS_NO_DATA")
 
     for index, detail in ipairs(DETAILS) do
         Blocks.SetTile(self.tiles[index], selected and detail[2](selected) or UNKNOWN())
     end
     if selected then
-        self.detailTitle:SetText(("%s  %s"):format(DisplayName(selected, true),
-            L["LEVEL_SHORT"]:format(selected.level or 0) .. (selected.progress
-                and (" (%d%%)"):format(math.floor(selected.progress / 10)) or "")))
+        self.detailTitle:SetText(
+            ("%s  %s"):format(
+                DisplayName(selected, true),
+                L["LEVEL_SHORT"]:format(selected.level or 0)
+                    .. (selected.progress and (" (%d%%)"):format(math.floor(selected.progress / 10)) or "")
+            )
+        )
     else
         self.detailTitle:SetText("")
     end

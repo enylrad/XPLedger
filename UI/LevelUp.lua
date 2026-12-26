@@ -25,8 +25,8 @@ local LevelUp = ns:NewModule("LevelUp")
 local Theme = ns.Theme
 local L = ns.L
 
-local WIDTH = 560          -- band width; the text column is narrower
-local ROW_WIDTH = 240      -- name on the left edge, value on the right edge
+local WIDTH = 560 -- band width; the text column is narrower
+local ROW_WIDTH = 240 -- name on the left edge, value on the right edge
 local ROW_HEIGHT = 18
 local ROW_ICON_HEIGHT = 24
 local OFFSET_Y = 120
@@ -36,14 +36,14 @@ local FADE_OUT = 0.6
 local MAX_SPELLS = 6
 local ICON_SIZE = 20
 local PORTRAIT_SIZE = 84
-local RING = 3             -- gold ring thickness around the portrait
+local RING = 3 -- gold ring thickness around the portrait
 local GLOW_SIZE = 190
 local BAND_ALPHA = 0.75
 
 local GOLD = { 1, 0.82, 0 }
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local HALO_ALPHAS = { 0.35, 0.18, 0.08 } -- innermost first
-local HALO_STEP = 6                       -- extra radius per halo circle
+local HALO_STEP = 6 -- extra radius per halo circle
 
 local COLOR_GAIN = "|cff1eff00"
 local COLOR_DIM = "|cff9d9d9d"
@@ -152,8 +152,13 @@ local function SetFade(texture, color, alphaLeft, alphaRight)
     texture:SetTexture(Theme.WHITE)
     local r, g, b = color[1], color[2], color[3]
     if CreateColor and texture.SetGradient then
-        local ok = pcall(texture.SetGradient, texture, "HORIZONTAL",
-            CreateColor(r, g, b, alphaLeft), CreateColor(r, g, b, alphaRight))
+        local ok = pcall(
+            texture.SetGradient,
+            texture,
+            "HORIZONTAL",
+            CreateColor(r, g, b, alphaLeft),
+            CreateColor(r, g, b, alphaRight)
+        )
         if ok then
             return
         end
@@ -325,8 +330,13 @@ local function CreatePortrait(parent)
     local halo = CreateFrame("Frame", nil, holder)
     halo:SetAllPoints()
     for i, alpha in ipairs(HALO_ALPHAS) do
-        local circle = CreateCircle(halo, PORTRAIT_SIZE + RING * 2 + i * HALO_STEP * 2,
-            { GOLD[1], GOLD[2], GOLD[3], alpha }, "BACKGROUND", -i)
+        local circle = CreateCircle(
+            halo,
+            PORTRAIT_SIZE + RING * 2 + i * HALO_STEP * 2,
+            { GOLD[1], GOLD[2], GOLD[3], alpha },
+            "BACKGROUND",
+            -i
+        )
         circle:SetPoint("CENTER")
         circle:SetBlendMode("ADD")
     end

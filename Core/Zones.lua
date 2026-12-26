@@ -75,7 +75,23 @@ local ZONE_LEVELS = {
 -- Group Finder is "Hinterlands" on the map, and the same happens in other
 -- languages).
 local ARTICLES = {
-    "the", "el", "la", "los", "las", "le", "les", "l'", "der", "die", "das", "o", "a", "os", "as", "il", "lo",
+    "the",
+    "el",
+    "la",
+    "los",
+    "las",
+    "le",
+    "les",
+    "l'",
+    "der",
+    "die",
+    "das",
+    "o",
+    "a",
+    "os",
+    "as",
+    "il",
+    "lo",
 }
 
 local FALLBACK_WORLD_MAP = 947 -- Azeroth
@@ -136,8 +152,9 @@ end
 local function ReadFinderCategories()
     local result = {}
     local finder = C_LFGList
-    if not (finder and finder.GetAvailableCategories and finder.GetAvailableActivities
-        and finder.GetActivityInfoTable) then
+    if
+        not (finder and finder.GetAvailableCategories and finder.GetAvailableActivities and finder.GetActivityInfoTable)
+    then
         return result
     end
     for _, categoryID in ipairs(finder.GetAvailableCategories() or {}) do
@@ -247,8 +264,12 @@ function Zones:GetRecommended(level)
         -- A zone open to every level (retail housing areas and the like)
         -- recommends nothing.
         local everyLevel = zone.min <= 1 and zone.max >= maxLevel
-        if not everyLevel and zone.min <= level and level <= zone.max
-            and (zone.faction == nil or zone.faction == faction) then
+        if
+            not everyLevel
+            and zone.min <= level
+            and level <= zone.max
+            and (zone.faction == nil or zone.faction == faction)
+        then
             list[#list + 1] = zone
         end
     end

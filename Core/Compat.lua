@@ -117,8 +117,7 @@ end
 
 --- Returns true when the current target is a dead enemy (secret-safe).
 function Compat.IsTargetDead()
-    return IsTrue(UnitExists("target")) and IsTrue(UnitIsDead("target"))
-        and IsTrue(UnitCanAttack("player", "target"))
+    return IsTrue(UnitExists("target")) and IsTrue(UnitIsDead("target")) and IsTrue(UnitCanAttack("player", "target"))
 end
 
 --- Returns the player's health as a fraction, or nil when the client hides it.
@@ -178,9 +177,7 @@ end
 --- Returns current xp, xp needed for the level and the level.
 --- Any of them is nil when the client hands out a secret value.
 function Compat.GetPlayerExperience()
-    return ns.SafeNumber(UnitXP("player")),
-        ns.SafeNumber(UnitXPMax("player")),
-        ns.SafeNumber(UnitLevel("player"))
+    return ns.SafeNumber(UnitXP("player")), ns.SafeNumber(UnitXPMax("player")), ns.SafeNumber(UnitLevel("player"))
 end
 
 --- Returns the rested experience pool (0 when not rested).
@@ -315,7 +312,7 @@ end
 -- Statistics
 --------------------------------------------------------------------------------
 
-local TOTAL_DEATHS_STATISTIC = 60  -- Statistics > Deaths > Total deaths
+local TOTAL_DEATHS_STATISTIC = 60 -- Statistics > Deaths > Total deaths
 
 --- Total deaths of the logged character as the game's statistics count them,
 --- or nil when the client has no statistics (or no value yet, "--").
@@ -367,8 +364,14 @@ end
 --- Battle.net friend that is online in World of Warcraft.
 function Compat.ForEachOnlineWoWFriend(callback)
     local battleNet = C_BattleNet
-    if not (BNGetNumFriends and battleNet and battleNet.GetFriendNumGameAccounts
-        and battleNet.GetFriendGameAccountInfo) then
+    if
+        not (
+            BNGetNumFriends
+            and battleNet
+            and battleNet.GetFriendNumGameAccounts
+            and battleNet.GetFriendGameAccountInfo
+        )
+    then
         return
     end
     local wow = _G.BNET_CLIENT_WOW or "WoW"

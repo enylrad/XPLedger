@@ -10,6 +10,7 @@ ignore:
   - README.md
   - package.json
   - package-lock.json
+  - stylua.toml
   - .gitattributes
   - .gitignore
   - .github

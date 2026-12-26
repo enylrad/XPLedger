@@ -27,9 +27,9 @@ local MAX_DAYS = 400
 local MAX_ZONES = 150
 local MAX_MOBS = 300
 local MAX_QUESTS = 15
-local MIN_ZONE_ACTIVE = 600     -- seconds before a zone rate is meaningful
+local MIN_ZONE_ACTIVE = 600 -- seconds before a zone rate is meaningful
 local MIN_SESSION_ACTIVE = 600
-local NIGHT_END_HOUR = 6        -- 00:00 to 05:59 counts as night
+local NIGHT_END_HOUR = 6 -- 00:00 to 05:59 counts as night
 local DAY = 86400
 
 --------------------------------------------------------------------------------
@@ -179,7 +179,9 @@ function Stats:AddQuest(stats, gain)
             if gain.amount > quest.xp then
                 quest.xp, quest.level, quest.at = gain.amount, gain.level, gain.time
             end
-            table.sort(quests, function(a, b) return a.xp > b.xp end)
+            table.sort(quests, function(a, b)
+                return a.xp > b.xp
+            end)
             return
         end
     end
@@ -190,7 +192,9 @@ function Stats:AddQuest(stats, gain)
         level = gain.level,
         at = gain.time,
     }
-    table.sort(quests, function(a, b) return a.xp > b.xp end)
+    table.sort(quests, function(a, b)
+        return a.xp > b.xp
+    end)
     while #quests > MAX_QUESTS do
         table.remove(quests)
     end
@@ -314,13 +318,27 @@ end
 function Stats:Build(entries)
     local data = {
         characters = #entries,
-        xp = 0, kills = 0, quests = 0, rested = 0,
-        sources = {}, contexts = {},
-        completed = 0, totalPlayed = 0,
-        sessions = 0, sessionTime = 0, sessionXP = 0, sessionActive = 0,
-        runs = 0, runNames = {},
+        xp = 0,
+        kills = 0,
+        quests = 0,
+        rested = 0,
+        sources = {},
+        contexts = {},
+        completed = 0,
+        totalPlayed = 0,
+        sessions = 0,
+        sessionTime = 0,
+        sessionXP = 0,
+        sessionActive = 0,
+        runs = 0,
+        runNames = {},
         deaths = 0,
-        weekday = {}, hour = {}, days = {}, zones = {}, mobs = {}, questList = {},
+        weekday = {},
+        hour = {},
+        days = {},
+        zones = {},
+        mobs = {},
+        questList = {},
     }
 
     for _, entry in ipairs(entries) do
@@ -376,8 +394,8 @@ function Stats:Build(entries)
         if type(stats) == "table" then
             if stats.biggestGain then
                 local gain = stats.biggestGain
-                data.biggestGain = Best(data.biggestGain, gain.amount, key,
-                    { source = gain.source, level = gain.level, at = gain.at })
+                data.biggestGain =
+                    Best(data.biggestGain, gain.amount, key, { source = gain.source, level = gain.level, at = gain.at })
             end
             data.deaths = data.deaths + (stats.deaths or 0)
             for level, count in pairs(stats.deathLevels or {}) do
@@ -392,8 +410,12 @@ function Stats:Build(entries)
             end
             for _, quest in ipairs(stats.quests or {}) do
                 data.questList[#data.questList + 1] = {
-                    id = quest.id, title = quest.title or QuestTitle(quest.id),
-                    xp = quest.xp, level = quest.level, at = quest.at, key = key,
+                    id = quest.id,
+                    title = quest.title or QuestTitle(quest.id),
+                    xp = quest.xp,
+                    level = quest.level,
+                    at = quest.at,
+                    key = key,
                 }
             end
         end
@@ -485,7 +507,9 @@ function Stats:Derive(data)
             data.richestMob = mob
         end
     end
-    table.sort(data.questList, function(a, b) return a.xp > b.xp end)
+    table.sort(data.questList, function(a, b)
+        return a.xp > b.xp
+    end)
     data.topQuest = data.questList[1]
 end
 
@@ -520,8 +544,12 @@ end
 
 function Stats:OnLogin()
     Store(ns.char)
-    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain) self:OnExperienceGained(gain) end)
-    ns:RegisterEvent("PLAYER_DEAD", function() self:OnDeath() end)
+    ns:RegisterMessage("XPL_XP_GAINED", function(_, gain)
+        self:OnExperienceGained(gain)
+    end)
+    ns:RegisterEvent("PLAYER_DEAD", function()
+        self:OnDeath()
+    end)
     ns:RegisterMessage("XPL_DATA_RESET", function(_, key)
         if key == ns.charKey then
             self.lastGainAt = nil

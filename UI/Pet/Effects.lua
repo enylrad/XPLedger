@@ -32,7 +32,11 @@ local BALL_X, BALL_Y = 16, 8
 PetEffects.BURSTS = { implode = 22, bang = 34, pop = 12 }
 
 local CONFETTI_COLORS = {
-    { 0.31, 0.76, 0.97 }, { 0.96, 0.78, 0.30 }, { 1, 0.44, 0.71 }, { 0.57, 0.83, 0.42 }, { 0.89, 0.41, 0.24 },
+    { 0.31, 0.76, 0.97 },
+    { 0.96, 0.78, 0.30 },
+    { 1, 0.44, 0.71 },
+    { 0.57, 0.83, 0.42 },
+    { 0.89, 0.41, 0.24 },
 }
 
 -- Particles spawned while an effect is active: `burst` when it starts, then
@@ -88,8 +92,12 @@ function Effects:Acquire(kind)
         local left = (index % perRow) * ICON_SIZE
         local top = (PetSprite.ROWS - 1) * PetSprite.SIZE + math.floor(index / perRow) * ICON_SIZE
         texture:SetTexture(PetSprite.GetTexture("murloc"), nil, nil, "NEAREST")
-        texture:SetTexCoord(left / sheetWidth, (left + ICON_SIZE) / sheetWidth,
-            top / sheetHeight, (top + ICON_SIZE) / sheetHeight)
+        texture:SetTexCoord(
+            left / sheetWidth,
+            (left + ICON_SIZE) / sheetWidth,
+            top / sheetHeight,
+            (top + ICON_SIZE) / sheetHeight
+        )
         texture:SetBlendMode("BLEND")
     else
         texture:SetTexture(Theme.WHITE)

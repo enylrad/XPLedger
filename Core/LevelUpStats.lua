@@ -27,8 +27,8 @@ local STAT_COUNT = 5
 local SETTLE_DELAY = 0.5
 
 local snapshot
-local payload       -- values carried by the last PLAYER_LEVEL_UP, by level
-local pendingLevel  -- highest level reached while the timer is running
+local payload -- values carried by the last PLAYER_LEVEL_UP, by level
+local pendingLevel -- highest level reached while the timer is running
 local lastResult
 
 local function TakeSnapshot()
