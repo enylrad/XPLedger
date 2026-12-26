@@ -9,7 +9,7 @@ Supports **Retail (Midnight)**, **WoW: Forever**, **Classic Era / Anniversary** 
 
 ## Install
 
-Search for XPLedger on CurseForge with any addon manager, or download the zip of the
+Get it from [CurseForge](https://www.curseforge.com/wow/addons/xpledger) with any addon manager, or download the zip of the
 [latest release](https://github.com/enylrad/XPLedger/releases/latest) and unpack its `XPLedger` folder into
 `Interface\AddOns` of your game. Then type `/xpl`.
 
@@ -60,7 +60,11 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   beaten or the rested pool runs out, plus a milestone every 10 levels.
 - **Session summary**: the last session is summarized at login, and `/xpl session` compares
   the current one with the previous.
-- **Level up summary** in chat: played and real time spent on the level and its main source.
+- **Level up summary**
+  - *On screen* (WoW: Forever): what the new level gives you, with your portrait, the stats gained, the new
+    abilities and the recommended zones. It fades out on its own, waits while the mouse is over it and
+    closes on click. Each part can be turned off. `/xpl levelup demo` shows it in any version of the game.
+  - *In chat*: played and real time spent on the level and its main source.
 - **Pet** (optional, asked on the first login): a pixel art companion that levels up with
   you. Pick a murloc hatchling or Nihil, a little Void hatchling.
   - It can cheer you on now and then (off by default, every 20 seconds to 30 minutes) with
@@ -89,7 +93,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - Drag it anywhere (or move it from Edit Mode on Retail). It has its own page in the
     options with an animated preview.
 - **Options** in the game's AddOns settings: language, interface style, rate window, idle
-  threshold, shortcut behavior, alerts, data reset, friends ranking.
+  threshold, shortcut, level up summary, goals and alerts, friends ranking, pet and data reset.
 - **Two interface styles**
   - *Blizzard* (default): built from the game's own templates, fonts and art, so the addon
     looks native in every client: Retail frames on Retail, Forever's art on Forever, the
@@ -114,6 +118,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 | `/xpl export [runs]` | Copy your levels (or runs) as CSV |
 | `/xpl pet` | Show or hide the pet |
 | `/xpl pet reset` / `/xpl pet demo` | Move the pet back to its place, or play every animation |
+| `/xpl levelup` / `/xpl levelup demo` | Preview the level up summary, with your level or with sample data |
+| `/xpl friends` | Diagnostics of the friends ranking: who shares, and what was sent, received and dropped |
+| `/xpl friends hello` / `/xpl friends test` | Look for your friends now, or send a message to yourself |
 | `/xpl help` | List the commands |
 
 ## How it works
@@ -128,11 +135,14 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   matched with what happened around it: the kill message, the quest turn-in, the exploration
   message, or a pet battle. The activity comes from the instance type you are in.
   Message patterns are built from the client's own strings, so it works in any language.
-- **Rested experience of alts**: the pool is saved at logout and grows offline with the game
+- **Rested experience of alts**: the pool is saved each time it changes and grows offline with the game
   rules: 5% of the level bar every 8 hours in an inn or city (a quarter of that elsewhere),
   up to 150%.
 - **Runs**: entering a party or scenario instance starts a run; it ends when you leave.
-  Coming back to the same instance within 10 minutes (a corpse run) continues it.
+  Coming back to the same instance within 10 minutes (a corpse run) continues it, unless the
+  run was completed or the instance was reset.
+- **Characters**: a new character with the name of a deleted one starts from zero, and the history
+  of the old one is kept as "Name (2)".
 - **Level cap**: at the maximum level the addon goes passive. Nothing new is recorded and the
   shortcut and the Data Broker feed are hidden, but `/xpl` still opens the panel with the
   leveling history of the character and the rested experience of the alts.
@@ -218,8 +228,8 @@ tooling/  the guards behind the git hooks
 docs/     how a change is made (WORKFLOW.md) and how a version is published (RELEASING.md)
 ```
 
-Adding a language: copy `Locales/enUS.lua`, translate the values, register it in the TOC
-and add its code to `ns.AVAILABLE_LOCALES` in `Core/Locale.lua`.
+Adding a language: copy `Locales/enUS.lua` and `Locales/PetPhrases_enUS.lua`, translate the values,
+register both in the TOC and add its code to `ns.AVAILABLE_LOCALES` in `Core/Locale.lua`.
 
 ## License
 
