@@ -187,7 +187,6 @@ function Levels:CreateRow(index)
         local cell = Theme:CreateText(row, i == 1 and "normal" or "muted", column.justify)
         cell:SetPoint("LEFT", column.x, 0)
         cell:SetWidth(column.width)
-        cell:SetWordWrap(false)
         row.cells[i] = cell
     end
 
