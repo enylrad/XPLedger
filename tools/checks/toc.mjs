@@ -4,9 +4,8 @@
 // Linux do not.
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ADDON_NAME, createReport, listFiles, readText, repositoryRoot } from './lib.mjs';
+import { ADDON_NAME, TOC_FILE, createReport, listFiles, readText, repositoryRoot } from './lib.mjs';
 
-const TOC_FILE = `${ADDON_NAME}.toc`;
 /** The namespace and the event bus: everything else needs them. */
 const FIRST_LUA_FILE = 'Core/Core.lua';
 /** The bootstrap: it starts the modules, so all of them must be loaded before. */
