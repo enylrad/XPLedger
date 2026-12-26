@@ -3,7 +3,7 @@
 **A test is useful if it fails when the behavior breaks.** Coverage only says that the code ran.
 
 Nothing here can run the game. A test loads the Lua of the addon outside it, with the API of the game replaced by
-made-up answers: the logic of `Core/` is tested, and `UI/` is only started. No coverage figure is asked for: no tool
+made-up answers: the logic of `Core/` is tested, and `UI/` is walked through. No coverage figure is asked for: no tool
 measures it without a native Lua.
 
 `npm run test:core` runs every `tests/*_test.lua` in Lua 5.1, each test in a new one, once as Retail and once as
@@ -14,17 +14,23 @@ starts using another API of the game, its answer is added there as the client gi
 An error inside a module or a handler does not stop the addon, but it fails the test, unless the test expects it and
 takes it with `game.takeErrors()`.
 
-`npm run test:ui` starts the whole addon in every style, through `tests/ui/walk.lua`. The interface of the game is
-`tests/ui/widgets.lua`: it draws nothing, writes down each call the addon makes to it, and takes any method of a widget
-for good, also one that a client lacks. So it says that nothing fails and what is asked of the game, and never how it
-looks. When `UI/` starts using a global of the game, it is added there.
+`npm run test:ui` goes through the whole addon in every style as a player would: `tests/ui/walk.lua` types, clicks what
+is on the screen by its text, and sends the events of the game. The interface of the game is `tests/ui/widgets.lua`: it
+draws nothing, writes down each call the addon makes to it, and takes any method of a widget for good, also one that a
+client lacks. So it says that nothing fails and what is asked of the game, and never how it looks. When `UI/` starts
+using a global of the game, it is added there, and something new that the player can do is added to the walk.
+
+**A refactor of `UI/` is proved with `npm run compare:ui`**: the same walk through this version and through the commit
+of `develop` the branch comes from, or another one (`npm run compare:ui -- <commit>`), and every call that differs. A
+refactor shows none. In a change that players see, they are the change: read them.
 
 | What | How it is checked |
 | --- | --- |
 | Logic in `Core/`: rates, goals, statistics, history, sessions, runs, records, export | A test, through the interface of its module |
 | What is saved: defaults, migrations, merging of characters | A test that loads data as an earlier version saved it |
 | Messages from other players (`Core/Ranking.lua`) | A test with malformed, oversized and hostile input |
-| `UI/` starts without an error, in every style | `npm run test:ui` |
+| `UI/` goes on without an error, in every style, and what the player is told | `npm run test:ui` |
+| `UI/` does the same after a refactor | `npm run compare:ui` |
 | `Core/Compat.lua`, and how `UI/` looks and answers | In the game, by the owner. Say on which flavors |
 | Texts, the TOC and the version | `npm run check` |
 

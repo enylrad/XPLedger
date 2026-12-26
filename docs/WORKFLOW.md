@@ -25,8 +25,11 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 | Pull request | All of it again on a clean machine, with its title, and that the addon packages as a release would |
 
 `npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the locales, the TOC, the version, the
-tests of the guards, the tests of `Core/` and the start of the whole addon in a made-up interface. Each one says the
+tests of the guards, the tests of `Core/` and a walk through the whole addon in a made-up interface. Each one says the
 file and what is wrong. `npm run format` formats the code.
+
+`npm run compare:ui` is not one of them: it takes the same walk through the version on `develop` and says every call to
+the interface that differs. The pull request of a refactor of `UI/` says that there is none.
 
 `./tools/setup.ps1` prepares a clone once: the hooks, the tools of npm and the linter.
 
