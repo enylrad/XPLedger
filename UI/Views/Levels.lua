@@ -173,22 +173,11 @@ end
 --------------------------------------------------------------------------------
 
 function Levels:CreateRow(index)
-    local row = CreateFrame("Frame", nil, self.list)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
-    row:SetPoint("TOPRIGHT", 0, -(index - 1) * ROW_HEIGHT)
+    local row = Theme:CreateRow("Frame", self.list, ROW_HEIGHT, -(index - 1) * ROW_HEIGHT)
     row:EnableMouse(true)
 
-    local highlight = Theme:CreateTexture(row, { 1, 1, 1, 0.05 }, "HIGHLIGHT")
-    highlight:SetAllPoints()
-
-    row.cells = {}
-    for i, column in ipairs(COLUMNS) do
-        local cell = Theme:CreateText(row, i == 1 and "normal" or "muted", column.justify)
-        cell:SetPoint("LEFT", column.x, 0)
-        cell:SetWidth(column.width)
-        row.cells[i] = cell
-    end
+    Theme:AddRowHighlight(row)
+    Theme:AddRowCells(row, COLUMNS)
 
     local track = Theme:CreateTexture(row, Theme.colors.track, "BACKGROUND")
     track:SetPoint("LEFT", BAR_X, 0)
@@ -211,9 +200,7 @@ function Levels:CreateRow(index)
         end
         GameTooltip:Show()
     end)
-    row:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
+    row:SetScript("OnLeave", Theme.HideTooltip)
     return row
 end
 

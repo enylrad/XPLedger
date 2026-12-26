@@ -321,10 +321,8 @@ local function CreateTable(parent, columns, x, y, width, rows)
     tableFrame.offset = 0
     tableFrame.entries = {}
 
-    local offsetX = 4
+    Theme.PlaceColumns(columns)
     for _, column in ipairs(columns) do
-        column.x = offsetX
-        offsetX = offsetX + column.width + 4
         local header = Theme:CreateText(tableFrame, "label", column.justify)
         header:SetPoint("TOPLEFT", column.x, 0)
         header:SetWidth(column.width)
@@ -337,24 +335,14 @@ local function CreateTable(parent, columns, x, y, width, rows)
 
     tableFrame.rows = {}
     for i = 1, rows do
-        local row = CreateFrame("Frame", nil, tableFrame)
-        row:SetHeight(ROW_HEIGHT)
-        row:SetPoint("TOPLEFT", 0, -22 - (i - 1) * ROW_HEIGHT)
-        row:SetPoint("TOPRIGHT", 0, -22 - (i - 1) * ROW_HEIGHT)
+        local row = Theme:CreateRow("Frame", tableFrame, ROW_HEIGHT, -22 - (i - 1) * ROW_HEIGHT)
         row:EnableMouse(true)
-        local highlight = Theme:CreateTexture(row, { 1, 1, 1, 0.05 }, "HIGHLIGHT")
-        highlight:SetAllPoints()
+        Theme:AddRowHighlight(row)
         local accent = Theme.colors.accent
         row.selectedTexture = Theme:CreateTexture(row, { accent[1], accent[2], accent[3], 0.12 }, "BACKGROUND")
         row.selectedTexture:SetAllPoints()
         row.selectedTexture:Hide()
-        row.cells = {}
-        for columnIndex, column in ipairs(columns) do
-            local cell = Theme:CreateText(row, columnIndex == 1 and "normal" or "muted", column.justify)
-            cell:SetPoint("LEFT", column.x, 0)
-            cell:SetWidth(column.width)
-            row.cells[columnIndex] = cell
-        end
+        Theme:AddRowCells(row, columns)
         row:SetScript("OnEnter", function(self)
             if self.entry and tableFrame.tooltip then
                 GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
@@ -362,9 +350,7 @@ local function CreateTable(parent, columns, x, y, width, rows)
                 GameTooltip:Show()
             end
         end)
-        row:SetScript("OnLeave", function()
-            GameTooltip:Hide()
-        end)
+        row:SetScript("OnLeave", Theme.HideTooltip)
         row:SetScript("OnMouseUp", function(self)
             if self.entry and tableFrame.onClick then
                 tableFrame.onClick(self.entry)

@@ -106,28 +106,15 @@ end
 --------------------------------------------------------------------------------
 
 function Characters:CreateRow(index)
-    local row = CreateFrame("Button", nil, self.list)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
-    row:SetPoint("TOPRIGHT", 0, -(index - 1) * ROW_HEIGHT)
+    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, -(index - 1) * ROW_HEIGHT)
 
     row.selectedTexture = Theme:CreateTexture(row, Theme.colors.selection, "BACKGROUND")
     row.selectedTexture:SetAllPoints()
-    local highlight = Theme:CreateTexture(row, { 1, 1, 1, 0.05 }, "HIGHLIGHT")
-    highlight:SetAllPoints()
-
-    row.cells = {}
-    for i, column in ipairs(COLUMNS) do
-        local cell = Theme:CreateText(row, i == 1 and "normal" or "muted", column.justify)
-        cell:SetPoint("LEFT", column.x, 0)
-        cell:SetWidth(column.width)
-        row.cells[i] = cell
-    end
+    Theme:AddRowHighlight(row)
+    Theme:AddRowCells(row, COLUMNS)
 
     row:SetScript("OnEnter", ShowRowTooltip)
-    row:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
+    row:SetScript("OnLeave", Theme.HideTooltip)
     row:SetScript("OnClick", function(selfRow)
         ns.MainPanel:SetViewedKey(selfRow.key)
         self:Refresh()
