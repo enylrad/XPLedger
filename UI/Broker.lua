@@ -14,6 +14,9 @@ local ICON = "Interface\\Icons\\INV_Misc_Book_09"
 --- Builds the short text shown by broker displays.
 local function BuildText()
     local estimate = ns.Tracker:GetEstimate()
+    if estimate.disabled then
+        return ns.L["TOOLTIP_XP_DISABLED"]
+    end
     if estimate.atMaxLevel or estimate.blocked then
         return ns.L["LAUNCHER_MAX_LEVEL"]
     end
