@@ -126,17 +126,7 @@ function Characters:Build(content)
     self.content = content
     self.offset = 0
 
-    -- Header.
-    for _, column in ipairs(COLUMNS) do
-        local header = Theme:CreateText(content, "label", column.justify)
-        header:SetPoint("TOPLEFT", column.x, -4)
-        header:SetWidth(column.width)
-        Theme:SetLocalizedText(header, column.key)
-    end
-    local separator = Theme:CreateTexture(content, Theme.colors.border)
-    separator:SetPoint("TOPLEFT", 0, -22)
-    separator:SetPoint("TOPRIGHT", 0, -22)
-    separator:SetHeight(1)
+    Theme:CreateTableHeader(content, COLUMNS, -4, -22)
 
     -- Scrollable list (mouse wheel).
     self.list = CreateFrame("Frame", nil, content)
@@ -145,8 +135,7 @@ function Characters:Build(content)
     self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
     self.list:EnableMouseWheel(true)
     self.list:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, #(self.entries or {}) - VISIBLE_ROWS)
-        self.offset = ns.Clamp(self.offset - delta, 0, maxOffset)
+        self.offset = Theme.ClampOffset(self.offset - delta, #(self.entries or {}), VISIBLE_ROWS)
         self:Refresh()
     end)
     self.rows = {}
@@ -181,8 +170,7 @@ end
 
 function Characters:Refresh()
     self.entries = ns.Database:GetCharacterList()
-    local maxOffset = math.max(0, #self.entries - VISIBLE_ROWS)
-    self.offset = ns.Clamp(self.offset or 0, 0, maxOffset)
+    self.offset = Theme.ClampOffset(self.offset or 0, #self.entries, VISIBLE_ROWS)
     local viewedKey = ns.MainPanel:GetViewedKey()
 
     for i, row in ipairs(self.rows) do

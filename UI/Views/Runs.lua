@@ -151,18 +151,7 @@ function Runs:BuildRuns(content)
         self.tiles[index] = tile
     end
 
-    self.headers = {}
-    for i, column in ipairs(COLUMNS) do
-        local header = Theme:CreateText(content, "label", column.justify)
-        header:SetPoint("TOPLEFT", column.x, TABLE_TOP + 22)
-        header:SetWidth(column.width)
-        Theme:SetLocalizedText(header, column.key)
-        self.headers[i] = header
-    end
-    local separator = Theme:CreateTexture(content, Theme.colors.border)
-    separator:SetPoint("TOPLEFT", 0, TABLE_TOP + 4)
-    separator:SetPoint("TOPRIGHT", 0, TABLE_TOP + 4)
-    separator:SetHeight(1)
+    Theme:CreateTableHeader(content, COLUMNS, TABLE_TOP + 22, TABLE_TOP + 4)
 
     self.list = CreateFrame("Frame", nil, content)
     self.list:SetPoint("TOPLEFT", 0, TABLE_TOP)
@@ -170,8 +159,7 @@ function Runs:BuildRuns(content)
     self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
     self.list:EnableMouseWheel(true)
     self.list:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, #(self.entries or {}) - VISIBLE_ROWS)
-        self.offset = ns.Clamp(self.offset - delta, 0, maxOffset)
+        self.offset = Theme.ClampOffset(self.offset - delta, #(self.entries or {}), VISIBLE_ROWS)
         self:RefreshTable()
     end)
     self.rows = {}
@@ -241,8 +229,7 @@ end
 
 function Runs:RefreshTable()
     local entries = self.entries
-    local maxOffset = math.max(0, #entries - VISIBLE_ROWS)
-    self.offset = ns.Clamp(self.offset or 0, 0, maxOffset)
+    self.offset = Theme.ClampOffset(self.offset or 0, #entries, VISIBLE_ROWS)
     local accent = Theme.Hex(Theme.colors.accent)
 
     for i, row in ipairs(self.rows) do
@@ -395,8 +382,7 @@ function Runs:BuildRecords(content)
     self.levelList:EnableMouseWheel(true)
     self.levelOffset = 0
     self.levelList:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, #(self.levelEntries or {}) - RECORD_ROWS)
-        self.levelOffset = ns.Clamp(self.levelOffset - delta, 0, maxOffset)
+        self.levelOffset = Theme.ClampOffset(self.levelOffset - delta, #(self.levelEntries or {}), RECORD_ROWS)
         self:RefreshLevelRecords()
     end)
     self.levelRows = {}
@@ -414,7 +400,7 @@ end
 
 function Runs:RefreshLevelRecords()
     local entries = self.levelEntries
-    self.levelOffset = ns.Clamp(self.levelOffset, 0, math.max(0, #entries - RECORD_ROWS))
+    self.levelOffset = Theme.ClampOffset(self.levelOffset, #entries, RECORD_ROWS)
     for i, row in ipairs(self.levelRows) do
         local entry = entries[i + self.levelOffset]
         if entry then

@@ -321,17 +321,7 @@ local function CreateTable(parent, columns, x, y, width, rows)
     tableFrame.offset = 0
     tableFrame.entries = {}
 
-    Theme.PlaceColumns(columns)
-    for _, column in ipairs(columns) do
-        local header = Theme:CreateText(tableFrame, "label", column.justify)
-        header:SetPoint("TOPLEFT", column.x, 0)
-        header:SetWidth(column.width)
-        Theme:SetLocalizedText(header, column.key)
-    end
-    local separator = Theme:CreateTexture(tableFrame, Theme.colors.border)
-    separator:SetPoint("TOPLEFT", 0, -18)
-    separator:SetPoint("TOPRIGHT", 0, -18)
-    separator:SetHeight(1)
+    Theme:CreateTableHeader(tableFrame, Theme.PlaceColumns(columns), 0, -18)
 
     tableFrame.rows = {}
     for i = 1, rows do
@@ -385,14 +375,14 @@ local function CreateTable(parent, columns, x, y, width, rows)
     --- `format(entry, rank)` returns the cell texts of a row.
     function tableFrame:SetEntries(entries, format, emptyKey)
         self.entries, self.format = entries, format
-        self.offset = ns.Clamp(self.offset, 0, math.max(0, #entries - #self.rows))
+        self.offset = Theme.ClampOffset(self.offset, #entries, #self.rows)
         self.empty:SetText(L[emptyKey])
         self:Redraw()
     end
 
     tableFrame:EnableMouseWheel(true)
     tableFrame:SetScript("OnMouseWheel", function(self, delta)
-        self.offset = ns.Clamp(self.offset - delta, 0, math.max(0, #self.entries - #self.rows))
+        self.offset = Theme.ClampOffset(self.offset - delta, #self.entries, #self.rows)
         self:Redraw()
     end)
     return tableFrame
@@ -442,8 +432,8 @@ function Stats:BuildSummary(page)
     end
     page:EnableMouseWheel(true)
     page:SetScript("OnMouseWheel", function(_, delta)
-        local maxOffset = math.max(0, math.ceil(#SUMMARY / TILE_COLUMNS) - SUMMARY_ROWS)
-        self.summaryOffset = ns.Clamp(self.summaryOffset - delta, 0, maxOffset)
+        local rowCount = math.ceil(#SUMMARY / TILE_COLUMNS)
+        self.summaryOffset = Theme.ClampOffset(self.summaryOffset - delta, rowCount, SUMMARY_ROWS)
         self:LayoutSummary()
     end)
     self.summaryHint = Theme:CreateText(page, "muted")

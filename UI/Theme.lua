@@ -234,6 +234,23 @@ function Theme.PlaceColumns(columns)
     return columns
 end
 
+--- Writes the title of every column at `top`, over a line at `lineTop`. Returns the titles.
+function Theme:CreateTableHeader(parent, columns, top, lineTop)
+    local titles = {}
+    for i, column in ipairs(columns) do
+        local title = self:CreateText(parent, "label", column.justify)
+        title:SetPoint("TOPLEFT", column.x, top)
+        title:SetWidth(column.width)
+        self:SetLocalizedText(title, column.key)
+        titles[i] = title
+    end
+    local line = self:CreateTexture(parent, self.colors.border)
+    line:SetPoint("TOPLEFT", 0, lineTop)
+    line:SetPoint("TOPRIGHT", 0, lineTop)
+    line:SetHeight(1)
+    return titles
+end
+
 --- Creates a row as wide as the frame that holds it.
 function Theme:CreateRow(frameType, parent, height, top)
     local row = CreateFrame(frameType, nil, parent)
@@ -258,6 +275,11 @@ function Theme:AddRowCells(row, columns)
         cell:SetWidth(column.width)
         row.cells[i] = cell
     end
+end
+
+--- How many entries a list has scrolled past, once kept between its start and its last full page.
+function Theme.ClampOffset(offset, entryCount, rowCount)
+    return ns.Clamp(offset, 0, math.max(0, entryCount - rowCount))
 end
 
 --- The OnLeave of a row that shows a tooltip.
