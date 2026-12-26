@@ -466,7 +466,6 @@ function Skin:CreateSlider(parent, label, minValue, maxValue, step, formatter, g
         self:SetValue(ns.Clamp(self:GetValue() + delta * step, minValue, maxValue))
     end)
 
-    holder.slider = slider
     holder:Refresh()
     return holder
 end

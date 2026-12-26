@@ -57,9 +57,9 @@ function Goals:ClearLevelGoal()
 end
 
 --- Projection of the level goal of a character record, or nil without goal.
---- Fields: level, deadline, reachedAt, levelsLeft, perLevel (played seconds
---- per level, from the recent pace), playedLeft, timeLeft (until the
---- deadline) and hoursPerDay (played hours needed every day).
+--- Fields: level, deadline, reachedAt, levelsLeft, playedLeft (seconds, at the
+--- recent pace), timeLeft (until the deadline) and hoursPerDay (played hours
+--- needed every day).
 function Goals:GetProjection(record)
     local goal = record.goal
     if type(goal) ~= "table" or not goal.level then
@@ -80,7 +80,6 @@ function Goals:GetProjection(record)
     projection.levelsLeft = math.max(0, goal.level - level - fraction)
 
     local _, _, recentAverage = ns.History:GetRecentPace(record)
-    projection.perLevel = recentAverage
     if recentAverage then
         projection.playedLeft = projection.levelsLeft * recentAverage
     end

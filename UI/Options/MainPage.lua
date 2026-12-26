@@ -399,7 +399,6 @@ function Options:BuildRanking(panel, x, y)
     help:SetWidth(COLUMN_WIDTH)
     help:SetWordWrap(true)
 
-    self.updateRanking = UpdateEnabled
     UpdateEnabled()
     status:Refresh()
 end

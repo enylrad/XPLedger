@@ -176,7 +176,6 @@ function MainPanel:Build()
             self:SelectView(view.id)
         end)
         Theme:PlaceTab(frame, tab, previous)
-        tab.view = view
         frame.tabs[view.id] = tab
         previous = tab
     end

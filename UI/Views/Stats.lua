@@ -393,7 +393,6 @@ end
 --------------------------------------------------------------------------------
 
 function Stats:Build(content)
-    self.content = content
     self.summaryOffset = 0
 
     self.scopeSelector = Theme:CreateSegmented(content, SCOPES, function()
@@ -719,11 +718,8 @@ ns.StatsBlocks = {
     CreateTable = CreateTable,
     CreateTile = CreateTile,
     SetTile = SetTile,
-    AddRow = AddRow,
-    TILE_WIDTH = TILE_WIDTH,
     TILE_HEIGHT = TILE_HEIGHT,
     TILE_GAP = TILE_GAP,
-    TILE_COLUMNS = TILE_COLUMNS,
 }
 
 ns.MainPanel:RegisterView(Stats)

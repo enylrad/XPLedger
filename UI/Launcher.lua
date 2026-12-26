@@ -96,13 +96,11 @@ end
 function Launcher:SetupScripts(frame)
     frame:SetScript("OnDragStart", function(selfFrame)
         if not Launcher:IsLocked() then
-            selfFrame.dragging = true
             selfFrame:StartMoving()
         end
     end)
     frame:SetScript("OnDragStop", function(selfFrame)
         selfFrame:StopMovingOrSizing()
-        selfFrame.dragging = false
         selfFrame.dragStoppedAt = GetTime()
         local point, _, relativePoint, x, y = selfFrame:GetPoint(1)
         SavePosition({ point, relativePoint, ns.Round(x, 1), ns.Round(y, 1) })

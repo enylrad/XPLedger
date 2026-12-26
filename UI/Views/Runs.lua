@@ -118,7 +118,6 @@ function Runs:CreateRow(index)
 end
 
 function Runs:Build(content)
-    self.content = content
     self.offset = 0
 
     self.title = Theme:CreateText(content, "heading")

@@ -104,9 +104,6 @@ local commands = {
     options = function()
         ns.Options:Open()
     end,
-    config = function()
-        ns.Options:Open()
-    end,
     lock = function()
         ns.Launcher:SetLocked(true)
     end,
@@ -148,11 +145,14 @@ local commands = {
     help = PrintHelp,
 }
 
+-- Other names of a command.
+local ALIASES = { config = "options", amigos = "friends" }
+
 SLASH_XPLEDGER1 = "/xpl"
 SLASH_XPLEDGER2 = "/xpledger"
 SlashCmdList.XPLEDGER = function(input)
     local command, args = strtrim(input or ""):lower():match("^(%S*)%s*(.-)$")
-    local action = commands[command == "amigos" and "friends" or command]
+    local action = commands[ALIASES[command] or command]
     if action then
         action(args)
     else

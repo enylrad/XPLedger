@@ -89,7 +89,7 @@ local function CreateScrollPage(page)
     scroll:HookScript("OnVerticalScroll", function()
         Theme:CloseMenus()
     end)
-    page.scroll, page.content = scroll, content
+    page.scroll = scroll
     return content
 end
 
@@ -152,7 +152,6 @@ function Options:OnLogin()
         return self.petWidgets ~= nil
     end)
     petPanel.parent = ns.title
-    self.petPanel = petPanel
 
     if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
         local category = Settings.RegisterCanvasLayoutCategory(panel, ns.title)

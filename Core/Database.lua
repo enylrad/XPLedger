@@ -524,11 +524,6 @@ end
 -- Character records
 --------------------------------------------------------------------------------
 
---- Returns the record of a character key, or nil.
-function Database:GetCharacter(key)
-    return ns.db and ns.db.characters[key]
-end
-
 --- Returns all characters as an array of { key, record } sorted by level
 --- (highest first) and then by name.
 function Database:GetCharacterList()

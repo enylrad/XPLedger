@@ -205,7 +205,6 @@ function Levels:CreateRow(index)
 end
 
 function Levels:Build(content)
-    self.content = content
     self.offset = 0
 
     local title = Theme:CreateText(content, "heading")

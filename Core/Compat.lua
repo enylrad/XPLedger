@@ -47,7 +47,6 @@ local function DetectFlavor()
 end
 
 Compat.flavor = DetectFlavor()
-Compat.isMainlineAPI = Compat.flavor == "retail" or Compat.flavor == "forever"
 
 --------------------------------------------------------------------------------
 -- Generic API shims
@@ -58,9 +57,6 @@ function Compat.GetAddOnMetadata(field)
     local getter = (C_AddOns and C_AddOns.GetAddOnMetadata) or _G.GetAddOnMetadata
     return getter and getter(ADDON_NAME, field)
 end
-
---- Template name required to use SetBackdrop on frames (nil when not needed).
-Compat.BACKDROP_TEMPLATE = BackdropTemplateMixin and "BackdropTemplate" or nil
 
 --- Returns the class color of a class file name as r, g, b.
 function Compat.GetClassColor(classFile)

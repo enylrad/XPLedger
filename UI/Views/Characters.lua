@@ -123,7 +123,6 @@ function Characters:CreateRow(index)
 end
 
 function Characters:Build(content)
-    self.content = content
     self.offset = 0
 
     Theme:CreateTableHeader(content, COLUMNS, -4, -22)

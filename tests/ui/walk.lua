@@ -327,6 +327,8 @@ for _, command in ipairs({ "levelup demo", "levelup", "pet demo", "friends", "go
     Type(command)
     LookAround()
 end
+Type("amigos")
+Type("not a command")
 for _, command in ipairs({ "hide", "show", "lock", "unlock", "reset", "" }) do
     Type(command)
 end
