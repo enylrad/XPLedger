@@ -22,6 +22,7 @@ end
 local function Kill(ns, mobName, zone)
     ns:SendMessage("XPL_XP_GAINED", {
         amount = 10,
+        action = 10,
         level = 10,
         time = _G.time(),
         rested = 0,

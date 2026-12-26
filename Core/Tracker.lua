@@ -5,7 +5,9 @@
 
     Flow of a gain:
       1. PLAYER_XP_UPDATE  -> the delta against the previous snapshot is
-         computed (level rollovers are split per level) and queued.
+         computed (level rollovers are split per level) and queued. Of a
+         split gain, only the first part carries `action`, the experience of
+         the whole kill or quest, so whoever counts them counts it once.
       2. After a short delay the Sources module classifies the queued gain
          using the hints collected around it (kill message, quest turn-in...).
       3. The gain is committed to the session and broadcast as XPL_XP_GAINED
@@ -167,9 +169,13 @@ function Tracker:GetSnapshot()
     return snapshot.xp, snapshot.maxXP, snapshot.level
 end
 
-local function QueueGain(amount, level, restedUsed)
+--- Queues a gain and returns it. `action` is the experience of the whole kill or quest when `amount` is only the
+--- part of the old level, and `firstPart` is that gain when this one is the rest of it.
+local function QueueGain(amount, level, restedUsed, action, firstPart)
     local gain = {
         amount = amount,
+        action = not firstPart and (action or amount) or nil,
+        firstPart = firstPart,
         level = level,
         time = time(),
         clock = GetTime(),
@@ -183,6 +189,7 @@ local function QueueGain(amount, level, restedUsed)
     C_Timer.After(CLASSIFY_DELAY, function()
         Tracker:FlushPendingGains()
     end)
+    return gain
 end
 
 --- Handles a change of the player's experience or level.
@@ -224,14 +231,15 @@ function Tracker:OnExperienceChanged()
     elseif level > oldLevel and level - oldLevel <= MAX_NATURAL_LEVEL_JUMP then
         -- Split the gain: the rest of the old level, then the new level progress.
         local remainder = math.max(0, (oldMax or 0) - oldXP)
+        local firstPart
         if remainder > 0 then
-            QueueGain(remainder, oldLevel, restedUsed)
+            firstPart = QueueGain(remainder, oldLevel, restedUsed, remainder + xp)
         end
         for reached = oldLevel + 1, level do
             ns:SendMessage("XPL_LEVEL_UP", reached - 1, reached)
         end
         if xp > 0 then
-            QueueGain(xp, level, 0)
+            QueueGain(xp, level, 0, nil, firstPart)
         end
     elseif level ~= oldLevel then
         -- Boosts, level squishes or any jump we cannot explain: just resync.
@@ -283,12 +291,12 @@ function Tracker:CommitGain(gain)
     session.sources[gain.source] = (session.sources[gain.source] or 0) + gain.amount
     session.contexts[gain.context] = (session.contexts[gain.context] or 0) + gain.amount
 
-    if gain.source == "mob" then
+    if gain.action and gain.source == "mob" then
         session.kills = session.kills + 1
-        PushCapped(session.recentKills, gain.amount, MAX_RECENT_AMOUNTS)
-    elseif gain.source == "quest" then
+        PushCapped(session.recentKills, gain.action, MAX_RECENT_AMOUNTS)
+    elseif gain.action and gain.source == "quest" then
         session.quests = session.quests + 1
-        PushCapped(session.recentQuests, gain.amount, MAX_RECENT_AMOUNTS)
+        PushCapped(session.recentQuests, gain.action, MAX_RECENT_AMOUNTS)
     end
 
     local timeline = session.gains

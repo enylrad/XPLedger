@@ -88,10 +88,10 @@ function History:OnExperienceGained(gain)
     AddTo(totals.sources, gain.source, gain.amount)
     AddTo(totals.contexts, gain.context, gain.amount)
 
-    if gain.source == "mob" then
+    if gain.action and gain.source == "mob" then
         record.kills = record.kills + 1
         totals.kills = totals.kills + 1
-    elseif gain.source == "quest" then
+    elseif gain.action and gain.source == "quest" then
         record.quests = record.quests + 1
         totals.quests = totals.quests + 1
     end

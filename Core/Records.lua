@@ -125,7 +125,9 @@ end
 
 function Records:CheckGain(gain)
     -- Rewards grow with the level, so this one is kept without announcing it.
-    Submit(Store(), "biggestGain", gain.amount)
+    if gain.action then
+        Submit(Store(), "biggestGain", gain.action)
+    end
     local now = GetTime()
     if not self.lastCheck or now - self.lastCheck >= CHECK_THROTTLE then
         self.lastCheck = now

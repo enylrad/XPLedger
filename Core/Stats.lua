@@ -146,9 +146,9 @@ function Stats:OnExperienceGained(gain)
         end
         local zone = Bucket(stats.zones, gain.zone, { xp = true, kills = true, quests = true, active = true })
         zone.xp, zone.active = zone.xp + amount, zone.active + active
-        if gain.source == "mob" then
+        if gain.action and gain.source == "mob" then
             zone.kills = zone.kills + 1
-        elseif gain.source == "quest" then
+        elseif gain.action and gain.source == "quest" then
             zone.quests = zone.quests + 1
         end
     end
@@ -158,15 +158,15 @@ function Stats:OnExperienceGained(gain)
             MakeRoom(stats.mobs, MAX_MOBS, "kills")
         end
         local mob = Bucket(stats.mobs, gain.mobName, { kills = true, xp = true })
-        mob.kills, mob.xp = mob.kills + 1, mob.xp + amount
+        mob.kills, mob.xp = mob.kills + (gain.action and 1 or 0), mob.xp + amount
     end
 
-    if gain.source == "quest" and gain.questID then
+    if gain.action and gain.source == "quest" and gain.questID then
         self:AddQuest(stats, gain)
     end
 
-    if not stats.biggestGain or amount > stats.biggestGain.amount then
-        stats.biggestGain = { amount = amount, source = gain.source, level = gain.level, at = gain.time }
+    if gain.action and (not stats.biggestGain or gain.action > stats.biggestGain.amount) then
+        stats.biggestGain = { amount = gain.action, source = gain.source, level = gain.level, at = gain.time }
     end
 end
 
@@ -175,8 +175,8 @@ function Stats:AddQuest(stats, gain)
     local quests = stats.quests
     for _, quest in ipairs(quests) do
         if quest.id == gain.questID then
-            if gain.amount > quest.xp then
-                quest.xp, quest.level, quest.at = gain.amount, gain.level, gain.time
+            if gain.action > quest.xp then
+                quest.xp, quest.level, quest.at = gain.action, gain.level, gain.time
             end
             table.sort(quests, function(a, b)
                 return a.xp > b.xp
@@ -187,7 +187,7 @@ function Stats:AddQuest(stats, gain)
     quests[#quests + 1] = {
         id = gain.questID,
         title = QuestTitle(gain.questID),
-        xp = gain.amount,
+        xp = gain.action,
         level = gain.level,
         at = gain.time,
     }
