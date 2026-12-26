@@ -588,7 +588,9 @@ function Pet:Poke()
     local annoyed = (self.annoyStep or 0) > 0 or self.pokeStreak > ANNOY_AFTER
     if annoyed then
         self.annoyStep = (self.annoyStep or 0) + 1
-        if self.annoyStep > ns.PetTalk:GetAnnoyedCount() and PetSprite.RAGE_FORMS[self:GetSpecies()] then
+        -- A fight ends the rage form (see Poll), so it does not start in one.
+        local canRage = PetSprite.RAGE_FORMS[self:GetSpecies()] and not self.inCombat
+        if canRage and self.annoyStep > ns.PetTalk:GetAnnoyedCount() then
             self:Transform()
             return
         end
