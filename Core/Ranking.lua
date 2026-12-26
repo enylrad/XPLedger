@@ -53,7 +53,6 @@ local NOTICE_INTERVAL = 30 -- seconds between two notices of the same kind from 
 local MAX_MEMBERS = 200
 local PROGRESS_INTERVAL = 300 -- seconds between two progress updates
 local PROGRESS_STEP = 20 -- thousandths of a level worth an update
-local MAX_ERROR_LENGTH = 160 -- of an error, in the report
 local HELLO_INTERVAL = 600 -- seconds between hellos while no friend answered
 local HELLO_INTERVAL_PEERS = 1800 -- the same once some friend did
 
@@ -126,11 +125,8 @@ function Ranking:Announce(kind, level)
     if not self:IsActive() or not ns.char then
         return
     end
-    -- A failing message must not stop the addon, but it must be known.
-    local ok, text = pcall(Ranking.Encode, kind, level)
-    if not ok then
-        self.diag.encodeErrors = (self.diag.encodeErrors or 0) + 1
-        self.diag.lastEncodeError = tostring(text):sub(1, MAX_ERROR_LENGTH)
+    local text = Ranking.Try("encode", Ranking.Encode, kind, level)
+    if not text then
         return
     end
     lastProgressAt, lastProgress = time(), Ranking.GetProgress()
@@ -189,13 +185,9 @@ end
 
 --- Sends the own progress to a friend who shares.
 local function Answer(sender)
-    local diag = Ranking.diag
-    local ok, reply = pcall(Ranking.Encode, "U")
-    if ok then
+    local reply = Ranking.Try("encode", Ranking.Encode, "U")
+    if reply then
         Ranking.Enqueue(sender, "U", reply)
-    else
-        diag.encodeErrors = (diag.encodeErrors or 0) + 1
-        diag.lastEncodeError = tostring(reply):sub(1, MAX_ERROR_LENGTH)
     end
 end
 
@@ -339,11 +331,7 @@ function Ranking:OnLogin()
         diag.events = (diag.events or 0) + 1
         diag.lastPrefix = ns.IsSecret(prefix) and "secret" or tostring(prefix)
         if prefix == Ranking.PREFIX then
-            local ok, problem = pcall(self.OnData, self, text, sender)
-            if not ok then
-                self.diag.receiveErrors = (self.diag.receiveErrors or 0) + 1
-                self.diag.lastReceiveError = tostring(problem):sub(1, MAX_ERROR_LENGTH)
-            end
+            Ranking.Try("receive", self.OnData, self, text, sender)
         end
     end)
     ns:RegisterMessage("XPL_DEATH", function()
