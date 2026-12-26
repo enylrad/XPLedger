@@ -62,15 +62,6 @@ local function Sum(first, second)
     return first + (second or 0)
 end
 
---- Returns the value when it is a positive plain number.
-local function Positive(value)
-    value = ns.SafeNumber(value)
-    if value and value > 0 then
-        return value
-    end
-    return nil
-end
-
 local function Settle()
     local level = pendingLevel
     pendingLevel = nil
@@ -80,9 +71,9 @@ local function Settle()
 
     local result = {
         level = level,
-        health = Positive(carried.health) or Gain(current.health, previous.health),
-        power = Positive(carried.power) or Gain(current.power, previous.power),
-        talents = Positive(carried.talents) or Gain(current.talents, previous.talents),
+        health = ns.PositiveNumber(carried.health) or Gain(current.health, previous.health),
+        power = ns.PositiveNumber(carried.power) or Gain(current.power, previous.power),
+        talents = ns.PositiveNumber(carried.talents) or Gain(current.talents, previous.talents),
         stats = {},
     }
     local _, powerToken = UnitPowerType("player")
@@ -90,7 +81,7 @@ local function Settle()
     for i = 1, STAT_COUNT do
         local carriedStat = carried.stats and carried.stats[i]
         if carriedStat ~= nil and ns.SafeNumber(carriedStat) then
-            result.stats[i] = Positive(carriedStat)
+            result.stats[i] = ns.PositiveNumber(carriedStat)
         else
             result.stats[i] = Gain(current.stats[i], previous.stats[i])
         end

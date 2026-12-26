@@ -1,6 +1,19 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
+test("a number above zero is what the game knows, and nothing else is", function()
+    local SECRET = 7 -- stands for a value that raises an error on any use
+    _G.issecretvalue = function(value)
+        return value == SECRET
+    end
+    local ns = suite.load()
+    equal({ ns.PositiveNumber(12), ns.PositiveNumber(0.5) }, { 12, 0.5 })
+    for _, value in ipairs({ 0, -1, "12", SECRET, false }) do
+        equal(ns.PositiveNumber(value), nil, tostring(value))
+    end
+    equal(ns.PositiveNumber(nil), nil)
+end)
+
 test("numbers are shortened from a thousand on", function()
     local ns = suite.load()
     equal(ns.FormatNumber(nil), "0")

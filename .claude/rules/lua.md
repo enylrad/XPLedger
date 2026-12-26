@@ -22,7 +22,7 @@ paths:
   checked on warcraft.wiki.gg, and what could not be checked is said.
 - **Secret values.** Since Retail 12 some values the game hands to addons raise an error on any arithmetic, comparison,
   concatenation or use as a table key. What comes from a `Unit*` or combat API goes through `ns.SafeNumber`,
-  `ns.SafeString` or `ns.IsSecret` first.
+  `ns.SafeString` or `ns.IsSecret` first, and through `ns.PositiveNumber` where a 0 means that the game does not know.
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
   message with `ns:SendMessage`, and `UI/` listens. A message is always `ns.MESSAGES.<NAME>`, never its text, and a new
   one is added to that table (`Core/Core.lua`) with what goes along with it. Logic comes with its test.

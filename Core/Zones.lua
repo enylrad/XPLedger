@@ -115,8 +115,8 @@ local function ReadClientRanges()
         local children = C_Map.GetMapChildrenInfo(continent.mapID, Enum.UIMapType.Zone, false) or {}
         for _, child in ipairs(children) do
             local minLevel, maxLevel = C_Map.GetMapLevels(child.mapID)
-            minLevel, maxLevel = ns.SafeNumber(minLevel), ns.SafeNumber(maxLevel)
-            if minLevel and maxLevel and minLevel > 0 and maxLevel >= minLevel then
+            minLevel, maxLevel = ns.PositiveNumber(minLevel), ns.PositiveNumber(maxLevel)
+            if minLevel and maxLevel and maxLevel >= minLevel then
                 ranges[child.mapID] = { min = minLevel, max = maxLevel, name = ns.SafeString(child.name) }
             end
         end
@@ -139,14 +139,6 @@ local function NormalName(name)
     return (text:gsub("[%s%p]", ""))
 end
 
-local function LevelField(value)
-    value = ns.SafeNumber(value)
-    if value and value > 0 then
-        return value
-    end
-    return nil
-end
-
 --- Reads every Group Finder activity as { name, min, max }, grouped by
 --- category. Empty until the client has loaded the Group Finder data.
 local function ReadFinderCategories()
@@ -163,8 +155,8 @@ local function ReadFinderCategories()
             local info = finder.GetActivityInfoTable(activityID)
             if info then
                 local name = ns.SafeString(info.fullName) or ns.SafeString(info.shortName)
-                local minLevel = LevelField(info.minLevelSuggestion) or LevelField(info.minLevel)
-                local maxLevel = LevelField(info.maxLevelSuggestion) or LevelField(info.maxLevel)
+                local minLevel = ns.PositiveNumber(info.minLevelSuggestion) or ns.PositiveNumber(info.minLevel)
+                local maxLevel = ns.PositiveNumber(info.maxLevelSuggestion) or ns.PositiveNumber(info.maxLevel)
                 if name and minLevel and maxLevel and maxLevel >= minLevel then
                     activities[#activities + 1] = { name = name, min = minLevel, max = maxLevel }
                 end
