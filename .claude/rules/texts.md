@@ -21,6 +21,8 @@ paths:
 - **Comments and keys are in English**, also in the Spanish files. Only the values are translated, and the
   `Notes-esES`, `Notes-esMX`, `Category-esES` and `Category-esMX` lines of the TOC, which change with the English ones.
 - **Numbers and durations** go through `ns.FormatInteger`, `ns.FormatNumber` and `ns.FormatDuration`.
+- **Dates** go through `ns.FormatDate` and `ns.FormatShortDate`. Their formats are the `DATE_` keys, the only ones that
+  may take other values in each language, because each one orders a date its own way.
 - **`npm run check:locales`** refuses a text that is missing in a language, one that takes other values, one the code
   asks for and is not defined, and one nobody shows.
 

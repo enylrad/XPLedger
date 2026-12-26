@@ -16,6 +16,10 @@ ns.Locales.enUS = {
     DURATION_MINUTES_SECONDS = "%dm %ds",
     DURATION_SECONDS = "%ds",
 
+    -- Dates, for date(). The month has a name because English is also read where the day goes first.
+    DATE_FULL = "%b %d, %Y",
+    DATE_SHORT = "%b %d",
+
     -- Slash command help
     HELP_HEADER = "Commands:",
     HELP_TOGGLE = "/xpl - open or close the main window",
@@ -54,6 +58,7 @@ ns.Locales.enUS = {
     -- Shortcut button
     LEVEL_SHORT = "Lv %d",
     LAUNCHER_MAX_LEVEL = "Max level",
+    RATE_PER_HOUR = "%s/h",
     LAUNCHER_IDLE = "Idle",
     LAUNCHER_LOCKED = "Shortcut locked. Right-click it again to unlock.",
     LAUNCHER_UNLOCKED = "Shortcut unlocked. Drag it to move it.",

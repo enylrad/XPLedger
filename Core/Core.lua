@@ -280,6 +280,26 @@ function ns.FormatDuration(seconds, precise)
     return L["DURATION_SECONDS"]:format(secs)
 end
 
+local CLOCK_FORMAT = " %H:%M"
+
+local function FormatMoment(dateFormat, moment, withClock)
+    return date(withClock and dateFormat .. CLOCK_FORMAT or dateFormat, moment)
+end
+
+--- Formats a moment as a date with its year, in the order of the active language.
+--- @param moment number
+--- @param withClock boolean|nil include the time of the day
+function ns.FormatDate(moment, withClock)
+    return FormatMoment(ns.L["DATE_FULL"], moment, withClock)
+end
+
+--- Formats a moment as a day and a month, for what is recent or has little room.
+--- @param moment number
+--- @param withClock boolean|nil include the time of the day
+function ns.FormatShortDate(moment, withClock)
+    return FormatMoment(ns.L["DATE_SHORT"], moment, withClock)
+end
+
 --- Returns the colored name of a class using the client's class colors.
 function ns.ColorizeByClass(text, classFile)
     local colors = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS

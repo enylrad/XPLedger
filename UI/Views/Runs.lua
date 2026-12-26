@@ -75,7 +75,7 @@ local function ShowRunTooltip(row)
         GameTooltip:AddLine(run.difficulty, muted[1], muted[2], muted[3])
     end
     Row(L["RUNS_KIND"], L["RUNS_KIND_" .. (run.kind or "dungeon")])
-    Row(L["RUNS_STARTED"], date("%d/%m %H:%M", run.startedAt))
+    Row(L["RUNS_STARTED"], ns.FormatShortDate(run.startedAt, true))
     Row(L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(run)))
     Row(L["RUNS_COL_XP"], ns.FormatInteger(run.xp))
     Row(L["RUNS_KILLS"], ns.FormatInteger(run.kills))
@@ -259,7 +259,7 @@ function Runs:RefreshTable()
             row.cells[3]:SetText(ns.FormatDuration(ns.Runs:GetDuration(run)))
             row.cells[4]:SetText(ns.FormatInteger(run.xp))
             row.cells[5]:SetText(FormatRate(ns.Runs:GetRate(run)))
-            row.cells[6]:SetText(date("%d/%m %H:%M", run.startedAt))
+            row.cells[6]:SetText(ns.FormatShortDate(run.startedAt, true))
             row:Show()
         else
             row:Hide()
@@ -302,16 +302,16 @@ end
 -- Formats the value of each account record.
 local RECORD_FORMATS = {
     sessionRate = function(entry)
-        return ns.FormatNumber(entry.value) .. " /h"
+        return L["RATE_PER_HOUR"]:format(ns.FormatNumber(entry.value))
     end,
     bestHour = function(entry)
-        return ns.FormatInteger(entry.value) .. " XP"
+        return L["SESSION_XP"]:format(ns.FormatInteger(entry.value))
     end,
     biggestGain = function(entry)
-        return ns.FormatInteger(entry.value) .. " XP"
+        return L["SESSION_XP"]:format(ns.FormatInteger(entry.value))
     end,
     bestRun = function(entry)
-        return ns.FormatNumber(entry.value) .. " /h"
+        return L["RATE_PER_HOUR"]:format(ns.FormatNumber(entry.value))
     end,
 }
 
@@ -360,7 +360,7 @@ local function ShowAccountRecordTooltip(row)
         GameTooltip:AddDoubleLine(L["RUNS_COL_NAME"], entry.name, muted[1], muted[2], muted[3], 1, 1, 1)
     end
     GameTooltip:AddDoubleLine(L["RECORDS_HOLDER"], HolderName(entry.key), muted[1], muted[2], muted[3], 1, 1, 1)
-    GameTooltip:AddDoubleLine(L["RUNS_COL_DATE"], date("%d/%m/%Y", entry.at), muted[1], muted[2], muted[3], 1, 1, 1)
+    GameTooltip:AddDoubleLine(L["RUNS_COL_DATE"], ns.FormatDate(entry.at), muted[1], muted[2], muted[3], 1, 1, 1)
     GameTooltip:Show()
 end
 

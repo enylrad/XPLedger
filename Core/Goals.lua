@@ -111,7 +111,7 @@ function Goals:FormatGoal(record)
         return nil
     end
     if projection.reachedAt then
-        return L["GOAL_REACHED_ON"]:format(projection.level, date("%d/%m/%Y", projection.reachedAt))
+        return L["GOAL_REACHED_ON"]:format(projection.level, ns.FormatDate(projection.reachedAt))
     end
     local text = L["GOAL_STATUS"]:format(projection.level, ("%.1f"):format(projection.levelsLeft))
     if projection.playedLeft then

@@ -159,7 +159,7 @@ local SUMMARY = {
             end
             return Rate(e.value),
                 HolderTooltip(e, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y", e.at))
+                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(e.at))
                 end)
         end,
     },
@@ -172,7 +172,7 @@ local SUMMARY = {
             end
             return ns.FormatDuration(e.value),
                 HolderTooltip(e, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y", e.at))
+                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(e.at))
                 end)
         end,
     },
@@ -199,7 +199,7 @@ local SUMMARY = {
                 HolderTooltip(e, function(tooltip)
                     AddRow(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (e.source or "other")])
                     AddRow(tooltip, L["STATS_LEVEL"], e.level or "?")
-                    AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y %H:%M", e.at))
+                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(e.at, true))
                 end)
         end,
     },
@@ -564,7 +564,7 @@ function Stats:BuildPrey(page)
         AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
         AddRow(tooltip, L["STATS_LEVEL"], quest.level or "?")
         if quest.at then
-            AddRow(tooltip, L["STATS_DATE"], date("%d/%m/%Y", quest.at))
+            AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(quest.at))
         end
         local holder = Stats.scope == "account" and Holder(quest)
         if holder then
