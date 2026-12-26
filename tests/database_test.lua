@@ -84,6 +84,17 @@ test("a renamed character keeps its history", function()
     equal(ns.db.characters[KEY], nil)
 end)
 
+test("an empty level opened under a higher cap goes once it is the cap, and one with experience stays", function()
+    for _, xp in ipairs({ 0, 500 }) do
+        local saved = SavedCharacter()
+        saved.characters[KEY].levels = { [39] = { xp = 900, playedEnd = 60 }, [40] = { xp = xp } }
+        game.player.level, game.maxLevel = 40, 40
+        local ns = suite.login(saved)
+        equal({ ns.char.levels[39].xp, ns.char.levels[40] ~= nil }, { 900, xp > 0 }, xp .. " of experience")
+        game.logout()
+    end
+end)
+
 --------------------------------------------------------------------------------
 -- Records without a realm
 --------------------------------------------------------------------------------
