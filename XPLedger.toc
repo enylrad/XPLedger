@@ -39,6 +39,11 @@ Core\Sessions.lua
 Core\Stats.lua
 Core\Deaths.lua
 Core\Ranking.lua
+Core\Ranking\Protocol.lua
+Core\Ranking\Figures.lua
+Core\Ranking\Queue.lua
+Core\Ranking\Entries.lua
+Core\Ranking\Report.lua
 Core\LevelUpStats.lua
 Core\Spells.lua
 Core\Zones.lua

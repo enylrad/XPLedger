@@ -1,0 +1,137 @@
+--[[----------------------------------------------------------------------------
+    XPLedger - Friends ranking: the figures
+    What is compared of a character: its progress, pace, efficiency, runs and
+    where its experience comes from. They are read from the game and from what
+    the addon has recorded, for the messages and for the rows of the ranking.
+------------------------------------------------------------------------------]]
+
+local _, ns = ...
+
+local Ranking = ns.Ranking
+
+local MIN_EFFICIENCY_ACTIVE = 1800 -- active seconds before the efficiency means something
+local MIN_EFFICIENCY_LEVELS = 0.25
+
+-- Experience sources, in the order shown, and the value carrying each share.
+Ranking.SOURCES = {
+    { source = "mob", key = "shareMob" },
+    { source = "quest", key = "shareQuest" },
+    { source = "exploration", key = "shareExploration" },
+    { source = "petbattle", key = "sharePetbattle" },
+    { source = "other", key = "shareOther" },
+}
+
+--- Part of the current level done, in thousandths (0-999), or nil at the
+--- level cap or when unknown.
+function Ranking.GetProgress()
+    if ns.Compat.IsAtMaxLevel() then
+        return nil
+    end
+    local xp, maxXP = ns.Tracker:GetSnapshot()
+    if not xp or not maxXP or maxXP <= 0 then
+        return nil
+    end
+    return math.max(0, math.min(999, math.floor(xp / maxXP * 1000)))
+end
+
+--- Finished runs of a character record that gave experience.
+function Ranking.CountRuns(record)
+    local count = 0
+    for _, run in ipairs(type(record.runs) == "table" and record.runs or {}) do
+        if (run.xp or 0) > 0 then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+--- A value of the game or of a record as a whole number, or nil.
+function Ranking.Whole(value)
+    value = ns.SafeNumber(value)
+    return value and value >= 0 and math.floor(value) or nil
+end
+
+--- Percent of the experience earned from each source (keys of
+--- Ranking.SOURCES, rounded), or nil when nothing was earned yet.
+function Ranking.GetShares(record)
+    local totals = type(record.totals) == "table" and record.totals
+    local sources = totals and type(totals.sources) == "table" and totals.sources
+    if not sources then
+        return nil
+    end
+    local sum = 0
+    for _, amount in pairs(sources) do
+        sum = sum + (ns.SafeNumber(amount) or 0)
+    end
+    if sum <= 0 then
+        return nil
+    end
+    local shares = {}
+    for _, item in ipairs(Ranking.SOURCES) do
+        local amount = ns.SafeNumber(sources[item.source]) or 0
+        shares[item.key] = math.floor(amount / sum * 100 + 0.5)
+    end
+    -- Unknown sources count as "other".
+    local known = 0
+    for _, item in ipairs(Ranking.SOURCES) do
+        known = known + (ns.SafeNumber(sources[item.source]) or 0)
+    end
+    shares.shareOther = math.floor(((ns.SafeNumber(sources.other) or 0) + sum - known) / sum * 100 + 0.5)
+    return shares
+end
+
+--- XP/hour and time to level of the logged character, or nil.
+function Ranking.GetPace()
+    if ns.Compat.IsAtMaxLevel() then
+        return nil, nil
+    end
+    local estimate = ns.Tracker:GetEstimate()
+    return Ranking.Whole(estimate.rate or estimate.sessionRate), Ranking.Whole(estimate.eta)
+end
+
+--- Levels gained per active hour of a character record since tracking
+--- started (the "optimization"), or nil with too little data. Both the
+--- levels and the time come from the progress samples (History), which
+--- keep their first point; each gap between two samples counts at most the
+--- AFK threshold, as the Tracker does.
+function Ranking.GetEfficiency(record)
+    local samples = type(record) == "table" and type(record.samples) == "table" and record.samples
+    local t, v = samples and samples.t, samples and samples.v
+    if type(t) ~= "table" or type(v) ~= "table" or #t < 2 or #v ~= #t then
+        return nil
+    end
+    local afkSeconds = (ns.SafeNumber(ns.settings.afkThreshold) or 5) * 60
+    local active = 0
+    for i = 2, #t do
+        active = active + ns.Clamp((ns.SafeNumber(t[i]) or 0) - (ns.SafeNumber(t[i - 1]) or 0), 0, afkSeconds)
+    end
+    local levels = (ns.SafeNumber(v[#v]) or 0) - (ns.SafeNumber(v[1]) or 0)
+    if active < MIN_EFFICIENCY_ACTIVE or levels < MIN_EFFICIENCY_LEVELS then
+        return nil
+    end
+    return levels / (active / 3600)
+end
+
+--- Values of the logged character, as LAYOUTS name them.
+function Ranking.GetCurrentValues(level)
+    local totals = type(ns.char.totals) == "table" and ns.char.totals or {}
+    local rate, eta = Ranking.GetPace()
+    local values = Ranking.GetShares(ns.char) or {}
+    local base = {
+        level = level or ns.SafeNumber(UnitLevel("player")) or ns.char.level or 1,
+        progress = Ranking.GetProgress(),
+        deaths = ns.Deaths:GetCount(),
+        rate = rate,
+        eta = eta,
+        played = Ranking.Whole(ns.History and ns.History:GetPlayedNow()),
+        kills = Ranking.Whole(totals.kills) or 0,
+        quests = Ranking.Whole(totals.quests) or 0,
+        runs = Ranking.CountRuns(ns.char),
+        efficiency = Ranking.Whole((Ranking.GetEfficiency(ns.char) or -1) * 100),
+        at = GetServerTime(),
+    }
+    for key, value in pairs(base) do
+        values[key] = value
+    end
+    return values
+end
