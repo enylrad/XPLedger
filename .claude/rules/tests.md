@@ -28,7 +28,7 @@ refactor shows none. In a change that players see, they are the change: read the
 | --- | --- |
 | Logic in `Core/`: rates, goals, statistics, history, sessions, runs, records, export | A test, through the interface of its module |
 | What is saved: defaults, migrations, merging of characters | A test that loads data as an earlier version saved it |
-| Messages from other players (`Core/Ranking.lua`) | A test with malformed, oversized and hostile input |
+| Messages from other players (`Core/Ranking.lua`, `Core/Ranking/`) | A test with malformed, oversized and hostile input |
 | `UI/` goes on without an error, in every style, and what the player is told | `npm run test:ui` |
 | `UI/` does the same after a refactor | `npm run compare:ui` |
 | `Core/Compat.lua`, and how `UI/` looks and answers | In the game, by the owner. Say on which flavors |

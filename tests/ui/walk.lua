@@ -171,7 +171,7 @@ local function Travel(isInside)
     game.fire("PLAYER_ENTERING_WORLD", false, false)
 end
 
---- A friend tells of a death ("D") or a level ("L"), in a message of Core/Ranking.lua.
+--- A friend tells of a death ("D") or a level ("L"), in a message of Core/Ranking/Protocol.lua.
 local function HearFromFriend(kind, level, deaths)
     local message = "4;%s;Friend-Testrealm;MAGE;%d;500;%d;9000;1200;36000;150;40;2;85;60;30;5;0;5;%d"
     message = message:format(kind, level, deaths, time())

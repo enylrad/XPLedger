@@ -30,7 +30,7 @@ paths:
 - **Nothing protected.** No change to a secure frame in combat (`InCombatLockdown`), no replacing a function of the game
   (`hooksecurefunc` only), nothing that plays for the player.
 - **What another player sends is not trusted.** An addon message has a version, fits its size limit, and every field is
-  checked for type and range before it is used or saved (`Decode` in `Core/Ranking.lua`).
+  checked for type and range before it is used or saved (`Decode` in `Core/Ranking/Protocol.lua`).
 - **Hot paths make no garbage.** Nothing that runs every frame (`OnUpdate`), every second (`XPL_TICK`) or on every gain
   creates a table or a closure.
 - **Numbers have a name**, at the top of the file, with a comment when the name cannot say why. Colors, fonts and sizes
