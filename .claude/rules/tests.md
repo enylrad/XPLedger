@@ -2,9 +2,9 @@
 
 **A test is useful if it fails when the behavior breaks.** Coverage only says that the code ran.
 
-Nothing here can run the game. A test loads the Lua of `Core/` outside it, with the API of the game replaced by
-made-up answers, so only logic can be tested. No coverage figure is asked for: no tool measures it without a native Lua,
-and `UI/` only runs inside the client.
+Nothing here can run the game. A test loads the Lua of the addon outside it, with the API of the game replaced by
+made-up answers: the logic of `Core/` is tested, and `UI/` is only started. No coverage figure is asked for: no tool
+measures it without a native Lua.
 
 `npm run test:core` runs every `tests/*_test.lua` in Lua 5.1, each test in a new one, once as Retail and once as
 Forever: `game.key` is the name the addon gives the character in each. A file starts with
@@ -14,12 +14,18 @@ starts using another API of the game, its answer is added there as the client gi
 An error inside a module or a handler does not stop the addon, but it fails the test, unless the test expects it and
 takes it with `game.takeErrors()`.
 
+`npm run test:ui` starts the whole addon in every style, through `tests/ui/walk.lua`. The interface of the game is
+`tests/ui/widgets.lua`: it draws nothing, writes down each call the addon makes to it, and takes any method of a widget
+for good, also one that a client lacks. So it says that nothing fails and what is asked of the game, and never how it
+looks. When `UI/` starts using a global of the game, it is added there.
+
 | What | How it is checked |
 | --- | --- |
 | Logic in `Core/`: rates, goals, statistics, history, sessions, runs, records, export | A test, through the interface of its module |
 | What is saved: defaults, migrations, merging of characters | A test that loads data as an earlier version saved it |
 | Messages from other players (`Core/Ranking.lua`) | A test with malformed, oversized and hostile input |
-| `Core/Compat.lua` and `UI/` | In the game, by the owner. Say on which flavors |
+| `UI/` starts without an error, in every style | `npm run test:ui` |
+| `Core/Compat.lua`, and how `UI/` looks and answers | In the game, by the owner. Say on which flavors |
 | Texts, the TOC and the version | `npm run check` |
 
 - Test what a player or another module would notice, not how it is done inside: rewriting the code without changing what

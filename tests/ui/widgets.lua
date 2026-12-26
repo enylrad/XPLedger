@@ -1,0 +1,433 @@
+--[[----------------------------------------------------------------------------
+    The interface of the game, made up: widgets that draw nothing, but write down
+    what the addon asks of them, one line for each call.
+
+    Every method of a widget exists here. One that the client lacks is not
+    noticed, and neither is how anything looks: that is only seen in the game.
+------------------------------------------------------------------------------]]
+
+local game, hasTemplates = ...
+
+local FRAME_TIME = 0.1 -- seconds between two OnUpdate
+local LETTER_WIDTH = 6
+local SCREEN_WIDTH, SCREEN_HEIGHT = 1920, 1080
+local RANDOM_SEED, RANDOM_FACTOR, RANDOM_RANGE = 7, 16807, 2147483647
+
+local interface = { calls = {} }
+local widgets = {} -- in the order they were created
+local states = {} -- what the game knows of each widget, apart from what the addon hangs on it
+
+-- What a template of the game brings with it. A part of a template that was not used is nil.
+local TEMPLATE_PARTS = {
+    ButtonFrameTemplate = { "CloseButton", "Inset", "TitleContainer" },
+    TooltipBackdropTemplate = { "NineSlice" },
+    UICheckButtonTemplate = { "Text" },
+}
+local isPart = {}
+for _, parts in pairs(TEMPLATE_PARTS) do
+    for _, part in ipairs(parts) do
+        isPart[part] = true
+    end
+end
+
+--------------------------------------------------------------------------------
+-- Writing down
+--------------------------------------------------------------------------------
+
+local function Describe(value)
+    if states[value] then
+        return states[value].path
+    elseif type(value) == "number" then
+        return ("%.6g"):format(value)
+    elseif type(value) ~= "table" then
+        -- The address of a function changes from one run to the next.
+        return type(value) == "function" and "function" or (tostring(value):gsub("\n", "\\n"))
+    end
+    local parts = {}
+    for key, item in pairs(value) do
+        parts[#parts + 1] = tostring(key) .. "=" .. (type(item) == "table" and "table" or Describe(item))
+    end
+    table.sort(parts)
+    return "{" .. table.concat(parts, ",") .. "}"
+end
+
+local function Record(what, ...)
+    local parts = { what }
+    for i = 1, select("#", ...) do
+        parts[i + 1] = Describe((select(i, ...)))
+    end
+    interface.calls[#interface.calls + 1] = table.concat(parts, " ")
+end
+
+--- Writes down where the walk is, to find a call by it.
+function interface.step(name)
+    Record("##", name)
+end
+
+--------------------------------------------------------------------------------
+-- Widgets
+--------------------------------------------------------------------------------
+
+local methods = {}
+local metatable = {}
+
+--- A name with a capital is a method of the game. The addon starts its own fields in lower case.
+function metatable.__index(widget, name)
+    if type(name) ~= "string" or not name:match("^%u") or isPart[name] then
+        return nil
+    end
+    local method = methods[name]
+    local isQuestion = name:match("^Get") or name:match("^Is")
+    local function Call(self, ...)
+        if not isQuestion then
+            Record(states[self].path .. ":" .. name, ...)
+        end
+        if method then
+            return method(self, ...)
+        end
+    end
+    rawset(widget, name, Call)
+    return Call
+end
+
+local childCounts = {}
+
+--- Names a widget after its parent, so that one more in a window does not change the name of those of another.
+local function NewWidget(kind, name, parent)
+    local path = name
+    if not path then
+        local place = parent and states[parent].path .. "/" or ""
+        childCounts[place .. kind] = (childCounts[place .. kind] or 0) + 1
+        path = place .. kind .. childCounts[place .. kind]
+    end
+    local widget = setmetatable({}, metatable)
+    states[widget] = { path = path, kind = kind, parent = parent, isShown = true, scripts = {} }
+    widgets[#widgets + 1] = widget
+    if name then
+        _G[name] = widget
+    end
+    return widget
+end
+
+--- Runs a script as the game does: its error is reported, and stops nothing else.
+local function RunScript(widget, script, ...)
+    local handler = states[widget].scripts[script]
+    if handler then
+        xpcall(handler, geterrorhandler(), widget, ...)
+    end
+end
+
+local function IsVisible(widget)
+    while widget do
+        if not states[widget].isShown then
+            return false
+        end
+        widget = states[widget].parent
+    end
+    return true
+end
+methods.IsVisible = IsVisible
+
+--- Makes the pair of methods that keep a value and give it back.
+local function Property(name, default)
+    methods["Set" .. name] = function(self, value)
+        states[self][name] = value
+    end
+    methods["Get" .. name] = function(self)
+        local value = states[self][name]
+        if value == nil then
+            return default
+        end
+        return value
+    end
+end
+Property("FrameLevel", 1)
+Property("Scale", 1)
+Property("Alpha", 1)
+Property("Width", 100)
+Property("Height", 20)
+Property("Text")
+Property("Checked", false)
+
+--- Makes the method that creates a widget inside another.
+local function Creator(kind)
+    return function(self, name)
+        return NewWidget(kind, name, self)
+    end
+end
+for _, kind in ipairs({ "Texture", "MaskTexture", "Line", "FontString", "AnimationGroup", "Animation" }) do
+    methods["Create" .. kind] = Creator(kind)
+end
+
+function methods.SetScript(self, script, handler)
+    states[self].scripts[script] = handler
+end
+
+function methods.GetScript(self, script)
+    return states[self].scripts[script]
+end
+
+function methods.HookScript(self, script, handler)
+    local previous = states[self].scripts[script]
+    states[self].scripts[script] = function(...)
+        if previous then
+            previous(...)
+        end
+        handler(...)
+    end
+end
+
+function methods.SetShown(self, isShown)
+    isShown = isShown and true or false
+    if states[self].isShown ~= isShown then
+        states[self].isShown = isShown
+        RunScript(self, isShown and "OnShow" or "OnHide")
+    end
+end
+
+function methods.Show(self)
+    methods.SetShown(self, true)
+end
+
+function methods.Hide(self)
+    methods.SetShown(self, false)
+end
+
+function methods.IsShown(self)
+    return states[self].isShown
+end
+
+function methods.GetName(self)
+    return states[self].path
+end
+
+--------------------------------------------------------------------------------
+-- Sizes and texts. Nothing is laid out: these answer what the addon reads back
+--------------------------------------------------------------------------------
+
+function methods.SetSize(self, width, height)
+    states[self].Width, states[self].Height = width, height
+end
+
+function methods.GetSize(self)
+    return methods.GetWidth(self), methods.GetHeight(self)
+end
+
+function methods.GetPoint()
+    return "CENTER", nil, "CENTER", 0, 0
+end
+
+local function GetScreenCenter()
+    return SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2
+end
+methods.GetCenter = GetScreenCenter
+
+local function GetOrigin()
+    return 0
+end
+methods.GetLeft, methods.GetBottom = GetOrigin, GetOrigin
+methods.GetRight, methods.GetTop = methods.GetWidth, methods.GetHeight
+methods.GetEffectiveScale = methods.GetScale
+
+function methods.GetStringWidth(self)
+    return #tostring(states[self].Text or "") * LETTER_WIDTH
+end
+methods.GetStringHeight = methods.GetHeight
+
+function methods.GetFontString(self)
+    states[self].fontString = states[self].fontString or NewWidget("FontString", nil, self)
+    return states[self].fontString
+end
+
+--------------------------------------------------------------------------------
+-- Controls
+--------------------------------------------------------------------------------
+
+function methods.SetValue(self, value)
+    if states[self].Value ~= value then
+        states[self].Value = value
+        RunScript(self, "OnValueChanged", value)
+    end
+end
+
+function methods.GetValue(self)
+    return states[self].Value or 0
+end
+
+--- The modern slider tells its changes to a callback, which gets its owner first.
+function methods.RegisterCallback(self, event, callback, owner)
+    states[self].scripts[event] = function(_, value)
+        callback(owner, value)
+    end
+end
+
+--- The modern menu is made by a function of the addon each time it opens.
+function methods.SetupMenu(self, generator)
+    states[self].generateMenu = generator
+end
+
+function methods.GenerateMenu(self)
+    states[self].generateMenu(self, NewWidget("Menu", nil, self))
+end
+
+function methods.CreateRadio(_, _, isSelected)
+    isSelected()
+end
+
+--------------------------------------------------------------------------------
+-- Globals of the game
+--------------------------------------------------------------------------------
+
+local createEventFrame = _G.CreateFrame
+
+function _G.CreateFrame(kind, name, parent, template)
+    Record("CreateFrame", kind, name, parent, template)
+    local frame = NewWidget(kind, name, parent)
+    local eventFrame = createEventFrame()
+    states[frame].eventFrame = eventFrame
+    eventFrame:SetScript("OnEvent", function(_, ...)
+        RunScript(frame, "OnEvent", ...)
+    end)
+    for _, part in ipairs(TEMPLATE_PARTS[template] or {}) do
+        frame[part] = NewWidget(part, nil, frame)
+    end
+    return frame
+end
+
+function methods.RegisterEvent(self, event)
+    states[self].eventFrame:RegisterEvent(event)
+end
+
+function methods.UnregisterAllEvents(self)
+    states[self].eventFrame:UnregisterAllEvents()
+end
+
+for _, name in ipairs({ "UIParent", "WorldFrame", "GameTooltip", "RaidWarningFrame", "GameFontNormal" }) do
+    NewWidget(name, name)
+end
+methods.SetSize(_G.UIParent, SCREEN_WIDTH, SCREEN_HEIGHT)
+
+--- Makes functions of the game that are only written down.
+local function RecordGlobals(names)
+    for _, name in ipairs(names) do
+        _G[name] = function(...)
+            Record(name, ...)
+        end
+    end
+end
+RecordGlobals({ "PlaySound", "RaidNotice_AddMessage", "SetPortraitTexture" })
+
+local writeInChat = _G.DEFAULT_CHAT_FRAME.AddMessage
+function _G.DEFAULT_CHAT_FRAME.AddMessage(self, text)
+    Record("chat", text)
+    writeInChat(self, text)
+end
+
+_G.GetCursorPosition = GetScreenCenter
+_G.strmatch, _G.tinsert = string.match, table.insert
+_G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+_G.YES, _G.NO = "Yes", "No"
+_G.UISpecialFrames, _G.StaticPopupDialogs = {}, {}
+_G.ChatTypeInfo = { RAID_WARNING = { r = 1, g = 0.3, b = 0 } }
+_G.RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 } }
+_G.SOUNDKIT = setmetatable({}, {
+    __index = function(_, name)
+        return name
+    end,
+})
+-- Without it the addon tries each event on a frame of its own, and one event more would rename the frames after it.
+_G.C_EventUtils = {
+    IsEventValid = function()
+        return true
+    end,
+}
+
+-- What the clients with the modern interface have, and Classic lacks.
+if hasTemplates then
+    _G.C_XMLUtil = {
+        GetTemplateInfo = function()
+            return {}
+        end,
+    }
+    _G.MinimalSliderWithSteppersMixin = { Event = { OnValueChanged = "OnValueChanged" }, Label = { Right = "Right" } }
+    _G.TOOLTIP_DEFAULT_COLOR = { r = 1, g = 1, b = 1 }
+    RecordGlobals({ "PanelTemplates_SelectTab", "PanelTemplates_DeselectTab", "PanelTemplates_TabResize" })
+    RecordGlobals({ "ButtonFrameTemplate_HidePortrait", "ButtonFrameTemplate_HideButtonBar" })
+end
+
+local pages = {}
+
+--- The options of the game, which show every page of the addon one after another.
+_G.Settings = {
+    RegisterCanvasLayoutCategory = function(page, name)
+        pages[#pages + 1] = page
+        return { ID = name }
+    end,
+    RegisterCanvasLayoutSubcategory = function(_, page)
+        pages[#pages + 1] = page
+    end,
+    RegisterAddOnCategory = function() end,
+    OpenToCategory = function(name)
+        Record("OpenToCategory", name)
+        for _, page in ipairs(pages) do
+            page:Show()
+        end
+    end,
+}
+
+function _G.StaticPopup_Show(name, text)
+    Record("StaticPopup_Show", name, text)
+end
+
+local randomState = RANDOM_SEED
+
+--- The same numbers in every run.
+function _G.math.random(low, high)
+    randomState = randomState * RANDOM_FACTOR % RANDOM_RANGE
+    local fraction = randomState / RANDOM_RANGE
+    if not low then
+        return fraction
+    elseif not high then
+        low, high = 1, low
+    end
+    return low + math.floor(fraction * (high - low + 1))
+end
+
+local plainPairs = pairs
+
+--- Lua goes through a table of widgets by their address in memory, which changes from run to run. Here, by their age.
+function _G.pairs(list)
+    if not states[next(list)] then
+        return plainPairs(list)
+    end
+    local position = 0
+    return function()
+        repeat
+            position = position + 1
+        until not widgets[position] or list[widgets[position]] ~= nil
+        return widgets[position], list[widgets[position]]
+    end
+end
+
+--------------------------------------------------------------------------------
+-- The player
+--------------------------------------------------------------------------------
+
+--- Lets time go by: the timers, and the OnUpdate of what is visible.
+function interface.wait(seconds)
+    for _ = 1, seconds / FRAME_TIME do
+        game.advance(FRAME_TIME)
+        interface.play("OnUpdate", FRAME_TIME)
+    end
+end
+
+--- Runs a script of every widget that has it and is visible, such as OnEnter to point at all of them.
+function interface.play(script, ...)
+    for i = 1, #widgets do
+        if states[widgets[i]].scripts[script] and IsVisible(widgets[i]) then
+            RunScript(widgets[i], script, ...)
+        end
+    end
+end
+
+return interface
