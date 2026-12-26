@@ -74,6 +74,8 @@ UI\Views\Runs.lua
 UI\Views\Stats.lua
 UI\Views\Friends.lua
 UI\Options.lua
+UI\Options\MainPage.lua
+UI\Options\PetPage.lua
 UI\Broker.lua
 
 XPLedger.lua
