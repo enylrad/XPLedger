@@ -164,12 +164,26 @@ node tools/pet/build-pets.js
 
 What the pets say lives in `Locales/PetPhrases_<locale>.lua`.
 
-To share a build, package it into `XPLedger-<version>.zip` (version read from the TOC,
-development files left out):
+### Checks
+
+Once after cloning, install the tools and turn on the git hooks (needs Node.js, the version in `.nvmrc`):
 
 ```powershell
-./tools/package.ps1
+./tools/setup.ps1
 ```
+
+Then every check runs with one command, and `npm run format` formats the code:
+
+```powershell
+npm run check
+```
+
+It runs the linter (luacheck), the formatter (StyLua), and the checks of the locales, the TOC and the version.
+The hooks in `.githooks` run the formatter and the linter on each commit and every check on each push, and
+CI runs them again on every pull request.
+
+To try a build in the game before it is published, download the `XPLedger` artifact of the pull request's CI
+run: it is the addon packaged as a release would be.
 
 ### Structure
 
