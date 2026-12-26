@@ -501,7 +501,6 @@ function Pet:UpdateState(force)
     end
     self.state, self.effect = state, effect
     self.sprite:SetAnimation(state, force)
-    self.sprite.glow:SetAlpha(0)
     if state == "ghost" then
         self.sprite:SetTint(unpack(Pet.GHOST_TINT))
     else
