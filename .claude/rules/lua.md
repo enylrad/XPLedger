@@ -36,5 +36,6 @@ paths:
 - **Numbers have a name**, at the top of the file, with a comment when the name cannot say why. Colors, fonts and sizes
   that are shared live in `UI/Theme.lua` and the skins.
 - **`Libs/` is not ours.** It is never edited, linted or formatted. A library is updated by replacing its folder.
-- **No Lua runs outside the game here.** `npm run check` is the proof before a commit; the game is the proof before a
-  release, and only the owner can give it. Never say a change works in the game: say what to try there.
+- **The tests run `Core/` against a made-up game, and nothing runs `UI/`.** `npm run check` is the proof before a
+  commit; the game is the proof before a release, and only the owner can give it. Never say a change works in the game:
+  say what to try there.
