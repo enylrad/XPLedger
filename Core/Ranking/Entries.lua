@@ -10,6 +10,8 @@ local Ranking = ns.Ranking
 
 Ranking.RATE_FRESH = 900 -- seconds: an older XP/hour is not shown
 
+local MIN_SPEED_PLAYED = 600 -- seconds played before the speed means something
+
 --- Progress of another character of the account, from its last sample
 --- (level + fraction), or nil.
 local function SavedProgress(record)
@@ -19,15 +21,15 @@ local function SavedProgress(record)
     if not value or not record.level or math.floor(value) ~= record.level then
         return nil
     end
-    return math.floor((value - record.level) * 1000)
+    return math.floor((value - record.level) * Ranking.PROGRESS_SCALE)
 end
 
 --- Levels gained per hour played (level 1 counts as none), or nil.
 function Ranking.GetSpeed(entry)
-    if not entry.level or not entry.played or entry.played < 600 then
+    if not entry.level or not entry.played or entry.played < MIN_SPEED_PLAYED then
         return nil
     end
-    return (entry.level - 1 + (entry.progress or 0) / 1000) / (entry.played / ns.HOUR)
+    return (entry.level - 1 + (entry.progress or 0) / Ranking.PROGRESS_SCALE) / (entry.played / ns.HOUR)
 end
 
 local SORTS = {
@@ -35,7 +37,7 @@ local SORTS = {
         return entry.deaths
     end,
     level = function(entry)
-        return (entry.level or 0) + (entry.progress or 0) / 1000
+        return (entry.level or 0) + (entry.progress or 0) / Ranking.PROGRESS_SCALE
     end,
     speed = function(entry)
         return Ranking.GetSpeed(entry)
@@ -82,7 +84,7 @@ local function FriendEntry(key, member)
         kills = member.kills,
         quests = member.quests,
         runs = member.runs,
-        efficiency = member.efficiency and member.efficiency / 100,
+        efficiency = member.efficiency and member.efficiency / Ranking.EFFICIENCY_SCALE,
         seen = member.seen,
     }
     if member.shareMob then

@@ -48,7 +48,7 @@ local function FormatRested(record)
         return L["DURATION_UNKNOWN"]
     end
     local text = ns.FormatPercent(fraction)
-    if fraction >= 1.5 then
+    if fraction >= ns.Rested.MAX_FRACTION then
         return Theme.Hex(Theme.colors.rested) .. text .. "|r"
     end
     return text

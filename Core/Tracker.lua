@@ -35,10 +35,19 @@ local MIN_ACTIVE_SECONDS = 45
 -- Hard caps that keep the saved variables small.
 local MAX_SESSION_GAINS = 4000
 local MAX_RECENT_AMOUNTS = 25
+-- Gains dropped together, the oldest ones, when the list is full.
+local DROPPED_GAINS = MAX_SESSION_GAINS / 4
 -- Level jumps larger than this are treated as a boost, not as earned experience.
 local MAX_NATURAL_LEVEL_JUMP = 3
 -- Delay that lets source hints (chat messages, quest events) arrive.
 local CLASSIFY_DELAY = 0.5
+-- A timer may fire this much early.
+local TIMER_MARGIN = 0.05
+-- UnitLevel reports the new level this long after PLAYER_LEVEL_UP, and after the bar rolls over.
+local LEVEL_UP_DELAY = 0.2
+local ROLLOVER_DELAY = 0.3
+-- Seconds between two notes that the session is alive.
+local KEEP_ALIVE_INTERVAL = 10
 
 local snapshot = {} -- last known xp, maxXP, level and rested pool
 local pendingGains = {} -- gains waiting for classification
@@ -107,7 +116,7 @@ function Tracker:OnLogin()
     ns:RegisterEvent("PLAYER_LEVEL_UP", function(_, newLevel)
         pendingLevel = ns.SafeNumber(newLevel)
         -- UnitLevel may still report the old level inside this event.
-        C_Timer.After(0.2, function()
+        C_Timer.After(LEVEL_UP_DELAY, function()
             self:OnExperienceChanged()
         end)
     end)
@@ -146,7 +155,7 @@ function Tracker:OnLogin()
     local elapsed = 0
     C_Timer.NewTicker(1, function()
         elapsed = elapsed + 1
-        if elapsed % 10 == 0 then
+        if elapsed % KEEP_ALIVE_INTERVAL == 0 then
             self.session.lastUpdate = time()
         end
         ns:SendMessage("XPL_TICK")
@@ -216,7 +225,7 @@ function Tracker:OnExperienceChanged()
     -- the old level would be computed from the wrong baseline.
     if level == oldLevel and xp < oldXP and not self.rolloverRetry then
         self.rolloverRetry = true
-        C_Timer.After(0.3, function()
+        C_Timer.After(ROLLOVER_DELAY, function()
             self:OnExperienceChanged()
         end)
         return
@@ -259,7 +268,7 @@ function Tracker:FlushPendingGains()
     local remaining = {}
     for i = 1, #pendingGains do
         local gain = pendingGains[i]
-        if now - gain.clock >= CLASSIFY_DELAY - 0.05 then
+        if now - gain.clock >= CLASSIFY_DELAY - TIMER_MARGIN then
             if ns.Sources then
                 ns.Sources:Classify(gain)
             end
@@ -303,10 +312,9 @@ function Tracker:CommitGain(gain)
     timeline.t[#timeline.t + 1] = gain.time
     timeline.a[#timeline.a + 1] = gain.amount
     if #timeline.t > MAX_SESSION_GAINS then
-        -- Drop the oldest quarter in one pass instead of shifting on every gain.
-        local drop = math.floor(MAX_SESSION_GAINS / 4)
+        -- In one pass, instead of shifting the list on every gain.
         local t, a = {}, {}
-        for i = drop + 1, #timeline.t do
+        for i = DROPPED_GAINS + 1, #timeline.t do
             t[#t + 1] = timeline.t[i]
             a[#a + 1] = timeline.a[i]
         end

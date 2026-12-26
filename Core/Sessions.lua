@@ -17,6 +17,7 @@ local Sessions = ns:NewModule("Sessions")
 
 local MAX_SESSIONS = 30
 local MIN_DURATION = 300 -- shorter sessions without experience are not kept
+local LOGIN_SUMMARY_DELAY = 6 -- seconds until the chat burst of the login is over
 local MIN_RATE_ACTIVE = ns.MINUTE -- a shorter time says nothing about the pace
 
 -- Color codes of a rate above or below the one of the last session. The interface puts the ones of its style.
@@ -145,8 +146,7 @@ function Sessions:OnLogin()
     local summary = previous and self:Archive(previous)
     if summary and ns.settings.sessionSummary and summary.xp > 0 then
         local sessions = ns.char.sessions
-        -- Printed once the login chat burst is over.
-        C_Timer.After(6, function()
+        C_Timer.After(LOGIN_SUMMARY_DELAY, function()
             ns:Print(ns.L["SESSION_LAST"] .. " " .. self:Format(summary, sessions[#sessions - 1]))
         end)
     end

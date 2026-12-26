@@ -190,6 +190,8 @@ ns.WEEK = 7 * ns.DAY
 
 ns.COLOR_MAX = 255 -- each part of a color, in the codes of a text
 
+local PRECISE_MINUTES = 10 -- a precise duration tells the seconds below these minutes
+
 --- Clamps a number into the [low, high] range.
 function ns.Clamp(value, low, high)
     if value < low then
@@ -290,7 +292,7 @@ function ns.FormatDuration(seconds, precise)
     elseif hours > 0 then
         return L["DURATION_HOURS_MINUTES"]:format(hours, minutes)
     elseif minutes > 0 then
-        if precise and minutes < 10 then
+        if precise and minutes < PRECISE_MINUTES then
             return L["DURATION_MINUTES_SECONDS"]:format(minutes, secs)
         end
         return L["DURATION_MINUTES"]:format(minutes)

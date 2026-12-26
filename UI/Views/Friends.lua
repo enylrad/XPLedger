@@ -40,6 +40,11 @@ local UNKNOWN = function()
     return L["DURATION_UNKNOWN"]
 end
 
+--- The part of a level done, as a whole percentage. The ranking keeps it in thousandths.
+local function ProgressPercent(progress)
+    return math.floor(progress * 100 / ns.Ranking.PROGRESS_SCALE)
+end
+
 --- Level with the part of it done: "23 (45%)".
 local function LevelText(entry)
     if not entry.level then
@@ -48,7 +53,7 @@ local function LevelText(entry)
     if not entry.progress then
         return tostring(entry.level)
     end
-    return ("%d (%d%%)"):format(entry.level, math.floor(entry.progress / 10))
+    return ("%d (%d%%)"):format(entry.level, ProgressPercent(entry.progress))
 end
 
 local function RateText(entry)
@@ -264,7 +269,7 @@ function Friends:Refresh()
             ("%s  %s"):format(
                 DisplayName(selected, true),
                 L["LEVEL_SHORT"]:format(selected.level or 0)
-                    .. (selected.progress and (" (%d%%)"):format(math.floor(selected.progress / 10)) or "")
+                    .. (selected.progress and (" (%d%%)"):format(ProgressPercent(selected.progress)) or "")
             )
         )
     else

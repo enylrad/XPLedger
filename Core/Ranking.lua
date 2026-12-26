@@ -53,6 +53,7 @@ local NOTICE_INTERVAL = 30 -- seconds between two notices of the same kind from 
 local MAX_MEMBERS = 200
 local PROGRESS_INTERVAL = 300 -- seconds between two progress updates
 local PROGRESS_STEP = 20 -- thousandths of a level worth an update
+local MAX_ERROR_LENGTH = 160 -- of an error, in the report
 local HELLO_INTERVAL = 600 -- seconds between hellos while no friend answered
 local HELLO_INTERVAL_PEERS = 1800 -- the same once some friend did
 
@@ -129,7 +130,7 @@ function Ranking:Announce(kind, level)
     local ok, text = pcall(Ranking.Encode, kind, level)
     if not ok then
         self.diag.encodeErrors = (self.diag.encodeErrors or 0) + 1
-        self.diag.lastEncodeError = tostring(text):sub(1, 160)
+        self.diag.lastEncodeError = tostring(text):sub(1, MAX_ERROR_LENGTH)
         return
     end
     lastProgressAt, lastProgress = time(), Ranking.GetProgress()
@@ -194,7 +195,7 @@ local function Answer(sender)
         Ranking.Enqueue(sender, "U", reply)
     else
         diag.encodeErrors = (diag.encodeErrors or 0) + 1
-        diag.lastEncodeError = tostring(reply):sub(1, 160)
+        diag.lastEncodeError = tostring(reply):sub(1, MAX_ERROR_LENGTH)
     end
 end
 
@@ -341,7 +342,7 @@ function Ranking:OnLogin()
             local ok, problem = pcall(self.OnData, self, text, sender)
             if not ok then
                 self.diag.receiveErrors = (self.diag.receiveErrors or 0) + 1
-                self.diag.lastReceiveError = tostring(problem):sub(1, 160)
+                self.diag.lastReceiveError = tostring(problem):sub(1, MAX_ERROR_LENGTH)
             end
         end
     end)

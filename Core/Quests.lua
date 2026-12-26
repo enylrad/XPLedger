@@ -9,6 +9,7 @@ local _, ns = ...
 local Quests = ns:NewModule("Quests")
 
 local SCAN_THROTTLE = 1
+local SCAN_ECHO = 0.1 -- seconds after a scan in which its own events still arrive
 
 Quests.completeXP = 0 -- experience of the quests ready to turn in
 Quests.completeCount = 0
@@ -52,7 +53,7 @@ function Quests:OnLogin()
     end
     ns:RegisterEvent("QUEST_LOG_UPDATE", function()
         -- Selecting entries during a legacy scan can echo this event: ignore it.
-        if self.scannedAt and GetTime() - self.scannedAt < 0.1 then
+        if self.scannedAt and GetTime() - self.scannedAt < SCAN_ECHO then
             return
         end
         Queue()
