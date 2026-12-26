@@ -87,19 +87,7 @@ function Launcher:Build()
     frame.secondaryText:SetPoint("TOPLEFT", frame.primaryText, "BOTTOMLEFT", 0, -3)
     frame.secondaryText:SetPoint("RIGHT", -inset - 6, 0)
 
-    -- Short border flash used as feedback when the lock state changes.
-    local flash = frame:CreateAnimationGroup()
-    local fade = flash:CreateAnimation("Alpha")
-    fade:SetFromAlpha(1)
-    fade:SetToAlpha(0.35)
-    fade:SetDuration(0.12)
-    fade:SetOrder(1)
-    local back = flash:CreateAnimation("Alpha")
-    back:SetFromAlpha(0.35)
-    back:SetToAlpha(1)
-    back:SetDuration(0.18)
-    back:SetOrder(2)
-    frame.flash = flash
+    frame.flash = Theme.CreateFlash(frame)
 
     self:SetupScripts(frame)
     self.frame = frame
@@ -120,8 +108,7 @@ function Launcher:SetupScripts(frame)
         SavePosition({ point, relativePoint, ns.Round(x, 1), ns.Round(y, 1) })
     end)
     frame:SetScript("OnClick", function(selfFrame, button)
-        -- Ignore the click generated when a drag ends over the frame.
-        if selfFrame.dragStoppedAt and GetTime() - selfFrame.dragStoppedAt < 0.2 then
+        if Theme.IsDragClick(selfFrame) then
             return
         end
         if button == "RightButton" then

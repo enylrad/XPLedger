@@ -147,6 +147,35 @@ function Theme:CreateTexture(parent, color, layer, sublevel)
 end
 
 --------------------------------------------------------------------------------
+-- Frames that can be dragged and locked
+--------------------------------------------------------------------------------
+
+local FLASH_ALPHA = 0.35
+local FLASH_OUT, FLASH_BACK = 0.12, 0.18 -- seconds
+local DRAG_CLICK = 0.2 -- seconds after a drag in which a click belongs to it
+
+--- A quick fade out and back, which answers when the frame is locked or unlocked.
+function Theme.CreateFlash(frame)
+    local flash = frame:CreateAnimationGroup()
+    local fade = flash:CreateAnimation("Alpha")
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(FLASH_ALPHA)
+    fade:SetDuration(FLASH_OUT)
+    fade:SetOrder(1)
+    local back = flash:CreateAnimation("Alpha")
+    back:SetFromAlpha(FLASH_ALPHA)
+    back:SetToAlpha(1)
+    back:SetDuration(FLASH_BACK)
+    back:SetOrder(2)
+    return flash
+end
+
+--- Returns true for the click that the game sends when a drag ends over the frame.
+function Theme.IsDragClick(frame)
+    return frame.dragStoppedAt ~= nil and GetTime() - frame.dragStoppedAt < DRAG_CLICK
+end
+
+--------------------------------------------------------------------------------
 -- Stat tile tooltips
 --------------------------------------------------------------------------------
 

@@ -33,6 +33,9 @@ local OFFSET_Y = 120
 local SHOW_SECONDS = 12
 local FADE_IN = 0.35
 local FADE_OUT = 0.6
+local POP_SCALE = 1.6 -- the level number starts this big
+local PULSE_ALPHA = 0.45 -- lowest light of the halo
+local PULSE_SECONDS = 1.4
 local MAX_SPELLS = 6
 local ICON_SIZE = 20
 local PORTRAIT_SIZE = 84
@@ -345,8 +348,8 @@ local function CreatePortrait(parent)
     local pulse = halo:CreateAnimationGroup()
     local dim = pulse:CreateAnimation("Alpha")
     dim:SetFromAlpha(1)
-    dim:SetToAlpha(0.45)
-    dim:SetDuration(1.4)
+    dim:SetToAlpha(PULSE_ALPHA)
+    dim:SetDuration(PULSE_SECONDS)
     dim:SetSmoothing("IN_OUT")
     pulse:SetLooping("BOUNCE")
     holder.spin = pulse
@@ -381,10 +384,10 @@ local function BuildAnimations()
     local titleShow = frame.title:CreateAnimationGroup()
     local pop = titleShow:CreateAnimation("Scale")
     if pop.SetScaleFrom then
-        pop:SetScaleFrom(1.6, 1.6)
+        pop:SetScaleFrom(POP_SCALE, POP_SCALE)
         pop:SetScaleTo(1, 1)
     elseif pop.SetFromScale then
-        pop:SetFromScale(1.6, 1.6)
+        pop:SetFromScale(POP_SCALE, POP_SCALE)
         pop:SetToScale(1, 1)
     end
     pop:SetDuration(FADE_IN)

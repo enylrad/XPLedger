@@ -17,6 +17,9 @@ local Theme = ns.Theme
 local L = ns.L
 
 Options.COLUMN_X = { 16, 330 }
+Options.COLUMN_WIDTH = 280
+
+local DISABLED_ALPHA = 0.4
 
 --------------------------------------------------------------------------------
 -- Shared by the pages
@@ -34,7 +37,7 @@ function Options.SectionTitle(parent, key, x, y)
     Theme:SetLocalizedText(title, key)
     local line = Theme:CreateTexture(parent, Theme.colors.border)
     line:SetPoint("TOPLEFT", x, y - 18)
-    line:SetSize(280, 1)
+    line:SetSize(Options.COLUMN_WIDTH, 1)
     return title
 end
 
@@ -44,6 +47,11 @@ function Options.Caption(parent, key, x, y, role)
     caption:SetPoint("TOPLEFT", x, y)
     Theme:SetLocalizedText(caption, key)
     return caption
+end
+
+--- Dims a widget that has no effect now.
+function Options.SetDimmed(widget, dimmed)
+    widget:SetAlpha(dimmed and DISABLED_ALPHA or 1)
 end
 
 --- Re-reads every setting into the widgets (the values can change elsewhere,

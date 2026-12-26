@@ -10,7 +10,7 @@ local Options = ns.Options
 local Theme = ns.Theme
 local L = ns.L
 
-local COLUMN_X = Options.COLUMN_X
+local COLUMN_X, COLUMN_WIDTH = Options.COLUMN_X, Options.COLUMN_WIDTH
 local Notify, SectionTitle, Caption = Options.Notify, Options.SectionTitle, Options.Caption
 
 local PREVIEW_SCALE = 4
@@ -89,7 +89,7 @@ function Options:BuildPetSettings(panel, x, y)
         return ("%gx"):format(value)
     end, PetGetter("scale"), PetSetter("scale"))
     widgets.scale:SetPoint("TOPLEFT", x, y - 180)
-    widgets.scale:SetWidth(280)
+    widgets.scale:SetWidth(COLUMN_WIDTH)
 
     local resetPosition = Theme:CreateButton(panel, "OPT_RESET_POSITION", 160, 22, function()
         ns.Pet:ResetPosition()
@@ -102,7 +102,7 @@ function Options:BuildPetSettings(panel, x, y)
     demo:SetPoint("TOPLEFT", resetPosition, "BOTTOMLEFT", 0, -6)
 
     local help = Caption(panel, "OPT_PET_DESC", x, y - 298, "small")
-    help:SetWidth(280)
+    help:SetWidth(COLUMN_WIDTH)
     help:SetWordWrap(true)
     return help
 end
@@ -141,8 +141,8 @@ function Options:BuildPetTalk(panel, help)
         local species = ns.Pet:GetSpecies()
         local available = ns.PetTalk:HasHarshVoice(species)
         widgets.harsh:SetEnabled(available)
-        widgets.harsh:SetAlpha(available and 1 or 0.4)
-        harshHelp:SetAlpha(available and 1 or 0.4)
+        Options.SetDimmed(widgets.harsh, not available)
+        Options.SetDimmed(harshHelp, not available)
         local key = ns.Pet.DEDICATIONS[species]
         dedication:SetText(available and key and (L[key] .. " " .. ns.Pet.HeartIcon(12)) or "")
     end
@@ -154,7 +154,7 @@ function Options:BuildPetTalk(panel, help)
     widgets.deathCount:SetPoint("TOPLEFT", 0, -158)
 
     local function UpdateCheer()
-        widgets.cheerInterval:SetAlpha(ns.settings.pet.cheer and 1 or 0.4)
+        Options.SetDimmed(widgets.cheerInterval, not ns.settings.pet.cheer)
     end
     widgets.cheer = Theme:CreateCheckbox(talk, "OPT_PET_CHEER", PetGetter("cheer"), function(value)
         ns.settings.pet.cheer = value
@@ -198,7 +198,7 @@ function Options:BuildPetTalk(panel, help)
     testCheer:SetPoint("TOPLEFT", 0, -264)
 
     local talkHelp = Caption(talk, "OPT_PET_CHEER_DESC", 0, -296, "small")
-    talkHelp:SetWidth(280)
+    talkHelp:SetWidth(COLUMN_WIDTH)
     talkHelp:SetWordWrap(true)
 end
 
@@ -208,7 +208,7 @@ function Options:BuildPetPreview(panel, x, y)
 
     local size = 32 * PREVIEW_SCALE
     local preview = CreateFrame("Frame", nil, panel)
-    preview:SetPoint("TOPLEFT", x + (280 - size) / 2, y - 32)
+    preview:SetPoint("TOPLEFT", x + (COLUMN_WIDTH - size) / 2, y - 32)
     preview:SetSize(size, size)
     local background = Theme:CreateTexture(preview, Theme.colors.levelBox, "BACKGROUND")
     background:SetAllPoints()
@@ -216,7 +216,7 @@ function Options:BuildPetPreview(panel, x, y)
 
     local caption = Theme:CreateText(panel, "normal", "CENTER")
     caption:SetPoint("TOP", preview, "BOTTOM", 0, -8)
-    caption:SetWidth(280)
+    caption:SetWidth(COLUMN_WIDTH)
 
     local states = ns.Pet.STATES
     local index, elapsed = 1, 0
@@ -284,6 +284,6 @@ function Options:BuildPetExperience(panel, x, y)
     widgets.summaryTooltip:SetPoint("TOPLEFT", x, y - 188)
 
     local replaceHelp = Caption(panel, "OPT_PET_REPLACE_DESC", x, y - 218, "small")
-    replaceHelp:SetWidth(280)
+    replaceHelp:SetWidth(COLUMN_WIDTH)
     replaceHelp:SetWordWrap(true)
 end

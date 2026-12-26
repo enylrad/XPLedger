@@ -13,6 +13,8 @@ local OUTCOME_DELAY = 1 -- wait for the kill experience after a fight
 local LOW_HEALTH = 0.3 -- panic below this health fraction
 local IDLE_DELAY = 20 -- seconds idle before the first fidget
 local IDLE_MIN, IDLE_MAX = 15, 30
+local ACHIEVEMENT_SPEECH = 3.5 -- seconds in the bubble
+local EMOTE_ECHO = 0.3 -- seconds in which the same emote arrives twice
 
 local IDLE_FIDGETS = { "idleYawn", "idleJuggle", "idleScratch", "idleEat" }
 
@@ -39,9 +41,11 @@ local EMOTES = {
     TIRED = "yawn",
 }
 
+-- The ones that give the name of the skill, on Retail and on the older games.
+local FISHING_SPELL, CLASSIC_FISHING_SPELL = 131474, 7620
 -- Fishing spells of every expansion (the localized name is also checked).
 local FISHING_SPELLS = {
-    [7620] = true,
+    [CLASSIC_FISHING_SPELL] = true,
     [7731] = true,
     [7732] = true,
     [18248] = true,
@@ -49,7 +53,7 @@ local FISHING_SPELLS = {
     [51294] = true,
     [88868] = true,
     [110410] = true,
-    [131474] = true,
+    [FISHING_SPELL] = true,
     [131490] = true,
     [158743] = true,
     [271990] = true,
@@ -68,7 +72,7 @@ local function IsFishingSpell(spellID)
         return true
     end
     local name = Compat.GetSpellName(spellID)
-    local fishing = Compat.GetSpellName(131474) or Compat.GetSpellName(7620)
+    local fishing = Compat.GetSpellName(FISHING_SPELL) or Compat.GetSpellName(CLASSIC_FISHING_SPELL)
     return name ~= nil and name == fishing
 end
 
@@ -84,11 +88,11 @@ function Pet:UpdateLife(silent)
         self.reaction, self.pendingOutcome, self.inCombat = nil, nil, false
         -- With the death count on, the count line comes from XPL_DEATH.
         if not silent and not ns.settings.pet.deathCount then
-            self:Say(ns.PetTalk:Event("dead"), 2.5)
+            self:Say(ns.PetTalk:Event("dead"))
         end
     elseif wasDown and not dead and not ghost and not silent then
         self:React("revive")
-        self:Say(ns.PetTalk:Event("revive"), 3)
+        self:Say(ns.PetTalk:Event("revive"), Pet.EVENT_SPEECH)
     end
     self:UpdateState()
 end
@@ -162,7 +166,7 @@ function Pet:OnEmote(token)
     local reaction = token and EMOTES[token:upper()]
     local now = GetTime()
     -- DoEmote and C_ChatInfo.PerformEmote may both fire for one emote.
-    if not reaction or (self.lastEmoteAt and now - self.lastEmoteAt < 0.3) then
+    if not reaction or (self.lastEmoteAt and now - self.lastEmoteAt < EMOTE_ECHO) then
         return
     end
     self.lastEmoteAt = now
@@ -216,7 +220,7 @@ end
 function Pet:OnLevelUp(newLevel)
     self:SetLevel(newLevel)
     self:React("happy")
-    self:Say(ns.PetTalk:Event("level", newLevel), 3)
+    self:Say(ns.PetTalk:Event("level", newLevel), Pet.EVENT_SPEECH)
 end
 
 function Pet:RegisterEvents()
@@ -243,7 +247,7 @@ function Pet:RegisterEvents()
     end)
     ns:RegisterEvent("ACHIEVEMENT_EARNED", function()
         if self:React("party") then
-            self:Say(ns.PetTalk:Event("achievement"), 3.5)
+            self:Say(ns.PetTalk:Event("achievement"), ACHIEVEMENT_SPEECH)
         end
     end)
     ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", function(_, unit, _, spellID)
@@ -260,7 +264,7 @@ function Pet:RegisterEvents()
     end)
     ns:RegisterEvent("LOOT_OPENED", function()
         if IsFishingLoot and IsFishingLoot() and self:React("catch") then
-            self:Say(ns.PetTalk:Event("catch"), 2.5)
+            self:Say(ns.PetTalk:Event("catch"))
         end
     end)
 
@@ -283,7 +287,7 @@ function Pet:RegisterEvents()
 
     ns:RegisterMessage("XPL_DEATH", function(_, count)
         if ns.settings.pet.deathCount then
-            self:Say(ns.PetTalk:DeathLine(count), 3)
+            self:Say(ns.PetTalk:DeathLine(count), Pet.EVENT_SPEECH)
         end
     end)
     ns:RegisterMessage("XPL_LEVEL_UP", function(_, _, newLevel)

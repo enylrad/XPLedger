@@ -33,6 +33,10 @@ local DEFAULT_POSITION = { "CENTER", "CENTER", 0, -150 }
 local POLL_INTERVAL = 0.25 -- seconds between checks of the player's situation
 local INTRO_DELAY = 3 -- seconds after login before asking about the pet
 local DEMO_STEP = 2 -- seconds per state in /xpl pet demo
+local GHOST_FLOAT = 1.5 -- pixels that a ghost goes up and down
+local GHOST_FLOAT_SPEED = 2.2
+
+Pet.EVENT_SPEECH = 3 -- seconds in the bubble of a line about what happens to the player
 
 --------------------------------------------------------------------------------
 -- Helpers
@@ -70,7 +74,7 @@ function Pet:SetSpecies(species)
         self:Refresh()
         if self.frame:IsShown() then
             self:React("wave")
-            self:Say(ns.PetTalk:Event("hello"), 3)
+            self:Say(ns.PetTalk:Event("hello"), Pet.EVENT_SPEECH)
         end
     end
 end
@@ -136,7 +140,7 @@ function Pet:OnUpdate(elapsed)
         local progress = (now - reaction.startedAt) / (reaction.untilTime - reaction.startedAt)
         offset = math.sin(progress * math.pi) * reaction.lift
     elseif self.state == "ghost" then
-        offset = 1.5 + math.sin(now * 2.2) * 1.5
+        offset = GHOST_FLOAT + math.sin(now * GHOST_FLOAT_SPEED) * GHOST_FLOAT
     end
     local pixel = self:GetPixel()
     offset = ns.Round(offset * pixel)
@@ -224,7 +228,7 @@ function Pet:SetEnabled(enabled)
     self:UpdateVisibility()
     if enabled then
         self:React("happy")
-        self:Say(ns.PetTalk:Event("hello"), 3)
+        self:Say(ns.PetTalk:Event("hello"), Pet.EVENT_SPEECH)
     else
         ns:Print(ns.L["PET_HIDDEN"])
     end

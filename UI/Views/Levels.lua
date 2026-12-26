@@ -18,6 +18,7 @@ local TILE_GAP = 8
 local ROW_HEIGHT = 20
 local VISIBLE_ROWS = 6
 local BAR_WIDTH = 80
+local LIVE_REFRESH_SECONDS = 30 -- the level in progress grows with the time played
 
 -- Column layout: locale key of the header, x offset, width and justification.
 local COLUMNS = {
@@ -590,9 +591,8 @@ function Levels:Refresh()
 end
 
 function Levels:OnTick()
-    -- The in-progress level grows with played time; redraw now and then.
     self.ticks = (self.ticks or 0) + 1
-    if self.ticks % 30 == 0 then
+    if self.ticks % LIVE_REFRESH_SECONDS == 0 then
         self:Refresh()
     end
 end

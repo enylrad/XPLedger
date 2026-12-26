@@ -14,6 +14,8 @@ local PetSprite = ns.PetSprite
 
 local EXCITED_PROGRESS = 0.9 -- nervous when the level bar is this full
 local SPEECH_WIDTH = 190 -- longest line of the speech bubble before it wraps
+local SPEECH_DURATION = 2.5 -- seconds a line stays, unless the caller says another time
+local FRIEND_SPEECH = 4 -- the same for the news of a friend
 
 function Pet:Build()
     local frame = CreateFrame("Button", "XPLedgerPet", UIParent)
@@ -84,19 +86,7 @@ function Pet:Build()
     selection:Hide()
     frame.selection = selection
 
-    -- Short fade used as feedback when the lock state changes.
-    local flash = frame:CreateAnimationGroup()
-    local fade = flash:CreateAnimation("Alpha")
-    fade:SetFromAlpha(1)
-    fade:SetToAlpha(0.35)
-    fade:SetDuration(0.12)
-    fade:SetOrder(1)
-    local back = flash:CreateAnimation("Alpha")
-    back:SetFromAlpha(0.35)
-    back:SetToAlpha(1)
-    back:SetDuration(0.18)
-    back:SetOrder(2)
-    frame.flash = flash
+    frame.flash = Theme.CreateFlash(frame)
 
     self.frame = frame
     self:SetupScripts(frame)
@@ -115,8 +105,7 @@ function Pet:SetupScripts(frame)
         ns.settings.pet.position = { point, relativePoint, ns.Round(x, 1), ns.Round(y, 1) }
     end)
     frame:SetScript("OnClick", function(selfFrame, button)
-        -- Ignore the click generated when a drag ends over the frame.
-        if selfFrame.dragStoppedAt and GetTime() - selfFrame.dragStoppedAt < 0.2 then
+        if Theme.IsDragClick(selfFrame) then
             return
         end
         if button == "RightButton" then
@@ -229,7 +218,7 @@ function Pet:Say(text, duration)
     local width = math.min(label:GetStringWidth(), SPEECH_WIDTH)
     label:SetWidth(width + 1)
     speech:SetSize(width + 15, label:GetStringHeight() + 10)
-    speech.hideAt = GetTime() + (duration or 2.5)
+    speech.hideAt = GetTime() + (duration or SPEECH_DURATION)
     speech:Show()
 end
 
@@ -245,7 +234,7 @@ function Pet:SayFriend(event, name, value)
     if not line then
         return false
     end
-    self:Say(line, 4)
+    self:Say(line, FRIEND_SPEECH)
     return true
 end
 
@@ -276,7 +265,7 @@ function Pet:UpdateExperience(silent)
     if excited and level and self.excitedLevel ~= level then
         self.excitedLevel = level
         if not silent and frame:IsShown() then
-            self:Say(ns.PetTalk:Event("excited"), 3)
+            self:Say(ns.PetTalk:Event("excited"), Pet.EVENT_SPEECH)
         end
     end
     self.excited = excited

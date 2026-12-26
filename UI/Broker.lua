@@ -10,6 +10,7 @@ local _, ns = ...
 local Broker = ns:NewModule("Broker")
 
 local ICON = "Interface\\Icons\\INV_Misc_Book_09"
+local REFRESH_SECONDS = 5 -- a calm pace: broker displays redraw on every change
 
 --- Builds the short text shown by broker displays.
 local function BuildText()
@@ -63,11 +64,10 @@ function Broker:OnLogin()
         end
     end
 
-    -- Broker displays redraw on every change, so update at a calmer pace.
     local ticks = 0
     ns:RegisterMessage("XPL_TICK", function()
         ticks = ticks + 1
-        if ticks % 5 == 0 then
+        if ticks % REFRESH_SECONDS == 0 then
             Update()
         end
     end)
