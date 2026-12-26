@@ -9,8 +9,9 @@ paths:
 - **Lua 5.1, as the client runs it.** No `goto`, integer division or bit operators, and no `require`, `os`, `io` or
   `debug`. `time()` and `date()` are globals of the game.
 - **One namespace.** Every file starts with `local _, ns = ...` and hangs what it shares from `ns`. A module is made
-  with `ns:NewModule` and starts in `OnInitialize` and `OnLogin`. No new global: the ones that exist are listed in
-  `.luacheckrc`, and a frame only gets a global name when the game needs one.
+  with `ns:NewModule` and starts in `OnInitialize` and `OnLogin`. By then every file of the TOC has loaded, so nothing
+  asks if a module exists. No new global: the ones that exist are listed in `.luacheckrc`, and a frame only gets a
+  global name when the game needs one.
 - **A new file goes into `XPLedger.toc` in the same commit**, after what it needs. `Core/Core.lua` loads first and
   `XPLedger.lua` last.
 - **One code for every flavor.** The TOC names twelve versions of the game, in four families: Retail, Forever, Classic

@@ -158,9 +158,7 @@ local function Rekey(oldKey, key)
     local record = ns.db.characters[oldKey]
     ns.db.characters[oldKey] = nil
     ns.db.characters[key] = record
-    if ns.Records then
-        ns.Records:RenameCharacter(oldKey, key)
-    end
+    ns.Records:RenameCharacter(oldKey, key)
     return record
 end
 
@@ -415,18 +413,14 @@ function Database:RepairRealmless()
         if target then
             MergeRecords(characters[target], record)
             characters[key] = nil
-            if ns.Records then
-                ns.Records:RenameCharacter(key, target)
-            end
+            ns.Records:RenameCharacter(key, target)
         else
             local realm = self:ResolveRealm(nil, record.guid)
             if realm ~= "" and not characters[key .. realm] then
                 record.realm = realm
                 characters[key .. realm] = record
                 characters[key] = nil
-                if ns.Records then
-                    ns.Records:RenameCharacter(key, key .. realm)
-                end
+                ns.Records:RenameCharacter(key, key .. realm)
             end
         end
     end

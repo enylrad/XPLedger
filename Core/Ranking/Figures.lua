@@ -126,7 +126,7 @@ function Ranking.GetCurrentValues(level)
         deaths = ns.Deaths:GetCount(),
         rate = rate,
         eta = eta,
-        played = Ranking.Whole(ns.History and ns.History:GetPlayedNow()),
+        played = Ranking.Whole(ns.History:GetPlayedNow()),
         kills = Ranking.Whole(totals.kills) or 0,
         quests = Ranking.Whole(totals.quests) or 0,
         runs = Ranking.CountRuns(ns.char),

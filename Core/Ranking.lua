@@ -216,7 +216,7 @@ function Ranking.NoticeName(key)
     if not name then
         return key
     end
-    local separator = ns.Compat.GetSurnameSeparator and ns.Compat.GetSurnameSeparator() or " "
+    local separator = ns.Compat.GetSurnameSeparator()
     local cut = name:find(separator, 1, true)
     if cut and cut > 1 then
         name = name:sub(1, cut - 1)
