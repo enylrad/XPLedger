@@ -82,5 +82,7 @@ jobs:
         with:
           name: XPLedger
           path: .release/*.zip
+          # The packager writes into .release, and a folder that starts with a dot is skipped unless this is set.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
