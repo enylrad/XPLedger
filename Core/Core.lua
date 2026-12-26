@@ -80,6 +80,12 @@ function ns.SafeNumber(value)
     return value
 end
 
+--- Returns the value when it is a plain number above zero, nil otherwise. The game says 0 for what it does not know.
+function ns.PositiveNumber(value)
+    value = ns.SafeNumber(value)
+    return value and value > 0 and value or nil
+end
+
 --- Returns the value when it is a plain string, nil otherwise (secret or wrong type).
 function ns.SafeString(value)
     if ns.IsSecret(value) or type(value) ~= "string" then

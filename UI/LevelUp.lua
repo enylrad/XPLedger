@@ -590,7 +590,7 @@ end
 
 local function DemoStats(level)
     local _, powerToken = UnitPowerType("player")
-    local hasPower = (ns.SafeNumber(UnitPowerMax("player")) or 0) > 0
+    local hasPower = ns.PositiveNumber(UnitPowerMax("player")) ~= nil
     return {
         level = level,
         health = 24,

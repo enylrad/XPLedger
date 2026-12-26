@@ -146,18 +146,16 @@ end
 function Compat.GetMaxLevel()
     local maxLevel
     if GetMaxLevelForPlayerExpansion then
-        maxLevel = ns.SafeNumber(GetMaxLevelForPlayerExpansion())
+        maxLevel = ns.PositiveNumber(GetMaxLevelForPlayerExpansion())
     end
-    if (not maxLevel or maxLevel <= 0) and GetMaxPlayerLevel then
-        maxLevel = ns.SafeNumber(GetMaxPlayerLevel())
+    if not maxLevel and GetMaxPlayerLevel then
+        maxLevel = ns.PositiveNumber(GetMaxPlayerLevel())
     end
-    if not maxLevel or maxLevel <= 0 then
-        maxLevel = MAX_PLAYER_LEVEL or 60
-    end
+    maxLevel = maxLevel or MAX_PLAYER_LEVEL or 60
     -- Trial and restricted accounts have a lower cap.
     if GameLimitedMode_IsActive and GameLimitedMode_IsActive() and GetRestrictedAccountData then
-        local restrictedLevel = ns.SafeNumber(GetRestrictedAccountData())
-        if restrictedLevel and restrictedLevel > 0 then
+        local restrictedLevel = ns.PositiveNumber(GetRestrictedAccountData())
+        if restrictedLevel then
             maxLevel = math.min(maxLevel, restrictedLevel)
         end
     end
@@ -209,11 +207,6 @@ end
 -- Quest log
 --------------------------------------------------------------------------------
 
-local function SafeXP(value)
-    value = ns.SafeNumber(value)
-    return value and value > 0 and value or 0
-end
-
 --- Returns the quests of the log as an array of { questID, xp, complete }.
 --- Quests under collapsed headers are only visible on mainline clients.
 function Compat.GetQuestLogExperience()
@@ -223,13 +216,13 @@ function Compat.GetQuestLogExperience()
         local count = ns.SafeNumber(C_QuestLog.GetNumQuestLogEntries()) or 0
         for i = 1, count do
             local info = C_QuestLog.GetInfo(i)
-            local questID = info and ns.SafeNumber(info.questID)
-            if questID and questID > 0 and not info.isHeader and not info.isHidden then
+            local questID = info and ns.PositiveNumber(info.questID)
+            if questID and not info.isHeader and not info.isHidden then
                 local complete = (C_QuestLog.ReadyForTurnIn and C_QuestLog.ReadyForTurnIn(questID))
                     or (C_QuestLog.IsComplete and C_QuestLog.IsComplete(questID))
                 quests[#quests + 1] = {
                     questID = questID,
-                    xp = SafeXP(GetQuestLogRewardXP(questID)),
+                    xp = ns.PositiveNumber(GetQuestLogRewardXP(questID)) or 0,
                     complete = complete == true,
                 }
             end
@@ -244,7 +237,7 @@ function Compat.GetQuestLogExperience()
                 SelectQuestLogEntry(i)
                 quests[#quests + 1] = {
                     questID = ns.SafeNumber(questID) or 0,
-                    xp = SafeXP(GetQuestLogRewardXP()),
+                    xp = ns.PositiveNumber(GetQuestLogRewardXP()) or 0,
                     complete = isComplete == 1 or isComplete == true,
                 }
             end
