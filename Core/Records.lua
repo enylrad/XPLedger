@@ -57,7 +57,7 @@ end
 
 --- Announces a beaten record. First values are stored silently.
 local function Announce(previous, message)
-    if previous and ns.Goals then
+    if previous then
         ns.Goals:Alert("records", message)
     end
 end

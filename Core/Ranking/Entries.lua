@@ -68,7 +68,7 @@ local function OwnEntry(key, record)
     }
     if current then
         entry.rate, entry.eta = Ranking.GetPace()
-        entry.played = Ranking.Whole(ns.History and ns.History:GetPlayedNow()) or entry.played
+        entry.played = Ranking.Whole(ns.History:GetPlayedNow()) or entry.played
     end
     return entry
 end

@@ -113,7 +113,7 @@ function Launcher:SetupScripts(frame)
         end
         if button == "RightButton" then
             Launcher:SetLocked(not Launcher:IsLocked())
-        elseif ns.MainPanel then
+        else
             ns.MainPanel:Toggle()
         end
     end)

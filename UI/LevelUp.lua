@@ -492,10 +492,10 @@ local function Layout(level, result, demo)
     local statRows = parts.stats and StatRows(result) or nil
     local spellRows, zoneRows
     if parts.spells then
-        spellRows = SpellRows(demo and demo.spells or (ns.Spells and ns.Spells:GetNewForLevel(level)) or {})
+        spellRows = SpellRows(demo and demo.spells or ns.Spells:GetNewForLevel(level))
     end
     if parts.zones then
-        zoneRows = ZoneRows(demo and demo.zones or (ns.Zones and ns.Zones:GetRecommended(level)) or {})
+        zoneRows = ZoneRows(demo and demo.zones or ns.Zones:GetRecommended(level))
     end
     y = LayoutSection(frame.stats, statRows, y)
     y = LayoutSection(frame.spells, spellRows, y)
@@ -541,7 +541,7 @@ end
 --- Shows the summary for the current level (last real result if it matches).
 function LevelUp:Preview()
     local level = UnitLevel("player")
-    local last = ns.LevelUpStats and ns.LevelUpStats:GetLast()
+    local last = ns.LevelUpStats:GetLast()
     self:Show(level, last and last.level == level and last or nil)
 end
 
@@ -603,8 +603,8 @@ end
 --- class and the real zones for the level, to see every part of it.
 function LevelUp:Demo()
     local level = UnitLevel("player")
-    local zones = ns.Zones and ns.Zones:GetRecommended(level) or {}
-    if #zones == 0 and ns.Zones then
+    local zones = ns.Zones:GetRecommended(level)
+    if #zones == 0 then
         zones = ns.Zones:GetRecommended(DEMO_ZONE_LEVEL)
     end
     self:Show(level, DemoStats(level), { spells = DemoSpells(), zones = zones })

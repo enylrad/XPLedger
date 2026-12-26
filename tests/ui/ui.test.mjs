@@ -63,6 +63,11 @@ for (const flavor of FLAVORS) {
                 checkLanguage('the pet, in a language of its own', 'enUS');
             });
 
+            test('a click on the pet opens or closes the window when the player asks for that', () => {
+                const done = callsIn(calls, 'the pet, with the window on a click');
+                assert.equal(done.filter((call) => call.startsWith('XPLedgerMainPanel:SetShown')).length, 1);
+            });
+
             test('the export opens with the levels of the character', () => {
                 const exported = callsIn(calls, '/xpl export');
                 assert.ok(exported.some((call) => /:SetText Levels of Tester.* \(CSV\)$/.test(call)));

@@ -86,9 +86,6 @@ end
 --- /xpl pet [reset | demo]
 local function PetCommand(args)
     local Pet = ns.Pet
-    if not Pet then
-        return
-    end
     local action = args:match("^(%S*)")
     if action == "reset" then
         Pet:ResetPosition()
@@ -99,65 +96,41 @@ local function PetCommand(args)
     end
 end
 
--- Maps each subcommand to its action. Modules are resolved lazily because the
--- UI modules are optional from the point of view of the bootstrap.
+-- Maps each subcommand to its action.
 local commands = {
     [""] = function()
-        if ns.MainPanel then
-            ns.MainPanel:Toggle()
-        end
+        ns.MainPanel:Toggle()
     end,
     options = function()
-        if ns.Options then
-            ns.Options:Open()
-        end
+        ns.Options:Open()
     end,
     config = function()
-        if ns.Options then
-            ns.Options:Open()
-        end
+        ns.Options:Open()
     end,
     lock = function()
-        if ns.Launcher then
-            ns.Launcher:SetLocked(true)
-        end
+        ns.Launcher:SetLocked(true)
     end,
     unlock = function()
-        if ns.Launcher then
-            ns.Launcher:SetLocked(false)
-        end
+        ns.Launcher:SetLocked(false)
     end,
     show = function()
-        if ns.Launcher then
-            ns.Launcher:SetShown(true)
-        end
+        ns.Launcher:SetShown(true)
     end,
     hide = function()
-        if ns.Launcher then
-            ns.Launcher:SetShown(false)
-        end
+        ns.Launcher:SetShown(false)
     end,
     reset = function()
-        if ns.Launcher then
-            ns.Launcher:ResetPosition()
-        end
+        ns.Launcher:ResetPosition()
     end,
     goal = GoalCommand,
     export = function(args)
-        if ns.MainPanel then
-            ns.MainPanel:ShowExport(args == "runs" and "runs" or "levels")
-        end
+        ns.MainPanel:ShowExport(args == "runs" and "runs" or "levels")
     end,
     session = function()
-        if ns.Sessions then
-            ns.Sessions:PrintCurrent()
-        end
+        ns.Sessions:PrintCurrent()
     end,
     pet = PetCommand,
     friends = function(args)
-        if not ns.Ranking then
-            return
-        end
         if args == "hello" or args == "hola" then
             ns.Ranking:SayHello()
         elseif args == "test" or args == "prueba" then
@@ -166,9 +139,6 @@ local commands = {
         ns.Ranking:PrintReport()
     end,
     levelup = function(args)
-        if not ns.LevelUp then
-            return
-        end
         if args == "demo" then
             ns.LevelUp:Demo()
         else

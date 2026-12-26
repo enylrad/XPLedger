@@ -110,7 +110,7 @@ function Pet:SetupScripts(frame)
         end
         if button == "RightButton" then
             self:SetLocked(not self:IsLocked())
-        elseif ns.settings.pet.clickAction == "panel" and ns.MainPanel then
+        elseif ns.settings.pet.clickAction == "panel" then
             ns.MainPanel:Toggle()
         else
             self:Poke()

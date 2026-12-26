@@ -291,9 +291,7 @@ function Tracker:FlushPendingGains()
     for i = 1, #pendingGains do
         local gain = pendingGains[i]
         if now - gain.clock >= CLASSIFY_DELAY - TIMER_MARGIN then
-            if ns.Sources then
-                ns.Sources:Classify(gain)
-            end
+            ns.Sources:Classify(gain)
             gain.source = gain.source or "other"
             self:CommitGain(gain)
         else
@@ -415,12 +413,10 @@ function Tracker:GetEstimate()
         windowMinutes = ns.settings.rateWindow,
     }
     estimate.remaining = math.max(0, estimate.maxXP - estimate.xp)
-    if ns.Quests then
-        estimate.questReadyXP = ns.Quests.completeXP
-        estimate.questReadyCount = ns.Quests.completeCount
-        estimate.questLogXP = ns.Quests.totalXP
-        estimate.questLogCount = ns.Quests.totalCount
-    end
+    estimate.questReadyXP = ns.Quests.completeXP
+    estimate.questReadyCount = ns.Quests.completeCount
+    estimate.questLogXP = ns.Quests.totalXP
+    estimate.questLogCount = ns.Quests.totalCount
     estimate.progress = estimate.maxXP > 0 and estimate.xp / estimate.maxXP or 0
     estimate.atMaxLevel = estimate.level >= estimate.maxLevel
 
@@ -443,11 +439,9 @@ function Tracker:GetEstimate()
     if averageQuest and averageQuest > 0 then
         estimate.questsToLevel = math.ceil(estimate.remaining / averageQuest)
     end
-    if ns.Runs then
-        local runs = ns.Runs:GetStats(ns.char, estimate.level)
-        if runs.averageXP and runs.averageXP > 0 then
-            estimate.runsToLevel = math.ceil(estimate.remaining / runs.averageXP)
-        end
+    local runs = ns.Runs:GetStats(ns.char, estimate.level)
+    if runs.averageXP and runs.averageXP > 0 then
+        estimate.runsToLevel = math.ceil(estimate.remaining / runs.averageXP)
     end
     return estimate
 end
