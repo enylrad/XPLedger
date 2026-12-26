@@ -66,7 +66,7 @@ local lastNoticeAt = {} -- by sender and kind
 local lastProgressAt = 0
 local lastProgress
 
-local function Settings()
+local function GetSettings()
     return ns.settings.ranking
 end
 
@@ -80,7 +80,7 @@ end
 
 --- True when the player shares with Battle.net friends.
 function Ranking:IsActive()
-    return Settings().enabled == true
+    return GetSettings().enabled == true
 end
 
 --- Number of friends' game accounts that sent a valid message this login.
@@ -94,7 +94,7 @@ end
 
 --- Turns sharing on or off.
 function Ranking:SetEnabled(enabled)
-    Settings().enabled = enabled and true or false
+    GetSettings().enabled = enabled and true or false
     if not enabled then
         Ranking.ClearQueue()
         wipe(peers)
@@ -308,9 +308,9 @@ function Ranking:OnData(text, sender)
     end
     ns:SendMessage("XPL_RANKING_CHANGED")
 
-    if message.kind == "D" and Settings().notifyDeaths and CanNotify(message, sender) then
+    if message.kind == "D" and GetSettings().notifyDeaths and CanNotify(message, sender) then
         Notify(message, "frienddeath", message.deaths)
-    elseif message.kind == "L" and Settings().notifyLevels and CanNotify(message, sender) then
+    elseif message.kind == "L" and GetSettings().notifyLevels and CanNotify(message, sender) then
         Notify(message, "friendlevel", message.level)
     end
 end

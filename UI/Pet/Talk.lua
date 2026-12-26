@@ -109,7 +109,7 @@ PetTalk.CONTEXTS = {
 local bags = setmetatable({}, { __mode = "k" })
 local nextCheerAt
 
-local function Settings()
+local function GetSettings()
     return ns.settings.pet
 end
 
@@ -122,7 +122,7 @@ local LOCALE_ALIASES = { esMX = "esES", enGB = "enUS" }
 --- Language the pet talks in: its own setting (settings.pet.locale), or the
 --- addon's language when that is "auto".
 function PetTalk:GetLocale()
-    local code = Settings().locale
+    local code = GetSettings().locale
     if not code or code == "auto" then
         return ns.activeLocale
     end
@@ -137,7 +137,7 @@ local function GetPhrases(species)
     local phrases = ns.PetPhrases[PetTalk:GetLocale()] or ns.PetPhrases.enUS or {}
     local english = ns.PetPhrases.enUS or {}
     local usual = phrases[species] or english[species] or english.murloc or {}
-    if Settings().harsh then
+    if GetSettings().harsh then
         local voice = species .. HARSH_SUFFIX
         local harsh = phrases[voice] or english[voice]
         if harsh then
@@ -338,7 +338,7 @@ end
 --- Seconds between cheers (settings.pet.cheerSeconds, at least the first
 --- of INTERVALS).
 function PetTalk:GetInterval()
-    return math.max(PetTalk.INTERVALS[1], tonumber(Settings().cheerSeconds) or DEFAULT_INTERVAL)
+    return math.max(PetTalk.INTERVALS[1], tonumber(GetSettings().cheerSeconds) or DEFAULT_INTERVAL)
 end
 
 --- Plans the next cheer from now.
@@ -349,7 +349,7 @@ end
 
 --- Called by the pet's poll: says a cheer when it is time.
 function PetTalk:Update()
-    if not Settings().cheer then
+    if not GetSettings().cheer then
         nextCheerAt = nil
         return
     end
