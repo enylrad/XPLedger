@@ -78,7 +78,7 @@ local _, ns = ...
 
 local Ranking = ns:NewModule("Ranking")
 
-local PREFIX = "XPLedger"
+Ranking.PREFIX = "XPLedger"
 local PROTOCOL = "4"
 local QUESTION_PROTOCOL = "5" -- another one, so that older versions ignore the question instead of misreading it
 local SEND_INTERVAL = 0.5 -- seconds between two messages
@@ -121,7 +121,7 @@ local LAYOUTS = {
 }
 
 -- Range of every value; `optional` values may be empty.
-local VALUES = {
+Ranking.VALUES = {
     level = { 1, 200 },
     progress = { 0, 999, optional = true },
     deaths = { 0, 1000000 },
@@ -148,7 +148,7 @@ local MIN_EFFICIENCY_LEVELS = 0.25
 
 -- Kinds of the messages that carry the progress. The question is the only one that does not.
 local PROGRESS_KINDS = { H = true, U = true, L = true, D = true }
-local QUESTION = "Q"
+Ranking.QUESTION = "Q"
 
 -- Experience sources, in the order shown, and the value carrying each share.
 Ranking.SOURCES = {
@@ -170,7 +170,7 @@ local lastProgress
 -- Counters of this login for `/xpl friends` (never saved).
 Ranking.diag = { sent = 0, failed = 0, received = 0, accepted = 0, rejected = {}, blockedWaits = 0, hellos = 0 }
 
-local function Reject(reason, text)
+function Ranking.Reject(reason, text)
     local diag = Ranking.diag
     diag.rejected[reason] = (diag.rejected[reason] or 0) + 1
     if type(text) == "string" then
@@ -208,7 +208,7 @@ end
 function Ranking:SetEnabled(enabled)
     Settings().enabled = enabled and true or false
     if not enabled then
-        wipe(queue)
+        Ranking.ClearQueue()
         wipe(peers)
     end
     ns:SendMessage("XPL_RANKING_CHANGED")
@@ -243,7 +243,8 @@ function Ranking.CountRuns(record)
     return count
 end
 
-local function Whole(value)
+--- A value of the game or of a record as a whole number, or nil.
+function Ranking.Whole(value)
     value = ns.SafeNumber(value)
     return value and value >= 0 and math.floor(value) or nil
 end
@@ -283,7 +284,7 @@ function Ranking.GetPace()
         return nil, nil
     end
     local estimate = ns.Tracker:GetEstimate()
-    return Whole(estimate.rate or estimate.sessionRate), Whole(estimate.eta)
+    return Ranking.Whole(estimate.rate or estimate.sessionRate), Ranking.Whole(estimate.eta)
 end
 
 --- Levels gained per active hour of a character record since tracking
@@ -310,7 +311,7 @@ function Ranking.GetEfficiency(record)
 end
 
 --- Values of the logged character, as LAYOUTS name them.
-local function CurrentValues(level)
+function Ranking.GetCurrentValues(level)
     local totals = type(ns.char.totals) == "table" and ns.char.totals or {}
     local rate, eta = Ranking.GetPace()
     local values = Ranking.GetShares(ns.char) or {}
@@ -320,11 +321,11 @@ local function CurrentValues(level)
         deaths = ns.Deaths:GetCount(),
         rate = rate,
         eta = eta,
-        played = Whole(ns.History and ns.History:GetPlayedNow()),
-        kills = Whole(totals.kills) or 0,
-        quests = Whole(totals.quests) or 0,
+        played = Ranking.Whole(ns.History and ns.History:GetPlayedNow()),
+        kills = Ranking.Whole(totals.kills) or 0,
+        quests = Ranking.Whole(totals.quests) or 0,
         runs = Ranking.CountRuns(ns.char),
-        efficiency = Whole((Ranking.GetEfficiency(ns.char) or -1) * 100),
+        efficiency = Ranking.Whole((Ranking.GetEfficiency(ns.char) or -1) * 100),
         at = GetServerTime(),
     }
     for key, value in pairs(base) do
@@ -333,15 +334,17 @@ local function CurrentValues(level)
     return values
 end
 
-local function EncodeQuestion()
-    return table.concat({ QUESTION_PROTOCOL, QUESTION, ns.charKey, ns.char.class or "UNKNOWN" }, ";")
+--- The question for a friend: who asks, and nothing about the progress.
+function Ranking.EncodeQuestion()
+    return table.concat({ QUESTION_PROTOCOL, Ranking.QUESTION, ns.charKey, ns.char.class or "UNKNOWN" }, ";")
 end
 
-local function Encode(kind, level)
-    local values = CurrentValues(level)
+--- The progress of the character as a message of `kind`. `level` overrides the one read from the game.
+function Ranking.Encode(kind, level)
+    local values = Ranking.GetCurrentValues(level)
     local fields = { PROTOCOL, kind, ns.charKey, ns.char.class or "UNKNOWN" }
     for _, key in ipairs(LAYOUTS[PROTOCOL]) do
-        local value, range = Whole(values[key]), VALUES[key]
+        local value, range = Ranking.Whole(values[key]), Ranking.VALUES[key]
         if value and (value < range[1] or value > range[2]) then
             value = not range.optional and ns.Clamp(value, range[1], range[2]) or nil
         end
@@ -368,7 +371,7 @@ end
 --- not a valid message. `message.carried` lists the values the protocol has.
 function Ranking.Decode(text)
     if type(text) ~= "string" or #text > 255 then
-        Reject("text", text)
+        Ranking.Reject("text", text)
         return nil
     end
     local fields = {}
@@ -377,35 +380,35 @@ function Ranking.Decode(text)
     end
     local layout = LAYOUTS[fields[1]]
     if not layout then
-        Reject("protocol " .. tostring(fields[1]), text)
+        Ranking.Reject("protocol " .. tostring(fields[1]), text)
         return nil
     end
     if #fields ~= #layout + 4 then
-        Reject("fields " .. #fields, text)
+        Ranking.Reject("fields " .. #fields, text)
         return nil
     end
     local kind, name, class = fields[2], fields[3], fields[4]
     local isKnownKind = PROGRESS_KINDS[kind]
     if fields[1] == QUESTION_PROTOCOL then
-        isKnownKind = kind == QUESTION
+        isKnownKind = kind == Ranking.QUESTION
     end
     if not isKnownKind then
-        Reject("kind", text)
+        Ranking.Reject("kind", text)
         return nil
     end
     -- "Name-Realm", without pipes (UI escape sequences) or control characters.
     -- The realm may be empty: 0.5.0 on clients that hide it.
     if #name > MAX_NAME_LENGTH or name:find("[|%c]") or not name:match("^[^%-]+%-[^%-]*$") then
-        Reject("name", text)
+        Ranking.Reject("name", text)
         return nil
     end
     if #class > 20 or not class:match("^[A-Z]+$") then
-        Reject("class", text)
+        Ranking.Reject("class", text)
         return nil
     end
     local message = { kind = kind, name = name, class = class, carried = {} }
     for index, key in ipairs(layout) do
-        local field, range = fields[index + 4], VALUES[key]
+        local field, range = fields[index + 4], Ranking.VALUES[key]
         message.carried[key] = true
         if not (range.optional and field == "") then
             local value = ToInteger(field, range[1], range[2])
@@ -413,9 +416,9 @@ function Ranking.Decode(text)
                 message[key] = value
             elseif range.optional then
                 -- One odd figure (a huge time to level...) is just unknown.
-                Reject("ignored " .. key)
+                Ranking.Reject("ignored " .. key)
             else
-                Reject("value " .. key, text)
+                Ranking.Reject("value " .. key, text)
                 return nil
             end
         end
@@ -440,7 +443,7 @@ local function Flush()
     local item = queue[1]
     if item then
         local diag = Ranking.diag
-        local status, problem, result, used = ns.Compat.SendBattleNetData(item.target, PREFIX, item.text)
+        local status, problem, result, used = ns.Compat.SendBattleNetData(item.target, Ranking.PREFIX, item.text)
         diag.sendFunction = used
         diag.lastResult = result == nil and "nil" or tostring(result)
         if status == "later" then
@@ -465,12 +468,18 @@ local function Flush()
     end
 end
 
-local function Enqueue(target, kind, text)
+--- Forgets every message that waits.
+function Ranking.ClearQueue()
+    wipe(queue)
+end
+
+--- Leaves a message for a friend, who gets it when its turn comes.
+function Ranking.Enqueue(target, kind, text)
     -- Every message but the question carries all the progress, so the ones it leaves out of date go. It is always
     -- added at the end: the friend keeps what the last one says.
     for i = #queue, 1, -1 do
         local item = queue[i]
-        if item.target == target and (item.kind == kind or item.kind == "U" and kind ~= QUESTION) then
+        if item.target == target and (item.kind == kind or item.kind == "U" and kind ~= Ranking.QUESTION) then
             table.remove(queue, i)
         end
     end
@@ -488,9 +497,9 @@ function Ranking:SayHello()
     end
     self.diag.hellos = self.diag.hellos + 1
     self.diag.lastHelloAt = time()
-    local text = EncodeQuestion()
+    local text = Ranking.EncodeQuestion()
     ns.Compat.ForEachOnlineWoWFriend(function(target)
-        Enqueue(target, QUESTION, text)
+        Ranking.Enqueue(target, Ranking.QUESTION, text)
     end)
 end
 
@@ -501,7 +510,7 @@ function Ranking:Announce(kind, level)
         return
     end
     -- A failing message must not stop the addon, but it must be known.
-    local ok, text = pcall(Encode, kind, level)
+    local ok, text = pcall(Ranking.Encode, kind, level)
     if not ok then
         self.diag.encodeErrors = (self.diag.encodeErrors or 0) + 1
         self.diag.lastEncodeError = tostring(text):sub(1, 160)
@@ -509,7 +518,7 @@ function Ranking:Announce(kind, level)
     end
     lastProgressAt, lastProgress = time(), Ranking.GetProgress()
     for target in pairs(peers) do
-        Enqueue(target, kind, text)
+        Ranking.Enqueue(target, kind, text)
     end
 end
 
@@ -552,9 +561,9 @@ end
 --- Sends the own progress to a friend who shares.
 local function Answer(sender)
     local diag = Ranking.diag
-    local ok, reply = pcall(Encode, "U")
+    local ok, reply = pcall(Ranking.Encode, "U")
     if ok then
-        Enqueue(sender, "U", reply)
+        Ranking.Enqueue(sender, "U", reply)
     else
         diag.encodeErrors = (diag.encodeErrors or 0) + 1
         diag.lastEncodeError = tostring(reply):sub(1, 160)
@@ -615,7 +624,7 @@ function Ranking:OnData(text, sender)
         return
     end
     if ns.db.characters[message.name] then
-        Reject("own character")
+        Ranking.Reject("own character")
         return
     end
     sender = ns.SafeNumber(sender)
@@ -625,24 +634,24 @@ function Ranking:OnData(text, sender)
         sender = ns.Compat.FindWoWFriendAccount(name, realm)
         diag.senderLookups = (diag.senderLookups or 0) + 1
         if not sender then
-            Reject("sender unknown")
+            Ranking.Reject("sender unknown")
         end
     end
     if sender then
         -- A friend who sends its progress for the first time does not have the one of this character yet.
-        if not peers[sender] or message.kind == QUESTION or message.kind == "H" then
+        if not peers[sender] or message.kind == Ranking.QUESTION or message.kind == "H" then
             peers[sender] = true
             Answer(sender)
         end
         -- Checked after answering: the friend shares, although the game may still show the character it left.
         local character = SplitKey(message.name)
         if ns.Compat.IsFriendPlaying(sender, character) == false then
-            Reject("name of another character")
+            Ranking.Reject("name of another character")
             return
         end
     end
     diag.accepted = diag.accepted + 1
-    if message.kind == QUESTION then
+    if message.kind == Ranking.QUESTION then
         ns:SendMessage("XPL_RANKING_CHANGED")
         return
     end
@@ -654,7 +663,7 @@ function Ranking:OnData(text, sender)
         members[message.name] = member
     end
     local levelChanged = member.level ~= message.level
-    for key in pairs(VALUES) do
+    for key in pairs(Ranking.VALUES) do
         if message.carried[key] then
             member[key] = message[key]
         elseif levelChanged and PER_LEVEL[key] then
@@ -737,9 +746,9 @@ local function OwnEntry(key, record)
         level = record.level,
         progress = current and Ranking.GetProgress() or SavedProgress(record),
         deaths = ns.Deaths:GetCount(record),
-        played = Whole(record.played),
-        kills = Whole(totals.kills) or 0,
-        quests = Whole(totals.quests) or 0,
+        played = Ranking.Whole(record.played),
+        kills = Ranking.Whole(totals.kills) or 0,
+        quests = Ranking.Whole(totals.quests) or 0,
         runs = Ranking.CountRuns(record),
         shares = Ranking.GetShares(record),
         efficiency = Ranking.GetEfficiency(record),
@@ -749,7 +758,7 @@ local function OwnEntry(key, record)
     }
     if current then
         entry.rate, entry.eta = Ranking.GetPace()
-        entry.played = Whole(ns.History and ns.History:GetPlayedNow()) or entry.played
+        entry.played = Ranking.Whole(ns.History and ns.History:GetPlayedNow()) or entry.played
     end
     return entry
 end
@@ -795,7 +804,7 @@ function Ranking:GetEntries(sort)
         end
     end
     if self:IsActive() then
-        for key, member in pairs(Members()) do
+        for key, member in pairs(ns.db.ranking.members) do
             if not ns.db.characters[key] then
                 entries[#entries + 1] = FriendEntry(key, member)
             end
@@ -835,14 +844,14 @@ function Ranking:OnInitialize()
 end
 
 function Ranking:OnLogin()
-    ns.Compat.RegisterAddonPrefix(PREFIX)
+    ns.Compat.RegisterAddonPrefix(Ranking.PREFIX)
     ns:RegisterEvent("BN_CHAT_MSG_ADDON", function(_, prefix, text, _, sender)
         -- Every hidden Battle.net message counts, from any addon: tells
         -- whether the event arrives at all.
         local diag = self.diag
         diag.events = (diag.events or 0) + 1
         diag.lastPrefix = ns.IsSecret(prefix) and "secret" or tostring(prefix)
-        if prefix == PREFIX then
+        if prefix == Ranking.PREFIX then
             local ok, problem = pcall(self.OnData, self, text, sender)
             if not ok then
                 self.diag.receiveErrors = (self.diag.receiveErrors or 0) + 1
@@ -889,7 +898,7 @@ function Ranking:SelfTest()
     local id = ns.Compat.GetOwnGameAccountID()
     self.diag.selfTest = id and "sent" or "no own account"
     if id then
-        Enqueue(id, QUESTION, EncodeQuestion())
+        Ranking.Enqueue(id, Ranking.QUESTION, Ranking.EncodeQuestion())
     end
 end
 
