@@ -38,6 +38,7 @@
     A species may also have an unfiltered voice, <species>_harsh (Nihil has
     one: void_harsh), with the same keys and harsher lines. It is used when
     settings.pet.harsh is on; a key it lacks falls back to the usual voice.
+    Whatever the voice, the last one asked is the usual one in English.
 
     Adding a new pet
     ----------------
@@ -126,21 +127,35 @@ function PetTalk:GetLocale()
     return ns.PetPhrases[code] and code or ns.activeLocale
 end
 
---- Phrase table of a species in the pet's language and the one to fall back
---- on for a missing key: English, or the usual voice when the unfiltered one
---- is in use.
-local function GetPhrases(species)
-    local phrases = ns.PetPhrases[PetTalk:GetLocale()] or ns.PetPhrases.enUS or {}
-    local english = ns.PetPhrases.enUS or {}
-    local usual = phrases[species] or english[species] or english.murloc or {}
+--- Voices of the active species, the one to use first. A line that one lacks
+--- is looked for in the next.
+local function GetVoices()
+    local species = ns.Pet:GetSpecies()
+    local english = ns.PetPhrases.enUS
+    local phrases = ns.PetPhrases[PetTalk:GetLocale()] or english
+    local voices = {}
     if GetSettings().harsh then
-        local voice = species .. HARSH_SUFFIX
-        local harsh = phrases[voice] or english[voice]
-        if harsh then
-            return harsh, usual
+        local harsh = species .. HARSH_SUFFIX
+        voices[1] = phrases[harsh] or english[harsh]
+    end
+    voices[#voices + 1] = phrases[species]
+    voices[#voices + 1] = english[species] or english.murloc
+    return voices
+end
+
+--- Lines of a `group` ("events" or "cheer") for a key, from the first voice
+--- that has any, or nil. With `count`, the ones of that milestone.
+local function FindLines(group, key, count)
+    for _, voice in ipairs(GetVoices()) do
+        local lines = voice[group] and voice[group][key]
+        if lines and count then
+            lines = lines[count]
+        end
+        if lines and #lines > 0 then
+            return lines
         end
     end
-    return usual, english[species] or {}
+    return nil
 end
 
 --- True when a species has an unfiltered voice in some language.
@@ -173,14 +188,11 @@ local function Refill(bag, count, last)
     end
 end
 
---- Picks a line from a list: every line once, in random order, before any
---- of them comes back.
+--- Picks a line from what FindLines gives: every line of a list once, in
+--- random order, before any of them comes back.
 local function Pick(lines)
-    if type(lines) == "string" then
+    if type(lines) ~= "table" then
         return lines
-    end
-    if type(lines) ~= "table" or #lines == 0 then
-        return nil
     end
     local bag = bags[lines]
     if not bag then
@@ -197,9 +209,7 @@ end
 
 --- Line of the active species for an event, formatted with the arguments.
 function PetTalk:Event(key, ...)
-    local own, fallback = GetPhrases(ns.Pet:GetSpecies())
-    local lines = (own.events and own.events[key]) or (fallback.events and fallback.events[key])
-    local line = Pick(lines)
+    local line = Pick(FindLines("events", key))
     if line and select("#", ...) > 0 then
         line = line:format(...)
     end
@@ -210,12 +220,7 @@ end
 --- milestone line on 5, 10, 20... 100, a hundreds line on 200, 300... and a
 --- count line otherwise.
 function PetTalk:DeathLine(count)
-    local own, fallback = GetPhrases(ns.Pet:GetSpecies())
-    local function Milestone(phrases)
-        local milestones = phrases.events and phrases.events.deathmilestone
-        return type(milestones) == "table" and milestones[count] or nil
-    end
-    local line = Milestone(own) or Milestone(fallback)
+    local line = Pick(FindLines("events", "deathmilestone", count))
     if line then
         return line
     end
@@ -273,14 +278,7 @@ end
 
 --- A cheering line for the current moment (or for `context`).
 function PetTalk:GetCheer(context)
-    context = context or self:GetContext()
-    local own, fallback = GetPhrases(ns.Pet:GetSpecies())
-    local cheer, fallbackCheer = own.cheer or {}, fallback.cheer or {}
-    local lines = cheer[context] or fallbackCheer[context]
-    if type(lines) ~= "table" or #lines == 0 then
-        lines = cheer.general or fallbackCheer.general
-    end
-    return Pick(lines)
+    return Pick(FindLines("cheer", context or self:GetContext()) or FindLines("cheer", "general"))
 end
 
 --- Says a cheering line right away (also used by the options' test button).
@@ -293,23 +291,10 @@ function PetTalk:Cheer()
     return true
 end
 
---- Annoyed lines of the active species, in order, or nil when it has none.
-local function GetAnnoyedLines()
-    local own, fallback = GetPhrases(ns.Pet:GetSpecies())
-    local lines = own.events and own.events.annoyed
-    if type(lines) ~= "table" or #lines == 0 then
-        lines = fallback.events and fallback.events.annoyed
-    end
-    if type(lines) ~= "table" or #lines == 0 then
-        return nil
-    end
-    return lines
-end
-
 --- Line number `step` of the annoyed lines (clicked over and over), in order
 --- and starting over after the last one.
 function PetTalk:GetAnnoyedLine(step)
-    local lines = GetAnnoyedLines()
+    local lines = FindLines("events", "annoyed")
     if not lines then
         return self:Event("poke")
     end
@@ -319,7 +304,7 @@ end
 --- How many annoyed lines the pet has before it starts over (or, with a
 --- rage form, transforms).
 function PetTalk:GetAnnoyedCount()
-    local lines = GetAnnoyedLines()
+    local lines = FindLines("events", "annoyed")
     return lines and #lines or 0
 end
 
