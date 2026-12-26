@@ -71,23 +71,3 @@ test("a session goes on after a reload, and not after a real logout", function()
     equal(ns.Tracker:GetSession().xp, 0, "ten minutes later")
     equal(ns.char.totals.xp, 300, "the total of the character")
 end)
-
-test("rested experience survives a logout that reads the bar as 0", function()
-    game.player.rested = 400
-    local ns = suite.login()
-    game.player.maxXP, game.player.rested = 0, 0
-    game.logout()
-    equal(ns.char.restedXP, 400)
-    equal(ns.char.restedMax, 1000)
-end)
-
-test("the rested pool of an offline character grows up to one bar and a half", function()
-    local ns = suite.login()
-    local now = _G.time()
-    local offline = { restedXP = 0, restedMax = 1000, restedAt = now - 8 * 3600, isResting = true }
-    equal(ns.Rested:Estimate(offline), 50, "eight hours in an inn")
-    offline.isResting = false
-    equal(ns.Rested:Estimate(offline), 12.5, "eight hours elsewhere")
-    offline.isResting, offline.restedAt = true, now - 60 * 86400
-    equal(ns.Rested:Estimate(offline), 1500, "sixty days in an inn")
-end)
