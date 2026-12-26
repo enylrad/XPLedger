@@ -7,12 +7,18 @@ import luaparse from 'luaparse';
 export const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 export const ADDON_NAME = 'XPLedger';
+export const TOC_FILE = `${ADDON_NAME}.toc`;
 
 /** Folders whose Lua is not the addon's own code. */
 const FOREIGN_FOLDERS = new Set(['.git', '.release', 'Libs', 'node_modules', 'tools']);
 
 export function readText(relativePath) {
     return readFileSync(join(repositoryRoot, relativePath), 'utf8');
+}
+
+/** The version players see, or undefined if the TOC has none. */
+export function readTocVersion() {
+    return readText(TOC_FILE).match(/^## Version:\s*(\S+)\s*$/m)?.[1];
 }
 
 /** Parses a Lua file as the game does: Lua 5.1. */
