@@ -26,8 +26,8 @@ local function LoginSharing()
     return ns
 end
 
-local function Receive(text)
-    game.fire("BN_CHAT_MSG_ADDON", "XPLedger", text, "WHISPER", FRIEND_ACCOUNT)
+local function Receive(text, account)
+    game.fire("BN_CHAT_MSG_ADDON", "XPLedger", text, "WHISPER", account or FRIEND_ACCOUNT)
     game.advance(1)
 end
 
@@ -117,8 +117,9 @@ end)
 
 test("the ranking puts the highest first, and those without a value last", function()
     local ns = LoginSharing()
-    Receive(Message({ [NAME] = "Second-Realm", [LEVEL] = 30, [DEATHS] = 1 }))
-    Receive(Message({ [NAME] = "First-Realm", [LEVEL] = 20, [DEATHS] = 8 }))
+    game.friends = { { id = 1, name = "First", realm = "Realm" }, { id = 2, name = "Second", realm = "Realm" } }
+    Receive(Message({ [NAME] = "Second-Realm", [LEVEL] = 30, [DEATHS] = 1 }), 2)
+    Receive(Message({ [NAME] = "First-Realm", [LEVEL] = 20, [DEATHS] = 8 }), 1)
     local function Order(sort)
         local keys = {}
         for i, entry in ipairs(ns.Ranking:GetEntries(sort)) do
@@ -223,4 +224,92 @@ test("of the messages of the same kind that wait, only the newest goes out, and 
     game.messagesBlocked = false
     game.advance(10)
     equal(SentKinds(), { "D10", "L12" })
+end)
+
+--------------------------------------------------------------------------------
+-- Receiving
+--------------------------------------------------------------------------------
+
+local MAX_MEMBERS = 200
+
+--- Remembers who the player is told about, as the pet would say it.
+local function ListenToNotices(ns)
+    local notices = {}
+    ns.Pet = {
+        SayFriend = function(_, event, _, value)
+            notices[#notices + 1] = event .. " " .. value
+            return true
+        end,
+    }
+    return notices
+end
+
+test("a friend cannot write in the row of another one", function()
+    local ns = LoginSharing()
+    game.friends[2] = { id = 78, name = "Other", realm = "Testrealm" }
+    Receive(Message())
+    Receive(Message({ [DEATHS] = 99, [LEVEL] = 1 }), 78)
+    local member = ns.db.ranking.members[FRIEND]
+    equal({ member.level, member.deaths }, { 20, 3 })
+end)
+
+test("a friend whose name the game shows with or without the surname is the same one", function()
+    local ns = LoginSharing()
+    for _, shown in ipairs({ "Friend", "Friend Stone", "" }) do
+        game.friends[1].name = shown
+        ns.db.ranking.members = {}
+        Receive(Message({ [NAME] = "Friend Stone-Testrealm" }))
+        equal(ns.db.ranking.members["Friend Stone-Testrealm"].level, 20, shown)
+    end
+    game.friends[1].name = "Friend Wood"
+    ns.db.ranking.members = {}
+    Receive(Message({ [NAME] = "Friend Stone-Testrealm" }))
+    equal(ns.db.ranking.members, {})
+end)
+
+test("the surname of a friend may come after another separator than a space", function()
+    _G.Constants = { CharacterNameSeparatorConsts = { CHARACTERNAME_SURNAME_SEPARATOR = "·" } }
+    local ns = LoginSharing()
+    Receive(Message({ [NAME] = "Friend·Stone-Testrealm" }))
+    equal(ns.db.ranking.members["Friend·Stone-Testrealm"].level, 20)
+end)
+
+test("a friend the game still shows with the last character is answered, and joins with the next message", function()
+    local ns = LoginSharing()
+    game.friends[1].name = "Before"
+    Receive(Message({ [KIND] = "H" }))
+    equal({ #game.sent, ns.db.ranking.members[FRIEND] }, { 1 })
+    game.friends[1].name = "Friend"
+    Receive(Message())
+    equal(ns.db.ranking.members[FRIEND].level, 20)
+end)
+
+test("a friend who sends many notices is only shown now and then", function()
+    local ns = LoginSharing()
+    ns.settings.ranking.notifyDeaths, ns.settings.ranking.notifyLevels = true, true
+    local notices = ListenToNotices(ns)
+    for deaths = 1, 10 do
+        Receive(Message({ [KIND] = "D", [DEATHS] = deaths }))
+    end
+    Receive(Message({ [KIND] = "L", [LEVEL] = 21, [DEATHS] = 10 }))
+    equal(notices, { "frienddeath 1", "friendlevel 21" })
+    equal(ns.db.ranking.members[FRIEND].deaths, 10, "the ranking is up to date")
+    game.advance(60)
+    Receive(Message({ [KIND] = "D", [DEATHS] = 11 }))
+    equal(notices, { "frienddeath 1", "friendlevel 21", "frienddeath 11" })
+end)
+
+test("a full ranking makes room for a new friend with the one not seen for longest", function()
+    local ns = LoginSharing()
+    local members = ns.db.ranking.members
+    for i = 1, MAX_MEMBERS do
+        members["Old" .. i .. "-Realm"] = { class = "MAGE", level = 5, deaths = 0, seen = 1000 + i }
+    end
+    members["Old7-Realm"].seen = 1
+    Receive(Message())
+    local count = 0
+    for _ in pairs(members) do
+        count = count + 1
+    end
+    equal({ count, members[FRIEND].level, members["Old7-Realm"] }, { MAX_MEMBERS, 20 })
 end)

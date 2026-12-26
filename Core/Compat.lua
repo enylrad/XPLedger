@@ -447,6 +447,30 @@ local function PlainRealm(realm)
     return (ns.SafeString(realm) or ""):gsub("[%s%-']", ""):lower()
 end
 
+--- First name of a character, without its surname.
+local function FirstName(name)
+    local separator = name:find(Compat.GetSurnameSeparator(), 1, true)
+    return separator and name:sub(1, separator - 1) or name
+end
+
+--- Compares names in lower case. The game may show a character with its surname or without it.
+local function IsSameName(shown, name)
+    return shown == name or shown == FirstName(name) or FirstName(shown) == name
+end
+
+--- Says whether a Battle.net friend is playing the character `name` in that game account: true, false, or nil when
+--- the game does not tell. The realm is left out, because Forever gives none.
+function Compat.IsFriendPlaying(gameAccountID, name)
+    local isPlaying
+    Compat.ForEachOnlineWoWFriend(function(id, info)
+        local shown = (ns.SafeString(info.characterName) or ""):lower()
+        if id == gameAccountID and shown ~= "" then
+            isPlaying = IsSameName(shown, name:lower())
+        end
+    end)
+    return isPlaying
+end
+
 --- Game account of the online Battle.net friend playing `name` (a full
 --- name, or a first name and surname) on `realm`, or nil when none or more
 --- than one match.
@@ -455,11 +479,10 @@ function Compat.FindWoWFriendAccount(name, realm)
         return nil
     end
     local wanted = name:lower()
-    local first = wanted:match("^(%S+)") or wanted
     local found, count = nil, 0
     Compat.ForEachOnlineWoWFriend(function(id, info)
         local character = (ns.SafeString(info and info.characterName) or ""):lower()
-        if character ~= "" and (character == wanted or character == first) then
+        if character ~= "" and IsSameName(character, wanted) then
             local theirs, mine = PlainRealm(info.realmName), PlainRealm(realm)
             if theirs == "" or mine == "" or theirs == mine then
                 found, count = id, count + 1

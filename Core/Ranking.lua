@@ -50,7 +50,9 @@
     Received names never carry UI escape sequences.
 
     When the game does not give the sender as a plain number, the sender is
-    looked up among the online Battle.net friends by character name. The
+    looked up among the online Battle.net friends by character name. A
+    message in the name of a character its sender is not playing is dropped,
+    so nobody writes in the row of another friend. The
     hello is repeated now and then (HELLO_INTERVAL), so a lost one does not
     leave the session without peers. `/xpl friends` prints the counters of
     Ranking.diag to find out why nothing arrives.
@@ -75,6 +77,7 @@ local SEND_INTERVAL = 0.5 -- seconds between two messages
 local BLOCKED_RETRY = 5 -- seconds to wait while the game blocks them or puts them off
 local LOGIN_DELAY = 8 -- seconds after login before saying hello
 local FRESH_NOTICE = 120 -- older deaths and level ups update the ranking silently
+local NOTICE_INTERVAL = 30 -- seconds between two notices of the same kind from one friend
 local MAX_MEMBERS = 200
 local MAX_NAME_LENGTH = 64
 local PROGRESS_INTERVAL = 300 -- seconds between two progress updates
@@ -151,6 +154,7 @@ local queue = {} -- { target, kind, text }, oldest first
 local flushing = false
 local blockedSince
 local peers = {} -- game accounts that sent a valid message this login
+local lastNoticeAt = {} -- by sender and kind
 local lastProgressAt = 0
 local lastProgress
 
@@ -492,12 +496,48 @@ end
 -- Receiving
 --------------------------------------------------------------------------------
 
-local function CountMembers()
-    local count = 0
-    for _ in pairs(Members()) do
-        count = count + 1
+--- Drops the members not seen for longest until there is room for another one.
+local function MakeRoomForMember()
+    local members = Members()
+    local count, oldestKey, oldestSeen
+    repeat
+        count, oldestKey, oldestSeen = 0, nil, math.huge
+        for key, member in pairs(members) do
+            count = count + 1
+            local seen = ns.SafeNumber(member.seen) or 0
+            if seen < oldestSeen then
+                oldestKey, oldestSeen = key, seen
+            end
+        end
+        if count >= MAX_MEMBERS then
+            members[oldestKey] = nil
+        end
+    until count <= MAX_MEMBERS
+end
+
+--- True when the player may be told about this message now. The ranking is updated anyway.
+local function CanNotify(message, sender)
+    if math.abs(GetServerTime() - message.at) > FRESH_NOTICE then
+        return false
     end
-    return count
+    local source = message.kind .. (sender or message.name)
+    if lastNoticeAt[source] and time() - lastNoticeAt[source] < NOTICE_INTERVAL then
+        return false
+    end
+    lastNoticeAt[source] = time()
+    return true
+end
+
+--- Sends the own progress to a friend who said hello.
+local function Answer(sender)
+    local diag = Ranking.diag
+    local ok, reply = pcall(Encode, "U")
+    if ok then
+        Enqueue(sender, "U", reply)
+    else
+        diag.encodeErrors = (diag.encodeErrors or 0) + 1
+        diag.lastEncodeError = tostring(reply):sub(1, 160)
+    end
 end
 
 local function SplitKey(key)
@@ -573,7 +613,6 @@ function Ranking:OnData(text, sender)
         Reject("own character")
         return
     end
-    diag.accepted = diag.accepted + 1
     sender = ns.SafeNumber(sender)
     if not sender then
         -- Some clients hide the sender: find it among the online friends.
@@ -586,13 +625,21 @@ function Ranking:OnData(text, sender)
     end
     if sender then
         peers[sender] = true
+        if message.kind == "H" then
+            Answer(sender)
+        end
+        -- Checked after answering: the friend shares, although the game may still show the character it left.
+        local character = SplitKey(message.name)
+        if ns.Compat.IsFriendPlaying(sender, character) == false then
+            Reject("name of another character")
+            return
+        end
     end
+    diag.accepted = diag.accepted + 1
     local members = Members()
     local member = members[message.name]
     if not member then
-        if CountMembers() >= MAX_MEMBERS then
-            return
-        end
+        MakeRoomForMember()
         member = {}
         members[message.name] = member
     end
@@ -613,18 +660,9 @@ function Ranking:OnData(text, sender)
     end
     ns:SendMessage("XPL_RANKING_CHANGED")
 
-    local fresh = math.abs(GetServerTime() - message.at) <= FRESH_NOTICE
-    if message.kind == "H" and sender then
-        local ok, reply = pcall(Encode, "U")
-        if ok then
-            Enqueue(sender, "U", reply)
-        else
-            diag.encodeErrors = (diag.encodeErrors or 0) + 1
-            diag.lastEncodeError = tostring(reply):sub(1, 160)
-        end
-    elseif message.kind == "D" and fresh and Settings().notifyDeaths then
+    if message.kind == "D" and Settings().notifyDeaths and CanNotify(message, sender) then
         self:NotifyDeath(message)
-    elseif message.kind == "L" and fresh and Settings().notifyLevels then
+    elseif message.kind == "L" and Settings().notifyLevels and CanNotify(message, sender) then
         self:NotifyLevel(message)
     end
 end
