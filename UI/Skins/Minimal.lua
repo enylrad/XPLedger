@@ -414,13 +414,7 @@ end
 
 --- Horizontal slider with a label and a formatted value.
 function Skin:CreateSlider(parent, label, minValue, maxValue, step, formatter, getter, setter)
-    local holder = CreateFrame("Frame", nil, parent)
-    holder:SetSize(220, 40)
-
-    holder.label = self:CreateText(holder, "normal")
-    holder.label:SetPoint("TOPLEFT")
-    self:SetLocalizedText(holder.label, label)
-
+    local holder = self:CreateSliderHolder(parent, label, 220, 40)
     holder.value = self:CreateText(holder, "accent", "RIGHT")
     holder.value:SetPoint("TOPRIGHT")
 
@@ -446,27 +440,7 @@ function Skin:CreateSlider(parent, label, minValue, maxValue, step, formatter, g
     thumb:SetSize(8, 12)
     slider:SetThumbTexture(thumb)
 
-    local updating = false
-    function holder:Refresh()
-        updating = true
-        slider:SetValue(getter())
-        updating = false
-        holder.value:SetText(formatter(getter()))
-    end
-
-    slider:SetScript("OnValueChanged", function(_, value)
-        value = ns.Round(value / step) * step
-        holder.value:SetText(formatter(value))
-        if not updating then
-            setter(value)
-        end
-    end)
-    slider:EnableMouseWheel(true)
-    slider:SetScript("OnMouseWheel", function(self, delta)
-        self:SetValue(ns.Clamp(self:GetValue() + delta * step, minValue, maxValue))
-    end)
-
-    holder:Refresh()
+    Theme.BindSlider(holder, slider, minValue, maxValue, step, formatter, getter, setter)
     return holder
 end
 

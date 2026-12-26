@@ -440,11 +440,7 @@ local function CreateModernSlider(self, parent, label, minValue, maxValue, step,
         return nil
     end
 
-    local holder = CreateFrame("Frame", nil, parent)
-    holder:SetSize(280, 44)
-    holder.label = self:CreateText(holder, "normal")
-    holder.label:SetPoint("TOPLEFT")
-    self:SetLocalizedText(holder.label, label)
+    local holder = self:CreateSliderHolder(parent, label, 280, 44)
 
     local slider = CreateFrame("Frame", nil, holder, "MinimalSliderWithSteppersTemplate")
     slider:SetPoint("BOTTOMLEFT", 0, 0)
@@ -481,13 +477,7 @@ end
 
 --- Slider with the classic Blizzard options slider art.
 local function CreateClassicSlider(self, parent, label, minValue, maxValue, step, formatter, getter, setter)
-    local holder = CreateFrame("Frame", nil, parent)
-    holder:SetSize(280, 44)
-
-    holder.label = self:CreateText(holder, "normal")
-    holder.label:SetPoint("TOPLEFT")
-    self:SetLocalizedText(holder.label, label)
-
+    local holder = self:CreateSliderHolder(parent, label, 280, 44)
     holder.value = self:CreateText(holder, "accent", "RIGHT")
     holder.value:SetPoint("TOPRIGHT")
 
@@ -504,27 +494,7 @@ local function CreateClassicSlider(self, parent, label, minValue, maxValue, step
         slider:SetObeyStepOnDrag(true)
     end
 
-    local updating = false
-    function holder:Refresh()
-        updating = true
-        slider:SetValue(getter())
-        updating = false
-        holder.value:SetText(formatter(getter()))
-    end
-
-    slider:SetScript("OnValueChanged", function(_, value)
-        value = ns.Round(value / step) * step
-        holder.value:SetText(formatter(value))
-        if not updating then
-            setter(value)
-        end
-    end)
-    slider:EnableMouseWheel(true)
-    slider:SetScript("OnMouseWheel", function(selfSlider, delta)
-        selfSlider:SetValue(ns.Clamp(selfSlider:GetValue() + delta * step, minValue, maxValue))
-    end)
-
-    holder:Refresh()
+    Theme.BindSlider(holder, slider, minValue, maxValue, step, formatter, getter, setter)
     return holder
 end
 

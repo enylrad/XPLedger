@@ -79,6 +79,23 @@ for (const flavor of FLAVORS) {
                 assert.deepEqual(told('/xpl not a command'), told('/xpl help'));
             });
 
+            // The template of the game that moves the other sliders is not here to turn them.
+            const isOwnSlider = visit.includes('Classic') || visit.includes('Minimal');
+            test('the wheel moves a slider to the end of its range, and saves it', { skip: !isOwnSlider }, () => {
+                const valuesOf = (label, list) => {
+                    // Two sliders say "Size": the last one is the pet's.
+                    const holder = calls.findLast((call) => call.endsWith(`:SetText ${label}`)).split('FontString')[0];
+                    const ownCalls = list.filter((call) => call.startsWith(holder));
+                    return ownCalls.flatMap((call) => /:SetText (\d[\d.]*)/.exec(call)?.[1] ?? []).map(Number);
+                };
+                const moved = callsIn(calls, '/xpl options');
+                const reopened = calls.slice(calls.lastIndexOf('## /xpl options'));
+                assert.equal(Math.min(...valuesOf('Rate window', moved)), 5);
+                assert.equal(valuesOf('Rate window', moved).at(-1), 40);
+                assert.equal(valuesOf('Rate window', reopened)[0], 40);
+                assert.equal(valuesOf('Size', moved).at(-1), 4);
+            });
+
             test('the export opens with the levels of the character', () => {
                 const exported = callsIn(calls, '/xpl export');
                 assert.ok(exported.some((call) => /:SetText Levels of Tester.* \(CSV\)$/.test(call)));
