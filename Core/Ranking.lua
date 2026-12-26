@@ -11,7 +11,11 @@
     SendBattleNetData). Light on traffic:
       - H goes to every Battle.net friend online in WoW, to find who shares;
       - everything else only goes to the friends that answered (peers);
-      - one pending message per friend, sent at most every SEND_INTERVAL;
+      - a pending message is replaced by the next one to the same friend,
+        except L and D, which only give way to a newer one of their kind;
+      - one message every SEND_INTERVAL at most. One that the game puts off
+        (too many messages, or blocked in an instance) waits and is tried
+        again;
       - progress updates at most every PROGRESS_INTERVAL, and only when the
         progress moved at least PROGRESS_STEP.
 
@@ -68,7 +72,7 @@ local Ranking = ns:NewModule("Ranking")
 local PREFIX = "XPLedger"
 local PROTOCOL = "4"
 local SEND_INTERVAL = 0.5 -- seconds between two messages
-local BLOCKED_RETRY = 5 -- seconds to wait while the game blocks them
+local BLOCKED_RETRY = 5 -- seconds to wait while the game blocks them or puts them off
 local LOGIN_DELAY = 8 -- seconds after login before saying hello
 local FRESH_NOTICE = 120 -- older deaths and level ups update the ranking silently
 local MAX_MEMBERS = 200
@@ -131,6 +135,8 @@ local MIN_EFFICIENCY_ACTIVE = 1800 -- active seconds before the efficiency means
 local MIN_EFFICIENCY_LEVELS = 0.25
 
 local KINDS = { H = true, U = true, L = true, D = true }
+-- Kinds the friends may be told about, so one that waits is not replaced by a plain update.
+local NOTICE_KINDS = { L = true, D = true }
 
 -- Experience sources, in the order shown, and the value carrying each share.
 Ranking.SOURCES = {
@@ -141,7 +147,7 @@ Ranking.SOURCES = {
     { source = "other", key = "shareOther" },
 }
 
-local queue = {}
+local queue = {} -- { target, kind, text }, oldest first
 local flushing = false
 local blockedSince
 local peers = {} -- game accounts that sent a valid message this login
@@ -404,27 +410,33 @@ local function Flush()
     end
     if ns.Compat.IsAddonMessagingBlocked() then
         blockedSince = blockedSince or time()
+        -- After waiting long enough it tries anyway: a stuck lockdown must not stop sharing.
         if time() - blockedSince < MAX_BLOCKED_WAIT then
             C_Timer.After(BLOCKED_RETRY, Flush)
             return
         end
-        -- Waited long enough: a stuck lockdown must not stop sharing.
-        Ranking.diag.blockedWaits = Ranking.diag.blockedWaits + 1
     end
-    blockedSince = nil
-    local item = table.remove(queue, 1)
+    local item = queue[1]
     if item then
         local diag = Ranking.diag
-        local ok, problem, result, used = ns.Compat.SendBattleNetData(item.target, PREFIX, item.text)
+        local status, problem, result, used = ns.Compat.SendBattleNetData(item.target, PREFIX, item.text)
         diag.sendFunction = used
         diag.lastResult = result == nil and "nil" or tostring(result)
-        if ok then
+        if status == "later" then
+            blockedSince = nil
+            C_Timer.After(BLOCKED_RETRY, Flush)
+            return
+        end
+        table.remove(queue, 1)
+        if status == "sent" then
             diag.sent = diag.sent + 1
+            diag.blockedWaits = diag.blockedWaits + (blockedSince and 1 or 0)
         else
             diag.failed = diag.failed + 1
             diag.lastError = problem and tostring(problem):sub(1, 120) or "?"
         end
     end
+    blockedSince = nil
     if #queue > 0 then
         C_Timer.After(SEND_INTERVAL, Flush)
     else
@@ -432,15 +444,16 @@ local function Flush()
     end
 end
 
-local function Enqueue(target, text)
-    -- One pending message per friend is enough: keep the newest.
-    for _, item in ipairs(queue) do
-        if item.target == target then
-            item.text = text
-            return
+local function Enqueue(target, kind, text)
+    -- Every message carries all the progress, so the ones it leaves out of date go. It is always added at the end:
+    -- the friend keeps what the last one says.
+    for i = #queue, 1, -1 do
+        local item = queue[i]
+        if item.target == target and (item.kind == kind or not NOTICE_KINDS[item.kind]) then
+            table.remove(queue, i)
         end
     end
-    queue[#queue + 1] = { target = target, text = text }
+    queue[#queue + 1] = { target = target, kind = kind, text = text }
     if not flushing then
         flushing = true
         C_Timer.After(0, Flush)
@@ -466,11 +479,11 @@ function Ranking:Announce(kind, level)
         self.diag.hellos = self.diag.hellos + 1
         self.diag.lastHelloAt = time()
         ns.Compat.ForEachOnlineWoWFriend(function(target)
-            Enqueue(target, text)
+            Enqueue(target, kind, text)
         end)
     else
         for target in pairs(peers) do
-            Enqueue(target, text)
+            Enqueue(target, kind, text)
         end
     end
 end
@@ -604,7 +617,7 @@ function Ranking:OnData(text, sender)
     if message.kind == "H" and sender then
         local ok, reply = pcall(Encode, "U")
         if ok then
-            Enqueue(sender, reply)
+            Enqueue(sender, "U", reply)
         else
             diag.encodeErrors = (diag.encodeErrors or 0) + 1
             diag.lastEncodeError = tostring(reply):sub(1, 160)
@@ -830,7 +843,7 @@ function Ranking:SelfTest()
     if id then
         local ok, text = pcall(Encode, "H")
         if ok then
-            Enqueue(id, text)
+            Enqueue(id, "H", text)
         end
     end
 end
