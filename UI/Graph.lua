@@ -195,6 +195,8 @@ end
 function GraphMixin:Render()
     ReleaseAll(self)
     self:ClearHover()
+    -- What the mouse finds. It stays empty when there is nothing to draw.
+    self.scaled, self.barSlots = nil, nil
     local data = self.data
     local width, height = self.plot:GetWidth(), self.plot:GetHeight()
     if not data or not width or width <= 0 or height <= 0 then
