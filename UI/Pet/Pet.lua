@@ -729,14 +729,14 @@ function Pet:ResolveOutcome(won)
 end
 
 function Pet:OnExperienceGained(gain)
-    if gain.source == "mob" then
+    if gain.action and gain.source == "mob" then
         self:Remember("kill")
         if self.inCombat then
             self.combatKills = (self.combatKills or 0) + 1
         elseif self.pendingOutcome then
             self:ResolveOutcome(true)
         end
-    elseif gain.source == "quest" then
+    elseif gain.action and gain.source == "quest" then
         self:Remember("quest")
         self:React("quest")
     end

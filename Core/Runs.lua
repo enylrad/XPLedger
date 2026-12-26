@@ -119,9 +119,9 @@ end
 
 local function Count(target, gain)
     target.xp = target.xp + gain.amount
-    if gain.source == "mob" then
+    if gain.action and gain.source == "mob" then
         target.kills = target.kills + 1
-    elseif gain.source == "quest" then
+    elseif gain.action and gain.source == "quest" then
         target.quests = target.quests + 1
     end
 end

@@ -204,12 +204,19 @@ end
 
 --- Sets gain.source based on the collected hints. gain.context is already set.
 function Sources:Classify(gain)
+    local firstPart = gain.firstPart
+    if firstPart then
+        -- The rest of a gain that crossed a level: its hint was used by the first part, classified just before.
+        gain.source, gain.mobName, gain.questID = firstPart.source, firstPart.mobName, firstPart.questID
+        return
+    end
+
     if gain.inPetBattle then
         gain.source = "petbattle"
         return
     end
 
-    local hint = FindHint(gain, "quest", gain.amount)
+    local hint = FindHint(gain, "quest", gain.action)
     if hint then
         hint.consumed = true
         ConsumeAll(gain, "combat")
