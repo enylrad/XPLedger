@@ -131,3 +131,96 @@ test("the ranking puts the highest first, and those without a value last", funct
     -- The own character has no /played yet, so it has no speed.
     equal(Order("speed"), { "Second-Realm", "First-Realm", game.key })
 end)
+
+--------------------------------------------------------------------------------
+-- Sending
+--------------------------------------------------------------------------------
+
+--- Logs in with a friend that already answered, so it hears about everything.
+local function LoginWithPeer()
+    local ns = LoginSharing()
+    Receive(Message())
+    game.sent = {}
+    return ns
+end
+
+--- Kind and level of every message that went out, in order.
+local function SentKinds()
+    local kinds = {}
+    for i, message in ipairs(game.sent) do
+        local kind, level = message.text:match("^4;(%u);[^;]+;%u+;(%d+);")
+        kinds[i] = kind .. level
+    end
+    return kinds
+end
+
+test("a message the game puts off is sent later", function()
+    local ns = LoginWithPeer()
+    for _, answer in ipairs({ "AddonMessageThrottle", "ChannelThrottle", "AddOnMessageLockdown" }) do
+        game.sent, game.sendResult = {}, answer
+        ns:SendMessage("XPL_DEATH")
+        game.advance(20)
+        equal(SentKinds(), {}, answer)
+        game.sendResult = "Success"
+        game.advance(20)
+        equal(SentKinds(), { "D10" }, answer)
+    end
+end)
+
+test("a message to a friend who left is not tried again, and the next one goes out", function()
+    local ns = LoginWithPeer()
+    game.sendResult = "TargetOffline"
+    ns:SendMessage("XPL_DEATH")
+    game.advance(1)
+    game.sendResult = "Success"
+    game.advance(60)
+    equal(SentKinds(), {})
+    equal({ ns.Ranking.diag.failed, ns.Ranking.diag.lastError }, { 1, "TargetOffline" })
+    ns:SendMessage("XPL_LEVEL_UP", 10, 11)
+    game.advance(1)
+    equal(SentKinds(), { "L11" })
+end)
+
+test("nothing is lost in a long instance that blocks the messages", function()
+    local ns = LoginWithPeer()
+    game.messagesBlocked, game.sendResult = true, "AddOnMessageLockdown"
+    ns:SendMessage("XPL_DEATH")
+    game.advance(5 * 60) -- enough to try anyway, twice, and be refused
+    equal(SentKinds(), {})
+    game.messagesBlocked, game.sendResult = false, "Success"
+    game.advance(10)
+    equal(SentKinds(), { "D10" })
+end)
+
+test("a block that never ends does not stop the messages the game lets through", function()
+    local ns = LoginWithPeer()
+    game.messagesBlocked = true
+    ns:SendMessage("XPL_DEATH")
+    game.advance(150)
+    equal(SentKinds(), { "D10" })
+end)
+
+test("a death or a level that waits is not replaced by the update after it", function()
+    local ns = LoginWithPeer()
+    game.messagesBlocked = true
+    ns:SendMessage("XPL_LEVEL_UP", 10, 11)
+    ns:SendMessage("XPL_DEATH_SYNC")
+    ns:SendMessage("XPL_DEATH")
+    ns:SendMessage("XPL_DEATH_SYNC")
+    game.advance(5)
+    game.messagesBlocked = false
+    game.advance(10)
+    equal(SentKinds(), { "L11", "D10", "U10" })
+end)
+
+test("of the messages of the same kind that wait, only the newest goes out, and in order", function()
+    local ns = LoginWithPeer()
+    game.messagesBlocked = true
+    ns:SendMessage("XPL_LEVEL_UP", 10, 11)
+    ns:SendMessage("XPL_DEATH")
+    ns:SendMessage("XPL_LEVEL_UP", 11, 12)
+    game.advance(5)
+    game.messagesBlocked = false
+    game.advance(10)
+    equal(SentKinds(), { "D10", "L12" })
+end)

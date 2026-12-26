@@ -30,7 +30,9 @@ local game = {
     inInstance = false,
     instanceType = "none",
     friends = {}, -- game accounts of the Battle.net friends online: { id, name, realm }
-    sent = {}, -- Battle.net messages the addon sent: { target, prefix, text }
+    sent = {}, -- Battle.net messages that went out: { target, prefix, text }
+    sendResult = "Success", -- what the game answers to one: a name of Enum.SendAddonMessageResult
+    messagesBlocked = false, -- as in an instance or an encounter
     chat = {}, -- lines printed in the chat
     player = {
         name = "Tester",
@@ -286,6 +288,24 @@ function _G.BNGetNumFriends()
     return #game.friends
 end
 
+_G.Enum = {
+    SendAddonMessageResult = {
+        Success = 0,
+        AddonMessageThrottle = 3,
+        ChannelThrottle = 8,
+        GeneralError = 9,
+        AddOnMessageLockdown = 11,
+        TargetOffline = 12,
+    },
+}
+
+_G.C_ChatInfo = {
+    RegisterAddonMessagePrefix = function() end,
+    InChatMessagingLockdown = function()
+        return game.messagesBlocked
+    end,
+}
+
 _G.C_BattleNet = {
     GetFriendNumGameAccounts = function()
         return 1
@@ -301,7 +321,10 @@ _G.C_BattleNet = {
         }
     end,
     SendGameData = function(target, prefix, text)
-        game.sent[#game.sent + 1] = { target = target, prefix = prefix, text = text }
+        if game.sendResult == "Success" then
+            game.sent[#game.sent + 1] = { target = target, prefix = prefix, text = text }
+        end
+        return _G.Enum.SendAddonMessageResult[game.sendResult]
     end,
 }
 

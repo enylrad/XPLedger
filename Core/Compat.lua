@@ -388,19 +388,41 @@ function Compat.ForEachOnlineWoWFriend(callback)
     end
 end
 
+-- Answers of the client that mean "not now": the same message may go out later.
+local TEMPORARY_REFUSALS = { AddonMessageThrottle = true, ChannelThrottle = true, AddOnMessageLockdown = true }
+
+--- Name of a value of Enum.SendAddonMessageResult, or nil when the client does not know it.
+local function SendResultName(result)
+    local results = Enum and Enum.SendAddonMessageResult
+    for name, value in pairs(results or {}) do
+        if value == result then
+            return name
+        end
+    end
+    return nil
+end
+
 --- Sends hidden addon data to a Battle.net game account. Nothing shows in
---- the chat. Returns true when the call did not fail, or false and the
---- reason; then what the client returned and the function used (for
---- diagnostics: some clients answer with a result code).
+--- the chat. Returns "sent", "later" (the client puts it off) or "failed",
+--- and the reason when it was not sent; then what the client returned and the
+--- function used, for diagnostics. A client that gives no result code is
+--- taken to have sent it.
 function Compat.SendBattleNetData(gameAccountID, prefix, text)
     local name = (C_BattleNet and C_BattleNet.SendGameData) and "C_BattleNet.SendGameData"
         or (_G.BNSendGameData and "BNSendGameData")
     local send = (C_BattleNet and C_BattleNet.SendGameData) or _G.BNSendGameData
     if not send then
-        return false, "no send function"
+        return "failed", "no send function"
     end
     local ok, result = pcall(send, gameAccountID, prefix, text)
-    return ok, not ok and result or nil, ok and result, name
+    if not ok then
+        return "failed", result, nil, name
+    end
+    local answer = SendResultName(result)
+    if not answer or answer == "Success" then
+        return "sent", nil, result, name
+    end
+    return TEMPORARY_REFUSALS[answer] and "later" or "failed", answer, result, name
 end
 
 --- Game account of the player in Battle.net, or nil (to test sending).
