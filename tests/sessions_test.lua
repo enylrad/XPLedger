@@ -1,5 +1,5 @@
 local suite = ...
-local test, equal = suite.test, suite.equal
+local test, equal, game = suite.test, suite.equal, suite.game
 
 local HOUR = 3600
 
@@ -21,4 +21,18 @@ test("the first session is not compared with anything", function()
     ns.Sessions.changeColors = { better = "<up>", worse = "<down>" }
     local text = ns.Sessions:Format(Summary(1500))
     equal({ text:find("<up>", 1, true), text:find("<down>", 1, true) }, {})
+end)
+
+test("a session leaves out the time away, and only the one being played counts since its last gain", function()
+    local ns = suite.login()
+    game.player.xp = 100
+    game.fire("PLAYER_XP_UPDATE", "player")
+    game.advance(3600)
+    game.player.xp = 200
+    game.fire("PLAYER_XP_UPDATE", "player")
+    game.advance(60)
+    local session = ns.Tracker:GetSession()
+    -- Five minutes of the hour away, and the minute after the last gain.
+    equal(ns.Sessions:Summarize(session, 10, true).active, 360, "being played")
+    equal(ns.Sessions:Summarize(session, 10).active, 300, "finished")
 end)

@@ -36,6 +36,38 @@ test("time away from the keyboard stops counting after five minutes", function()
     equal(ns.Tracker:GetSessionRate(), 1200)
 end)
 
+test("the rate of the last minutes leaves out the time away, between two gains and since the last one", function()
+    local ns = suite.login()
+    GainTo(100)
+    game.advance(598)
+    -- 100 in five minutes, of the ten that went by.
+    equal(ns.Tracker:GetEstimate().rate, 1200)
+    GainTo(400)
+    game.advance(298)
+    -- Ten minutes away and five more: each one counts five, so 400 in ten minutes.
+    equal(ns.Tracker:GetEstimate().rate, 2400)
+end)
+
+test("the character is idle once the five minutes are over", function()
+    local ns = suite.login()
+    GainTo(100)
+    game.advance(298)
+    equal(ns.Tracker:GetEstimate().idle, false, "at five minutes")
+    game.advance(1)
+    equal(ns.Tracker:GetEstimate().idle, true, "a second later")
+end)
+
+test("the player chooses how long it takes to be away", function()
+    local ns = suite.login()
+    ns.settings.afkThreshold = 10
+    GainTo(100)
+    game.advance(598)
+    equal(ns.Tracker:GetEstimate().idle, false)
+    game.advance(3600)
+    -- 100 in ten minutes.
+    equal(ns.Tracker:GetSessionRate(), 600)
+end)
+
 test("a gain that crosses a level is split between both", function()
     game.player.xp = 900
     local ns = suite.login()
