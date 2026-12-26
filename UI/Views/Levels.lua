@@ -38,8 +38,8 @@ local BAR_X = 144
 --------------------------------------------------------------------------------
 
 local function ClassColor(record)
-    local r, g, b = ns.Compat.GetClassColor(record and record.class)
-    return { r, g, b }
+    local red, green, blue = ns.Compat.GetClassColor(record and record.class)
+    return { red, green, blue }
 end
 
 local function SortedLevels(record)

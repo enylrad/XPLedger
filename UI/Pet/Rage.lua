@@ -100,21 +100,21 @@ function Pet:EndRage()
     end
 end
 
---- Animation and size of the transformation `t` seconds after it started:
+--- Animation and size of the transformation `elapsed` seconds after it started:
 --- crushed into a ball, a burst into the horror, the horror, and the
 --- implosion. Returns the scale and the animation to show.
-local function RageFrame(t, left)
-    if t < RAGE_CRUSH then
-        local progress = t / RAGE_CRUSH
+local function RageFrame(elapsed, left)
+    if elapsed < RAGE_CRUSH then
+        local progress = elapsed / RAGE_CRUSH
         return 1 - (1 - BALL_SCALE) * progress * progress, "collapse"
-    elseif t < RAGE_CRUSH + RAGE_BANG then
-        local progress = (t - RAGE_CRUSH) / RAGE_BANG
+    elseif elapsed < RAGE_CRUSH + RAGE_BANG then
+        local progress = (elapsed - RAGE_CRUSH) / RAGE_BANG
         return BALL_SCALE + (RAGE_OVERSHOOT - BALL_SCALE) * progress, "rage", "bang"
     elseif left < RAGE_IMPLODE then
         local progress = math.max(0, left) / RAGE_IMPLODE
         return BALL_SCALE + (RAGE_SCALE - BALL_SCALE) * progress, "rage"
-    elseif t < RAGE_CRUSH + RAGE_BANG + RAGE_SETTLE then
-        local progress = (t - RAGE_CRUSH - RAGE_BANG) / RAGE_SETTLE
+    elseif elapsed < RAGE_CRUSH + RAGE_BANG + RAGE_SETTLE then
+        local progress = (elapsed - RAGE_CRUSH - RAGE_BANG) / RAGE_SETTLE
         return RAGE_OVERSHOOT + (RAGE_SCALE - RAGE_OVERSHOOT) * progress, "rage", nil, true
     end
     return RAGE_SCALE, "rage", nil, true

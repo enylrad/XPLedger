@@ -260,8 +260,9 @@ local function MergeList(into, from, field, max)
     for _, item in ipairs(from) do
         into[#into + 1] = item
     end
-    table.sort(into, function(a, b)
-        return (type(a) == "table" and tonumber(a[field]) or 0) < (type(b) == "table" and tonumber(b[field]) or 0)
+    table.sort(into, function(first, second)
+        return (type(first) == "table" and tonumber(first[field]) or 0)
+            < (type(second) == "table" and tonumber(second[field]) or 0)
     end)
     while max and #into > max do
         table.remove(into, 1)
@@ -321,8 +322,8 @@ local function MergeRecords(older, newer)
             for _, quest in ipairs(stats.quests) do
                 into.quests[#into.quests + 1] = quest
             end
-            table.sort(into.quests, function(a, b)
-                return (tonumber(a.xp) or 0) > (tonumber(b.xp) or 0)
+            table.sort(into.quests, function(first, second)
+                return (tonumber(first.xp) or 0) > (tonumber(second.xp) or 0)
             end)
             while #into.quests > MAX_QUESTS do
                 table.remove(into.quests)
@@ -348,8 +349,8 @@ local function MergeRecords(older, newer)
         for i = 1, #samples.t do
             points[#points + 1] = { samples.t[i], samples.v[i] }
         end
-        table.sort(points, function(a, b)
-            return (tonumber(a[1]) or 0) < (tonumber(b[1]) or 0)
+        table.sort(points, function(first, second)
+            return (tonumber(first[1]) or 0) < (tonumber(second[1]) or 0)
         end)
         into.t, into.v = {}, {}
         for i, point in ipairs(points) do
@@ -510,12 +511,12 @@ function Database:GetCharacterList()
     for key, record in pairs(ns.db.characters) do
         list[#list + 1] = { key = key, record = record }
     end
-    table.sort(list, function(a, b)
-        local levelA, levelB = a.record.level or 0, b.record.level or 0
-        if levelA ~= levelB then
-            return levelA > levelB
+    table.sort(list, function(first, second)
+        local firstLevel, secondLevel = first.record.level or 0, second.record.level or 0
+        if firstLevel ~= secondLevel then
+            return firstLevel > secondLevel
         end
-        return a.key < b.key
+        return first.key < second.key
     end)
     return list
 end

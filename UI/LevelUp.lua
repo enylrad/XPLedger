@@ -153,23 +153,23 @@ end
 --- Horizontal gradient of one color between two alphas (modern and legacy API).
 local function SetFade(texture, color, alphaLeft, alphaRight)
     texture:SetTexture(Theme.WHITE)
-    local r, g, b = color[1], color[2], color[3]
+    local red, green, blue = color[1], color[2], color[3]
     if CreateColor and texture.SetGradient then
         local ok = pcall(
             texture.SetGradient,
             texture,
             "HORIZONTAL",
-            CreateColor(r, g, b, alphaLeft),
-            CreateColor(r, g, b, alphaRight)
+            CreateColor(red, green, blue, alphaLeft),
+            CreateColor(red, green, blue, alphaRight)
         )
         if ok then
             return
         end
     end
     if texture.SetGradientAlpha then
-        texture:SetGradientAlpha("HORIZONTAL", r, g, b, alphaLeft, r, g, b, alphaRight)
+        texture:SetGradientAlpha("HORIZONTAL", red, green, blue, alphaLeft, red, green, blue, alphaRight)
     else
-        texture:SetVertexColor(r, g, b, math.max(alphaLeft, alphaRight) / 2)
+        texture:SetVertexColor(red, green, blue, math.max(alphaLeft, alphaRight) / 2)
     end
 end
 

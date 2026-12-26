@@ -137,8 +137,8 @@ function Sessions:OnLogin()
         for _, session in ipairs(pending) do
             self:Archive(session)
         end
-        table.sort(ns.char.sessions, function(a, b)
-            return (a.startedAt or 0) < (b.startedAt or 0)
+        table.sort(ns.char.sessions, function(first, second)
+            return (first.startedAt or 0) < (second.startedAt or 0)
         end)
     end
     local previous = ns.Tracker.previousSession

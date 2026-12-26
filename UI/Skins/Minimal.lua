@@ -55,9 +55,9 @@ local function Flat(frame, background, border)
     background = background or palette.background
     border = border or palette.border
 
-    local bg = Theme:CreateTexture(frame, background, "BACKGROUND", -8)
-    bg:SetAllPoints()
-    frame.flatBackground = bg
+    local fill = Theme:CreateTexture(frame, background, "BACKGROUND", -8)
+    fill:SetAllPoints()
+    frame.flatBackground = fill
 
     local edges = {}
     for i = 1, 4 do

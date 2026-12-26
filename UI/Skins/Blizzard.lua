@@ -120,16 +120,16 @@ function Skin:CreatePanel(parent, variant, frameType, name)
 end
 
 function Skin:SetHighlight(panel, enabled)
-    local r, g, b = 0.8, 0.8, 0.8
+    local red, green, blue = 0.8, 0.8, 0.8
     if enabled then
-        r, g, b = 1, 0.82, 0
+        red, green, blue = 1, 0.82, 0
     elseif panel.nativeBackdrop and TOOLTIP_DEFAULT_COLOR then
-        r, g, b = TOOLTIP_DEFAULT_COLOR.r, TOOLTIP_DEFAULT_COLOR.g, TOOLTIP_DEFAULT_COLOR.b
+        red, green, blue = TOOLTIP_DEFAULT_COLOR.r, TOOLTIP_DEFAULT_COLOR.g, TOOLTIP_DEFAULT_COLOR.b
     end
     if panel.NineSlice and panel.NineSlice.SetBorderColor then
-        panel.NineSlice:SetBorderColor(r, g, b, 1)
+        panel.NineSlice:SetBorderColor(red, green, blue, 1)
     elseif panel.SetBackdropBorderColor then
-        panel:SetBackdropBorderColor(r, g, b, 1)
+        panel:SetBackdropBorderColor(red, green, blue, 1)
     end
 end
 
