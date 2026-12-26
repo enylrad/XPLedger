@@ -29,8 +29,8 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
 
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>` or
   `release/<version>`. `master` holds released versions only.
-- Pull requests into `develop` are squashed; releases reach `master` with a merge commit. A pull request from outside
-  the project is welcome, and the owner may merge it as it comes.
+- Pull requests into `develop` are always squashed; releases reach `master` with a merge commit. A pull request from
+  outside the project is welcome, and its squash keeps its author.
 - **A `v*` tag publishes.** Pushing one uploads the addon to CurseForge within seconds, and it cannot be taken back.
   Never create or push a tag unless the owner says so, after trying the build in the game.
 - **Only `Core/` runs outside the game**, in the tests, against a made-up API. `npm run check` is every check there is:

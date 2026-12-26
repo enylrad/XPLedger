@@ -12,7 +12,9 @@ file cannot be taken back.
    written for the player: what they will notice and which fault was fixed, told as what they saw. Nothing technical,
    and nothing a player cannot notice. See [texts.md](../.claude/rules/texts.md).
 3. **If a new version of the game is out**, add its number to `## Interface:` in the TOC, after trying the addon on it.
-4. **Read the README** against what the version does, and correct it in a pull request of its own if it is behind.
+4. **Read the README and [CURSEFORGE.md](CURSEFORGE.md)** against what the version does, and correct them in a pull
+   request of their own if they are behind. The second one is the description of the addon on CurseForge, in English and
+   in Spanish: Markdown written for players, with emojis, that says why they would want the addon.
 5. **Commit** `chore(release): <version>` and open a pull request into `develop`. `npm run check` refuses a version on
    which the TOC and the changelog disagree, or notes that miss a language.
 6. **The owner tries the build in the game**: the `XPLedger` artifact of that pull request's CI run is the addon exactly
@@ -32,6 +34,9 @@ file cannot be taken back.
    and to the releases of GitHub, with the notes of that version only.
 9. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest* and that the file is
    on CurseForge with its notes. Then go back: `git switch develop`.
+10. **Give the owner the description**, always, also when it did not change: `docs/CURSEFORGE.md`, whole and ready to
+    paste into the description of the project on CurseForge, and what changed in it since the last version. Its API only
+    takes files, so nobody else can update that page.
 
 ## If a release goes wrong
 
