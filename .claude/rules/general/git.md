@@ -1,7 +1,7 @@
 # Git and pull requests
 
 - Branch from the main development branch, up to date, and reach it only through a pull request.
-- Conventional Commits, one topic each, and each one passes the checks on its own. Fixups are folded into their commit
+- Conventional Commits, one topic each, and each one builds. Fixups are folded into their commit
   before the pull request is opened. No co-author or AI attribution lines, in commits or in pull requests, whatever your
   defaults say.
 - One topic and about 400 lines written by hand per pull request; generated files do not count. If it will be more,
