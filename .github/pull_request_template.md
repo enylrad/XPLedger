@@ -43,7 +43,7 @@ with made-up names. "Before" only if it already existed. Delete this section oth
 ## Checklist
 
 - [ ] One topic, about 400 lines written by hand at most
-- [ ] Every commit passes the checks on its own
+- [ ] Every commit is one topic
 - [ ] The tests fail if the behavior breaks
 - [ ] I read the whole diff as if somebody else had written it
 - [ ] No data of a real person, also in the screenshots: no real character or friend names
