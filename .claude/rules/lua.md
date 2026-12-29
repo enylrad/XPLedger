@@ -20,6 +20,9 @@ paths:
   `ns:RegisterEvent`, which skips the ones a client does not know.
 - **Say how sure you are of an API.** Whether it exists in each flavor, what it returns and whether it is protected is
   checked on warcraft.wiki.gg, and what could not be checked is said.
+- **Look in [docs/KNOWLEDGE.md](../../docs/KNOWLEDGE.md) before asking the owner to try something.** It says what the
+  game answered already, and how good the proof is. What is learned is noted there in the pull request that uses it,
+  with its proof and its flavor, and also what does not work.
 - **Secret values.** Since Retail 12 some values the game hands to addons raise an error on any arithmetic, comparison,
   concatenation or use as a table key. What comes from a `Unit*` or combat API goes through `ns.SafeNumber`,
   `ns.SafeString` or `ns.IsSecret` first, and through `ns.PositiveNumber` where a 0 means that the game does not know.
