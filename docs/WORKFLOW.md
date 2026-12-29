@@ -11,7 +11,8 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 2. **Build**, on a branch from `develop`: the logic in `Core/` with its test, then what is saved, then what `UI/` shows.
    A fixed fault starts with the test that shows it.
 3. **Self-check.** `npm run check`, and the whole diff read again as if somebody else had written it.
-4. **Try it in the game.** Only the owner can: say what to try, and on which games. See below.
+4. **Try it in the game.** Only the owner can: say what to try, and on which games. What it teaches of the game is noted
+   in [KNOWLEDGE.md](KNOWLEDGE.md). See below.
 5. **Open the pull request**, with the documents updated in it, once no other is open.
 6. **Correct** with new commits. **The owner approves and merges, always.**
 
@@ -35,7 +36,8 @@ the interface that differs. The pull request of a refactor of `UI/` says that th
 
 ## Trying it in the game
 
-Nothing here can run the game, so no check replaces this.
+Nothing here can run the game, so no check replaces this. What the game answered already is in
+[KNOWLEDGE.md](KNOWLEDGE.md), with how good the proof is: look there first.
 
 - `./tools/link-wow.ps1 -WowRoot "<World of Warcraft folder>"` links the clone into every installed game. The game then
   loads **the branch that is checked out**: do not switch branches while trying one.

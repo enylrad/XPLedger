@@ -1,0 +1,49 @@
+# What we know of the game
+
+What the game answered, and how good the proof is, so that nothing is tried twice. **Look here before asking the owner
+to try something.** How the flavors differ is in the header of [Core/Compat.lua](../Core/Compat.lua).
+
+## How it is written
+
+Each fact has a proof:
+
+| Proof | It means |
+| --- | --- |
+| `Solid` | Seen in the game several times and with more than one character, or in two ways that agree |
+| `Once` | Seen in the game one time, or with a single character |
+| `Read` | It is in the source of the client, and nobody has noted seeing it work |
+| `Told` | A guide or another source says it |
+| `Guess` | We suppose it, and it is still to be tuned |
+
+- A fact says how it was tried: when, on which game and version of the client, how many times and with which characters.
+  What is not known of an old proof is said too.
+- The answer to something that was tried goes here in the pull request that uses it, with what it does not cover. **What
+  does not work is noted too.**
+- What was seen in one flavor says nothing of the others. A fact is asked again only if its proof is not enough for what
+  will be built on it, or if the client changed.
+- No names of players, characters or accounts.
+
+"Source" is [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source), in the branch of each flavor.
+
+## Characters and realms
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| **`UnitXPMax("player")` answers 0 at `PLAYER_LOGOUT`**, not nil, so a last save there needs a check | Forever 1.60.1 | `Solid` | At every logout of several characters, in what was saved. The date was not noted | The other flavors |
+| **The name of the realm comes empty** since late November 2026. The server is still in the GUID | Forever | `Solid` | Characters were saved again without a realm, and fixed from the GUID. The build was not noted | Whether a later build gives it back |
+| `UnitName("player")` gives the surname as its second value, where the others give the realm | Forever | `Read` | It is how `Core/Compat.lua` reads it. No test in the game was noted | |
+
+## Leveling up
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| `PLAYER_LEVEL_UP` gives level, health, power, talents, slots of PvP talents, strength, agility, stamina, intellect and spirit, in that order | All | `Read` | Source, 2026-12-26 | How many values each client really sends. A beta of Retail left the spirit out |
+
+## Messages between Battle.net friends
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| A friend with the addon shows up in the ranking, so the messages arrive | Forever | `Once` | The owner and a friend, 2026-12-26 | Retail, and the notices of deaths and level ups |
+| `C_BattleNet.SendGameData` gives a result: 0 is sent, and 3, 8 and 11 mean not now | All | `Read` | Source, 2026-12-26 | When a real client puts a message off, and for how long |
+| `C_ChatInfo.InChatMessagingLockdown` says whether the messages are blocked | Retail and Forever | `Read` | Source | In an instance or an encounter |
+| The game may give the character of a friend with the surname or without it | Forever | `Guess` | Both are accepted | Which one it is |
