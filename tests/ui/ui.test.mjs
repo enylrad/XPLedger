@@ -66,6 +66,22 @@ for (const flavor of FLAVORS) {
                 assert.equal(hasLeather, flavor === 'Forever' && ['Blizzard style', 'first login'].includes(visit));
             });
 
+            test('every view of the window opens and has something to show', () => {
+                const steps = {
+                    'ORIGIN, SOURCES': 'By source',
+                    'ORIGIN, ZONES': 'Zone',
+                    'ORIGIN, PREY': 'Creature',
+                    'ORIGIN, RUNS': 'Instance',
+                    'STATS, FIGURES': 'Fastest level',
+                    'STATS, WHEN': 'Experience per weekday',
+                    'STATS, RECORDS': 'Account records',
+                    'CHARACTERS, FRIENDS': 'Sort by',
+                };
+                for (const [step, text] of Object.entries(steps)) {
+                    assert.ok(callsIn(calls, `open ${step}`).some((call) => call.endsWith(`:SetText ${text}`)), `${step}: ${text}`);
+                }
+            });
+
             test('only the first login asks if the player wants a pet', () => {
                 const isAsked = callsIn(calls, 'login').some((call) => call.includes('XPLEDGER_PET_INTRO'));
                 assert.equal(isAsked, visit === 'first login');

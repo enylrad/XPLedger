@@ -2,17 +2,20 @@
     XPLedger - Main panel
     Movable window opened from the launcher, the pet, the broker displays, the
     addon compartment or /xpl. It is a shell that hosts views registered by the
-    files in UI\Views; each view is a tab.
+    files in UI\Views. Each tab is a section (see SECTIONS) with one view, or
+    with several and a button for each at the top of the page.
 
     View contract:
-      view.id          unique id, also stored as the last selected tab
-      view.label       locale key of the tab title
-      view:Build(content)   called once, the first time the view is shown
+      view.id          unique id, which SECTIONS names
+      view.label       locale key of its button, if its section has several
+      view:Build(content)   called once, the first time the view is shown. What
+                            goes beside the buttons is anchored to content.header
       view:Refresh()        redraws the view with fresh data
       view:OnTick()         optional, called every second while visible
-      view:IsAvailable()    optional, false hides the tab
+      view:IsAvailable()    optional, false hides its button
       view.followsSelection true when the view inspects the character picked
-                            in the Characters tab instead of the logged one
+                            at the top of the window instead of the logged one
+      view.hasAccount       true when it can also show the whole account
 
     The panel is created lazily the first time it is opened.
 ------------------------------------------------------------------------------]]
@@ -28,6 +31,25 @@ local CONTENT_WIDTH, CONTENT_HEIGHT = 700, 394
 -- each table (see MainPanel.Widen).
 local BASE_WIDTH = 612
 local REFRESH_THROTTLE = 0.5
+local BUTTONS_HEIGHT, BUTTONS_GAP = 22, 8 -- the row of buttons of a section with several views
+local HEADER_WIDTH = 380 -- what is left beside those buttons
+local SELECTOR_WIDTH = 170
+local ACCOUNT = "account" -- instead of the key of a character, which always has a hyphen
+
+-- The tabs, in order, and the views of each one. The first view of a section is always available.
+local SECTIONS = {
+    { id = "overview", label = "TAB_OVERVIEW", views = { "overview" } },
+    { id = "levels", label = "TAB_LEVELS", views = { "levels" } },
+    { id = "origin", label = "TAB_ORIGIN", views = { "sources", "zones", "prey", "runs" } },
+    { id = "stats", label = "TAB_STATS", views = { "figures", "when", "records" } },
+    { id = "characters", label = "TAB_CHARACTERS", views = { "characters", "friends" } },
+}
+local sectionOfView = {}
+for _, section in ipairs(SECTIONS) do
+    for _, id in ipairs(section.views) do
+        sectionOfView[id] = section
+    end
+end
 
 MainPanel.views = {}
 MainPanel.CONTENT_WIDTH = CONTENT_WIDTH
@@ -52,9 +74,9 @@ end
 -- View registry and shared state
 --------------------------------------------------------------------------------
 
---- Registers a view. Views are shown as tabs in registration order.
+--- Registers a view, which has its place in SECTIONS.
 function MainPanel:RegisterView(view)
-    self.views[#self.views + 1] = view
+    self.views[view.id] = view
 end
 
 --- Returns the key of the character inspected by the views (default: self).
@@ -73,8 +95,15 @@ end
 --- Changes the inspected character and refreshes the visible view.
 function MainPanel:SetViewedKey(key)
     self.viewedKey = key
+    ns.settings.panel.statsScope = "character"
     self:UpdateHeader()
     self:Refresh()
+end
+
+--- True when the visible view shows the whole account, and not one character.
+function MainPanel:IsAccountViewed()
+    local view = self.activeView
+    return view ~= nil and view.hasAccount == true and ns.settings.panel.statsScope == "account"
 end
 
 --- First name plus the surname on Forever.
@@ -145,6 +174,58 @@ local function PlayWindowSound(kit)
     end
 end
 
+local function FindSection(id)
+    for _, section in ipairs(SECTIONS) do
+        if section.id == id then
+            return section
+        end
+    end
+    return SECTIONS[1]
+end
+
+local function NameWithLevel(record)
+    return MainPanel.FormatCharacterName(record) .. "  " .. ns.L["LEVEL_SHORT"]:format(record and record.level or 0)
+end
+
+--- Creates the list at the top of the window with every character and, where the view can show it, the whole account.
+function MainPanel:CreateSelector(frame)
+    return Theme:CreateDropdown(frame, SELECTOR_WIDTH, function()
+        local options = {}
+        if self.activeView and self.activeView.hasAccount then
+            options[1] = { value = ACCOUNT, label = ns.L["VIEW_ACCOUNT"] }
+        end
+        for _, entry in ipairs(ns.Database:GetCharacterList()) do
+            options[#options + 1] = { value = entry.key, label = NameWithLevel(entry.record) }
+        end
+        return options
+    end, function()
+        return self:IsAccountViewed() and ACCOUNT or self:GetViewedKey()
+    end, function(value)
+        if value == ACCOUNT then
+            ns.settings.panel.statsScope = "account"
+            self:UpdateHeader()
+            self:Refresh()
+        else
+            self:SetViewedKey(value)
+        end
+    end)
+end
+
+--- Creates the buttons of a section with several views.
+function MainPanel:CreateViewButtons(frame, section)
+    local options = {}
+    for index, id in ipairs(section.views) do
+        options[index] = { value = id, label = self.views[id].label }
+    end
+    local buttons = Theme:CreateSegmented(frame.contentArea, options, function()
+        return self.activeView and self.activeView.id
+    end, function(id)
+        self:SelectView(id)
+    end)
+    buttons:SetPoint("TOPLEFT")
+    return buttons
+end
+
 function MainPanel:Build()
     local frame = Theme:CreateWindow("XPLedgerMainPanel", CONTENT_WIDTH, CONTENT_HEIGHT)
     frame:SetFrameStrata("HIGH")
@@ -170,15 +251,21 @@ function MainPanel:Build()
     -- Tabs.
     frame.tabs = {}
     local previous
-    for _, view in ipairs(self.views) do
-        local tab = Theme:CreateTab(frame, view.label, function()
+    frame.viewButtons = {}
+    for _, section in ipairs(SECTIONS) do
+        local tab = Theme:CreateTab(frame, section.label, function()
             PlayWindowSound("IG_CHARACTER_INFO_TAB")
-            self:SelectView(view.id)
+            self:SelectSection(section)
         end)
         Theme:PlaceTab(frame, tab, previous)
-        frame.tabs[view.id] = tab
+        frame.tabs[section.id] = tab
         previous = tab
+        if #section.views > 1 then
+            frame.viewButtons[section.id] = self:CreateViewButtons(frame, section)
+        end
     end
+    frame.selector = self:CreateSelector(frame)
+    Theme:PlaceSelector(frame, frame.selector)
 
     -- One content frame per view, created when the view is first shown.
     frame.contents = {}
@@ -195,9 +282,8 @@ function MainPanel:Build()
     end)
 
     self.frame = frame
-    self:UpdateTabs()
     self:ApplyPosition()
-    self:SelectView(ns.settings.panel.tab)
+    self:SelectSection(FindSection(ns.settings.panel.tab))
 end
 
 function MainPanel:ApplyPosition()
@@ -210,81 +296,35 @@ function MainPanel:ApplyPosition()
     end
 end
 
+--- Shows who the visible view is about: the list to choose, or the name of the logged character if there is no choice.
 function MainPanel:UpdateHeader()
-    if not self.frame then
-        return
-    end
-    -- Views flagged with followsSelection inspect the selected character;
-    -- the others always show the logged one.
-    local record = ns.char
-    if self.activeView and self.activeView.followsSelection then
-        record = self:GetViewedRecord()
-    end
-    local level = record and record.level or 0
-    local levelText = "  " .. ns.L["LEVEL_SHORT"]:format(level)
-    self:FitTabs()
-    -- Shorter forms of the subtitle, used when the full one reaches the tabs.
-    local forms = {
-        ns.L["VIEWING_CHARACTER"]:format(self.FormatCharacterName(record, true) .. levelText),
-        self.FormatCharacterName(record, true) .. levelText,
-        self.FormatCharacterName(record, false) .. levelText,
-    }
-    local subtitle = self.frame.subtitle
-    for _, text in ipairs(forms) do
-        subtitle:SetText(text)
-        if not self:SubtitleOverlapsTabs() then
-            break
-        end
-    end
-end
-
---- True when a view can be opened now (views may define IsAvailable, as
---- Friends does while sharing is off).
-local function IsAvailable(view)
-    return not view.IsAvailable or view:IsAvailable() and true or false
-end
-
---- Shows only the tabs of the available views, chained left to right, and
---- leaves the active view when it stops being available.
-function MainPanel:UpdateTabs()
     local frame = self.frame
-    if not frame then
+    if not frame or not self.activeView then
         return
     end
-    local previous
-    for _, view in ipairs(self.views) do
-        local tab = frame.tabs[view.id]
-        local shown = IsAvailable(view)
-        tab:SetShown(shown)
-        if shown then
-            tab:ClearAllPoints()
-            Theme:PlaceTab(frame, tab, previous)
-            previous = tab
-        end
-    end
-    frame.lastTab = previous
-    if self.activeView and not IsAvailable(self.activeView) then
-        self:SelectView(self.views[1].id)
-    elseif self.activeView then
-        self:UpdateHeader()
+    self:FitTabs()
+    local canChoose = self.activeView.followsSelection == true
+    frame.selector:SetShown(canChoose)
+    frame.subtitle:SetShown(not canChoose)
+    if canChoose then
+        frame.selector:Refresh()
+    else
+        frame.subtitle:SetText(NameWithLevel(ns.char))
     end
 end
 
 local TAB_PADDINGS = { 12, 8, 4, 0 }
 
---- Sizes the tabs to their labels, with less padding when the row would be
---- wider than the window (long labels in some languages).
+--- Sizes the tabs to their labels, with less padding when the row would reach
+--- the list of characters (long labels in some languages).
 function MainPanel:FitTabs()
     local frame = self.frame
-    local available = frame:GetWidth() - 20
+    local available = frame:GetWidth() - 20 - SELECTOR_WIDTH
     for _, padding in ipairs(TAB_PADDINGS) do
         local total = 0
-        for _, view in ipairs(self.views) do
-            local tab = frame.tabs[view.id]
+        for _, tab in pairs(frame.tabs) do
             tab:UpdateWidth(padding)
-            if IsAvailable(view) then
-                total = total + tab:GetWidth() + 4
-            end
+            total = total + tab:GetWidth() + 4
         end
         if total <= available then
             return
@@ -292,52 +332,73 @@ function MainPanel:FitTabs()
     end
 end
 
---- True when the subtitle shares the tab row and runs into the last tab.
-function MainPanel:SubtitleOverlapsTabs()
-    local subtitle, lastTab = self.frame.subtitle, self.frame.lastTab
-    local right = lastTab and lastTab:GetRight()
-    local subtitleRight = subtitle:GetRight()
-    if not right or not subtitleRight or not subtitle:GetTop() or not lastTab:GetTop() then
-        return false
-    end
-    local sameRow = subtitle:GetBottom() < lastTab:GetTop() and subtitle:GetTop() > lastTab:GetBottom()
-    return sameRow and subtitleRight - subtitle:GetStringWidth() < right + 8
-end
-
 --------------------------------------------------------------------------------
 -- Navigation
 --------------------------------------------------------------------------------
 
-local function FindView(self, id)
-    for _, view in ipairs(self.views) do
-        if view.id == id and IsAvailable(view) then
-            return view
-        end
-    end
-    return self.views[1]
+--- True when a view can be opened now (views may define IsAvailable, as
+--- Friends does while sharing is off).
+local function IsAvailable(view)
+    return not view.IsAvailable or view:IsAvailable() and true or false
 end
 
+--- Shows the buttons of the section of the visible view, if there is something to choose, and the view under them.
+function MainPanel:LayoutViews()
+    local frame, view = self.frame, self.activeView
+    local section = sectionOfView[view.id]
+    local available = 0
+    for _, id in ipairs(section.views) do
+        if IsAvailable(self.views[id]) then
+            available = available + 1
+        end
+    end
+    for sectionId, buttons in pairs(frame.viewButtons) do
+        buttons:SetShown(sectionId == section.id and available > 1)
+        buttons:Refresh()
+    end
+    local content = frame.contents[view.id]
+    content:SetPoint("TOPLEFT", 0, available > 1 and -(BUTTONS_HEIGHT + BUTTONS_GAP) or 0)
+    content:SetPoint("BOTTOMRIGHT")
+end
+
+--- Opens a section on the view it had the last time.
+function MainPanel:SelectSection(section)
+    local view = self.views[ns.settings.panel.pages[section.id]]
+    local isItsOwn = view and sectionOfView[view.id] == section and IsAvailable(view)
+    self:SelectView(isItsOwn and view.id or section.views[1])
+end
+
+--- Opens a view, or the first one of the window if there is no such view now.
 function MainPanel:SelectView(id)
-    local view = FindView(self, id)
+    local view = self.views[id]
+    if not view or not IsAvailable(view) then
+        view = self.views[SECTIONS[1].views[1]]
+    end
+    local section = sectionOfView[view.id]
     local frame = self.frame
     Theme:CloseMenus()
+    self.activeView = view
 
     local content = frame.contents[view.id]
     if not content then
         content = CreateFrame("Frame", nil, frame.contentArea)
-        content:SetAllPoints(frame.contentArea)
-        view:Build(content)
+        content.header = CreateFrame("Frame", nil, content)
+        content.header:SetSize(HEADER_WIDTH, BUTTONS_HEIGHT)
+        content.header:SetPoint("BOTTOMRIGHT", content, "TOPRIGHT", 0, BUTTONS_GAP)
         frame.contents[view.id] = content
+        self:LayoutViews() -- so that the view has its size when it is built
+        view:Build(content)
     end
     for viewId, other in pairs(frame.contents) do
         other:SetShown(viewId == view.id)
     end
-    for viewId, tab in pairs(frame.tabs) do
-        tab:SetSelected(viewId == view.id)
+    for sectionId, tab in pairs(frame.tabs) do
+        tab:SetSelected(sectionId == section.id)
     end
 
-    self.activeView = view
-    ns.settings.panel.tab = view.id
+    ns.settings.panel.tab = section.id
+    ns.settings.panel.pages[section.id] = view.id
+    self:LayoutViews()
     self:UpdateHeader()
     view:Refresh()
 end
@@ -394,7 +455,14 @@ function MainPanel:OnLogin()
         self:Refresh()
     end)
     ns:RegisterMessage(ns.MESSAGES.RANKING_CHANGED, function()
-        self:UpdateTabs()
+        if not self.activeView then
+            return
+        end
+        if IsAvailable(self.activeView) then
+            self:LayoutViews()
+        else
+            self:SelectSection(sectionOfView[self.activeView.id])
+        end
     end)
     ns:RegisterMessage(ns.MESSAGES.DATA_RESET, function(_, key)
         if key == self.viewedKey and not ns.db.characters[key] then

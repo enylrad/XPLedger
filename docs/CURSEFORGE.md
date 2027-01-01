@@ -58,11 +58,9 @@ Pick your companion: **Mrgl**, a murloc hatchling, or **Nihil**, a little and ve
 | -------------------- | -------------------------------------------------------------------------------------- |
 | 🏠 **Overview**      | XP/hour, time to level, your session and what is left to level up                      |
 | 📈 **Levels**        | How long each level took, with a chart to compare two characters                       |
-| 🧙 **Characters**    | All your characters, with their played time and their estimated rested XP              |
-| 🧩 **Sources**       | Where your XP comes from: monsters, quests, exploration, dungeons, battlegrounds...    |
-| 🏰 **Runs**          | Every dungeon, delve and scenario, with its time and XP/hour, and your account records |
-| 🔎 **Stats**         | 40+ statistics: best day, streaks, favorite zones, most killed creatures...            |
-| 👥 **Friends**       | The ranking with your friends, while you share                                         |
+| 🧩 **Origin**        | Where your XP comes from: sources, zones, creatures, quests, and every dungeon or delve |
+| 🔎 **Stats**         | 40+ statistics: best day, streaks, goals, and the records of your account              |
+| 🧙 **Characters**    | All your characters, with their played time and rested XP, and the ranking with friends |
 
 ### 🎯 Goals, records and alerts
 
@@ -181,11 +179,9 @@ Elige compañía: **Mrgl**, una cría de múrloc, o **Nihil**, una cría del Vac
 | -------------------- | ------------------------------------------------------------------------------------------ |
 | 🏠 **Resumen**       | XP por hora, tiempo para subir, tu sesión y lo que falta para el siguiente nivel           |
 | 📈 **Niveles**       | Cuánto te llevó cada nivel, con una gráfica para comparar dos personajes                   |
-| 🧙 **Personajes**    | Todos tus personajes, con su tiempo jugado y su descanso estimado                          |
-| 🧩 **Fuentes**       | De dónde sale tu XP: enemigos, misiones, exploración, mazmorras, campos de batalla...      |
-| 🏰 **Instancias**    | Cada mazmorra, profundidad y gesta, con su tiempo y XP por hora, y los récords de tu cuenta |
-| 🔎 **Estadísticas**  | Más de 40: mejor día, rachas, zonas favoritas, criaturas más cazadas...                    |
-| 👥 **Amigos**        | El ranking con tus amigos, mientras compartes                                              |
+| 🧩 **Origen**        | De dónde sale tu XP: fuentes, zonas, criaturas, misiones, y cada mazmorra o profundidad    |
+| 🔎 **Estadísticas**  | Más de 40: mejor día, rachas, objetivos y los récords de tu cuenta                         |
+| 🧙 **Personajes**    | Todos tus personajes, con su tiempo jugado y su descanso, y el ranking con tus amigos      |
 
 ### 🎯 Objetivos, récords y avisos
 

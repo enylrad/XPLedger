@@ -1,9 +1,8 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Runs view
-    Two modes, picked with a selector at the top:
-      runs      dungeon, delve and scenario runs of the selected character:
+    XPLedger - Runs and Records views
+      Runs      dungeon, delve and scenario runs of the selected character:
                 summary tiles and a table of the latest runs
-      records   level goal of the selected character, account-wide records
+      Records   level goal of the selected character, account-wide records
                 and the fastest time of every level
 ------------------------------------------------------------------------------]]
 
@@ -12,21 +11,16 @@ local _, ns = ...
 local Theme = ns.Theme
 local L = ns.L
 
-local Runs = { id = "runs", label = "TAB_RUNS", followsSelection = true }
+local Runs = { id = "runs", label = "PAGE_RUNS", followsSelection = true }
+local Records = { id = "records", label = "PAGE_RECORDS", followsSelection = true }
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
 local TILE_GAP = 8
 local ROW_HEIGHT = 20
 local VISIBLE_ROWS = 9
-local TILES_TOP = -28
-local TABLE_TOP = -110
+local TABLE_TOP = -82
 local RECORD_ROWS = 9
 local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2 -- two columns, 20 px apart
-
-local MODES = {
-    { value = "runs", label = "RUNS_MODE_RUNS" },
-    { value = "records", label = "RUNS_MODE_RECORDS" },
-}
 
 -- Column layout: locale key of the header, x offset, width and justification.
 local COLUMNS = {
@@ -119,34 +113,12 @@ end
 
 function Runs:Build(content)
     self.offset = 0
-
-    self.title = Theme:CreateText(content, "heading")
-    self.title:SetPoint("TOPLEFT", 0, -4)
-
-    self.mode = Theme:CreateSegmented(content, MODES, function()
-        return ns.settings.panel.runsMode
-    end, function(value)
-        ns.settings.panel.runsMode = value
-        self:Refresh()
-    end)
-    self.mode:SetPoint("TOPRIGHT", 0, 0)
-
-    self.runsFrame = CreateFrame("Frame", nil, content)
-    self.runsFrame:SetAllPoints()
-    self:BuildRuns(self.runsFrame)
-
-    self.recordsFrame = CreateFrame("Frame", nil, content)
-    self.recordsFrame:SetAllPoints()
-    self:BuildRecords(self.recordsFrame)
-end
-
-function Runs:BuildRuns(content)
     local tileWidth = (CONTENT_WIDTH - TILE_GAP * 3) / 4
     self.tiles = {}
     for index, key in ipairs({ "RUNS_COUNT", "RUNS_AVG_RATE", "RUNS_AVG_XP", "RUNS_BEST" }) do
         local tile = Theme:CreateStat(content, key)
         tile:SetWidth(tileWidth)
-        tile:SetPoint("TOPLEFT", (index - 1) * (tileWidth + TILE_GAP), TILES_TOP)
+        tile:SetPoint("TOPLEFT", (index - 1) * (tileWidth + TILE_GAP), 0)
         self.tiles[index] = tile
     end
 
@@ -258,30 +230,21 @@ function Runs:Refresh()
     if not record then
         return
     end
-    local mode = ns.settings.panel.runsMode == "records" and "records" or "runs"
-    self.mode:Refresh()
-    self.runsFrame:SetShown(mode == "runs")
-    self.recordsFrame:SetShown(mode == "records")
-    self.title:SetText(L[mode == "runs" and "RUNS_TITLE" or "RECORDS_TITLE"])
-    if mode == "runs" then
-        self.entries = CollectRuns(record)
-        self:RefreshTiles(record)
-        self:RefreshTable()
-    else
-        self:RefreshRecords(record)
-    end
+    self.entries = CollectRuns(record)
+    self:RefreshTiles(record)
+    self:RefreshTable()
 end
 
 function Runs:OnTick()
     -- Keeps the duration and rate of the active run live.
     local record = ns.MainPanel:GetViewedRecord()
-    if record and record.activeRun and self.runsFrame:IsShown() then
+    if record and record.activeRun then
         self:RefreshTable()
     end
 end
 
 --------------------------------------------------------------------------------
--- Records mode
+-- Records view
 --------------------------------------------------------------------------------
 
 -- Formats the value of each account record.
@@ -352,20 +315,20 @@ local function SectionTitle(parent, key, x, y)
     line:SetSize(COLUMN_WIDTH, 1)
 end
 
-function Runs:BuildRecords(content)
+function Records:Build(content)
     -- Level goal of the selected character and session goal.
     local goalTitle = Theme:CreateText(content, "label")
-    goalTitle:SetPoint("TOPLEFT", 0, -32)
+    goalTitle:SetPoint("TOPLEFT")
     Theme:SetLocalizedText(goalTitle, "RECORDS_GOAL")
     self.goalText = Theme:CreateText(content, "normal")
-    self.goalText:SetPoint("TOPLEFT", 0, -50)
+    self.goalText:SetPoint("TOPLEFT", 0, -18)
     self.goalText:SetPoint("RIGHT", 0, 0)
     self.sessionGoalText = Theme:CreateText(content, "muted")
-    self.sessionGoalText:SetPoint("TOPLEFT", 0, -68)
+    self.sessionGoalText:SetPoint("TOPLEFT", 0, -36)
     self.sessionGoalText:SetPoint("RIGHT", 0, 0)
 
     -- Account records (left column).
-    local top = -98
+    local top = -66
     SectionTitle(content, "RECORDS_ACCOUNT", 0, top)
     local accountList = CreateRecordList(content, 0, top - 22, #ns.Records.KINDS)
     self.accountRows = {}
@@ -400,7 +363,7 @@ function Runs:BuildRecords(content)
     Theme:SetLocalizedText(hint, "RECORDS_HINT")
 end
 
-function Runs:RefreshLevelRecords()
+function Records:RefreshLevelRecords()
     local entries = self.levelEntries
     self.levelOffset = Theme.ClampOffset(self.levelOffset, #entries, RECORD_ROWS)
     for i, row in ipairs(self.levelRows) do
@@ -417,7 +380,11 @@ function Runs:RefreshLevelRecords()
     self.levelEmpty:SetShown(#entries == 0)
 end
 
-function Runs:RefreshRecords(record)
+function Records:Refresh()
+    local record = ns.MainPanel:GetViewedRecord()
+    if not record then
+        return
+    end
     self.goalText:SetText(ns.Goals:FormatGoal(record) or L["GOAL_NONE"])
     local sessionGoal = ns.settings.goals.sessionXP
     if record == ns.char and sessionGoal > 0 then
@@ -440,3 +407,4 @@ function Runs:RefreshRecords(record)
 end
 
 ns.MainPanel:RegisterView(Runs)
+ns.MainPanel:RegisterView(Records)

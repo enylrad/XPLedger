@@ -237,6 +237,10 @@ function Skin:PlaceTab(window, tab, previous)
     end
 end
 
+function Skin:PlaceSelector(window, selector)
+    selector:SetPoint("TOPRIGHT", window, "TOPRIGHT", -38, -8)
+end
+
 --------------------------------------------------------------------------------
 -- Buttons
 --------------------------------------------------------------------------------

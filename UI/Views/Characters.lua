@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Characters view
-    Table of every tracked character. Selecting a row makes the views with
-    followsSelection (Levels, Sources, Runs and Stats) inspect that character.
+    Table of every tracked character. Selecting a row does the same as choosing
+    it at the top of the window: the views with followsSelection inspect it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -9,7 +9,7 @@ local _, ns = ...
 local Theme = ns.Theme
 local L = ns.L
 
-local Characters = { id = "characters", label = "TAB_CHARACTERS" }
+local Characters = { id = "characters", label = "PAGE_CHARACTERS", followsSelection = true }
 
 local ROW_HEIGHT = 24
 local VISIBLE_ROWS = 11
