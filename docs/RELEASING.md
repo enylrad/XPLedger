@@ -38,8 +38,9 @@ notes of 0.6.0 tell everything again, because who never had a beta reads only th
    git tag -a v<version> -m "XPLedger <version>" && git push origin v<version>
    ```
    The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
-   `master` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge
-   and to the releases of GitHub, with the notes of that version only.
+   `master`, that does not match the TOC and the changelog, or whose TOC has no `## X-Curse-Project-ID: <number>` line,
+   and then packages the addon and uploads it to CurseForge and to the releases of GitHub, with the notes of that version
+   only. Without that line the packager would leave CurseForge out and say nothing.
 9. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest*, or a beta as
    *Pre-release*, and that the file is on CurseForge with its notes. Then go back: `git switch develop`.
 10. **Give the owner the description**, always, also when it did not change: `docs/CURSEFORGE.md`, whole and ready to

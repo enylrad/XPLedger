@@ -6,6 +6,9 @@
 import { CHANGELOG_FILE, SPANISH_MARKER, isVersion, readEntries } from './changelog.mjs';
 import { TOC_FILE, createReport, readText, readTocVersion } from './lib.mjs';
 
+/** The project of CurseForge. Without it, or with a 0, the packager leaves CurseForge out and says nothing. */
+const PROJECT_LINE = /^## X-Curse-Project-ID: [1-9]\d*\s*$/m;
+
 const TAG_PREFIX = 'v';
 
 const report = createReport('release');
@@ -37,6 +40,9 @@ if (!newest) {
 const tag = process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined;
 if (tag !== undefined && tocVersion && tag !== TAG_PREFIX + tocVersion) {
     report.problem(`the tag is ${tag}, but ${TOC_FILE} says ${tocVersion}: the tag must be ${TAG_PREFIX}${tocVersion}.`);
+}
+if (tag !== undefined && !PROJECT_LINE.test(readText(TOC_FILE))) {
+    report.problem(`${TOC_FILE}: "## X-Curse-Project-ID: <number>" is missing, so nothing would reach CurseForge.`);
 }
 
 report.finish(`${tocVersion} in ${TOC_FILE} and ${CHANGELOG_FILE}${tag === undefined ? '' : `, and in the tag ${tag}`}.`);
