@@ -38,6 +38,15 @@ jobs:
             echo "::error::$GITHUB_REF_NAME is not in master, which holds every released version."
             exit 1
           fi
+      # Without the key the packager leaves CurseForge out and says nothing.
+      - name: There is a key of CurseForge
+        env:
+          HAS_KEY: ${{ secrets.CF_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != true ]; then
+            echo "::error::The secret CF_API_KEY is missing: see docs/RELEASING.md."
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
