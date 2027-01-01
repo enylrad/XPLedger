@@ -314,6 +314,14 @@ for _, place in ipairs(VIEWS) do
     interface.wait(1)
     interface.closeOptions() -- a button of Friends opens them
 end
+interface.step("escape")
+OpenView("OVERVIEW")
+interface.wait(1)
+interface.pressEscape()
+interface.wait(1)
+interface.step("open again")
+SlashCmdList.XPLEDGER("")
+interface.wait(1)
 interface.step("the whole account")
 ns.settings.panel.statsScope = "account"
 for _, place in ipairs({ { "STATS", "FIGURES" }, { "STATS", "WHEN" }, { "ORIGIN", "ZONES" }, { "ORIGIN", "PREY" } }) do

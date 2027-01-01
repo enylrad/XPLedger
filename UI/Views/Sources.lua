@@ -83,21 +83,23 @@ local function CreateColumn(parent, titleKey, buckets, colors, labelPrefix)
             total = total + (values[bucket] or 0)
         end
 
-        local x = 0
+        local previous -- the segments go one after another, also while they grow
         for i, bucket in ipairs(buckets) do
             local amount = values[bucket] or 0
             local share = total > 0 and amount / total or 0
             local row = self.rows[i]
             row.value:SetText(("%s  ·  %s"):format(ns.FormatPercent(share), ns.FormatNumber(amount)))
-            row.bar:SetWidth(math.max(1, COLUMN_WIDTH * share))
+            ns.PageMotion:Grow(row.bar, "SetWidth", COLUMN_WIDTH * share)
             row.bar:SetShown(share > 0)
 
             local segment = self.stackSegments[i]
             segment:ClearAllPoints()
-            segment:SetPoint("TOPLEFT", stackTrack, "TOPLEFT", x, 0)
-            segment:SetWidth(math.max(1, COLUMN_WIDTH * share))
             segment:SetShown(share > 0)
-            x = x + COLUMN_WIDTH * share
+            if share > 0 then
+                segment:SetPoint("TOPLEFT", previous or stackTrack, previous and "TOPRIGHT" or "TOPLEFT")
+                ns.PageMotion:Grow(segment, "SetWidth", COLUMN_WIDTH * share)
+                previous = segment
+            end
         end
         self.empty:SetText(total > 0 and "" or L["SOURCES_EMPTY"])
         for _, row in ipairs(self.rows) do

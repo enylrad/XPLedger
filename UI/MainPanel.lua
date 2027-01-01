@@ -34,6 +34,7 @@ local REFRESH_THROTTLE = 0.5
 local BUTTONS_HEIGHT, BUTTONS_GAP = 22, 8 -- the row of buttons of a section with several views
 local HEADER_WIDTH = 380 -- what is left beside those buttons
 local SELECTOR_WIDTH = 170
+local DEFAULT_Y = 40 -- a bit over the center of the screen
 local ICON_FOLDER = "Interface\\Icons\\"
 local ACCOUNT = "account" -- instead of the key of a character, which always has a hyphen
 
@@ -234,7 +235,9 @@ function MainPanel:CreateViewButtons(frame, section)
 end
 
 function MainPanel:Build()
-    local frame = Theme:CreateWindow("XPLedgerMainPanel", CONTENT_WIDTH, CONTENT_HEIGHT)
+    local frame = Theme:CreateWindow("XPLedgerMainPanel", CONTENT_WIDTH, CONTENT_HEIGHT, function()
+        self:Close()
+    end)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
@@ -244,7 +247,10 @@ function MainPanel:Build()
     end
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
-    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStart", function(selfFrame)
+        self.motion:Finish()
+        selfFrame:StartMoving()
+    end)
     frame:SetScript("OnDragStop", function(selfFrame)
         selfFrame:StopMovingOrSizing()
         local point, _, relativePoint, x, y = selfFrame:GetPoint(1)
@@ -252,8 +258,16 @@ function MainPanel:Build()
     end)
     frame:Hide()
 
-    -- Close with Escape.
-    tinsert(UISpecialFrames, frame:GetName())
+    -- Escape hides at once the frames of this list, and the window takes its time to go away: this empty one is there
+    -- for it. It is still shown for the game when the whole interface is hidden, which closes nothing.
+    self.escape = CreateFrame("Frame", "XPLedgerMainPanelEscape", UIParent)
+    self.escape:Hide()
+    self.escape:SetScript("OnHide", function(escape)
+        if not escape:IsShown() then
+            self:Close()
+        end
+    end)
+    tinsert(UISpecialFrames, self.escape:GetName())
 
     -- Tabs.
     frame.tabs = {}
@@ -280,29 +294,20 @@ function MainPanel:Build()
     -- One content frame per view, created when the view is first shown.
     frame.contents = {}
 
-    -- Hooked rather than set: native window templates have their own scripts.
-    frame:HookScript("OnShow", function()
-        PlayWindowSound("IG_CHARACTER_INFO_OPEN")
-        self:UpdateHeader()
-        self:Refresh()
-    end)
-    frame:HookScript("OnHide", function()
-        PlayWindowSound("IG_CHARACTER_INFO_CLOSE")
-        Theme:CloseMenus()
-    end)
-
     self.frame = frame
-    self:ApplyPosition()
-    self:SelectSection(FindSection(ns.settings.panel.tab))
+    self.motion = ns.WindowMotion.New(frame, function(drop)
+        self:ApplyPosition(drop)
+    end)
 end
 
-function MainPanel:ApplyPosition()
+--- Puts the window in its place, `drop` pixels lower.
+function MainPanel:ApplyPosition(drop)
     local position = ns.settings.panel.position
     self.frame:ClearAllPoints()
     if position then
-        self.frame:SetPoint(position[1], UIParent, position[2], position[3], position[4])
+        self.frame:SetPoint(position[1], UIParent, position[2], position[3], position[4] - drop)
     else
-        self.frame:SetPoint("CENTER", 0, 40)
+        self.frame:SetPoint("CENTER", 0, DEFAULT_Y - drop)
     end
 end
 
@@ -387,6 +392,7 @@ function MainPanel:SelectView(id)
     local section = sectionOfView[view.id]
     local frame = self.frame
     Theme:CloseMenus()
+    local isOpening = self.activeView ~= view or not self.motion.isOpen
     self.activeView = view
 
     local content = frame.contents[view.id]
@@ -411,6 +417,9 @@ function MainPanel:SelectView(id)
     ns.settings.panel.pages[section.id] = view.id
     self:LayoutViews()
     self:UpdateHeader()
+    if isOpening then
+        ns.PageMotion:Start(content)
+    end
     view:Refresh()
 end
 
@@ -434,21 +443,43 @@ function MainPanel:Refresh()
     self.activeView:Refresh()
 end
 
-function MainPanel:Toggle()
-    if not self.frame then
-        self:Build()
-    end
-    self.frame:SetShown(not self.frame:IsShown())
+function MainPanel:IsOpen()
+    return self.motion ~= nil and self.motion.isOpen
 end
 
+function MainPanel:Toggle()
+    if self:IsOpen() then
+        self:Close()
+    else
+        self:Show()
+    end
+end
+
+--- Opens the window on a view, or on the one it had the last time.
 function MainPanel:Show(viewId)
     if not self.frame then
         self:Build()
     end
-    self.frame:Show()
     if viewId then
         self:SelectView(viewId)
+    elseif not self.motion.isOpen then
+        self:SelectSection(FindSection(ns.settings.panel.tab))
     end
+    if not self.motion.isOpen then
+        PlayWindowSound("IG_CHARACTER_INFO_OPEN")
+        self.motion:Open()
+        self.escape:Show()
+    end
+end
+
+function MainPanel:Close()
+    if not self:IsOpen() then
+        return
+    end
+    PlayWindowSound("IG_CHARACTER_INFO_CLOSE")
+    Theme:CloseMenus()
+    self.motion:Close()
+    self.escape:Hide()
 end
 
 --------------------------------------------------------------------------------

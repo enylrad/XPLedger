@@ -16,7 +16,7 @@
                                            variants: launcher, tile, menu
       SetHighlight(panel, enabled)         hover feedback of a panel
       AddStripe(row)                       what is behind every other row of a table
-      CreateWindow(name, contentWidth, contentHeight)
+      CreateWindow(name, contentWidth, contentHeight, onClose)
                                            returns a frame with .contentArea,
                                            .subtitle, SetWindowTitle(text) and
                                            SetPageTitle(key), for the tabs that

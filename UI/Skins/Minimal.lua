@@ -147,7 +147,7 @@ end
 
 local WINDOW_PADDING, WINDOW_HEADER = 14, 72
 
-function Skin:CreateWindow(name, contentWidth, contentHeight)
+function Skin:CreateWindow(name, contentWidth, contentHeight, onClose)
     local frame = CreateFrame("Frame", name, UIParent)
     frame:SetSize(contentWidth + WINDOW_PADDING * 2, contentHeight + WINDOW_HEADER + WINDOW_PADDING)
     Flat(frame, Theme.colors.window, { 1, 1, 1, 0.10 })
@@ -173,9 +173,7 @@ function Skin:CreateWindow(name, contentWidth, contentHeight)
         local muted = Theme.colors.muted
         close.text:SetTextColor(muted[1], muted[2], muted[3])
     end)
-    close:SetScript("OnClick", function()
-        frame:Hide()
-    end)
+    close:SetScript("OnClick", onClose)
 
     local separator = Theme:CreateTexture(frame, Theme.colors.border)
     separator:SetPoint("TOPLEFT", 1, -62)

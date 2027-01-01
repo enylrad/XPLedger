@@ -163,6 +163,7 @@ function GraphMixin:Texture(color, layer)
     local texture = Acquire(self, "textures", function()
         return Theme:CreateTexture(self.plot, Theme.colors.grid, "ARTWORK")
     end)
+    ns.PageMotion.Release(texture)
     texture:SetDrawLayer(layer or "ARTWORK")
     texture:SetVertexColor(color[1], color[2], color[3], color[4] or 1)
     texture:ClearAllPoints()
@@ -371,14 +372,18 @@ function GraphMixin:RenderBars(width, height)
         local barWidth = math.max(1, groupWidth / stackCount - (stackCount > 1 and 1 or 0))
         for stackIndex, stack in ipairs(group.stacks) do
             local x = left + (stackIndex - 1) * (barWidth + 1)
-            local base = 0
+            local below
             for _, segment in ipairs(stack) do
                 if segment.value > 0 then
-                    local segmentHeight = segment.value / yMax * height
                     local bar = self:Texture(segment.color)
-                    bar:SetPoint("BOTTOMLEFT", self.plot, "BOTTOMLEFT", x, base)
-                    bar:SetSize(barWidth, math.max(1, segmentHeight))
-                    base = base + segmentHeight
+                    if below then
+                        bar:SetPoint("BOTTOMLEFT", below, "TOPLEFT")
+                    else
+                        bar:SetPoint("BOTTOMLEFT", self.plot, "BOTTOMLEFT", x, 0)
+                    end
+                    bar:SetWidth(barWidth)
+                    ns.PageMotion:Grow(bar, "SetHeight", segment.value / yMax * height, below)
+                    below = bar
                 end
             end
         end
