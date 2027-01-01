@@ -59,11 +59,6 @@ local function Holder(entry)
     return record and ns.MainPanel.FormatCharacterName(record) or nil
 end
 
-local function AddRow(tooltip, label, value)
-    local muted = Theme.colors.muted
-    tooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
-end
-
 --- Tooltip that names the holder of an account-wide best.
 local function HolderTooltip(entry, extra)
     if not extra and not ns.MainPanel:IsAccountViewed() then
@@ -75,7 +70,7 @@ local function HolderTooltip(entry, extra)
         end
         local holder = ns.MainPanel:IsAccountViewed() and Holder(entry)
         if holder then
-            AddRow(tooltip, L["STATS_HOLDER"], holder)
+            Theme.AddPair(tooltip, L["STATS_HOLDER"], holder)
         end
     end
 end
@@ -146,7 +141,7 @@ local SUMMARY = {
             end
             return Rate(entry.value),
                 HolderTooltip(entry, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
+                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
                 end)
         end,
     },
@@ -159,7 +154,7 @@ local SUMMARY = {
             end
             return ns.FormatDuration(entry.value),
                 HolderTooltip(entry, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
+                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
                 end)
         end,
     },
@@ -184,9 +179,9 @@ local SUMMARY = {
             end
             return ns.FormatInteger(entry.value),
                 HolderTooltip(entry, function(tooltip)
-                    AddRow(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (entry.source or "other")])
-                    AddRow(tooltip, L["STATS_LEVEL"], entry.level or "?")
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at, true))
+                    Theme.AddPair(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (entry.source or "other")])
+                    Theme.AddPair(tooltip, L["STATS_LEVEL"], entry.level or "?")
+                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at, true))
                 end)
         end,
     },
@@ -251,7 +246,7 @@ local SUMMARY = {
             end
             return entry.name,
                 function(tooltip)
-                    AddRow(tooltip, L["STATS_TIMES"], ns.FormatInteger(entry.count))
+                    Theme.AddPair(tooltip, L["STATS_TIMES"], ns.FormatInteger(entry.count))
                 end
         end,
     },
@@ -488,8 +483,8 @@ function Zones:Build(page)
     }, 0, -60, CONTENT_WIDTH, 11)
     self.zoneTable.tooltip = function(tooltip, zone)
         tooltip:AddLine(zone.name, 1, 1, 1)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(zone.xp))
-        AddRow(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(zone.active))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(zone.xp))
+        Theme.AddPair(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(zone.active))
     end
 end
 
@@ -508,9 +503,9 @@ function Prey:Build(page)
     }, 0, -60, half, 9)
     self.mobTable.tooltip = function(tooltip, mob)
         tooltip:AddLine(mob.name, 1, 1, 1)
-        AddRow(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(mob.xp))
-        AddRow(tooltip, L["STATS_XP_PER_KILL"], ns.FormatNumber(mob.xp / math.max(1, mob.kills)))
+        Theme.AddPair(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(mob.xp))
+        Theme.AddPair(tooltip, L["STATS_XP_PER_KILL"], ns.FormatNumber(mob.xp / math.max(1, mob.kills)))
     end
 
     self.questTable = CreateTable(page, {
@@ -520,14 +515,14 @@ function Prey:Build(page)
     }, half + 16, -60, half, 9)
     self.questTable.tooltip = function(tooltip, quest)
         tooltip:AddLine(ns.Stats.QuestName(quest), 1, 1, 1, true)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
-        AddRow(tooltip, L["STATS_LEVEL"], quest.level or "?")
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
+        Theme.AddPair(tooltip, L["STATS_LEVEL"], quest.level or "?")
         if quest.at then
-            AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(quest.at))
+            Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(quest.at))
         end
         local holder = ns.MainPanel:IsAccountViewed() and Holder(quest)
         if holder then
-            AddRow(tooltip, L["STATS_HOLDER"], holder)
+            Theme.AddPair(tooltip, L["STATS_HOLDER"], holder)
         end
     end
 
@@ -579,10 +574,10 @@ function When:Show(data)
     local function BucketTooltip(title)
         return function(tooltip, group)
             tooltip:AddLine(title(group.key), 1, 1, 1)
-            AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(group.xp))
-            AddRow(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(group.active))
+            Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(group.xp))
+            Theme.AddPair(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(group.active))
             if group.active >= ns.MINUTE then
-                AddRow(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(group.xp / group.active * ns.HOUR))
+                Theme.AddPair(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(group.xp / group.active * ns.HOUR))
             end
         end
     end
@@ -619,13 +614,13 @@ function Zones:Show(data)
     local tiles = self.whereTiles
     local top, fastest, bloodiest = data.topZone, data.fastestZone, data.bloodiestZone
     SetTile(tiles[1], top and top.name, top and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(top.xp))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(top.xp))
     end)
     SetTile(tiles[2], fastest and fastest.name, fastest and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(fastest.rate))
+        Theme.AddPair(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(fastest.rate))
     end)
     SetTile(tiles[3], bloodiest and bloodiest.name, bloodiest and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(bloodiest.kills))
+        Theme.AddPair(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(bloodiest.kills))
     end)
     SetTile(tiles[4], ns.FormatInteger(#data.zoneList))
 
@@ -638,14 +633,14 @@ function Prey:Show(data)
     local tiles = self.preyTiles
     local mob, richest, quest = data.topMob, data.richestMob, data.topQuest
     SetTile(tiles[1], mob and mob.name, mob and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
+        Theme.AddPair(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
     end)
     SetTile(tiles[2], richest and richest.name, richest and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(richest.xp))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(richest.xp))
     end)
     SetTile(tiles[3], ns.FormatInteger(#data.mobList))
     SetTile(tiles[4], quest and ns.Stats.QuestName(quest), quest and HolderTooltip(quest, function(tooltip)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
     end))
 
     self.mobTable:SetEntries(data.mobList, function(entry)

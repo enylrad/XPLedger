@@ -335,6 +335,12 @@ function Theme:CreateSourceBar(parent, width, height, hasLabels)
     return bar
 end
 
+--- Adds a line to a tooltip, with what it is at the left and its value at the right.
+function Theme.AddPair(tooltip, label, value)
+    local muted = Theme.colors.muted
+    tooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
+end
+
 --- The OnLeave of a row that shows a tooltip.
 function Theme.HideTooltip()
     GameTooltip:Hide()

@@ -344,10 +344,9 @@ function Overview:RefreshGraphs()
         labelWidth = CLOCK_WIDTH,
         yFormatter = ns.FormatNumber,
         tooltip = function(tooltip, group)
-            local muted = Theme.colors.muted
             tooltip:AddLine(("%s - %s"):format(date("%H:%M", group.blockStart), date("%H:%M", group.blockEnd)), 1, 1, 1)
-            tooltip:AddDoubleLine(L["TOOLTIP_XP"], ns.FormatInteger(group.xp), muted[1], muted[2], muted[3], 1, 1, 1)
-            tooltip:AddDoubleLine(L["STAT_RATE"], ns.FormatNumber(group.rate), muted[1], muted[2], muted[3], 1, 1, 1)
+            Theme.AddPair(tooltip, L["TOOLTIP_XP"], ns.FormatInteger(group.xp))
+            Theme.AddPair(tooltip, L["STAT_RATE"], ns.FormatNumber(group.rate))
         end,
     })
     self.lastGraphRefresh = GetTime()

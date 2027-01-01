@@ -73,7 +73,7 @@ local function ShowRunTooltip(row)
     end
     local muted = Theme.colors.muted
     local function Row(label, value)
-        GameTooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
+        Theme.AddPair(GameTooltip, label, value)
     end
     GameTooltip:SetOwner(row, "ANCHOR_CURSOR")
     GameTooltip:AddLine(run.name or "?", 1, 1, 1)
@@ -156,17 +156,7 @@ function Runs:RefreshTiles(record)
     tiles[3].value:SetText(stats.averageXP and ns.FormatNumber(stats.averageXP) or L["DURATION_UNKNOWN"])
     tiles[3].tooltip = stats.averageDuration
             and function(tooltip)
-                local muted = Theme.colors.muted
-                tooltip:AddDoubleLine(
-                    L["RUNS_AVG_DURATION"],
-                    ns.FormatDuration(stats.averageDuration),
-                    muted[1],
-                    muted[2],
-                    muted[3],
-                    1,
-                    1,
-                    1
-                )
+                Theme.AddPair(tooltip, L["RUNS_AVG_DURATION"], ns.FormatDuration(stats.averageDuration))
             end
         or nil
 
@@ -174,20 +164,10 @@ function Runs:RefreshTiles(record)
     if best then
         tiles[4].value:SetText(("%s · %s"):format(FormatRate(stats.bestRate), best.name or "?"))
         tiles[4].tooltip = function(tooltip)
-            local muted = Theme.colors.muted
             tooltip:AddLine(best.name or "?", 1, 1, 1)
-            tooltip:AddDoubleLine(L["RUNS_COL_RATE"], FormatRate(stats.bestRate), muted[1], muted[2], muted[3], 1, 1, 1)
-            tooltip:AddDoubleLine(
-                L["RUNS_COL_DURATION"],
-                ns.FormatDuration(ns.Runs:GetDuration(best)),
-                muted[1],
-                muted[2],
-                muted[3],
-                1,
-                1,
-                1
-            )
-            tooltip:AddDoubleLine(L["RUNS_COL_LEVEL"], best.level or "?", muted[1], muted[2], muted[3], 1, 1, 1)
+            Theme.AddPair(tooltip, L["RUNS_COL_RATE"], FormatRate(stats.bestRate))
+            Theme.AddPair(tooltip, L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(best)))
+            Theme.AddPair(tooltip, L["RUNS_COL_LEVEL"], best.level or "?")
         end
     else
         tiles[4].value:SetText(L["DURATION_UNKNOWN"])
@@ -296,10 +276,10 @@ local function ShowAccountRecordTooltip(row)
     GameTooltip:AddLine(L["RECORD_KIND_" .. row.kind], 1, 1, 1)
     GameTooltip:AddLine(L["RECORD_KIND_" .. row.kind .. "_DESC"], muted[1], muted[2], muted[3], true)
     if entry.name then
-        GameTooltip:AddDoubleLine(L["RUNS_COL_NAME"], entry.name, muted[1], muted[2], muted[3], 1, 1, 1)
+        Theme.AddPair(GameTooltip, L["RUNS_COL_NAME"], entry.name)
     end
-    GameTooltip:AddDoubleLine(L["RECORDS_HOLDER"], HolderName(entry.key), muted[1], muted[2], muted[3], 1, 1, 1)
-    GameTooltip:AddDoubleLine(L["RUNS_COL_DATE"], ns.FormatDate(entry.at), muted[1], muted[2], muted[3], 1, 1, 1)
+    Theme.AddPair(GameTooltip, L["RECORDS_HOLDER"], HolderName(entry.key))
+    Theme.AddPair(GameTooltip, L["RUNS_COL_DATE"], ns.FormatDate(entry.at))
     GameTooltip:Show()
 end
 
