@@ -62,6 +62,7 @@ UI\Tooltip.lua
 UI\Launcher.lua
 UI\Pet\Sprite.lua
 UI\Pet\Effects.lua
+UI\Pet\Plinth.lua
 UI\Pet\Talk.lua
 UI\Pet\Pet.lua
 UI\Pet\Rage.lua

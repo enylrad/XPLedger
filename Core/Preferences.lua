@@ -55,8 +55,8 @@ local PREFERENCES = {
     ["pet.locked"] = { default = false },
     ["pet.scale"] = { default = 2, min = 1, max = 4, step = 0.5 }, -- screen pixels per sprite pixel
     ["pet.bar"] = { default = true }, -- experience bar under the pet
-    ["pet.textMode"] = { default = "none", choices = { "none", "eta", "percent", "rate", "remaining" } }, -- under it
-    ["pet.badge"] = { default = true }, -- level badge
+    ["pet.textMode"] = { default = "eta", choices = { "none", "eta", "percent", "rate", "remaining" } }, -- under it
+    ["pet.badge"] = { default = true }, -- level under the pet
     ["pet.clickAction"] = { default = "poke", choices = { "poke", "panel" } }, -- say hello, or open the window
     ["pet.summaryTooltip"] = { default = false }, -- experience summary in the tooltip
     ["pet.showAtMaxLevel"] = { default = true }, -- keep the pet at the level cap (the shortcut hides)

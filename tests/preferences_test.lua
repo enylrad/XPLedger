@@ -1,7 +1,7 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
---- What the table of settings holds for a player who never changed anything, written as 0.5.2 saved it.
+--- What the table of settings holds for a player who never changed anything, in the shape that 0.5.2 saved.
 local function UntouchedSettings()
     return {
         locale = "auto",
@@ -23,7 +23,7 @@ local function UntouchedSettings()
             locked = false,
             scale = 2,
             bar = true,
-            textMode = "none",
+            textMode = "eta",
             badge = true,
             clickAction = "poke",
             summaryTooltip = false,

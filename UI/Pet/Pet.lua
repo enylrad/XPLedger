@@ -18,9 +18,10 @@
     their functions to it. Rage goes first, as States reads how long it lasts:
       Rage       what a click does, up to the rage form
       States     what the pet is doing, and its reactions to an event
-      Frame      the badge, the bar, the bubble and the tooltip around it
+      Frame      the bubble and the tooltip around it, and the mouse
       Situation  what happens to the player, and what the pet makes of it
-    Sprite and Effects draw it, and Talk is what it says: they load before.
+    Sprite and Effects draw it, Plinth shows the experience under it, and Talk
+    is what it says: they load before.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -188,10 +189,6 @@ end
 
 function Pet:Refresh()
     self.sprite:SetSpecies(self:GetSpecies())
-    local badge = self.frame.badge
-    badge:SetShown(ns.settings.pet.badge)
-    badge.text:SetText(self.level)
-    badge:SetWidth(math.max(13, badge.text:GetStringWidth() + 6))
     self:UpdateState()
 end
 
