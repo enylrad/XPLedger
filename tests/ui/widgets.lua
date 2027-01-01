@@ -48,7 +48,11 @@ local TEMPLATES = {
 }
 
 -- The art of the game that the addon uses in Forever. See docs/KNOWLEDGE.md.
-local FOREVER_ATLASES = { ["UI-Character-Info-General-BG"] = true, ["UI-Character-Info-Line-Bounce"] = true }
+local FOREVER_ATLASES = {
+    ["UI-Character-Info-General-BG"] = true,
+    ["UI-Character-Info-Line-Bounce"] = true,
+    ["UI-Character-Info-Title"] = true,
+}
 
 --------------------------------------------------------------------------------
 -- Writing down

@@ -199,7 +199,8 @@ for (const flavor of FLAVORS) {
                         const [, bar, size] = /^(XPLedgerMainPanel.*Texture\d+:Set(?:Width|Height)) (.+)/.exec(call) ?? [];
                         if (bar) sizes.set(bar, [...(sizes.get(bar) ?? []), Number(size)]);
                     }
-                    return [...sizes.values()].filter((list) => list.length > 1);
+                    // The experience bar is where it has to be from the start.
+                    return [...sizes.values()].filter((list) => new Set(list).size > 1);
                 };
                 const grown = sizesOf('open again');
                 assert.notEqual(grown.length, 0);
@@ -207,6 +208,22 @@ for (const flavor of FLAVORS) {
                     assert.equal(sizes[0], 1);
                     assert.deepEqual(sizes, sizes.toSorted((one, other) => one - other));
                 }
+            });
+
+            test('the first page says how far the next level is, and in how many kills', () => {
+                const told = (step) => {
+                    const texts = callsIn(calls, step).flatMap((call) => /^XPLedgerMainPanel.*:SetText (.*)/.exec(call)?.[1] ?? []);
+                    return texts.map((text) => text.replaceAll(/\|T.*?\|t /g, ''));
+                };
+                const says = (step, expected) => assert.deepEqual(expected.filter((text) => !told(step).includes(text)), [], step);
+                // The kills so far gave 3,360 XP, which is three levels and 360 of this one: 373 for each of the 9.
+                says('the level', ['13', '14', '360 / 1,000', '36.0%', '640 to go', '2', 'kills']);
+                says('the level', ['Rested 300     Quests ready: 1, you get to 61%']);
+                says('almost the next level', ['660 / 1,000', '340 to go', '1', 'kill', 'Rested 300     Quests ready: 1, you level up']);
+                says('the level cap', ['Max level', '']);
+                assert.ok(!told('the level cap').some((text) => text.includes('to go')));
+                says('the experience, turned off', ['Experience gain is disabled.', '14']);
+                assert.ok(!told('the experience, turned off').slice(-20).includes('Max level'));
             });
 
             test('a command does the same by its other name, and an unknown one tells which there are', () => {

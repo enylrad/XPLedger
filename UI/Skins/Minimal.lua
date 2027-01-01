@@ -24,6 +24,8 @@ Skin.palette = {
     muted = { 0.58, 0.61, 0.67, 1 },
     grid = { 1, 1, 1, 0.06 },
     track = { 1, 1, 1, 0.07 },
+    plot = { 0.31, 0.76, 0.97, 1 },
+    soft = { 0.31, 0.76, 0.97, 0.10 },
     rowLight = { 0.31, 0.76, 0.97, 0.14 },
     selection = { 0.31, 0.76, 0.97, 0.12 },
     stripe = { 1, 1, 1, 0.025 },
@@ -38,6 +40,7 @@ Skin.metrics = {
 
 -- Font size and palette color of every text role.
 local ROLES = {
+    level = { 22, "accent" },
     title = { 15, "text" },
     heading = { 12, "text" },
     normal = { 12, "text" },
@@ -141,6 +144,15 @@ end
 
 function Skin:AddRowLight(frame)
     Theme:CreateTexture(frame, Theme.colors.rowLight):SetAllPoints()
+end
+
+function Skin:CreateHeading(parent, key)
+    local heading = CreateFrame("Frame", nil, parent)
+    heading:SetHeight(Theme.HEADING_HEIGHT)
+    heading.text = self:CreateText(heading, "heading")
+    heading.text:SetPoint("LEFT")
+    self:SetLocalizedText(heading.text, key)
+    return heading
 end
 
 function Skin:BrandTitle()

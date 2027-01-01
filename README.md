@@ -25,9 +25,10 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - **Left-click** opens the main window. Hover for a detailed summary: rate, time to
     level, kills / quests / runs left, quest log experience and when the rested pool is full.
 - **Main window**, which opens and changes page softly
-  - *Overview*: XP/hour, time to level, session XP and time, level progress over time
-    (session, 24 hours, 7 days or all), the XP/hour of the session in time blocks and the
-    kills, quests and runs left to level up.
+  - *Overview*: how far the next level is, with the rested experience and the quests ready to turn
+    in, the time to get there, and about how many kills, quests or runs it takes. Below, the
+    XP/hour of the session in time blocks and the progress over time (session, 24 hours, 7 days or
+    all).
   - *Levels*: cumulative played time line (optionally compared against another
     character), a per-level table (played, real time, XP, main source, difference)
     and tiles for total, current level, recent pace and comparison. Hover a tile for details.

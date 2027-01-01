@@ -10,8 +10,10 @@
 
     Skin contract (every function is called with `self` = Theme):
       palette, metrics                     colors and launcher/window sizes
-      CreateText(parent, role, justify)    roles: title, heading, normal, value,
-                                           label, muted, small, accent
+      CreateText(parent, role, justify)    roles: level, title, heading, normal,
+                                           value, label, muted, small, accent
+      CreateHeading(parent, key)           the title of a part of a page: a frame
+                                           that takes its width from the caller
       CreatePanel(parent, variant, frameType, name)
                                            variants: launcher, tile, menu
       SetHighlight(panel, enabled)         hover feedback of a panel
@@ -30,7 +32,9 @@
                                            Returns true if it stays on the chosen one
       PlaceSelector(window, selector)      where the list of characters goes
       CreateButton, CreateCheckbox, CreateSlider, CreateDropdown,
-      CreateSegmented, CreateStat, CreateXPBar, BrandTitle
+      CreateSegmented, CreateStat, BrandTitle
+      CreateXPBar(parent, isLarge)         a large one has a frame, and keeps its
+                                           color while the character is rested
 
     The skin is chosen once at load (Theme:Init) because template based frames
     cannot be reskinned at runtime; changing it requires a /reload.
@@ -43,6 +47,7 @@ Theme.skins = {}
 
 Theme.WHITE = "Interface\\Buttons\\WHITE8X8"
 Theme.FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
+Theme.HEADING_HEIGHT = 30
 Theme.STYLES = { "blizzard", "minimal" }
 
 -- Shared data colors (identical in every skin so charts read the same).
