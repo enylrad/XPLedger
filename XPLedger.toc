@@ -27,6 +27,7 @@ Locales\PetPhrases_esES.lua
 Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua
+Core\Preferences.lua
 Core\Tracker.lua
 Core\Sources.lua
 Core\History.lua
