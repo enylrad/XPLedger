@@ -15,6 +15,7 @@
       CreatePanel(parent, variant, frameType, name)
                                            variants: launcher, tile, menu
       SetHighlight(panel, enabled)         hover feedback of a panel
+      AddStripe(row)                       what is behind every other row of a table
       CreateWindow(name, contentWidth, contentHeight)
                                            returns a frame with .contentArea,
                                            .subtitle and SetWindowTitle(text)
@@ -251,12 +252,17 @@ function Theme:CreateTableHeader(parent, columns, top, lineTop)
     return titles
 end
 
---- Creates a row as wide as the frame that holds it.
-function Theme:CreateRow(frameType, parent, height, top)
+--- Creates the row number `index` of a table, as wide as the frame that holds it. The first one is at `top` (0 by
+--- default), and the others go under it.
+function Theme:CreateRow(frameType, parent, height, index, top)
+    top = (top or 0) - (index - 1) * height
     local row = CreateFrame(frameType, nil, parent)
     row:SetHeight(height)
     row:SetPoint("TOPLEFT", 0, top)
     row:SetPoint("TOPRIGHT", 0, top)
+    if index % 2 == 1 then
+        self:AddStripe(row)
+    end
     return row
 end
 

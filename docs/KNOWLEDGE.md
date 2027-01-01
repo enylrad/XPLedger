@@ -47,3 +47,10 @@ Each fact has a proof:
 | `C_BattleNet.SendGameData` gives a result: 0 is sent, and 3, 8 and 11 mean not now | All | `Read` | Source, 2026-12-26 | When a real client puts a message off, and for how long |
 | `C_ChatInfo.InChatMessagingLockdown` says whether the messages are blocked | Retail and Forever | `Read` | Source | In an instance or an encounter |
 | The game may give the character of a friend with the surname or without it | Forever | `Guess` | Both are accepted | Which one it is |
+
+## Art of the game
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| The leather of the character window (`UI-Character-Info-General-BG`) is only in Forever. An atlas that a client does not have is drawn as nothing, without an error | Retail and Forever | `Once` | Another addon of the owner was transparent in Retail 12.1.7.71586 on 2026-12-31. The table `UiTextureAtlasMember` of that build does not have it, and the one of 1.60.2.71567 does | Classic |
+| The window of `ButtonFrameTemplate` has `Bg`, `TopTileStreaks`, `Inset.Bg` and `Inset.NineSlice` | All | `Read` | Source, 2027-01-01, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | How they look when they are hidden or covered |

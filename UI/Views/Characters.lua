@@ -106,7 +106,7 @@ end
 --------------------------------------------------------------------------------
 
 function Characters:CreateRow(index)
-    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, -(index - 1) * ROW_HEIGHT)
+    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, index)
 
     row.selectedTexture = Theme:CreateTexture(row, Theme.colors.selection, "BACKGROUND")
     row.selectedTexture:SetAllPoints()

@@ -173,7 +173,7 @@ end
 --------------------------------------------------------------------------------
 
 function Levels:CreateRow(index)
-    local row = Theme:CreateRow("Frame", self.list, ROW_HEIGHT, -(index - 1) * ROW_HEIGHT)
+    local row = Theme:CreateRow("Frame", self.list, ROW_HEIGHT, index)
     row:EnableMouse(true)
 
     Theme:AddRowHighlight(row)

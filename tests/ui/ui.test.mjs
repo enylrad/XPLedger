@@ -61,6 +61,11 @@ for (const flavor of FLAVORS) {
                 assert.ok(says('Overview'));
             });
 
+            test('the window has the leather of Forever only where the game has it', () => {
+                const hasLeather = calls.some((call) => call.endsWith(':SetAtlas UI-Character-Info-General-BG'));
+                assert.equal(hasLeather, flavor === 'Forever' && ['Blizzard style', 'first login'].includes(visit));
+            });
+
             test('only the first login asks if the player wants a pet', () => {
                 const isAsked = callsIn(calls, 'login').some((call) => call.includes('XPLEDGER_PET_INTRO'));
                 assert.equal(isAsked, visit === 'first login');
