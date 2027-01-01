@@ -526,7 +526,7 @@ function LevelUp:Show(level, result, demo)
     if not frame then
         CreateFrameOnce()
     end
-    frame:SetScale(ns.settings.levelUpScale or 1)
+    frame:SetScale(ns.settings.levelUpScale)
     Layout(level, result or {}, demo)
 
     frame.remaining = SHOW_SECONDS

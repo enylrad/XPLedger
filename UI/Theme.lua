@@ -52,7 +52,6 @@ Theme.skins = {}
 Theme.WHITE = "Interface\\Buttons\\WHITE8X8"
 Theme.FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 Theme.HEADING_HEIGHT = 30
-Theme.STYLES = { "blizzard", "minimal" }
 
 -- Shared data colors (identical in every skin so charts read the same).
 Theme.sourceColors = {

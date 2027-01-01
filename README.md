@@ -219,7 +219,7 @@ run: it is the addon packaged as a release would be.
 
 ```
 Core/     namespace, events and message bus, localization, compatibility layer, database,
-          tracker (rate engine), source attribution, level history, rested estimate,
+          preferences, tracker (rate engine), source attribution, level history, rested estimate,
           quest log experience, instance runs, records, goals and alerts, session
           summaries, statistics, deaths, friends ranking (messages, figures, queue, rows, report),
           what each level up gives (stats, class abilities, recommended zones), CSV export

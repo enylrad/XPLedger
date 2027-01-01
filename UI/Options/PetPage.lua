@@ -11,23 +11,12 @@ local Theme = ns.Theme
 local L = ns.L
 
 local COLUMN_X, COLUMN_WIDTH = Options.COLUMN_X, Options.COLUMN_WIDTH
-local Notify, SectionTitle, Caption = Options.Notify, Options.SectionTitle, Options.Caption
+local SectionTitle, Caption = Options.SectionTitle, Options.Caption
+local Getter, Setter = Options.Getter, Options.Setter
+local CreateCheckbox, CreateSlider = Options.CreateCheckbox, Options.CreateSlider
 
 local PREVIEW_SCALE = 4
 local PREVIEW_STEP = 3 -- seconds per state in the preview
-
-local function PetGetter(key)
-    return function()
-        return ns.settings.pet[key]
-    end
-end
-
-local function PetSetter(key)
-    return function(value)
-        ns.settings.pet[key] = value
-        Notify()
-    end
-end
 
 function Options:BuildPetPanel(panel)
     self.petWidgets = {}
@@ -51,30 +40,22 @@ function Options:BuildPetSettings(panel, x, y)
     local widgets = self.petWidgets
     SectionTitle(panel, "OPT_SECTION_GENERAL", x, y)
 
-    widgets.show = Theme:CreateCheckbox(panel, "OPT_PET_SHOW", PetGetter("enabled"), function(value)
+    widgets.show = Theme:CreateCheckbox(panel, "OPT_PET_SHOW", Getter("pet.enabled"), function(value)
         ns.Pet:SetEnabled(value)
     end)
     widgets.show:SetPoint("TOPLEFT", x, y - 28)
 
-    widgets.lock = Theme:CreateCheckbox(panel, "OPT_LAUNCHER_LOCK", PetGetter("locked"), function(value)
+    widgets.lock = Theme:CreateCheckbox(panel, "OPT_LAUNCHER_LOCK", Getter("pet.locked"), function(value)
         ns.Pet:SetLocked(value)
     end)
     widgets.lock:SetPoint("TOPLEFT", x, y - 54)
 
-    widgets.maxLevel =
-        Theme:CreateCheckbox(panel, "OPT_PET_MAX_LEVEL", PetGetter("showAtMaxLevel"), PetSetter("showAtMaxLevel"))
+    widgets.maxLevel = CreateCheckbox(panel, "OPT_PET_MAX_LEVEL", "pet.showAtMaxLevel")
     widgets.maxLevel:SetPoint("TOPLEFT", x, y - 80)
 
     Caption(panel, "OPT_PET_SPECIES", x, y - 114)
-    widgets.species = Theme:CreateDropdown(panel, 220, function()
-        local options = {}
-        for _, species in ipairs(ns.PetSprite.SPECIES) do
-            options[#options + 1] = { value = species, label = L["PET_SPECIES_" .. species] }
-        end
-        return options
-    end, function()
-        return ns.Pet:GetSpecies()
-    end, function(value)
+    local species = Options.Choices("pet.species", "PET_SPECIES_")
+    widgets.species = Theme:CreateDropdown(panel, 220, species, Getter("pet.species"), function(value)
         ns.Pet:SetSpecies(value)
         if self.refreshPetPreview then
             self.refreshPetPreview()
@@ -85,9 +66,9 @@ function Options:BuildPetSettings(panel, x, y)
     end)
     widgets.species:SetPoint("TOPLEFT", x, y - 130)
 
-    widgets.scale = Theme:CreateSlider(panel, "OPT_PET_SCALE", 1, 4, 0.5, function(value)
+    widgets.scale = CreateSlider(panel, "OPT_PET_SCALE", "pet.scale", function(value)
         return ("%gx"):format(value)
-    end, PetGetter("scale"), PetSetter("scale"))
+    end)
     widgets.scale:SetPoint("TOPLEFT", x, y - 180)
     widgets.scale:SetWidth(COLUMN_WIDTH)
 
@@ -116,19 +97,12 @@ function Options:BuildPetTalk(panel, help)
     SectionTitle(talk, "OPT_SECTION_PET_TALK", 0, 0)
 
     Caption(talk, "OPT_PET_LANGUAGE", 0, -30)
-    widgets.petLocale = Theme:CreateDropdown(talk, 220, function()
-        local options = { { value = "auto", label = L["OPT_PET_LANGUAGE_AUTO"] } }
-        for _, code in ipairs(ns.AVAILABLE_LOCALES) do
-            if code ~= "auto" then
-                options[#options + 1] = { value = code, label = L["LANGUAGE_" .. code] }
-            end
-        end
-        return options
-    end, PetGetter("locale"), PetSetter("locale"))
+    local languages = Options.Choices("pet.locale", "LANGUAGE_", { auto = "OPT_PET_LANGUAGE_AUTO" })
+    widgets.petLocale = Theme:CreateDropdown(talk, 220, languages, Getter("pet.locale"), Setter("pet.locale"))
     widgets.petLocale:SetPoint("TOPLEFT", 0, -46)
 
     -- Unfiltered voice: only the species that have one (Nihil) can use it.
-    widgets.harsh = Theme:CreateCheckbox(talk, "OPT_PET_HARSH", PetGetter("harsh"), PetSetter("harsh"))
+    widgets.harsh = CreateCheckbox(talk, "OPT_PET_HARSH", "pet.harsh")
     widgets.harsh:SetPoint("TOPLEFT", 0, -82)
     local harshHelp = Caption(talk, "OPT_PET_HARSH_DESC", 26, -106, "small")
     harshHelp:SetWidth(254)
@@ -149,21 +123,17 @@ function Options:BuildPetTalk(panel, help)
     self.updatePetHarsh = UpdateHarsh
     UpdateHarsh()
 
-    widgets.deathCount =
-        Theme:CreateCheckbox(talk, "OPT_PET_DEATH_COUNT", PetGetter("deathCount"), PetSetter("deathCount"))
+    widgets.deathCount = CreateCheckbox(talk, "OPT_PET_DEATH_COUNT", "pet.deathCount")
     widgets.deathCount:SetPoint("TOPLEFT", 0, -158)
 
     local function UpdateCheer()
         Options.SetDimmed(widgets.cheerInterval, not ns.settings.pet.cheer)
     end
-    widgets.cheer = Theme:CreateCheckbox(talk, "OPT_PET_CHEER", PetGetter("cheer"), function(value)
-        ns.settings.pet.cheer = value
-        UpdateCheer()
-    end)
+    widgets.cheer = CreateCheckbox(talk, "OPT_PET_CHEER", "pet.cheer", UpdateCheer)
     widgets.cheer:SetPoint("TOPLEFT", 0, -184)
 
-    -- The slider moves over the steps of PetTalk.INTERVALS (20 s to 30 min).
-    local intervals = ns.PetTalk.INTERVALS
+    -- The slider moves over the choices, from 20 s to 30 min.
+    local intervals = ns.Preferences:GetChoices("pet.cheerSeconds")
     local function IntervalText(step)
         local seconds = intervals[step] or intervals[#intervals]
         if seconds < ns.MINUTE then
@@ -174,16 +144,13 @@ function Options:BuildPetTalk(panel, help)
     widgets.cheerInterval = Theme:CreateSlider(talk, "OPT_PET_CHEER_INTERVAL", 1, #intervals, 1, function(step)
         return IntervalText(ns.Round(step))
     end, function()
-        -- The step closest to the saved number of seconds.
-        local seconds, best = ns.PetTalk:GetInterval(), 1
-        for step, value in ipairs(intervals) do
-            if math.abs(value - seconds) < math.abs(intervals[best] - seconds) then
-                best = step
+        for step, seconds in ipairs(intervals) do
+            if seconds == ns.settings.pet.cheerSeconds then
+                return step
             end
         end
-        return best
     end, function(step)
-        ns.settings.pet.cheerSeconds = intervals[ns.Round(step)] or intervals[#intervals]
+        ns.Preferences:Set("pet.cheerSeconds", intervals[ns.Round(step)])
         ns.PetTalk:Reschedule()
     end)
     widgets.cheerInterval:SetPoint("TOPLEFT", 20, -218)
@@ -254,33 +221,24 @@ function Options:BuildPetExperience(panel, x, y)
     local widgets = self.petWidgets
     SectionTitle(panel, "OPT_SECTION_PET_XP", x, y)
 
-    widgets.bar = Theme:CreateCheckbox(panel, "OPT_PET_BAR", PetGetter("bar"), PetSetter("bar"))
+    widgets.bar = CreateCheckbox(panel, "OPT_PET_BAR", "pet.bar")
     widgets.bar:SetPoint("TOPLEFT", x, y - 28)
 
-    widgets.badge = Theme:CreateCheckbox(panel, "OPT_PET_BADGE", PetGetter("badge"), PetSetter("badge"))
+    widgets.badge = CreateCheckbox(panel, "OPT_PET_BADGE", "pet.badge")
     widgets.badge:SetPoint("TOPLEFT", x, y - 54)
 
     Caption(panel, "OPT_PET_TEXT", x, y - 88)
-    widgets.textMode = Theme:CreateDropdown(panel, 220, function()
-        local options = { { value = "none", label = L["PET_TEXT_none"] } }
-        for _, mode in ipairs({ "eta", "percent", "rate", "remaining" }) do
-            options[#options + 1] = { value = mode, label = L["TEXT_MODE_" .. mode] }
-        end
-        return options
-    end, PetGetter("textMode"), PetSetter("textMode"))
+    local textModes = Options.Choices("pet.textMode", "TEXT_MODE_", { none = "PET_TEXT_none" })
+    widgets.textMode = Theme:CreateDropdown(panel, 220, textModes, Getter("pet.textMode"), Setter("pet.textMode"))
     widgets.textMode:SetPoint("TOPLEFT", x, y - 104)
 
     Caption(panel, "OPT_PET_CLICK", x, y - 138)
-    widgets.clickAction = Theme:CreateDropdown(panel, 220, function()
-        return {
-            { value = "poke", label = L["PET_CLICK_poke"] },
-            { value = "panel", label = L["PET_CLICK_panel"] },
-        }
-    end, PetGetter("clickAction"), PetSetter("clickAction"))
+    local clickActions = Options.Choices("pet.clickAction", "PET_CLICK_")
+    widgets.clickAction =
+        Theme:CreateDropdown(panel, 220, clickActions, Getter("pet.clickAction"), Setter("pet.clickAction"))
     widgets.clickAction:SetPoint("TOPLEFT", x, y - 154)
 
-    widgets.summaryTooltip =
-        Theme:CreateCheckbox(panel, "OPT_PET_SUMMARY", PetGetter("summaryTooltip"), PetSetter("summaryTooltip"))
+    widgets.summaryTooltip = CreateCheckbox(panel, "OPT_PET_SUMMARY", "pet.summaryTooltip")
     widgets.summaryTooltip:SetPoint("TOPLEFT", x, y - 188)
 
     local replaceHelp = Caption(panel, "OPT_PET_REPLACE_DESC", x, y - 218, "small")
