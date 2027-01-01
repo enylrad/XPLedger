@@ -67,6 +67,7 @@ function Launcher:Build()
     frame.xpBar = Theme:CreateXPBar(frame)
     frame.xpBar:SetPoint("BOTTOMLEFT", inset + 1, inset + 1)
     frame.xpBar:SetPoint("BOTTOMRIGHT", -inset - 1, inset + 1)
+    frame.xpMotion = ns.ProgressMotion.New(frame.xpBar)
 
     -- Level box on the left, above the bar.
     local boxSize = metrics.height - inset * 2 - metrics.barHeight - 3
@@ -269,7 +270,7 @@ function Launcher:Update()
     frame.primaryText:SetText(primary)
     frame.secondaryText:SetText(secondary)
 
-    frame.xpBar:SetProgress(Launcher.GetBarValues(estimate))
+    frame.xpMotion:Set(Launcher.GetBarValues(estimate))
 
     if frame.hovered and GameTooltip:IsOwned(frame) then
         GameTooltip:ClearLines()

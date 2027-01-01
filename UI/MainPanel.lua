@@ -288,6 +288,7 @@ function MainPanel:Build()
             frame.viewButtons[section.id] = self:CreateViewButtons(frame, section)
         end
     end
+    self.tabMark = ns.TabMark.New(frame, previous)
     frame.selector = self:CreateSelector(frame)
     Theme:PlaceSelector(frame, frame.selector)
 
@@ -411,6 +412,7 @@ function MainPanel:SelectView(id)
     for sectionId, tab in pairs(frame.tabs) do
         tab:SetSelected(sectionId == section.id)
     end
+    self.tabMark:Go(frame.tabs[section.id], self.motion.isOpen)
     frame:SetPageTitle(section.label)
 
     ns.settings.panel.tab = section.id

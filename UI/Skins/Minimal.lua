@@ -202,15 +202,10 @@ function Skin:CreateTab(window, label, onClick)
     tab.text:SetPoint("CENTER", 0, 1)
     self:SetLocalizedText(tab.text, label)
 
-    tab.underline = Theme:CreateTexture(tab, Theme.colors.accent)
-    tab.underline:SetPoint("BOTTOMLEFT", 4, 0)
-    tab.underline:SetPoint("BOTTOMRIGHT", -4, 0)
-    tab.underline:SetHeight(2)
-    tab.underline:Hide()
+    tab.isFlat = true
 
     function tab:SetSelected(selected)
         self.selected = selected
-        self.underline:SetShown(selected)
         local color = selected and Theme.colors.text or Theme.colors.muted
         self.text:SetTextColor(color[1], color[2], color[3])
     end
@@ -232,6 +227,14 @@ function Skin:CreateTab(window, label, onClick)
     tab:SetSelected(false)
     tab:UpdateWidth()
     return tab
+end
+
+function Skin:AddTabMark(frame)
+    local line = Theme:CreateTexture(frame, Theme.colors.accent)
+    line:SetPoint("BOTTOMLEFT", 4, 0)
+    line:SetPoint("BOTTOMRIGHT", -4, 0)
+    line:SetHeight(2)
+    return true
 end
 
 function Skin:PlaceTab(window, tab, previous)

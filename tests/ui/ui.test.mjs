@@ -50,6 +50,8 @@ for (const flavor of FLAVORS) {
         const { calls, errors } = await walk(flavor, visit);
         const onScreen = (step) => callsIn(calls, step).filter((call) => call.startsWith('RaidNotice_AddMessage'));
 
+        const isFlat = visit.includes('Classic') || visit.includes('Minimal'); // without the tabs of the game
+
         describe(`${flavor}: ${visit}`, () => {
             test('nothing fails', () => {
                 assert.equal(errors, '');
@@ -155,6 +157,39 @@ for (const flavor of FLAVORS) {
                 assert.ok(tops.slice(0, -1).every((top) => top > 0 && top < rowHeight), 'it is on its way');
                 assert.deepEqual(tops.slice(0, -1), tops.slice(0, -1).toSorted((one, other) => one - other));
                 assert.equal(tops.at(-1), 0);
+            });
+
+            test('the experience bar fills up to what was gained, and to its end before another level', { skip: visit.includes('Minimal') }, () => {
+                const values = callsIn(calls, 'experience').flatMap((call) => /^XPLedgerLauncher\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).map(Number);
+                const drops = values.flatMap((value, i) => (i > 0 && value < values[i - 1] ? [[values[i - 1], value]] : []));
+                assert.ok(new Set(values).size > 20, 'it takes its time');
+                assert.notEqual(drops.length, 0);
+                for (const [before, after] of drops) {
+                    assert.ok(before > 0.98, `it was at ${before}`);
+                    assert.equal(after, 0);
+                }
+            });
+
+            test('the line under the tabs ends at the chosen one, and stays there', { skip: !isFlat }, () => {
+                const told = callsIn(calls, 'escape');
+                const [, line] = /^(XPLedgerMainPanel\/Frame\d+):SetPoint TOPLEFT XPLedgerMainPanel /.exec(told.find((call) => /^XPLedgerMainPanel\/Frame\d+:SetPoint TOPLEFT XPLedgerMainPanel /.test(call)));
+                const own = told.filter((call) => call.startsWith(`${line}:`));
+                const tab = told.find((call) => /^click XPLedgerMainPanel\/Button\d+$/.test(call)).replace('click ', '');
+                assert.deepEqual(own.slice(-2), [`${line}:SetAllPoints ${tab}`, `${line}:SetShown true`]);
+            });
+
+            test('a light goes to the tab that is chosen, and goes out', { skip: !visit.startsWith('Blizzard') && visit !== 'first login' }, () => {
+                const art = calls.find((call) => /^XPLedgerMainPanel.*:SetTexture Interface\\Buttons\\UI-Common-MouseHilight$/.test(call));
+                if (visit === 'Blizzard style of Classic') {
+                    assert.equal(art, undefined, 'its tabs have a line that stays');
+                    return;
+                }
+                const light = art.split('/Texture')[0];
+                const own = callsIn(calls, 'escape').filter((call) => call.startsWith(`${light}:`));
+                const alphas = own.flatMap((call) => /SetAlpha (.+)/.exec(call)?.[1] ?? []).map(Number);
+                assert.ok(own.includes(`${light}:Show`));
+                assert.ok(alphas.some((alpha) => alpha > 0 && alpha < 1));
+                assert.equal(own.at(-1), `${light}:SetShown false`);
             });
 
             test('the bars of a page grow from nothing when it opens', () => {
