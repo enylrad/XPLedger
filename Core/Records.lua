@@ -172,14 +172,14 @@ function Records:Get()
     return Store()
 end
 
---- Fastest level records as an array of { level, value, key, at }, sorted by level.
+--- Fastest level records as an array of { level, value, key, at }, the highest level first.
 function Records:GetLevelRecords()
     local list = {}
     for level, entry in pairs(Store().levels) do
         list[#list + 1] = { level = level, value = entry.value, key = entry.key, at = entry.at }
     end
     table.sort(list, function(first, second)
-        return first.level < second.level
+        return first.level > second.level
     end)
     return list
 end
