@@ -4,7 +4,7 @@
     every supported client). Supports:
 
       line   one or more series of { x, y } points; hovering snaps to the
-             nearest point of any series without hover = false
+             nearest point of any series
       bars   groups of one or two stacked bars (the second one is used to
              compare against another character). labelWidth is the room
              that each label needs, if it is a long one
@@ -26,6 +26,7 @@ local PADDING_LEFT, PADDING_RIGHT, PADDING_TOP, PADDING_BOTTOM = 44, 10, 8, 20
 local GRID_LINES = 4
 local MAX_LINE_POINTS = 240
 local MIN_SEGMENT = 2 -- pixels: shorter segments are merged into the next one
+local LINE_THICKNESS = 2
 local BAR_GAP_RATIO = 0.3
 local LABEL_WIDTH = 26 -- pixels for the label of a group: the ones that do not fit are left out
 
@@ -304,12 +305,6 @@ function GraphMixin:RenderLines(width, height)
             yMin, yMax = math.min(yMin, point[2]), math.max(yMax, point[2])
         end
     end
-    if data.yMin then
-        yMin = math.min(yMin, data.yMin)
-    end
-    if data.yMax then
-        yMax = math.max(yMax, data.yMax)
-    end
     if xMax <= xMin then
         xMax = xMin + 1
     end
@@ -331,7 +326,7 @@ function GraphMixin:RenderLines(width, height)
             scaled[i] = { x = x, y = y, point = point }
         end
         self.scaled[index] = scaled
-        self:DrawPolyline(scaled, series.color, series.thickness or 2)
+        self:DrawPolyline(scaled, series.color, LINE_THICKNESS)
     end
 
     -- X axis labels at the start, middle and end.
@@ -449,16 +444,13 @@ function GraphMixin:UpdateHover()
     if not self.scaled then
         return
     end
-    -- Nearest point by horizontal distance among the hoverable series
-    -- (every series unless it sets hover = false).
+    -- Nearest point by horizontal distance.
     local entry, bestDistance = nil, math.huge
-    for index, scaled in ipairs(self.scaled) do
-        if data.series[index].hover ~= false then
-            for i = 1, #scaled do
-                local distance = math.abs(scaled[i].x - x)
-                if distance < bestDistance then
-                    entry, bestDistance = scaled[i], distance
-                end
+    for _, scaled in ipairs(self.scaled) do
+        for i = 1, #scaled do
+            local distance = math.abs(scaled[i].x - x)
+            if distance < bestDistance then
+                entry, bestDistance = scaled[i], distance
             end
         end
     end

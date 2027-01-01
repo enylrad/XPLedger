@@ -14,6 +14,8 @@ local LIGHT_LEVEL = 2 -- frame levels over the row, so that its texts are lit to
 local SCROLL_EASE = 0.06 -- seconds that a list takes to cover most (63 %) of what it has left
 local NEAR = 0.02 -- rows: closer than this, the list is there
 
+local TRACK_WIDTH, TRACK_GAP = 5, 3 -- the mark of where the list is
+
 --------------------------------------------------------------------------------
 -- The light
 --------------------------------------------------------------------------------
@@ -103,6 +105,25 @@ function ListScroll.New(list, rows, draw)
     return self
 end
 
+--- Shows at the right of the list which part of it is seen, when there is more.
+function ListScroll:AddThumb(list)
+    self.track = CreateFrame("Frame", nil, list:GetParent())
+    self.track:SetPoint("TOPLEFT", list, "TOPRIGHT", TRACK_GAP, 0)
+    self.track:SetSize(TRACK_WIDTH, self.visibleCount * self.height)
+    Theme:CreateTexture(self.track, Theme.colors.track, "BACKGROUND"):SetAllPoints()
+    self.thumb = Theme:CreateTexture(self.track, Theme.colors.thumb)
+    self.thumb:SetWidth(TRACK_WIDTH)
+    self:PlaceThumb()
+end
+
+function ListScroll:PlaceThumb()
+    self.track:SetShown(self.count > self.visibleCount)
+    if self.count > 0 then
+        self.thumb:SetPoint("TOP", 0, -self.track:GetHeight() * self.position / self.count)
+        self.thumb:SetHeight(self.track:GetHeight() * math.min(self.visibleCount / self.count, 1))
+    end
+end
+
 --- How many entries are above the first row when the list is at its end.
 function ListScroll:GetLast()
     return math.max(0, self.count - self.visibleCount)
@@ -113,6 +134,8 @@ function ListScroll:SetCount(count)
     self.count = count
     if math.max(self.goal, self.position) > self:GetLast() then
         self:Jump(self:GetLast())
+    elseif self.thumb then
+        self:PlaceThumb()
     end
 end
 
@@ -138,6 +161,9 @@ function ListScroll:PlaceRows()
         row:SetPoint("TOPLEFT", 0, row.top)
         row:SetPoint("TOPRIGHT", 0, row.top)
         row.stripe:SetShown((self.first + i) % 2 == 1) -- it goes with its entry
+    end
+    if self.thumb then
+        self:PlaceThumb()
     end
 end
 

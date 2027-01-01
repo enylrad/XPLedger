@@ -133,7 +133,7 @@ ns.Locales.enUS = {
     GRAPH_POINT_LEVEL = "Level %.2f",
 
     -- Levels tab
-    LEVELS_TITLE = "Leveling progress",
+    LEVELS_TITLE = "Time per level",
     LEVELS_COMPARE = "Compare with",
     LEVELS_COMPARE_NONE = "Nobody",
     LEVELS_PARTIAL = "Partially tracked",
@@ -147,13 +147,11 @@ ns.Locales.enUS = {
     LEVELS_PREVIOUS_AVG = "Average of the previous levels",
     LEVELS_AHEAD = "%s faster",
     LEVELS_BEHIND = "%s slower",
-    LEVELS_CUMULATIVE = "Accumulated played",
-    LEVELS_RUN_START = "Tracking starts here",
     LEVELS_COL_LEVEL = "Level",
     LEVELS_COL_PLAYED = "Played",
     LEVELS_COL_REAL = "Real time",
     LEVELS_COL_XP = "XP",
-    LEVELS_COL_SOURCE = "Main source",
+    LEVELS_COL_SOURCE = "Where it came from",
     LEVELS_COL_DIFF = "Difference",
     LEVELS_EMPTY = "No levels recorded yet for this character.",
     LEVEL_PLAYED = "Played time",

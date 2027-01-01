@@ -1,9 +1,10 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Levels view
-    Leveling progress of the selected character:
-      - a cumulative played time line (one line per character when comparing)
+    What each level took to the selected character:
+      - tiles (current level, recent pace, total, comparison)
+      - a bar for each level, beside the one of another character if the
+        player compares them
       - a scrollable table with the details of every level
-      - summary tiles (total, current level, recent pace, comparison)
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -14,33 +15,37 @@ local L = ns.L
 local Levels = { id = "levels", label = "TAB_LEVELS", followsSelection = true }
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
-local TILE_GAP = 8
-local ROW_HEIGHT = 20
+local GAP = 8
+
+-- Where each part of the page starts, from its top.
+local HEADING_TOP, GRAPH_TOP, TABLE_TOP = -56, -92, -214
+
+local GRAPH_HEIGHT = 118
+local COMPARE_WIDTH = 150
+local PLAQUE_ROOM = 214 -- what the heading leaves for its text at the left
+
+local TABLE_WIDTH = 690 -- the mark of where the list is goes at its right
+local HEADER_HEIGHT = 20
+local ROW_HEIGHT = 26
 local VISIBLE_ROWS = 6
-local BAR_WIDTH = 80
+local BAR_X, BAR_WIDTH, BAR_HEIGHT = 131, 86, 6
+local SOURCES_WIDTH, SOURCES_HEIGHT = 150, 10
+local SWATCH_SIZE = 8
 local LIVE_REFRESH_SECONDS = 30 -- the level in progress grows with the time played
 
--- Column layout: locale key of the header, x offset, width and justification.
 local COLUMNS = {
-    { key = "LEVELS_COL_LEVEL", x = 4, width = 60, justify = "LEFT" },
-    { key = "LEVELS_COL_PLAYED", x = 64, width = 70, justify = "RIGHT" },
-    { key = "LEVELS_COL_REAL", x = 236, width = 80, justify = "RIGHT" },
-    { key = "LEVELS_COL_XP", x = 322, width = 84, justify = "RIGHT" },
-    { key = "LEVELS_COL_SOURCE", x = 420, width = 110, justify = "LEFT" },
-    { key = "LEVELS_COL_DIFF", x = 530, width = 78, justify = "RIGHT" },
+    { key = "LEVELS_COL_LEVEL", x = 0, width = 52, justify = "CENTER" },
+    { key = "LEVELS_COL_PLAYED", x = 52, width = 65, justify = "RIGHT", role = "normal" },
+    { key = "LEVELS_COL_REAL", x = 231, width = 78, justify = "RIGHT" },
+    { key = "LEVELS_COL_XP", x = 313, width = 72, justify = "RIGHT", role = "normal" },
+    { key = "LEVELS_COL_SOURCE", x = 399, width = SOURCES_WIDTH, justify = "LEFT" },
+    { key = "LEVELS_COL_DIFF", x = 557, width = 126, justify = "RIGHT" },
 }
-ns.MainPanel.Widen(COLUMNS, 5)
-local DIFF_COLUMN = 6
-local BAR_X = 144
+local SOURCE_COLUMN, DIFF_COLUMN = 5, 6
 
 --------------------------------------------------------------------------------
 -- Helpers
 --------------------------------------------------------------------------------
-
-local function ClassColor(record)
-    local red, green, blue = ns.Compat.GetClassColor(record and record.class)
-    return { red, green, blue }
-end
 
 local function SortedLevels(record)
     local levels = {}
@@ -49,6 +54,11 @@ local function SortedLevels(record)
     end
     table.sort(levels)
     return levels
+end
+
+--- True for the level that the character is on. One that ended may not know what it took.
+local function IsInProgress(entry)
+    return not entry.endedAt and not entry.playedEnd
 end
 
 --- Played seconds of a level only when the level is finished, or nil.
@@ -84,37 +94,24 @@ local function DiffColor(seconds)
     return Theme.colors.muted
 end
 
---- Builds the cumulative played time lines of a record. Every run of
---- consecutive tracked levels becomes its own series (gaps break the line).
---- Points are { level reached, seconds since the run started, level = the
---- level that led to the point (nil for the start of a run) }.
-local function CollectCumulative(record)
-    local runs = {}
-    local run, previous
-    for _, level in ipairs(SortedLevels(record)) do
-        local entry = record.levels[level]
-        local played = ns.History:GetLevelPlayed(record, level)
-        if not played then
-            run = nil
-        else
-            if not run or level ~= previous + 1 then
-                run = { points = { { level, 0 } }, total = 0 }
-                runs[#runs + 1] = run
-            end
-            if entry.playedEnd then
-                run.total = run.total + played
-                run.points[#run.points + 1] = { level + 1, run.total, level = level }
-            elseif record == ns.char then
-                -- Level in progress: place the point at the current fraction.
-                local xp, maxXP = ns.Tracker:GetSnapshot()
-                if xp and maxXP and maxXP > 0 then
-                    run.points[#run.points + 1] = { level + xp / maxXP, run.total + played, level = level }
-                end
-            end
-        end
-        previous = level
+local function AddPair(tooltip, label, value)
+    local muted = Theme.colors.muted
+    tooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
+end
+
+--- Adds the share of each source of a level, which the table only shows with colors.
+local function AddSourceLines(tooltip, sources)
+    local total = 0
+    for _, xp in pairs(sources) do
+        total = total + xp
     end
-    return runs
+    for _, source in ipairs(ns.Sources.SOURCES) do
+        local xp = sources[source] or 0
+        if xp > 0 then
+            local swatch = Theme.Swatch(Theme.sourceColors[source], SWATCH_SIZE)
+            AddPair(tooltip, swatch .. " " .. L["SOURCE_" .. source], ns.FormatPercent(xp / total))
+        end
+    end
 end
 
 local function AddCharacterLines(tooltip, record, level)
@@ -124,31 +121,14 @@ local function AddCharacterLines(tooltip, record, level)
     end
     local muted = Theme.colors.muted
     tooltip:AddLine(ns.MainPanel.FormatCharacterName(record))
-    tooltip:AddDoubleLine(
-        L["LEVEL_PLAYED"],
-        ns.FormatDuration(ns.History:GetLevelPlayed(record, level)),
-        muted[1],
-        muted[2],
-        muted[3],
-        1,
-        1,
-        1
-    )
+    AddPair(tooltip, L["LEVEL_PLAYED"], ns.FormatDuration(ns.History:GetLevelPlayed(record, level)))
     if not entry.partial and entry.startedAt and entry.endedAt then
-        tooltip:AddDoubleLine(
-            L["LEVEL_REAL"],
-            ns.FormatDuration(entry.endedAt - entry.startedAt),
-            muted[1],
-            muted[2],
-            muted[3],
-            1,
-            1,
-            1
-        )
+        AddPair(tooltip, L["LEVEL_REAL"], ns.FormatDuration(entry.endedAt - entry.startedAt))
     end
     if (entry.xp or 0) > 0 then
-        tooltip:AddDoubleLine(L["LEVEL_XP"], ns.FormatInteger(entry.xp), muted[1], muted[2], muted[3], 1, 1, 1)
+        AddPair(tooltip, L["LEVEL_XP"], ns.FormatInteger(entry.xp))
     end
+    AddSourceLines(tooltip, entry.sources or {})
     if (entry.kills or 0) > 0 or (entry.quests or 0) > 0 then
         tooltip:AddLine(
             L["SOURCES_COUNTS"]:format(ns.FormatInteger(entry.kills or 0), ns.FormatInteger(entry.quests or 0)),
@@ -158,10 +138,9 @@ local function AddCharacterLines(tooltip, record, level)
         )
     end
     if (entry.rested or 0) > 0 then
-        local restedText = ns.FormatInteger(entry.rested)
-        tooltip:AddDoubleLine(L["TOOLTIP_RESTED"], restedText, muted[1], muted[2], muted[3], 1, 1, 1)
+        AddPair(tooltip, L["TOOLTIP_RESTED"], ns.FormatInteger(entry.rested))
     end
-    if not entry.playedEnd then
+    if IsInProgress(entry) then
         tooltip:AddLine(L["LEVELS_IN_PROGRESS"], Theme.colors.accent[1], Theme.colors.accent[2], Theme.colors.accent[3])
     elseif entry.partial then
         tooltip:AddLine(L["LEVELS_PARTIAL"], muted[1], muted[2], muted[3])
@@ -172,47 +151,63 @@ end
 -- View
 --------------------------------------------------------------------------------
 
+--- Tells everything of a level, and of the same one of the other character.
+function Levels:FillTooltip(tooltip, level)
+    tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(level), 1, 1, 1)
+    AddCharacterLines(tooltip, ns.MainPanel:GetViewedRecord(), level)
+    local compare = self:GetCompareRecord()
+    if compare and compare.levels and compare.levels[level] then
+        tooltip:AddLine(" ")
+        AddCharacterLines(tooltip, compare, level)
+    end
+end
+
 function Levels:CreateRow(index)
     local row = Theme:CreateRow("Frame", self.list, ROW_HEIGHT, index)
     row:EnableMouse(true)
-
+    row.current = Theme:CreateTexture(row, Theme.colors.selection, "BACKGROUND")
+    row.current:SetAllPoints()
     Theme:AddRowCells(row, COLUMNS)
 
-    local track = Theme:CreateTexture(row, Theme.colors.track, "BACKGROUND")
+    local track = Theme:CreateTexture(row, Theme.colors.track, "BORDER")
     track:SetPoint("LEFT", BAR_X, 0)
-    track:SetSize(BAR_WIDTH, 4)
-    row.bar = Theme:CreateTexture(row, Theme.colors.accent)
+    track:SetSize(BAR_WIDTH, BAR_HEIGHT)
+    row.bar = Theme:CreateTexture(row, Theme.colors.plot)
     row.bar:SetPoint("LEFT", track, "LEFT")
-    row.bar:SetHeight(4)
+    row.bar:SetHeight(BAR_HEIGHT)
+    row.sources = Theme:CreateSourceBar(row, SOURCES_WIDTH, SOURCES_HEIGHT)
+    row.sources:SetPoint("LEFT", COLUMNS[SOURCE_COLUMN].x, 0)
 
     row:SetScript("OnEnter", function(selfRow)
-        if not selfRow.level then
-            return
+        if selfRow.level then
+            GameTooltip:SetOwner(selfRow, "ANCHOR_CURSOR")
+            self:FillTooltip(GameTooltip, selfRow.level)
+            GameTooltip:Show()
         end
-        GameTooltip:SetOwner(selfRow, "ANCHOR_CURSOR")
-        GameTooltip:AddLine(L["TOOLTIP_LEVEL"]:format(selfRow.level), 1, 1, 1)
-        AddCharacterLines(GameTooltip, ns.MainPanel:GetViewedRecord(), selfRow.level)
-        local compare = self:GetCompareRecord()
-        if compare and compare.levels and compare.levels[selfRow.level] then
-            GameTooltip:AddLine(" ")
-            AddCharacterLines(GameTooltip, compare, selfRow.level)
-        end
-        GameTooltip:Show()
     end)
     row:SetScript("OnLeave", Theme.HideTooltip)
     ns.RowLight.Add(row)
     return row
 end
 
-function Levels:Build(content)
-    local title = Theme:CreateText(content, "heading")
-    title:SetPoint("TOPLEFT", 0, -4)
-    Theme:SetLocalizedText(title, "LEVELS_TITLE")
+function Levels:BuildTiles(content)
+    local width = (CONTENT_WIDTH - GAP * 3) / 4
+    self.tiles = {}
+    for index, key in ipairs({ "LEVELS_CURRENT", "LEVELS_RECENT", "LEVELS_TOTAL", "LEVELS_RECENT_AVG" }) do
+        local tile = Theme:CreateStat(content, key)
+        tile:SetWidth(width)
+        tile:SetPoint("TOPLEFT", (index - 1) * (width + GAP), 0)
+        self.tiles[index] = tile
+    end
+end
 
-    self.legend = Theme:CreateText(content, "muted")
-    self.legend:SetPoint("LEFT", title, "RIGHT", 16, 0)
+--- Creates the graph under its heading, which also has who is who and the list to choose the other character.
+function Levels:BuildGraph(content)
+    local heading = Theme:CreateHeading(content, "LEVELS_TITLE")
+    heading:SetPoint("TOPLEFT", 0, HEADING_TOP)
+    heading:SetPoint("TOPRIGHT", 0, HEADING_TOP)
 
-    self.compareDropdown = Theme:CreateDropdown(content, 170, function()
+    self.compareDropdown = Theme:CreateDropdown(heading, COMPARE_WIDTH, function()
         local options = { { value = false, label = L["LEVELS_COMPARE_NONE"] } }
         local viewedKey = ns.MainPanel:GetViewedKey()
         for _, entry in ipairs(ns.Database:GetCharacterList()) do
@@ -220,7 +215,7 @@ function Levels:Build(content)
                 options[#options + 1] = {
                     value = entry.key,
                     label = ("%s (%d)"):format(ns.MainPanel.GetDisplayName(entry.record), entry.record.level or 0),
-                    color = ClassColor(entry.record),
+                    color = { ns.Compat.GetClassColor(entry.record.class) },
                 }
             end
         end
@@ -231,25 +226,29 @@ function Levels:Build(content)
         self.compareKey = value or nil
         self:Refresh()
     end)
-    self.compareDropdown:SetPoint("TOPRIGHT", 0, 0)
+    self.compareDropdown:SetPoint("RIGHT")
 
-    local compareLabel = Theme:CreateText(content, "label", "RIGHT")
-    compareLabel:SetPoint("RIGHT", self.compareDropdown, "LEFT", -8, 0)
-    Theme:SetLocalizedText(compareLabel, "LEVELS_COMPARE")
+    local label = Theme:CreateText(heading, "muted", "RIGHT")
+    label:SetPoint("RIGHT", self.compareDropdown, "LEFT", -GAP, 0)
+    Theme:SetLocalizedText(label, "LEVELS_COMPARE")
+    self.legend = Theme:CreateText(heading, "muted", "RIGHT")
+    self.legend:SetPoint("LEFT", PLAQUE_ROOM, 0)
+    self.legend:SetPoint("RIGHT", label, "LEFT", -2 * GAP, 0)
 
-    -- Cumulative played time.
     self.graph = ns.Graph:Create(content)
-    self.graph:SetPoint("TOPLEFT", 0, -24)
-    self.graph:SetPoint("TOPRIGHT", 0, -24)
-    self.graph:SetHeight(110)
+    self.graph:SetPoint("TOPLEFT", 0, GRAPH_TOP)
+    self.graph:SetSize(CONTENT_WIDTH, GRAPH_HEIGHT)
+end
 
-    -- Level table.
-    self.headers = Theme:CreateTableHeader(content, COLUMNS, -142, -158)
+function Levels:BuildTable(content)
+    local tableFrame = CreateFrame("Frame", nil, content)
+    tableFrame:SetPoint("TOPLEFT", 0, TABLE_TOP)
+    tableFrame:SetSize(TABLE_WIDTH, HEADER_HEIGHT + ROW_HEIGHT * VISIBLE_ROWS)
+    self.headers = Theme:CreateTableHeader(tableFrame, COLUMNS, -2, 1 - HEADER_HEIGHT)
 
-    self.list = CreateFrame("Frame", nil, content)
-    self.list:SetPoint("TOPLEFT", 0, -160)
-    self.list:SetPoint("TOPRIGHT", 0, -160)
-    self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
+    self.list = CreateFrame("Frame", nil, tableFrame)
+    self.list:SetPoint("BOTTOMLEFT")
+    self.list:SetSize(TABLE_WIDTH, ROW_HEIGHT * VISIBLE_ROWS)
     self.rows = {}
     for i = 1, VISIBLE_ROWS + 1 do
         self.rows[i] = self:CreateRow(i)
@@ -257,91 +256,51 @@ function Levels:Build(content)
     self.scroll = ns.ListScroll.New(self.list, self.rows, function()
         self:RefreshTable()
     end)
+    self.scroll:AddThumb(self.list)
     self.tableEmpty = Theme:CreateText(self.list, "muted", "CENTER")
     self.tableEmpty:SetPoint("CENTER")
+end
 
-    -- Summary tiles.
-    local tileWidth = (CONTENT_WIDTH - TILE_GAP * 3) / 4
-    self.tiles = {}
-    for index, key in ipairs({ "LEVELS_TOTAL", "LEVELS_CURRENT", "LEVELS_RECENT", "LEVELS_RECENT_AVG" }) do
-        local tile = Theme:CreateStat(content, key)
-        tile:SetWidth(tileWidth)
-        tile:SetPoint("BOTTOMLEFT", (index - 1) * (tileWidth + TILE_GAP), 0)
-        self.tiles[index] = tile
-    end
-    Theme:SetLocalizedText(self.tiles[4].label, function()
-        return self.compareKey and L["LEVELS_DIFF_TOTAL"] or L["LEVELS_RECENT_AVG"]
-    end)
+function Levels:Build(content)
+    self:BuildTiles(content)
+    self:BuildGraph(content)
+    self:BuildTable(content)
 end
 
 function Levels:GetCompareRecord()
     return self.compareKey and ns.db.characters[self.compareKey]
 end
 
-function Levels:RefreshGraph(record, compare, primaryColor, compareColor)
-    local primaryRuns = CollectCumulative(record)
-    local compareRuns = compare and CollectCumulative(compare) or {}
-
-    local maxSeconds = 0
-    for _, runs in ipairs({ primaryRuns, compareRuns }) do
-        for _, run in ipairs(runs) do
-            maxSeconds = math.max(maxSeconds, run.points[#run.points][2])
-        end
+--- Draws a bar for each level of the character, from the first one, and beside it what the other one took.
+function Levels:RefreshGraph(record, compare)
+    local levels, maxSeconds = self.rowLevels, 0
+    for _, level in ipairs(levels) do
+        local mine, theirs = ns.History:GetLevelPlayed(record, level), compare and CompletedPlayed(compare, level)
+        maxSeconds = math.max(maxSeconds, mine or 0, theirs or 0)
     end
     local unitSeconds, unitSuffix = ChooseUnit(maxSeconds)
 
-    local series = {}
-    -- The compared lines go first so the selected character is drawn on top.
-    for _, runs in ipairs({ compareRuns, primaryRuns }) do
-        local isPrimary = runs == primaryRuns
-        for _, run in ipairs(runs) do
-            local points = {}
-            for i, point in ipairs(run.points) do
-                points[i] = { point[1], point[2] / unitSeconds, level = point.level, seconds = point[2] }
-            end
-            series[#series + 1] = {
-                points = points,
-                color = isPrimary and primaryColor or compareColor,
-                thickness = isPrimary and 2 or 1.5,
-                hover = isPrimary,
-            }
+    local groups = {}
+    for i = #levels, 1, -1 do
+        local level = levels[i]
+        local color = IsInProgress(record.levels[level]) and Theme.colors.accent or Theme.colors.plot
+        local played = ns.History:GetLevelPlayed(record, level) or 0
+        local stacks = { { { value = played / unitSeconds, color = color } } }
+        if compare then
+            local theirs = CompletedPlayed(compare, level) or 0
+            stacks[2] = { { value = theirs / unitSeconds, color = Theme.compareColor } }
         end
+        groups[#groups + 1] = { label = level, level = level, stacks = stacks }
     end
 
     self.graph:SetData({
-        kind = "line",
-        series = series,
-        yMin = 0,
-        emptyText = L["LEVELS_EMPTY"],
-        xFormatter = function(value)
-            return L["LEVEL_SHORT"]:format(ns.Round(value))
-        end,
+        kind = "bars",
+        groups = maxSeconds > 0 and groups or nil,
         yFormatter = function(value)
             return ("%g%s"):format(ns.Round(value, 1), unitSuffix)
         end,
-        tooltip = function(tooltip, point)
-            local muted = Theme.colors.muted
-            if not point.level then
-                tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(point[1]), 1, 1, 1)
-                tooltip:AddLine(L["LEVELS_RUN_START"], muted[1], muted[2], muted[3])
-                return
-            end
-            tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(point.level), 1, 1, 1)
-            tooltip:AddDoubleLine(
-                L["LEVELS_CUMULATIVE"],
-                ns.FormatDuration(point.seconds),
-                muted[1],
-                muted[2],
-                muted[3],
-                1,
-                1,
-                1
-            )
-            AddCharacterLines(tooltip, record, point.level)
-            if compare then
-                tooltip:AddLine(" ")
-                AddCharacterLines(tooltip, compare, point.level)
-            end
+        tooltip = function(tooltip, group)
+            self:FillTooltip(tooltip, group.level)
         end,
     })
 end
@@ -370,14 +329,14 @@ function Levels:RefreshTable()
             local cells = row.cells
 
             -- In progress: accent color. Partially tracked: muted with "*".
-            local levelText = L["LEVEL_SHORT"]:format(level)
-            local levelColor = text
-            if not entry.playedEnd then
+            local isCurrent = IsInProgress(entry)
+            local levelText, levelColor = level, text
+            if isCurrent then
                 levelColor = accent
             elseif entry.partial then
-                levelText = levelText .. "*"
-                levelColor = muted
+                levelText, levelColor = level .. "*", muted
             end
+            row.current:SetShown(isCurrent)
             cells[1]:SetText(levelText)
             cells[1]:SetTextColor(levelColor[1], levelColor[2], levelColor[3])
 
@@ -387,21 +346,13 @@ function Levels:RefreshTable()
             cells[3]:SetText(ns.FormatDuration(realTime))
             cells[4]:SetText((entry.xp or 0) > 0 and ns.FormatInteger(entry.xp) or L["DURATION_UNKNOWN"])
 
-            local source, share = ns.History:GetTopSource(entry)
-            if source then
-                cells[5]:SetText(
-                    ("%s %s %s"):format(
-                        Theme.Swatch(Theme.sourceColors[source] or muted, 8),
-                        L["SOURCE_" .. source],
-                        ns.FormatPercent(share)
-                    )
-                )
-            else
-                cells[5]:SetText(L["DURATION_UNKNOWN"])
-            end
+            local hasSources = ns.History:GetTopSource(entry) ~= nil
+            row.sources:SetShown(hasSources)
+            row.sources:SetSources(entry.sources or {})
+            cells[SOURCE_COLUMN]:SetText(hasSources and "" or L["DURATION_UNKNOWN"])
 
-            local diffText = ""
-            if compare then
+            local diffText = isCurrent and L["LEVELS_IN_PROGRESS"] or ""
+            if compare and not isCurrent then
                 local mine, theirs = CompletedPlayed(record, level), CompletedPlayed(compare, level)
                 if mine and theirs then
                     local diff = mine - theirs
@@ -413,6 +364,8 @@ function Levels:RefreshTable()
             cells[DIFF_COLUMN]:SetText(diffText)
 
             local fill = maxPlayed > 0 and (played or 0) / maxPlayed or 0
+            local barColor = isCurrent and accent or Theme.colors.plot
+            row.bar:SetVertexColor(barColor[1], barColor[2], barColor[3])
             ns.PageMotion:Grow(row.bar, "SetWidth", BAR_WIDTH * fill)
             row.bar:SetShown(fill > 0)
             row:Show()
@@ -426,62 +379,30 @@ function Levels:RefreshTiles(record, compare)
     local stats = ns.History:GetCharacterStats(record)
     local tiles = self.tiles
 
-    tiles[1].value:SetText(stats.completed > 0 and ns.FormatDuration(stats.totalPlayed) or L["DURATION_UNKNOWN"])
-
     local current = record.level and ns.History:GetLevelPlayed(record, record.level)
-    tiles[2].value:SetText(
-        current and ("%s  ·  %s"):format(L["LEVEL_SHORT"]:format(record.level), ns.FormatDuration(current))
-            or L["DURATION_UNKNOWN"]
+    tiles[1].value:SetText(
+        current and ("%d  ·  %s"):format(record.level, ns.FormatDuration(current)) or L["DURATION_UNKNOWN"]
     )
 
     local last, previousAverage, recentAverage = ns.History:GetRecentPace(record)
-    tiles[3].tooltip = nil
-    if last then
-        local text = ("%s·%s"):format(L["LEVEL_SHORT"]:format(last.level), ns.FormatDuration(last.played))
-        if previousAverage and previousAverage > 0 then
-            local change = (last.played / previousAverage - 1) * 100
-            local color = Theme.Hex(DiffColor(change))
-            text = ("%s %s%+d%%|r"):format(text, color, ns.Round(change))
-            tiles[3].tooltip = function(tooltip)
-                local muted = Theme.colors.muted
-                tooltip:AddDoubleLine(
-                    L["LEVEL_SHORT"]:format(last.level),
-                    ns.FormatDuration(last.played),
-                    muted[1],
-                    muted[2],
-                    muted[3],
-                    1,
-                    1,
-                    1
-                )
-                tooltip:AddDoubleLine(
-                    L["LEVELS_PREVIOUS_AVG"],
-                    ns.FormatDuration(previousAverage),
-                    muted[1],
-                    muted[2],
-                    muted[3],
-                    1,
-                    1,
-                    1
-                )
-                tooltip:AddDoubleLine(
-                    L["LEVELS_COL_DIFF"],
-                    ("%s%s (%+d%%)|r"):format(color, FormatDiff(last.played - previousAverage), ns.Round(change)),
-                    muted[1],
-                    muted[2],
-                    muted[3],
-                    1,
-                    1,
-                    1
-                )
-            end
+    local pace = last and ns.FormatDuration(last.played) or L["DURATION_UNKNOWN"]
+    tiles[2].tooltip = nil
+    if last and previousAverage and previousAverage > 0 then
+        local change = (last.played / previousAverage - 1) * 100
+        local color = Theme.Hex(DiffColor(change))
+        pace = ("%s %s%+d%%|r"):format(pace, color, ns.Round(change))
+        tiles[2].tooltip = function(tooltip)
+            AddPair(tooltip, L["LEVEL_SHORT"]:format(last.level), ns.FormatDuration(last.played))
+            AddPair(tooltip, L["LEVELS_PREVIOUS_AVG"], ns.FormatDuration(previousAverage))
+            local diff = FormatDiff(last.played - previousAverage)
+            AddPair(tooltip, L["LEVELS_COL_DIFF"], ("%s%s (%+d%%)|r"):format(color, diff, ns.Round(change)))
         end
-        tiles[3].value:SetText(text)
-    else
-        tiles[3].value:SetText(L["DURATION_UNKNOWN"])
     end
+    tiles[2].value:SetText(pace)
 
-    tiles[4].label:SetText(compare and L["LEVELS_DIFF_TOTAL"] or L["LEVELS_RECENT_AVG"])
+    tiles[3].value:SetText(stats.completed > 0 and ns.FormatDuration(stats.totalPlayed) or L["DURATION_UNKNOWN"])
+
+    Theme:SetLocalizedText(tiles[4].label, compare and "LEVELS_DIFF_TOTAL" or "LEVELS_RECENT_AVG")
     tiles[4].tooltip = nil
     if compare then
         local diff, common = 0, 0
@@ -522,24 +443,16 @@ function Levels:Refresh()
     local compare = self:GetCompareRecord()
     self.compareDropdown:Refresh()
 
-    local primaryColor = ClassColor(record)
-    local compareColor = ClassColor(compare)
-    if compare and compare.class == record.class then
-        compareColor = { 0.62, 0.64, 0.70 }
-    end
-
+    local legend = ""
     if compare then
-        self.legend:SetText(
-            ("%s %s     %s %s"):format(
-                Theme.Swatch(primaryColor),
-                ns.MainPanel.FormatCharacterName(record),
-                Theme.Swatch(compareColor),
-                ns.MainPanel.FormatCharacterName(compare)
-            )
+        legend = ("%s %s     %s %s"):format(
+            Theme.Swatch(Theme.colors.plot, SWATCH_SIZE),
+            ns.MainPanel.GetDisplayName(record),
+            Theme.Swatch(Theme.compareColor, SWATCH_SIZE),
+            ns.MainPanel.GetDisplayName(compare)
         )
-    else
-        self.legend:SetText("")
     end
+    self.legend:SetText(legend)
 
     -- Table rows: newest level first.
     local levels = SortedLevels(record)
@@ -553,7 +466,7 @@ function Levels:Refresh()
     end
     self.rowLevels = rowLevels
 
-    self:RefreshGraph(record, compare, primaryColor, compareColor)
+    self:RefreshGraph(record, compare)
     self:RefreshTable()
     self:RefreshTiles(record, compare)
 end
