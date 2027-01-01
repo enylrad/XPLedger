@@ -159,7 +159,6 @@ for _, name in ipairs({
     "SetClampRectInsets",
     "SetClampedToScreen",
     "SetDontSavePosition",
-    "SetFrameStrata",
     "SetHitRectInsets",
     "SetMovable",
     "SetToplevel",
@@ -251,6 +250,7 @@ local function Property(name, default)
     end
 end
 Property("FrameLevel", 1)
+Property("FrameStrata", "MEDIUM")
 Property("Scale", 1)
 Property("Alpha", 1)
 Property("Width", 100)
