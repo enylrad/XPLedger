@@ -9,8 +9,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **A test that refuses the functions of the game that write in the chat, whisper or invite.** The addon promises that
-  it sends nothing unless the player turns sharing on. The messages of the friends ranking stay allowed.
 - **A probe for the developer**, in `Dev/`: it asks the game what no document says for sure. It is not packaged, so
   `Dev` goes into the list of `.pkgmeta`.
 - **The options as a native page of the game**, with its own controls. First the main page, and then the one of the
