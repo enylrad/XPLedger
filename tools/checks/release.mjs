@@ -3,7 +3,7 @@
 // The TOC version is what players see in the options, the top entry of the changelog is what CurseForge shows as
 // the notes of the file, and the tag is what publishes. Any of them left behind ships wrong and cannot be taken
 // back. The notes are for players, so every version has them in English and in Spanish.
-import { CHANGELOG_FILE, SPANISH_MARKER, readEntries } from './changelog.mjs';
+import { CHANGELOG_FILE, SPANISH_MARKER, isVersion, readEntries } from './changelog.mjs';
 import { TOC_FILE, createReport, readText, readTocVersion } from './lib.mjs';
 
 const TAG_PREFIX = 'v';
@@ -13,8 +13,8 @@ const report = createReport('release');
 const tocVersion = readTocVersion();
 if (!tocVersion) {
     report.problem(`${TOC_FILE}: "## Version:" is missing.`);
-} else if (!/^\d+\.\d+\.\d+$/.test(tocVersion)) {
-    report.problem(`${TOC_FILE}: the version "${tocVersion}" is not three numbers, such as 0.5.1.`);
+} else if (!isVersion(tocVersion)) {
+    report.problem(`${TOC_FILE}: the version "${tocVersion}" is neither like 0.5.1 nor, for a beta, like 0.5.1-beta.2.`);
 }
 
 const allEntries = readEntries(readText(CHANGELOG_FILE));

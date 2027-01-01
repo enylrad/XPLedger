@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { notesOf, readEntries } from './changelog.mjs';
+import { isVersion, notesOf, readEntries } from './changelog.mjs';
 
 const CHANGELOG = `# Changelog
 
@@ -57,4 +57,21 @@ test('a version without one of its languages, or that does not exist, is refused
 
 test('the addresses at the end of the file belong to no entry', () => {
     assert.equal(readEntries(CHANGELOG).at(-1).text, '## [0.1.0] - 2026-01-01\n\n- First version.');
+});
+
+test('a version is three numbers, or a beta of them that the packager knows as one', () => {
+    for (const version of ['0.6.0', '0.6.0-beta.1', '0.6.0-beta.12']) {
+        assert.equal(isVersion(version), true, version);
+    }
+    for (const version of ['0.6', '0.6.0-beta', '0.6.0-rc.1', '0.6.0beta1', 'v0.6.0', '0.6.0-beta.1 ']) {
+        assert.equal(isVersion(version), false, version);
+    }
+});
+
+test('the notes of a beta are not the ones of its version', () => {
+    const both = ['0.6.0', '0.6.0-beta.1'].flatMap((version) => [
+        `## [${version}] - 2026-03-01\n\n- In ${version}.`,
+        `## [${version}] - 2026-03-01 (Español)\n\n- En ${version}.`,
+    ]);
+    assert.equal(notesOf(both.join('\n\n'), '0.6.0-beta.1'), `${both[2]}\n\n${both[3]}\n`);
 });

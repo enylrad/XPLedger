@@ -7,6 +7,12 @@ const ENTRY_HEADING = /^## \[([^\]]+)\] - \d{4}-\d{2}-\d{2}(.*)$/;
 /** The addresses of the versions, at the end of the file. They belong to no entry. */
 const LINK_DEFINITION = /^\[[^\]]+\]: /;
 
+/** The packager uploads as a beta what has that word in its tag, and as a release everything else. */
+const VERSION = /^\d+\.\d+\.\d+(-beta\.\d+)?$/;
+
+/** Whether a version is written as the packager needs it: 0.5.1, or 0.5.1-beta.2 for a beta. */
+export const isVersion = (text) => VERSION.test(text);
+
 /** Every entry in the order of the file, each with its own text, heading included. */
 export function readEntries(changelog) {
     const entries = [];
