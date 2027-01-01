@@ -3,8 +3,8 @@
 std = "lua51"
 max_line_length = 120
 
--- The vendored libraries are not ours to change.
-exclude_files = { "Libs/", ".release/", "node_modules/" }
+-- The vendored libraries are not ours to change, and a worktree of Claude Code is another copy of the repository.
+exclude_files = { "Libs/", ".claude/worktrees/", ".release/", "node_modules/" }
 
 ignore = {
     -- A method that does not use its object still takes it, so that it is called like the others.

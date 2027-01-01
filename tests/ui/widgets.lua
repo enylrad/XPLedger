@@ -3,8 +3,10 @@
     what the addon asks of them, one line for each call. tests/ui/walk.lua uses
     them as a player would.
 
-    Every method of a widget exists here. One that the client lacks is not
-    noticed, and neither is how anything looks: that is only seen in the game.
+    A method that is not here is nil, as in the game: to call it is an error, and
+    to ask if it exists says no. When UI/ starts using another one, it is added
+    after reading in the source of the client that it exists. How anything looks
+    is only seen in the game.
 ------------------------------------------------------------------------------]]
 
 local game, hasTemplates = ...
@@ -18,18 +20,22 @@ local interface = { calls = {} }
 local widgets = {} -- in the order they were created
 local states = {} -- what the game knows of each widget, apart from what the addon hangs on it
 
--- What a template of the game brings with it. A part of a template that was not used is nil.
-local TEMPLATE_PARTS = {
-    ButtonFrameTemplate = { "CloseButton", "Inset", "TitleContainer" },
-    TooltipBackdropTemplate = { "NineSlice" },
-    UICheckButtonTemplate = { "Text" },
+-- What each template of the game brings with it: methods, and parts as { name, its own methods... }.
+local BACKDROP_METHODS = { "SetBackdrop", "SetBackdropColor", "SetBackdropBorderColor", "OnBackdropSizeChanged" }
+local TEMPLATES = {
+    BackdropTemplate = { methods = BACKDROP_METHODS },
+    ButtonFrameTemplate = {
+        methods = { "SetTitle" },
+        parts = { { "CloseButton" }, { "Inset" }, { "TitleContainer" } },
+    },
+    MinimalSliderWithSteppersTemplate = { methods = { "Init", "RegisterCallback" } },
+    TooltipBackdropTemplate = {
+        methods = { "SetBackdropColor", "SetBackdropBorderColor" },
+        parts = { { "NineSlice", "SetBorderColor" } },
+    },
+    UICheckButtonTemplate = { parts = { { "Text" } } },
+    WowStyle1DropdownTemplate = { methods = { "SetupMenu", "GenerateMenu" } },
 }
-local isPart = {}
-for _, parts in pairs(TEMPLATE_PARTS) do
-    for _, part in ipairs(parts) do
-        isPart[part] = true
-    end
-end
 
 --------------------------------------------------------------------------------
 -- Writing down
@@ -69,26 +75,114 @@ end
 -- Widgets
 --------------------------------------------------------------------------------
 
-local methods = {}
-local metatable = {}
+local methods = {} -- of every widget, whatever its kind
+local templateMethods = {} -- what the ones of a template do, if it matters here
 
---- A name with a capital is a method of the game. The addon starts its own fields in lower case.
-function metatable.__index(widget, name)
-    if type(name) ~= "string" or not name:match("^%u") or isPart[name] then
-        return nil
-    end
-    local method = methods[name]
+local function DoNothing() end
+
+--- Makes a method that is written down when it is called, unless it only asks something.
+local function Written(name, method)
     local isQuestion = name:match("^Get") or name:match("^Is")
-    local function Call(self, ...)
+    return function(self, ...)
         if not isQuestion then
             Record(states[self].path .. ":" .. name, ...)
         end
-        if method then
-            return method(self, ...)
-        end
+        return method(self, ...)
     end
-    rawset(widget, name, Call)
-    return Call
+end
+
+local metatable = {
+    __index = function(widget, name)
+        local method = methods[name]
+        if method then
+            rawset(widget, name, Written(name, method))
+        end
+        return rawget(widget, name)
+    end,
+}
+
+-- What changes nothing that is looked at here. All of them are in the documentation of the client
+-- (Blizzard_APIDocumentationGenerated), in Retail, Forever and the ones of Classic, but for the ones of a tooltip.
+for _, name in ipairs({
+    -- Any region.
+    "ClearAllPoints",
+    "EnableMouse",
+    "EnableMouseWheel",
+    "IsMouseOver",
+    "SetAllPoints",
+    "SetDrawLayer",
+    "SetPoint",
+    "SetVertexColor",
+    -- Textures and lines.
+    "AddMaskTexture",
+    "SetBlendMode",
+    "SetEndPoint",
+    "SetGradient",
+    "SetSnapToPixelGrid",
+    "SetStartPoint",
+    "SetTexCoord",
+    "SetTexelSnappingBias",
+    "SetTexture",
+    "SetThickness",
+    -- Texts, and the boxes where one is written.
+    "HighlightText",
+    "IsTruncated",
+    "SetAutoFocus",
+    "SetFocus",
+    "SetFont",
+    "SetFontObject",
+    "SetJustifyH",
+    "SetMaxLines",
+    "SetMultiLine",
+    "SetShadowColor",
+    "SetShadowOffset",
+    "SetTextColor",
+    "SetWordWrap",
+    -- Frames.
+    "GetChildren",
+    "GetRegions",
+    "LockHighlight",
+    "RegisterForDrag",
+    "SetClampedToScreen",
+    "SetDontSavePosition",
+    "SetFrameStrata",
+    "SetHitRectInsets",
+    "SetMovable",
+    "SetToplevel",
+    "StartMoving",
+    "StopMovingOrSizing",
+    "UnlockHighlight",
+    -- Buttons, sliders, bars and scrolls.
+    "RegisterForClicks",
+    "SetEnabled",
+    "SetMinMaxValues",
+    "SetObeyStepOnDrag",
+    "SetOrientation",
+    "SetScrollChild",
+    "SetStatusBarColor",
+    "SetStatusBarTexture",
+    "SetThumbTexture",
+    "SetValueStep",
+    -- Animations.
+    "IsPlaying",
+    "Play",
+    "SetDuration",
+    "SetFromAlpha",
+    "SetLooping",
+    "SetOrder",
+    "SetScaleFrom",
+    "SetScaleTo",
+    "SetSmoothing",
+    "SetToAlpha",
+    "SetToFinalAlpha",
+    "Stop",
+    -- Tooltips.
+    "AddDoubleLine",
+    "AddLine",
+    "IsOwned",
+    "SetOwner",
+}) do
+    methods[name] = DoNothing
 end
 
 local childCounts = {}
@@ -256,18 +350,18 @@ function methods.GetValue(self)
 end
 
 --- The modern slider tells its changes to a callback, which gets its owner first.
-function methods.RegisterCallback(self, event, callback, owner)
+function templateMethods.RegisterCallback(self, event, callback, owner)
     states[self].scripts[event] = function(_, value)
         callback(owner, value)
     end
 end
 
 --- The modern menu is made by a function of the addon each time it opens.
-function methods.SetupMenu(self, generator)
+function templateMethods.SetupMenu(self, generator)
     states[self].generateMenu = generator
 end
 
-function methods.GenerateMenu(self)
+function templateMethods.GenerateMenu(self)
     states[self].generateMenu(self, NewWidget("Menu", nil, self))
 end
 
@@ -281,6 +375,12 @@ end
 
 local createEventFrame = _G.CreateFrame
 
+local function AddMethods(target, names)
+    for _, name in ipairs(names or {}) do
+        target[name] = Written(name, templateMethods[name] or DoNothing)
+    end
+end
+
 function _G.CreateFrame(kind, name, parent, template)
     Record("CreateFrame", kind, name, parent, template)
     local frame = NewWidget(kind, name, parent)
@@ -289,10 +389,31 @@ function _G.CreateFrame(kind, name, parent, template)
     eventFrame:SetScript("OnEvent", function(_, ...)
         RunScript(frame, "OnEvent", ...)
     end)
-    for _, part in ipairs(TEMPLATE_PARTS[template] or {}) do
-        frame[part] = NewWidget(part, nil, frame)
+    local brought = TEMPLATES[template] or {}
+    AddMethods(frame, brought.methods)
+    for _, part in ipairs(brought.parts or {}) do
+        local partName = part[1]
+        frame[partName] = NewWidget(partName, nil, frame)
+        AddMethods(frame[partName], { select(2, unpack(part)) })
     end
     return frame
+end
+
+--- Every client of today has it, also the ones of Classic.
+_G.BackdropTemplateMixin = {}
+AddMethods(_G.BackdropTemplateMixin, BACKDROP_METHODS)
+
+function _G.Mixin(object, ...)
+    for _, mixin in ipairs({ ... }) do
+        for name, value in pairs(mixin) do
+            object[name] = value
+        end
+    end
+    return object
+end
+
+function _G.CreateColor(...)
+    return { ... }
 end
 
 function methods.RegisterEvent(self, event)
