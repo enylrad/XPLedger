@@ -1,11 +1,11 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Stats view
+    XPLedger - Views of the statistics
     Dozens of leveling statistics of the selected character or of the whole
-    account (scope selector on the left), split in pages:
-      summary   tiles built from the history (levels, sessions, runs...)
-      when      experience per weekday and per hour, days played, streaks
-      where     experience per zone
-      prey      most killed creatures and best rewarded quests
+    account, in four views:
+      Figures   tiles built from the history (levels, sessions, runs...)
+      When      experience per weekday and per hour, days played, streaks
+      Zones     experience per zone
+      Prey      most killed creatures and best rewarded quests
     The friends ranking has its own view (see Friends), built from the same
     blocks (ns.StatsBlocks).
 ------------------------------------------------------------------------------]]
@@ -15,28 +15,13 @@ local _, ns = ...
 local Theme = ns.Theme
 local L = ns.L
 
-local Stats = { id = "stats", label = "TAB_STATS", followsSelection = true }
-
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
 local TILE_GAP = 8
 local TILE_HEIGHT = 48
 local TILE_COLUMNS = 4
-local PAGE_TOP = -30
 local SUMMARY_ROWS = 5
 local ROW_HEIGHT = 20
 local LIVE_REFRESH_SECONDS = 30 -- the running session keeps growing without gains
-
-local SCOPES = {
-    { value = "character", label = "STATS_SCOPE_CHARACTER" },
-    { value = "account", label = "STATS_SCOPE_ACCOUNT" },
-}
-
-local PAGES = {
-    { value = "summary", label = "STATS_PAGE_SUMMARY" },
-    { value = "when", label = "STATS_PAGE_WHEN" },
-    { value = "where", label = "STATS_PAGE_WHERE" },
-    { value = "prey", label = "STATS_PAGE_PREY" },
-}
 
 local TILE_WIDTH = (CONTENT_WIDTH - TILE_GAP * (TILE_COLUMNS - 1)) / TILE_COLUMNS
 
@@ -81,14 +66,14 @@ end
 
 --- Tooltip that names the holder of an account-wide best.
 local function HolderTooltip(entry, extra)
-    if not extra and Stats.scope ~= "account" then
+    if not extra and not ns.MainPanel:IsAccountViewed() then
         return nil
     end
     return function(tooltip)
         if extra then
             extra(tooltip)
         end
-        local holder = Stats.scope == "account" and Holder(entry)
+        local holder = ns.MainPanel:IsAccountViewed() and Holder(entry)
         if holder then
             AddRow(tooltip, L["STATS_HOLDER"], holder)
         end
@@ -389,42 +374,38 @@ local function CreateTable(parent, columns, x, y, width, rows)
 end
 
 --------------------------------------------------------------------------------
--- View
+-- Views
 --------------------------------------------------------------------------------
 
-function Stats:Build(content)
-    self.summaryOffset = 0
+--- Creates a view that gets the statistics of who is viewed in its Show(data).
+local function CreateView(id, label)
+    local view = { id = id, label = label, followsSelection = true, hasAccount = true }
 
-    self.scopeSelector = Theme:CreateSegmented(content, SCOPES, function()
-        return ns.settings.panel.statsScope
-    end, function(value)
-        ns.settings.panel.statsScope = value
-        self:Refresh()
-    end)
-    self.scopeSelector:SetPoint("TOPLEFT", 0, 0)
-
-    self.pageSelector = Theme:CreateSegmented(content, PAGES, function()
-        return ns.settings.panel.statsPage
-    end, function(value)
-        ns.settings.panel.statsPage = value
-        self:Refresh()
-    end)
-    self.pageSelector:SetPoint("TOPRIGHT", 0, 0)
-
-    self.pages = {}
-    for _, page in ipairs(PAGES) do
-        local frame = CreateFrame("Frame", nil, content)
-        frame:SetPoint("TOPLEFT", 0, PAGE_TOP)
-        frame:SetPoint("BOTTOMRIGHT", 0, 0)
-        self.pages[page.value] = frame
+    function view:Refresh()
+        self.lastRefresh = GetTime()
+        local isAccount = ns.MainPanel:IsAccountViewed()
+        self:Show(isAccount and ns.Stats:CollectAccount() or ns.Stats:Collect(ns.MainPanel:GetViewedKey()))
     end
-    self:BuildSummary(self.pages.summary)
-    self:BuildWhen(self.pages.when)
-    self:BuildWhere(self.pages.where)
-    self:BuildPrey(self.pages.prey)
+
+    function view:OnTick()
+        if self.lastRefresh and GetTime() - self.lastRefresh < LIVE_REFRESH_SECONDS then
+            return
+        end
+        if ns.MainPanel:IsAccountViewed() or ns.MainPanel:GetViewedKey() == ns.charKey then
+            self:Refresh()
+        end
+    end
+
+    return view
 end
 
-function Stats:BuildSummary(page)
+local Figures = CreateView("figures", "PAGE_FIGURES")
+local When = CreateView("when", "PAGE_WHEN")
+local Zones = CreateView("zones", "PAGE_ZONES")
+local Prey = CreateView("prey", "PAGE_PREY")
+
+function Figures:Build(page)
+    self.summaryOffset = 0
     self.summaryTiles = {}
     for index, entry in ipairs(SUMMARY) do
         self.summaryTiles[index] = CreateTile(page, entry[1])
@@ -441,7 +422,7 @@ function Stats:BuildSummary(page)
 end
 
 --- Places the visible rows of summary tiles (the wheel scrolls by rows).
-function Stats:LayoutSummary()
+function Figures:LayoutSummary()
     for index, tile in ipairs(self.summaryTiles) do
         local row = math.floor((index - 1) / TILE_COLUMNS) - self.summaryOffset
         local column = (index - 1) % TILE_COLUMNS
@@ -455,7 +436,7 @@ function Stats:LayoutSummary()
     end
 end
 
-function Stats:BuildWhen(page)
+function When:Build(page)
     local half = (CONTENT_WIDTH - 16) / 2
 
     local weekdayTitle = Theme:CreateText(page, "heading")
@@ -490,7 +471,7 @@ function Stats:BuildWhen(page)
     end
 end
 
-function Stats:BuildWhere(page)
+function Zones:Build(page)
     self.whereTiles = {}
     for index, key in ipairs({ "STATS_ZONE_TOP", "STATS_ZONE_FASTEST", "STATS_ZONE_KILLS", "STATS_ZONES" }) do
         local tile = CreateTile(page, key)
@@ -511,7 +492,7 @@ function Stats:BuildWhere(page)
     end
 end
 
-function Stats:BuildPrey(page)
+function Prey:Build(page)
     self.preyTiles = {}
     for index, key in ipairs({ "STATS_MOB_TOP", "STATS_MOB_RICHEST", "STATS_MOBS", "STATS_QUEST_TOP" }) do
         local tile = CreateTile(page, key)
@@ -543,7 +524,7 @@ function Stats:BuildPrey(page)
         if quest.at then
             AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(quest.at))
         end
-        local holder = Stats.scope == "account" and Holder(quest)
+        local holder = ns.MainPanel:IsAccountViewed() and Holder(quest)
         if holder then
             AddRow(tooltip, L["STATS_HOLDER"], holder)
         end
@@ -561,46 +542,7 @@ end
 -- Refresh
 --------------------------------------------------------------------------------
 
-function Stats:Refresh()
-    self.lastRefresh = GetTime()
-    self.scope = ns.settings.panel.statsScope
-    local page = ns.settings.panel.statsPage
-    if not self.pages[page] then
-        page = "summary"
-    end
-    self.scopeSelector:Refresh()
-    self.pageSelector:Refresh()
-    for value, frame in pairs(self.pages) do
-        frame:SetShown(value == page)
-    end
-    local data
-    if self.scope == "account" then
-        data = ns.Stats:CollectAccount()
-    else
-        data = ns.Stats:Collect(ns.MainPanel:GetViewedKey())
-    end
-
-    if page == "summary" then
-        self:RefreshSummary(data)
-    elseif page == "when" then
-        self:RefreshWhen(data)
-    elseif page == "where" then
-        self:RefreshWhere(data)
-    else
-        self:RefreshPrey(data)
-    end
-end
-
-function Stats:OnTick()
-    if self.lastRefresh and GetTime() - self.lastRefresh < LIVE_REFRESH_SECONDS then
-        return
-    end
-    if ns.settings.panel.statsScope == "account" or ns.MainPanel:GetViewedKey() == ns.charKey then
-        self:Refresh()
-    end
-end
-
-function Stats:RefreshSummary(data)
+function Figures:Show(data)
     for index, entry in ipairs(SUMMARY) do
         SetTile(self.summaryTiles[index], entry[2](data))
     end
@@ -632,7 +574,7 @@ local function HasXP(buckets)
     return false
 end
 
-function Stats:RefreshWhen(data)
+function When:Show(data)
     local function BucketTooltip(title)
         return function(tooltip, group)
             tooltip:AddLine(title(group.key), 1, 1, 1)
@@ -672,7 +614,7 @@ function Stats:RefreshWhen(data)
     SetTile(tiles[8], data.averageDay and ns.FormatNumber(data.averageDay))
 end
 
-function Stats:RefreshWhere(data)
+function Zones:Show(data)
     local tiles = self.whereTiles
     local top, fastest, bloodiest = data.topZone, data.fastestZone, data.bloodiestZone
     SetTile(tiles[1], top and top.name, top and function(tooltip)
@@ -691,7 +633,7 @@ function Stats:RefreshWhere(data)
     end, "STATS_NO_DATA")
 end
 
-function Stats:RefreshPrey(data)
+function Prey:Show(data)
     local tiles = self.preyTiles
     local mob, richest, quest = data.topMob, data.richestMob, data.topQuest
     SetTile(tiles[1], mob and mob.name, mob and function(tooltip)
@@ -722,4 +664,6 @@ ns.StatsBlocks = {
     TILE_GAP = TILE_GAP,
 }
 
-ns.MainPanel:RegisterView(Stats)
+for _, view in ipairs({ Figures, When, Zones, Prey }) do
+    ns.MainPanel:RegisterView(view)
+end

@@ -20,6 +20,7 @@
                                            returns a frame with .contentArea,
                                            .subtitle and SetWindowTitle(text)
       CreateTab(window, label, onClick), PlaceTab(window, tab, previous)
+      PlaceSelector(window, selector)      where the list of characters goes
       CreateButton, CreateCheckbox, CreateSlider, CreateDropdown,
       CreateSegmented, CreateStat, CreateXPBar, BrandTitle
 

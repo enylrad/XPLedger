@@ -345,6 +345,10 @@ function Skin:PlaceTab(window, tab, previous)
     end
 end
 
+function Skin:PlaceSelector(window, selector)
+    selector:SetPoint("BOTTOMRIGHT", window.inset, "TOPRIGHT", -4, 4)
+end
+
 --------------------------------------------------------------------------------
 -- Buttons
 --------------------------------------------------------------------------------

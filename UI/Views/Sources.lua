@@ -10,10 +10,11 @@ local _, ns = ...
 local Theme = ns.Theme
 local L = ns.L
 
-local Sources = { id = "sources", label = "TAB_SOURCES", followsSelection = true }
+local Sources = { id = "sources", label = "PAGE_SOURCES", followsSelection = true }
 
 local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2 -- two columns, 20 px apart
 local COLUMN_GAP = 20
+local COLUMNS_TOP = -26
 local ROW_HEIGHT = 36
 
 local SCOPES = {
@@ -114,7 +115,7 @@ end
 
 function Sources:Build(content)
     self.counts = Theme:CreateText(content, "muted")
-    self.counts:SetPoint("TOPLEFT", 0, -4)
+    self.counts:SetPoint("TOPLEFT")
 
     self.scope = Theme:CreateSegmented(content, SCOPES, function()
         return ns.settings.panel.sourcesScope
@@ -122,13 +123,13 @@ function Sources:Build(content)
         ns.settings.panel.sourcesScope = value
         self:Refresh()
     end)
-    self.scope:SetPoint("TOPRIGHT", 0, 0)
+    self.scope:SetPoint("RIGHT", content.header)
 
     self.bySource = CreateColumn(content, "SOURCES_BY_SOURCE", ns.Sources.SOURCES, Theme.sourceColors, "SOURCE_")
-    self.bySource:SetPoint("TOPLEFT", 0, -40)
+    self.bySource:SetPoint("TOPLEFT", 0, COLUMNS_TOP)
 
     self.byContext = CreateColumn(content, "SOURCES_BY_CONTEXT", ns.Sources.CONTEXTS, Theme.contextColors, "CONTEXT_")
-    self.byContext:SetPoint("TOPLEFT", COLUMN_WIDTH + COLUMN_GAP, -40)
+    self.byContext:SetPoint("TOPLEFT", COLUMN_WIDTH + COLUMN_GAP, COLUMNS_TOP)
 end
 
 function Sources:Refresh()

@@ -14,12 +14,13 @@ local Theme = ns.Theme
 local L = ns.L
 local Blocks = ns.StatsBlocks
 
-local Friends = { id = "friends", label = "TAB_FRIENDS" }
+local Friends = { id = "friends", label = "PAGE_FRIENDS" }
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
-local TABLE_TOP = -30
+local TABLE_TOP = 0
 local TABLE_ROWS = 8
-local DETAIL_TOP = -220
+local DETAIL_TOP = -190
+local SORT_WIDTH = 130
 
 local SORTS = {
     { value = "deaths", label = "RANK_SORT_DEATHS" },
@@ -153,18 +154,28 @@ end
 --------------------------------------------------------------------------------
 
 function Friends:Build(content)
-    self.sortSelector = Theme:CreateSegmented(content, SORTS, function()
+    local options = Theme:CreateButton(content, "RANK_OPTIONS", 100, 22, function()
+        ns.Options:Open()
+    end)
+    options:SetPoint("RIGHT", content.header)
+
+    self.sortSelector = Theme:CreateDropdown(content, SORT_WIDTH, function()
+        local sorts = {}
+        for index, sort in ipairs(SORTS) do
+            sorts[index] = { value = sort.value, label = L[sort.label] }
+        end
+        return sorts
+    end, function()
         return ns.settings.panel.rankingSort
     end, function(value)
         ns.settings.panel.rankingSort = value
         self:Refresh()
     end)
-    self.sortSelector:SetPoint("TOPLEFT", 0, 0)
+    self.sortSelector:SetPoint("RIGHT", options, "LEFT", -8, 0)
 
-    local options = Theme:CreateButton(content, "RANK_OPTIONS", 100, 22, function()
-        ns.Options:Open()
-    end)
-    options:SetPoint("TOPRIGHT", 0, 0)
+    local sortLabel = Theme:CreateText(content, "muted", "RIGHT")
+    sortLabel:SetPoint("RIGHT", self.sortSelector, "LEFT", -8, 0)
+    Theme:SetLocalizedText(sortLabel, "RANK_SORT_BY")
 
     self.table = Blocks.CreateTable(content, {
         { key = "RANK_COL_RANK", width = 24, justify = "RIGHT" },
@@ -300,7 +311,7 @@ for _, message in ipairs({
     ns:RegisterMessage(message, RefreshIfShown)
 end
 
---- The tab only shows while sharing is on (see MainPanel:UpdateTabs).
+--- Its button only shows while sharing is on (see MainPanel:LayoutViews).
 function Friends:IsAvailable()
     return ns.Ranking:IsActive()
 end

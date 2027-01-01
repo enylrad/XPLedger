@@ -107,11 +107,10 @@ local DEFAULT_SETTINGS = {
     },
     panel = {
         tab = "overview",
+        pages = {}, -- the last view opened in each tab that has several, see SECTIONS in UI/MainPanel.lua
         range = "session",
         sourcesScope = "level",
-        runsMode = "runs",
-        statsScope = "character",
-        statsPage = "summary",
+        statsScope = "character", -- or "account"
         rankingSort = "deaths", -- Friends view: "deaths", "level", "speed" or "optimization"
     },
 }
@@ -137,6 +136,19 @@ local TRAINER_CACHE_BY_ID = 2 -- the version in a trainer cache that is keyed by
 -- as any older version left it, or damaged. One that was published is never edited: another change is another entry.
 -- What depends on who logs in is not here, because only the game tells it: the realm and the surname are put right in
 -- Database:OnLogin, and the level cap in History:OnLogin.
+-- The tab of the window where each view of 0.5.2 went that is not a tab any more.
+local TAB_OF_VIEW = {
+    sources = "origin",
+    zones = "origin",
+    prey = "origin",
+    runs = "origin",
+    figures = "stats",
+    when = "stats",
+    records = "stats",
+    friends = "characters",
+}
+local VIEW_OF_STATS_PAGE = { summary = "figures", when = "when", where = "zones", prey = "prey" }
+
 local MIGRATIONS = {
     {
         -- The trainer cache was keyed by spell name, which breaks across languages.
@@ -156,6 +168,27 @@ local MIGRATIONS = {
             if type(ranking) == "table" then
                 ranking.code = nil
             end
+        end,
+    },
+    {
+        -- The window had seven tabs up to 0.5.2, and some had pages of their own.
+        version = 4,
+        run = function(db)
+            local panel = type(db.settings) == "table" and db.settings.panel
+            if type(panel) ~= "table" then
+                return
+            end
+            local view = panel.tab
+            if view == "stats" then
+                view = VIEW_OF_STATS_PAGE[panel.statsPage] or "figures"
+            elseif view == "runs" and panel.runsMode == "records" then
+                view = "records"
+            end
+            local tab = TAB_OF_VIEW[view]
+            if tab then
+                panel.tab, panel.pages = tab, { [tab] = view }
+            end
+            panel.runsMode, panel.statsPage = nil, nil
         end,
     },
 }

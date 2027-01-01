@@ -181,7 +181,7 @@ end)
 -- Data of earlier versions
 --------------------------------------------------------------------------------
 
-local SCHEMA = 3 -- the number of the last migration
+local SCHEMA = 4 -- the number of the last migration
 
 test("the group code of 0.4.0 goes, and what the player chose for the ranking stays", function()
     local saved = SavedCharacter()
@@ -193,6 +193,25 @@ test("the group code of 0.4.0 goes, and what the player chose for the ranking st
     equal(ns.settings.ranking, { enabled = true, notifyDeaths = false, notifyLevels = true })
     equal(ns.db.ranking.members["Friend-Testrealm"].deaths, 3, "deaths of a friend")
     equal(ns.db.schema, SCHEMA)
+end)
+
+test("the window opens where it was left, although that tab is now inside another one", function()
+    local function OpensOn(panel)
+        local saved = SavedCharacter()
+        saved.schema, saved.settings = 3, { panel = panel }
+        local opened = suite.login(saved).settings.panel
+        game.logout()
+        equal({ opened.runsMode, opened.statsPage }, {}, "what nothing reads any more")
+        return { opened.tab, opened.pages }
+    end
+    equal(OpensOn({ tab = "levels", runsMode = "records", statsPage = "when" }), { "levels", {} })
+    equal(OpensOn({ tab = "sources" }), { "origin", { origin = "sources" } })
+    equal(OpensOn({ tab = "runs", runsMode = "runs" }), { "origin", { origin = "runs" } })
+    equal(OpensOn({ tab = "runs", runsMode = "records" }), { "stats", { stats = "records" } })
+    equal(OpensOn({ tab = "stats", statsPage = "summary" }), { "stats", { stats = "figures" } })
+    equal(OpensOn({ tab = "stats", statsPage = "where" }), { "origin", { origin = "zones" } })
+    equal(OpensOn({ tab = "stats", statsPage = "prey" }), { "origin", { origin = "prey" } })
+    equal(OpensOn({ tab = "friends" }), { "characters", { characters = "friends" } })
 end)
 
 test("what the trainers taught is kept from any published version", function()

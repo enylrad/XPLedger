@@ -31,25 +31,27 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - *Levels*: cumulative played time line (optionally compared against another
     character), a per-level table (played, real time, XP, main source, difference)
     and tiles for total, current level, recent pace and comparison. Hover a tile for details.
+  - *Origin*: where the experience comes from, in four pages. *Sources* (monsters, quests,
+    exploration, pet battles, other, and open world, dungeons, raids, battlegrounds, scenarios and
+    delves), *Zones* (XP, kills, quests and XP/hour of each one), *Prey* (most killed creatures and
+    best rewarded quests) and *Runs* (every dungeon, delve and scenario run with its duration, XP
+    and XP/hour).
+  - *Stats*: over forty statistics, in three pages. *Figures* (fastest and slowest level, best and
+    longest session, deaths, rested share, most repeated instance...), *When* (XP per weekday and
+    per hour, best day, streaks) and *Records* (the level goal and the account records: fastest
+    time of every level, best session, best hour, biggest gain, best run).
   - *Characters*: every tracked character with level, played time, average time per
     level, estimated rested experience (it keeps growing while offline) and when it was
-    last seen. Export a character's levels as CSV.
-  - *Sources*: experience by source (monsters, quests, exploration, pet battles, other)
-    and by activity (open world, dungeons, raids, battlegrounds, scenarios and delves).
-  - *Runs*: every dungeon, delve and scenario run with its duration, XP and XP/hour, and
-    a *Records* mode with the level goal and the account records (fastest time of every
-    level, best session, best hour, biggest gain, best run).
-  - *Stats*: over forty statistics of the selected character or of the whole account.
-    *Summary* (fastest and slowest level, best and longest session, deaths, rested share,
-    most repeated instance...), *When* (XP per weekday and per hour, best day, streaks),
-    *Where* (XP, kills, quests and XP/hour per zone) and *Prey* (most killed creatures and
-    best rewarded quests). Account-wide bests name the character that holds them.
-  - *Friends* (shown while sharing is on): your characters and your friends', sorted by deaths, level,
-    leveling speed (levels per hour played) or optimization (levels per active hour, AFK left out),
-    with level and progress, deaths, XP/hour and time played. Click a row for its breakdown:
-    optimization, time to level, kills, quests, runs and XP share by source.
+    last seen. Export a character's levels as CSV. While sharing is on, a second page, *Friends*,
+    shows your characters and your friends', sorted by deaths, level, leveling speed (levels per
+    hour played) or optimization (levels per active hour, AFK left out), with level and progress,
+    deaths, XP/hour and time played. Click a row for its breakdown: optimization, time to level,
+    kills, quests, runs and XP share by source.
+  - The list at the top of the window chooses the character that the tabs show. The statistics,
+    the zones and the prey can also be the ones of the whole account, and then each best names the
+    character that holds it.
 - **Friends ranking** (optional, off by default): your Battle.net friends who use XPLedger
-  with sharing on see each other in the *Friends* tab, and can be told when one of them dies
+  with sharing on see each other in the *Characters* tab, and can be told when one of them dies
   ("Luis just died") or levels up ("Luis reached level 30"). The data travels hidden over
   Battle.net and only reaches the friends who share. To find them, the addon asks your
   friends online, and that question only carries the name and class of your character. The
@@ -153,7 +155,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   XPLedger never reads them in that case: experience gained in or right after combat is
   counted as monsters, which is correct for nearly every case.
 - Since Midnight the kill message is often hidden in combat and in instances, so the
-  creature ranking of the *Stats* tab misses those kills on Retail. The when/where/prey
+  creature ranking of the *Origin* tab misses those kills on Retail. The when/where/prey
   statistics start counting with the version that introduced them.
 - On WoW: Forever a character is identified by first name and surname, so two characters
   with the same first name are kept apart. Characters tracked by older versions are

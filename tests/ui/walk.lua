@@ -153,12 +153,31 @@ local function Press(text)
     interface.click(assert(interface.find(text), "nothing to click says " .. text))
 end
 
-local function OpenTab(tab)
+-- Every tab of the window, with each of its views if it has several.
+local VIEWS = {
+    { "OVERVIEW" },
+    { "LEVELS" },
+    { "ORIGIN", "SOURCES" },
+    { "ORIGIN", "ZONES" },
+    { "ORIGIN", "PREY" },
+    { "ORIGIN", "RUNS" },
+    { "STATS", "FIGURES" },
+    { "STATS", "WHEN" },
+    { "STATS", "RECORDS" },
+    { "CHARACTERS", "CHARACTERS" },
+    { "CHARACTERS", "FRIENDS" },
+}
+
+--- Opens a tab and, if it has several views, one of them.
+local function OpenView(tab, view)
     local text = L["TAB_" .. tab]
     if not interface.find(text) then
         Type("")
     end
     Press(text)
+    if view then
+        Press(L["PAGE_" .. view])
+    end
 end
 
 --- Kills a creature in a fight that lasts a moment.
@@ -279,20 +298,35 @@ interface.setEditMode(true)
 interface.play("OnDragStart")
 interface.play("OnDragStop")
 interface.setEditMode(false)
-for _, tab in ipairs({ "OVERVIEW", "LEVELS", "SOURCES", "RUNS", "STATS", "FRIENDS", "CHARACTERS" }) do
-    OpenTab(tab)
+for _, place in ipairs(VIEWS) do
+    interface.step("open " .. table.concat(place, ", "))
+    OpenView(unpack(place))
+end
+for _, place in ipairs(VIEWS) do
+    interface.step(table.concat(place, ", "))
+    OpenView(unpack(place))
     LookAround()
     interface.play("OnMouseUp")
     interface.clickAll()
     interface.wait(1)
     interface.closeOptions() -- a button of Friends opens them
 end
-OpenTab("RUNS")
-Press(L["RUNS_MODE_RECORDS"])
-LookAround()
+interface.step("the whole account")
+ns.settings.panel.statsScope = "account"
+for _, place in ipairs({ { "STATS", "FIGURES" }, { "STATS", "WHEN" }, { "ORIGIN", "ZONES" }, { "ORIGIN", "PREY" } }) do
+    OpenView(unpack(place))
+    LookAround()
+end
+ns.settings.panel.statsScope = "character"
 if not visit.isFirst then
-    OpenTab("CHARACTERS")
+    interface.step("another character")
+    OpenView("CHARACTERS")
+    if interface.find(L["PAGE_CHARACTERS"]) then -- without the friends there is nothing to choose
+        Press(L["PAGE_CHARACTERS"])
+    end
     Press("Other - Testrealm")
+    OpenView("STATS", "FIGURES")
+    OpenView("CHARACTERS")
     Press(L["CHAR_DELETE"])
     interface.accept()
 end
