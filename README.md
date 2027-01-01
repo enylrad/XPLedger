@@ -98,7 +98,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   threshold, shortcut, level up summary, goals and alerts, friends ranking, pet and data reset.
 - **Two interface styles**
   - *Blizzard* (default): built from the game's own templates, fonts and art, so the addon
-    looks native in every client: Retail frames on Retail, Forever's art on Forever, the
+    looks native in every client: Retail frames on Retail, Forever's art on Forever (the tabs are
+    at the side there, as in its character window), the
     classic dialogs on older clients. Missing templates fall back to classic Blizzard art.
   - *Minimal*: a flat, compact look. Changing the style reloads the interface.
 - **Data Broker** feed for Titan Panel, ElvUI, Bazooka and similar, and an entry in the

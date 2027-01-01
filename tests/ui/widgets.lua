@@ -34,6 +34,10 @@ local TEMPLATES = {
             { "TopTileStreaks" },
         },
     },
+    LargeSideTabButtonTemplate = {
+        methods = { "SetCustomOnMouseUpHandler", "SetFillToInterior" },
+        parts = { { "Icon" } },
+    },
     MinimalSliderWithSteppersTemplate = { methods = { "Init", "RegisterCallback" } },
     TooltipBackdropTemplate = {
         methods = { "SetBackdropColor", "SetBackdropBorderColor" },
@@ -152,6 +156,7 @@ for _, name in ipairs({
     "GetRegions",
     "LockHighlight",
     "RegisterForDrag",
+    "SetClampRectInsets",
     "SetClampedToScreen",
     "SetDontSavePosition",
     "SetFrameStrata",
@@ -366,6 +371,14 @@ function templateMethods.RegisterCallback(self, event, callback, owner)
 end
 
 --- The modern menu is made by a function of the addon each time it opens.
+--- The tab is no button: its template tells when the mouse goes up, and if it is still over the tab.
+function templateMethods.SetCustomOnMouseUpHandler(self, handler)
+    states[self].isIconTab = true
+    states[self].scripts.OnClick = function(tab, button)
+        handler(tab, button, true)
+    end
+end
+
 function templateMethods.SetupMenu(self, generator)
     states[self].generateMenu = generator
 end
@@ -623,6 +636,20 @@ function interface.find(text)
         if type(shown) == "string" and shown:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == text then
             if holder and states[holder].scripts.OnClick and IsVisible(widget) then
                 return holder
+            end
+        end
+    end
+end
+
+--- Returns the visible tab with an icon that says `text` when the player points at it, or nil.
+function interface.findTab(text)
+    for _, widget in ipairs(widgets) do
+        if states[widget].isIconTab and IsVisible(widget) then
+            RunScript(widget, "OnEnter")
+            local isIt = states[_G.GameTooltip].Text == text
+            RunScript(widget, "OnLeave")
+            if isIt then
+                return widget
             end
         end
     end

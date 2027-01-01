@@ -44,6 +44,11 @@ Skin.palette = {
 local LEATHER, LEATHER_STRIPE = "UI-Character-Info-General-BG", "UI-Character-Info-Line-Bounce"
 local hasLeather = ns.Compat.HasAtlas(LEATHER)
 
+-- The tabs at the side of that window, each with an icon.
+local SIDE_TAB = "LargeSideTabButtonTemplate"
+local SIDE_TABS_TOP, SIDE_TABS_GAP = 40, 2
+local hasSideTabs = hasLeather and Theme.HasTemplate(SIDE_TAB)
+
 if hasLeather then
     local palette = Skin.palette
     palette.border = { 0.42, 0.31, 0.16, 1 }
@@ -206,10 +211,6 @@ local function AddWindowArt(frame)
     local leather = frame:CreateTexture(nil, "BACKGROUND", nil, -6)
     leather:SetAtlas(LEATHER)
     leather:SetAllPoints(frame.Bg)
-    local line = Theme:CreateTexture(inset, Skin.palette.border, "BORDER") -- where the tabs stand
-    line:SetPoint("TOPLEFT")
-    line:SetPoint("TOPRIGHT")
-    line:SetHeight(1)
 end
 
 local function SetTemplateTitle(frame, text)
@@ -287,6 +288,16 @@ function Skin:CreateWindow(name, contentWidth, contentHeight)
     frame.subtitle = self:CreateText(frame, "label", "RIGHT")
     frame.subtitle:SetPoint("BOTTOMRIGHT", inset, "TOPRIGHT", -6, 8)
 
+    if hasSideTabs then
+        frame.pageTitle = self:CreateText(frame, "title")
+        frame.pageTitle:SetPoint("BOTTOMLEFT", inset, "TOPLEFT", CONTENT_PADDING, 8)
+    end
+    function frame:SetPageTitle(key)
+        if self.pageTitle then
+            Theme:SetLocalizedText(self.pageTitle, key)
+        end
+    end
+
     frame.contentArea = CreateFrame("Frame", nil, inset)
     frame.contentArea:SetPoint("TOPLEFT", CONTENT_PADDING, -CONTENT_PADDING)
     frame.contentArea:SetSize(contentWidth, contentHeight)
@@ -303,7 +314,32 @@ local function TabTemplate()
     end
 end
 
-function Skin:CreateTab(window, label, onClick)
+--- Creates a tab that shows only its icon, and its name when the player points at it.
+local function CreateSideTab(window, label, onClick, icon)
+    local tab = CreateFrame("Frame", nil, window, SIDE_TAB)
+    tab.hasSound = true
+    tab.Icon:SetTexture(icon)
+    tab:SetFillToInterior(true)
+    tab:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(tab, "ANCHOR_RIGHT")
+        GameTooltip:SetText(ns.L[label], 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    tab:SetScript("OnLeave", Theme.HideTooltip)
+    tab:SetCustomOnMouseUpHandler(function(_, button, isInside)
+        if button == "LeftButton" and isInside then
+            onClick()
+        end
+    end)
+    tab.SetSelected = tab.SetChecked
+    function tab:UpdateWidth() end -- its art has one size
+    return tab
+end
+
+function Skin:CreateTab(window, label, onClick, icon)
+    if hasSideTabs then
+        return CreateSideTab(window, label, onClick, icon)
+    end
     local template = TabTemplate()
     if not template or not PanelTemplates_SelectTab or not PanelTemplates_TabResize then
         return Minimal().CreateTab(self, window, label, onClick)
@@ -336,7 +372,12 @@ function Skin:CreateTab(window, label, onClick)
 end
 
 function Skin:PlaceTab(window, tab, previous)
-    if previous then
+    if hasSideTabs and previous then
+        tab:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, -SIDE_TABS_GAP)
+    elseif hasSideTabs then
+        tab:SetPoint("TOPLEFT", window, "TOPRIGHT", 0, -SIDE_TABS_TOP)
+        window:SetClampRectInsets(0, tab:GetWidth(), 0, 0) -- the tabs do not leave the screen either
+    elseif previous then
         tab:SetPoint("LEFT", previous, "RIGHT", 2, 0)
     elseif window.inset then
         tab:SetPoint("BOTTOMLEFT", window.inset, "TOPLEFT", 4, 0)

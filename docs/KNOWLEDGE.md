@@ -53,4 +53,6 @@ Each fact has a proof:
 | Fact | Flavor | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- | --- |
 | The leather of the character window (`UI-Character-Info-General-BG`) is only in Forever. An atlas that a client does not have is drawn as nothing, without an error | Retail and Forever | `Once` | Another addon of the owner was transparent in Retail 12.1.7.71586 on 2026-12-31. The table `UiTextureAtlasMember` of that build does not have it, and the one of 1.60.2.71567 does | Classic |
+| The side tab is `LargeSideTabButtonTemplate`. It is no button: it tells of a click with `SetCustomOnMouseUpHandler`, plays the sound of a tab by itself, and `SetFillToInterior(true)` gives the icon its size | Retail and Forever | `Once` | Another addon of the owner uses it since 2026-12-31. That it plays the sound is only read in the source | How it looks beside a window with the leather |
+| The five icons of the tabs are in the files of the client | Forever | `Read` | Table `ManifestInterfaceData` of 1.60.2.71567, 2027-01-01 | Other builds |
 | The window of `ButtonFrameTemplate` has `Bg`, `TopTileStreaks`, `Inset.Bg` and `Inset.NineSlice` | All | `Read` | Source, 2027-01-01, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | How they look when they are hidden or covered |

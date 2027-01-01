@@ -82,6 +82,12 @@ for (const flavor of FLAVORS) {
                 }
             });
 
+            test('the tabs are at the side, with their icons, only where the window has the leather', () => {
+                const tabs = calls.filter((call) => call.endsWith(' LargeSideTabButtonTemplate'));
+                const isAtTheSide = flavor === 'Forever' && ['Blizzard style', 'first login'].includes(visit);
+                assert.equal(tabs.length, isAtTheSide ? 5 : 0);
+            });
+
             test('only the first login asks if the player wants a pet', () => {
                 const isAsked = callsIn(calls, 'login').some((call) => call.includes('XPLEDGER_PET_INTRO'));
                 assert.equal(isAsked, visit === 'first login');

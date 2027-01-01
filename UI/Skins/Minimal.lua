@@ -187,6 +187,7 @@ function Skin:CreateWindow(name, contentWidth, contentHeight)
     frame.contentArea:SetSize(contentWidth, contentHeight)
 
     function frame:SetWindowTitle() end
+    function frame:SetPageTitle() end
     return frame
 end
 

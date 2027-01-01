@@ -18,8 +18,11 @@
       AddStripe(row)                       what is behind every other row of a table
       CreateWindow(name, contentWidth, contentHeight)
                                            returns a frame with .contentArea,
-                                           .subtitle and SetWindowTitle(text)
-      CreateTab(window, label, onClick), PlaceTab(window, tab, previous)
+                                           .subtitle, SetWindowTitle(text) and
+                                           SetPageTitle(key), for the tabs that
+                                           only show an icon
+      CreateTab(window, label, onClick, icon), PlaceTab(window, tab, previous)
+                                           tab.hasSound: it plays its own
       PlaceSelector(window, selector)      where the list of characters goes
       CreateButton, CreateCheckbox, CreateSlider, CreateDropdown,
       CreateSegmented, CreateStat, CreateXPBar, BrandTitle
