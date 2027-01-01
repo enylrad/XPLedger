@@ -184,7 +184,7 @@ end
 
 --- Locks or unlocks the position, with visual and chat feedback.
 function Launcher:SetLocked(locked)
-    GetSettings().locked = locked and true or false
+    ns.Preferences:Set("launcher.locked", locked)
     if self.frame then
         self.frame.flash:Play()
         if self.frame.hovered then
@@ -192,17 +192,15 @@ function Launcher:SetLocked(locked)
         end
     end
     ns:Print(locked and ns.L["LAUNCHER_LOCKED"] or ns.L["LAUNCHER_UNLOCKED"])
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 --- Shows or hides the launcher permanently (saved setting).
 function Launcher:SetShown(shown)
-    GetSettings().shown = shown and true or false
+    ns.Preferences:Set("launcher.shown", shown)
     self:UpdateVisibility()
     if not shown then
         ns:Print(ns.L["LAUNCHER_HIDDEN"])
     end
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 function Launcher:ResetPosition()

@@ -25,9 +25,43 @@ local DISABLED_ALPHA = 0.4
 -- Shared by the pages
 --------------------------------------------------------------------------------
 
---- Tells the rest of the addon that a setting changed.
-function Options.Notify()
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+--- Returns the function that reads a preference, for a widget.
+function Options.Getter(path)
+    return function()
+        return ns.Preferences:Get(path)
+    end
+end
+
+--- Returns the function that changes a preference, for a widget. `onChange` gets the new value.
+function Options.Setter(path, onChange)
+    return function(value)
+        ns.Preferences:Set(path, value)
+        if onChange then
+            onChange(value)
+        end
+    end
+end
+
+--- Returns the function that lists the choices of a preference, for a dropdown. The text of each one is `prefix` and
+--- its value, or the one that `others` gives for it.
+function Options.Choices(path, prefix, others)
+    return function()
+        local entries = {}
+        for i, choice in ipairs(ns.Preferences:GetChoices(path)) do
+            entries[i] = { value = choice, label = L[others and others[choice] or prefix .. choice] }
+        end
+        return entries
+    end
+end
+
+function Options.CreateCheckbox(parent, key, path, onChange)
+    return Theme:CreateCheckbox(parent, key, Options.Getter(path), Options.Setter(path, onChange))
+end
+
+function Options.CreateSlider(parent, key, path, formatter, onChange)
+    local lowest, highest, step = ns.Preferences:GetRange(path)
+    local read, change = Options.Getter(path), Options.Setter(path, onChange)
+    return Theme:CreateSlider(parent, key, lowest, highest, step, formatter, read, change)
 end
 
 --- The title of a section, with a line under it.

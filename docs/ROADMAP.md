@@ -13,8 +13,6 @@ Each one is a pull request of its own, or a few, opened when no other is.
   it sends nothing unless the player turns sharing on. The messages of the friends ranking stay allowed.
 - **A probe for the developer**, in `Dev/`: it asks the game what no document says for sure. It is not packaged, so
   `Dev` goes into the list of `.pkgmeta`.
-- **One module for the preferences of the player.** Today their defaults are in `Core/Database.lua`, and the other
-  files use the saved table directly.
 - **The options as a native page of the game**, with its own controls. First the main page, and then the one of the
   pet. Each waits for its mockup to be approved.
 - **A debug log**, to find out later why the addon said what it said, **and what the addon costs** in processor and

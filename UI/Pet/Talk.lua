@@ -57,8 +57,9 @@
     Write new lines in the pet's own voice; do not copy or adapt another
     pet's lines, and do not quote other games or franchises (inspiration in
     tone only). Then add its sprite (tools/pet/<species>-art.js and SPECIES
-    in tools/pet/build-pets.js), its entry in PetSprite.SPECIES and SHEETS
-    (UI\Pet\Sprite.lua), and PET_NAME_<species> and PET_SPECIES_<species> in
+    in tools/pet/build-pets.js), its entry in PetSprite.SHEETS
+    (UI\Pet\Sprite.lua) and in the choices of "pet.species"
+    (Core\Preferences.lua), and PET_NAME_<species> and PET_SPECIES_<species> in
     Locales\enUS.lua and esES.lua. An unfiltered voice is optional too: it
     is still the same personality, only crueler, and it mocks how the player
     plays (deaths, slowness, choices), never the person, their real traits
@@ -81,10 +82,6 @@ local CHEER_DURATION = 5 -- seconds the bubble stays up
 local POKE_DURATION = 1.8 -- the same for the short sound on a click
 local POKE_CHEER_CHANCE = 0.75 -- a click says a cheer this often (else a sound)
 local DEATH_HUNDRED = 100 -- past the milestones, only the hundreds have a line of their own
-local DEFAULT_INTERVAL = 300 -- seconds between cheers when nothing is set
-
--- Choices of time between cheers, in seconds (the options' slider steps).
-PetTalk.INTERVALS = { 20, 30, 45, 60, 120, 180, 300, 600, 900, 1200, 1800 }
 
 -- Contexts every species has phrases for, in no particular order.
 PetTalk.CONTEXTS = {
@@ -317,15 +314,9 @@ function PetTalk:GetPokeLine()
     return self:Event("poke"), POKE_DURATION
 end
 
---- Seconds between cheers (settings.pet.cheerSeconds, at least the first
---- of INTERVALS).
-function PetTalk:GetInterval()
-    return math.max(PetTalk.INTERVALS[1], tonumber(GetSettings().cheerSeconds) or DEFAULT_INTERVAL)
-end
-
 --- Plans the next cheer from now.
 function PetTalk:Reschedule()
-    local seconds = self:GetInterval() * (1 - JITTER + math.random() * JITTER * 2)
+    local seconds = GetSettings().cheerSeconds * (1 - JITTER + math.random() * JITTER * 2)
     nextCheerAt = GetTime() + seconds
 end
 
@@ -346,7 +337,7 @@ function PetTalk:Update()
     local pet = ns.Pet
     local busy = pet.demo or pet.afk or pet.frame.speech:IsShown()
     if busy or not pet.frame:IsShown() then
-        nextCheerAt = now + math.min(RETRY_DELAY, self:GetInterval() / 2)
+        nextCheerAt = now + math.min(RETRY_DELAY, GetSettings().cheerSeconds / 2)
         return
     end
     self:Cheer()
