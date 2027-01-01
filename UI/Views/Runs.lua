@@ -109,7 +109,7 @@ end
 --------------------------------------------------------------------------------
 
 function Runs:CreateRow(index)
-    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, -(index - 1) * ROW_HEIGHT)
+    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, index)
     Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, COLUMNS)
     row:SetScript("OnEnter", ShowRunTooltip)
@@ -309,12 +309,16 @@ local function HolderName(key)
     return key and key:match("^[^-]+") or "?"
 end
 
---- Row of a records list, which takes half of the page.
-local function CreateRecordRow(parent, top, columns)
-    local row = CreateFrame("Button", nil, parent)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", 0, top)
-    row:SetWidth(COLUMN_WIDTH)
+--- Creates a records list, which takes half of the page.
+local function CreateRecordList(parent, x, top, rowCount)
+    local list = CreateFrame("Frame", nil, parent)
+    list:SetPoint("TOPLEFT", x, top)
+    list:SetSize(COLUMN_WIDTH, ROW_HEIGHT * rowCount)
+    return list
+end
+
+local function CreateRecordRow(list, index, columns)
+    local row = Theme:CreateRow("Button", list, ROW_HEIGHT, index)
     Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, columns)
     row:SetScript("OnLeave", Theme.HideTooltip)
@@ -363,9 +367,10 @@ function Runs:BuildRecords(content)
     -- Account records (left column).
     local top = -98
     SectionTitle(content, "RECORDS_ACCOUNT", 0, top)
+    local accountList = CreateRecordList(content, 0, top - 22, #ns.Records.KINDS)
     self.accountRows = {}
     for i, kind in ipairs(ns.Records.KINDS) do
-        local row = CreateRecordRow(content, top - 22 - (i - 1) * ROW_HEIGHT, ACCOUNT_COLUMNS)
+        local row = CreateRecordRow(accountList, i, ACCOUNT_COLUMNS)
         row.kind = kind
         Theme:SetLocalizedText(row.cells[1], "RECORD_KIND_" .. kind)
         row:SetScript("OnEnter", ShowAccountRecordTooltip)
@@ -375,9 +380,7 @@ function Runs:BuildRecords(content)
     -- Fastest time of every level (right column, scrollable).
     local x = COLUMN_WIDTH + 20
     SectionTitle(content, "RECORDS_LEVELS", x, top)
-    self.levelList = CreateFrame("Frame", nil, content)
-    self.levelList:SetPoint("TOPLEFT", x, top - 22)
-    self.levelList:SetSize(COLUMN_WIDTH, ROW_HEIGHT * RECORD_ROWS)
+    self.levelList = CreateRecordList(content, x, top - 22, RECORD_ROWS)
     self.levelList:EnableMouseWheel(true)
     self.levelOffset = 0
     self.levelList:SetScript("OnMouseWheel", function(_, delta)
@@ -386,7 +389,7 @@ function Runs:BuildRecords(content)
     end)
     self.levelRows = {}
     for i = 1, RECORD_ROWS do
-        self.levelRows[i] = CreateRecordRow(self.levelList, -(i - 1) * ROW_HEIGHT, LEVEL_COLUMNS)
+        self.levelRows[i] = CreateRecordRow(self.levelList, i, LEVEL_COLUMNS)
     end
     self.levelEmpty = Theme:CreateText(self.levelList, "muted", "CENTER")
     self.levelEmpty:SetPoint("CENTER")

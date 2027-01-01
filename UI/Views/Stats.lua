@@ -325,7 +325,7 @@ local function CreateTable(parent, columns, x, y, width, rows)
 
     tableFrame.rows = {}
     for i = 1, rows do
-        local row = Theme:CreateRow("Frame", tableFrame, ROW_HEIGHT, -22 - (i - 1) * ROW_HEIGHT)
+        local row = Theme:CreateRow("Frame", tableFrame, ROW_HEIGHT, i, -22)
         row:EnableMouse(true)
         Theme:AddRowHighlight(row)
         local accent = Theme.colors.accent

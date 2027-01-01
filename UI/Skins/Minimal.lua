@@ -25,6 +25,7 @@ Skin.palette = {
     grid = { 1, 1, 1, 0.06 },
     track = { 1, 1, 1, 0.07 },
     selection = { 0.31, 0.76, 0.97, 0.12 },
+    stripe = { 1, 1, 1, 0.025 },
     warning = { 0.98, 0.62, 0.25, 1 },
     better = { 0.37, 0.80, 0.48, 1 },
     worse = { 0.91, 0.37, 0.34, 1 },
@@ -129,6 +130,11 @@ function Skin:SetHighlight(panel, enabled)
     else
         SetFlatBorder(panel, panel.flatBorderColor or Theme.colors.border)
     end
+end
+
+function Skin:AddStripe(row)
+    local stripe = Theme:CreateTexture(row, Theme.colors.stripe, "BACKGROUND", -1)
+    stripe:SetAllPoints()
 end
 
 function Skin:BrandTitle()

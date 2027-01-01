@@ -30,6 +30,7 @@ Skin.palette = {
     grid = { 1, 1, 1, 0.07 },
     track = { 0, 0, 0, 0.55 },
     selection = { 1, 0.82, 0, 0.12 },
+    stripe = { 1, 1, 1, 0.035 },
     tileEdge = { 0.24, 0.25, 0.29, 1 },
     tileTop = { 0.12, 0.13, 0.15, 1 },
     tileBottom = { 0.07, 0.08, 0.09, 1 },
@@ -38,9 +39,9 @@ Skin.palette = {
     worse = { 1, 0.25, 0.25, 1 }, -- RED_FONT_COLOR-like
 }
 
--- The leather of the character window of Forever. Only that game has the leather, so a client that has
+-- The leather and the stripes of the character window of Forever. Only that game has the leather, so a client that has
 -- it gets its look, and the others get the stone of Retail.
-local LEATHER = "UI-Character-Info-General-BG"
+local LEATHER, LEATHER_STRIPE = "UI-Character-Info-General-BG", "UI-Character-Info-Line-Bounce"
 local hasLeather = ns.Compat.HasAtlas(LEATHER)
 
 if hasLeather then
@@ -135,6 +136,17 @@ local function AddTileArt(frame)
     fill:SetPoint("TOPLEFT", 2, -2)
     fill:SetPoint("BOTTOMRIGHT", -2, 2)
     fill:SetGradient("VERTICAL", CreateColor(unpack(palette.tileBottom)), CreateColor(unpack(palette.tileTop)))
+end
+
+function Skin:AddStripe(row)
+    local stripe
+    if hasLeather then
+        stripe = row:CreateTexture(nil, "BACKGROUND", nil, -1)
+        stripe:SetAtlas(LEATHER_STRIPE)
+    else
+        stripe = Theme:CreateTexture(row, Skin.palette.stripe, "BACKGROUND", -1)
+    end
+    stripe:SetAllPoints()
 end
 
 --- Creates a frame with the game's tooltip frame (border and background).
