@@ -18,9 +18,10 @@
     their functions to it. Rage goes first, as States reads how long it lasts:
       Rage       what a click does, up to the rage form
       States     what the pet is doing, and its reactions to an event
-      Frame      the badge, the bar, the bubble and the tooltip around it
+      Frame      the bubble and the tooltip around it, and the mouse
       Situation  what happens to the player, and what the pet makes of it
-    Sprite and Effects draw it, and Talk is what it says: they load before.
+    Sprite and Effects draw it, Plinth shows the experience under it, and Talk
+    is what it says: they load before.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -54,8 +55,7 @@ end
 
 --- The chosen companion: "murloc" or "void".
 function Pet:GetSpecies()
-    local species = ns.settings.pet.species
-    return PetSprite.SHEETS[species] and species or "murloc"
+    return ns.settings.pet.species
 end
 
 --- Localized name of a species (the active one by default).
@@ -65,18 +65,15 @@ end
 
 --- Switches the companion and greets the player in its own words.
 function Pet:SetSpecies(species)
-    ns.settings.pet.species = species
-    if self.frame then
-        -- The rage form is drawn only on the sheet of the species that has it.
-        if self:IsRaging() then
-            self.reaction = nil
-            self:EndRage()
-        end
-        self:Refresh()
-        if self.frame:IsShown() then
-            self:React("wave")
-            self:Say(ns.PetTalk:Event("hello"), Pet.EVENT_SPEECH)
-        end
+    -- The rage form is drawn only on the sheet of the species that has it, so it ends before the sheet changes.
+    if self.frame and self:IsRaging() then
+        self.reaction = nil
+        self:EndRage()
+    end
+    ns.Preferences:Set("pet.species", species)
+    if self.frame and self.frame:IsShown() then
+        self:React("wave")
+        self:Say(ns.PetTalk:Event("hello"), Pet.EVENT_SPEECH)
     end
 end
 
@@ -192,10 +189,6 @@ end
 
 function Pet:Refresh()
     self.sprite:SetSpecies(self:GetSpecies())
-    local badge = self.frame.badge
-    badge:SetShown(ns.settings.pet.badge)
-    badge.text:SetText(self.level)
-    badge:SetWidth(math.max(13, badge.text:GetStringWidth() + 6))
     self:UpdateState()
 end
 
@@ -224,8 +217,8 @@ end
 
 --- Shows or hides the pet permanently (saved setting).
 function Pet:SetEnabled(enabled)
-    ns.settings.pet.enabled = enabled and true or false
     ns.settings.pet.asked = true
+    ns.Preferences:Set("pet.enabled", enabled)
     self:UpdateVisibility()
     if enabled then
         self:React("happy")
@@ -233,18 +226,16 @@ function Pet:SetEnabled(enabled)
     else
         ns:Print(ns.L["PET_HIDDEN"])
     end
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 --- Locks or unlocks the position, with visual and chat feedback.
 function Pet:SetLocked(locked)
-    ns.settings.pet.locked = locked and true or false
+    ns.Preferences:Set("pet.locked", locked)
     if self.frame then
         self.frame.flash:Play()
         self:RefreshTooltip()
     end
     ns:Print(locked and ns.L["PET_LOCKED"] or ns.L["PET_UNLOCKED"])
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 function Pet:ResetPosition()

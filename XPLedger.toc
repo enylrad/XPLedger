@@ -27,6 +27,7 @@ Locales\PetPhrases_esES.lua
 Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua
+Core\Preferences.lua
 Core\Tracker.lua
 Core\Sources.lua
 Core\History.lua
@@ -61,6 +62,7 @@ UI\Tooltip.lua
 UI\Launcher.lua
 UI\Pet\Sprite.lua
 UI\Pet\Effects.lua
+UI\Pet\Plinth.lua
 UI\Pet\Talk.lua
 UI\Pet\Pet.lua
 UI\Pet\Rage.lua

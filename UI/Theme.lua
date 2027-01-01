@@ -34,7 +34,11 @@
       CreateButton, CreateCheckbox, CreateSlider, CreateDropdown,
       CreateSegmented, CreateStat, BrandTitle
       CreateXPBar(parent, isLarge)         a large one has a frame, and keeps its
-                                           color while the character is rested
+                                           color while the character is rested.
+                                           bar:SetStopped(isStopped) turns it gray
+      CreateBox(parent)                    the box of what is loose on the screen.
+                                           Returns it and the width of its lines
+      AddLevelBoxArt(frame)                the small box of a level, inside that one
 
     The skin is chosen once at load (Theme:Init) because template based frames
     cannot be reskinned at runtime; changing it requires a /reload.
@@ -48,7 +52,6 @@ Theme.skins = {}
 Theme.WHITE = "Interface\\Buttons\\WHITE8X8"
 Theme.FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 Theme.HEADING_HEIGHT = 30
-Theme.STYLES = { "blizzard", "minimal" }
 
 -- Shared data colors (identical in every skin so charts read the same).
 Theme.sourceColors = {
