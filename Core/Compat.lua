@@ -57,6 +57,12 @@ function Compat.GetAddOnMetadata(field)
     return getter and getter(ADDON_NAME, field)
 end
 
+--- Returns true if this game has a piece of art. One that it does not have is drawn as nothing, without an error.
+function Compat.HasAtlas(name)
+    local getInfo = C_Texture and C_Texture.GetAtlasInfo
+    return getInfo ~= nil and getInfo(name) ~= nil
+end
+
 --- Returns the class color of a class file name as r, g, b.
 function Compat.GetClassColor(classFile)
     local colors = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS

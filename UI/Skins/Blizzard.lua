@@ -30,10 +30,29 @@ Skin.palette = {
     grid = { 1, 1, 1, 0.07 },
     track = { 0, 0, 0, 0.55 },
     selection = { 1, 0.82, 0, 0.12 },
+    tileEdge = { 0.24, 0.25, 0.29, 1 },
+    tileTop = { 0.12, 0.13, 0.15, 1 },
+    tileBottom = { 0.07, 0.08, 0.09, 1 },
     warning = { 1, 0.5, 0.25, 1 },
     better = { 0.25, 1, 0.25, 1 }, -- GREEN_FONT_COLOR-like
     worse = { 1, 0.25, 0.25, 1 }, -- RED_FONT_COLOR-like
 }
+
+-- The leather of the character window of Forever. Only that game has the leather, so a client that has
+-- it gets its look, and the others get the stone of Retail.
+local LEATHER = "UI-Character-Info-General-BG"
+local hasLeather = ns.Compat.HasAtlas(LEATHER)
+
+if hasLeather then
+    local palette = Skin.palette
+    palette.border = { 0.42, 0.31, 0.16, 1 }
+    palette.muted = { 0.70, 0.65, 0.56, 1 }
+    palette.grid = { 1, 0.88, 0.67, 0.10 }
+    palette.selection = { 1, 0.78, 0.16, 0.16 }
+    palette.tileEdge = { 0.31, 0.23, 0.13, 1 }
+    palette.tileTop = { 0.15, 0.10, 0.06, 1 }
+    palette.tileBottom = { 0.05, 0.03, 0.02, 1 }
+end
 
 Skin.metrics = {
     launcher = { width = 184, height = 46, inset = 5, barHeight = 5 },
@@ -104,6 +123,20 @@ function Skin:CreateText(parent, role, justify, layer)
     return text
 end
 
+--- Fills a frame, inside a black line and a thin one of its own color, darker at the bottom.
+local function AddTileArt(frame)
+    local palette = Skin.palette
+    local outline = Theme:CreateTexture(frame, { 0, 0, 0 }, "BACKGROUND", -3)
+    outline:SetAllPoints()
+    local edge = Theme:CreateTexture(frame, palette.tileEdge, "BACKGROUND", -2)
+    edge:SetPoint("TOPLEFT", 1, -1)
+    edge:SetPoint("BOTTOMRIGHT", -1, 1)
+    local fill = Theme:CreateTexture(frame, { 1, 1, 1 }, "BACKGROUND", -1)
+    fill:SetPoint("TOPLEFT", 2, -2)
+    fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    fill:SetGradient("VERTICAL", CreateColor(unpack(palette.tileBottom)), CreateColor(unpack(palette.tileTop)))
+end
+
 --- Creates a frame with the game's tooltip frame (border and background).
 function Skin:CreatePanel(parent, variant, frameType, name)
     if Theme.HasTemplate("TooltipBackdropTemplate") then
@@ -143,6 +176,29 @@ end
 
 -- Layout of the window around the content area.
 local INSET_TOP, INSET_SIDE, INSET_BOTTOM, CONTENT_PADDING = 60, 6, 6, 10
+
+local INSET_SHADE = { 0, 0, 0, 0.55 } -- over the marble of the game, which is too light for so many figures
+
+--- Draws what the window has behind: the leather of Forever from side to side, or the stone of Retail around a page
+--- that is darker.
+local function AddWindowArt(frame)
+    local inset = frame.Inset
+    if not hasLeather then
+        local shade = Theme:CreateTexture(inset, INSET_SHADE, "BACKGROUND", -4)
+        shade:SetAllPoints()
+        return
+    end
+    for _, art in ipairs({ frame.Bg, frame.TopTileStreaks, inset.Bg, inset.NineSlice }) do
+        art:Hide()
+    end
+    local leather = frame:CreateTexture(nil, "BACKGROUND", nil, -6)
+    leather:SetAtlas(LEATHER)
+    leather:SetAllPoints(frame.Bg)
+    local line = Theme:CreateTexture(inset, Skin.palette.border, "BORDER") -- where the tabs stand
+    line:SetPoint("TOPLEFT")
+    line:SetPoint("TOPRIGHT")
+    line:SetHeight(1)
+end
 
 local function SetTemplateTitle(frame, text)
     if frame.SetTitle then
@@ -190,6 +246,7 @@ function Skin:CreateWindow(name, contentWidth, contentHeight)
         if ButtonFrameTemplate_HideButtonBar then
             ButtonFrameTemplate_HideButtonBar(frame)
         end
+        AddWindowArt(frame)
         function frame:SetWindowTitle(text)
             SetTemplateTitle(self, text)
         end
@@ -338,10 +395,10 @@ function Skin:CreateSegmented(parent, options, getter, setter)
     return holder
 end
 
---- Stat tile inside a tooltip style frame.
 function Skin:CreateStat(parent, label)
-    local tile = self:CreatePanel(parent, "tile")
+    local tile = CreateFrame("Frame", nil, parent)
     tile:SetHeight(48)
+    AddTileArt(tile)
 
     tile.label = self:CreateText(tile, "label")
     tile.label:SetPoint("TOPLEFT", 10, -9)

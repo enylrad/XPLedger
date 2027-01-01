@@ -25,6 +25,7 @@ local game = {
     uptime = 1000, -- GetTime() counts from another origin than time()
     locale = "enUS",
     interface = flavor.interface,
+    isForever = flavor.surname ~= nil,
     maxLevel = flavor.maxLevel,
     key = flavor.key, -- what the addon calls a character that logs in for the first time
     inInstance = false,

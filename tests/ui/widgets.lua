@@ -20,13 +20,19 @@ local interface = { calls = {} }
 local widgets = {} -- in the order they were created
 local states = {} -- what the game knows of each widget, apart from what the addon hangs on it
 
--- What each template of the game brings with it: methods, and parts as { name, its own methods... }.
+-- What each template of the game brings with it: methods, and parts as { name, its own methods..., parts = its parts }.
 local BACKDROP_METHODS = { "SetBackdrop", "SetBackdropColor", "SetBackdropBorderColor", "OnBackdropSizeChanged" }
 local TEMPLATES = {
     BackdropTemplate = { methods = BACKDROP_METHODS },
     ButtonFrameTemplate = {
         methods = { "SetTitle" },
-        parts = { { "CloseButton" }, { "Inset" }, { "TitleContainer" } },
+        parts = {
+            { "Bg" },
+            { "CloseButton" },
+            { "Inset", parts = { { "Bg" }, { "NineSlice" } } },
+            { "TitleContainer" },
+            { "TopTileStreaks" },
+        },
     },
     MinimalSliderWithSteppersTemplate = { methods = { "Init", "RegisterCallback" } },
     TooltipBackdropTemplate = {
@@ -36,6 +42,9 @@ local TEMPLATES = {
     UICheckButtonTemplate = { parts = { { "Text" } } },
     WowStyle1DropdownTemplate = { methods = { "SetupMenu", "GenerateMenu" } },
 }
+
+-- The art of the game that the addon uses in Forever. See docs/KNOWLEDGE.md.
+local FOREVER_ATLASES = { ["UI-Character-Info-General-BG"] = true }
 
 --------------------------------------------------------------------------------
 -- Writing down
@@ -381,6 +390,15 @@ local function AddMethods(target, names)
     end
 end
 
+local function AddParts(widget, parts)
+    for _, part in ipairs(parts or {}) do
+        local partName = part[1]
+        widget[partName] = NewWidget(partName, nil, widget)
+        AddMethods(widget[partName], { select(2, unpack(part)) })
+        AddParts(widget[partName], part.parts)
+    end
+end
+
 function _G.CreateFrame(kind, name, parent, template)
     Record("CreateFrame", kind, name, parent, template)
     local frame = NewWidget(kind, name, parent)
@@ -391,11 +409,7 @@ function _G.CreateFrame(kind, name, parent, template)
     end)
     local brought = TEMPLATES[template] or {}
     AddMethods(frame, brought.methods)
-    for _, part in ipairs(brought.parts or {}) do
-        local partName = part[1]
-        frame[partName] = NewWidget(partName, nil, frame)
-        AddMethods(frame[partName], { select(2, unpack(part)) })
-    end
+    AddParts(frame, brought.parts)
     return frame
 end
 
@@ -471,6 +485,17 @@ _G.C_EventUtils = {
         return true
     end,
 }
+
+_G.C_Texture = {
+    GetAtlasInfo = function(name)
+        return hasTemplates and game.isForever and FOREVER_ATLASES[name] and {} or nil
+    end,
+}
+
+--- The game draws nothing for an atlas that it lacks, and says nothing. Here it is an error, to notice it.
+function methods.SetAtlas(_, name)
+    assert(_G.C_Texture.GetAtlasInfo(name), "this game does not have the art " .. tostring(name))
+end
 
 -- What the clients with the modern interface have, and Classic lacks.
 if hasTemplates then
