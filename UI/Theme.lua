@@ -26,6 +26,8 @@
                                            only show an icon
       CreateTab(window, label, onClick, icon), PlaceTab(window, tab, previous)
                                            tab.hasSound: it plays its own
+      AddTabMark(frame, tab)               what goes from tab to tab, over them.
+                                           Returns true if it stays on the chosen one
       PlaceSelector(window, selector)      where the list of characters goes
       CreateButton, CreateCheckbox, CreateSlider, CreateDropdown,
       CreateSegmented, CreateStat, CreateXPBar, BrandTitle

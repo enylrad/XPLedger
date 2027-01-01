@@ -52,6 +52,7 @@ function Pet:Build()
     frame.xpBar = Theme:CreateXPBar(frame)
     frame.xpBar:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 2, -1)
     frame.xpBar:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -2, -1)
+    frame.xpMotion = ns.ProgressMotion.New(frame.xpBar)
     frame.xpText = Theme:CreateText(frame, "small", "CENTER")
     frame.xpText:SetTextColor(1, 1, 1)
 
@@ -279,7 +280,7 @@ function Pet:UpdateExperience(silent)
     end
     local estimate = ns.Tracker:GetEstimate()
     if showBar then
-        frame.xpBar:SetProgress(ns.Launcher.GetBarValues(estimate))
+        frame.xpMotion:Set(ns.Launcher.GetBarValues(estimate))
     end
     if showText then
         frame.xpText:ClearAllPoints()

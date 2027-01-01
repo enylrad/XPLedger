@@ -6,7 +6,8 @@
       WindowMotion   the window appears and goes away
       PageMotion     a page that opens appears, and its bars grow one after another
 
-    The lists are in UI\ListMotion.lua.
+    The lists are in UI\ListMotion.lua, and the tabs and the experience bar in
+    UI\MarkMotion.lua.
 
     Nothing here runs when nothing moves: each one has a frame whose OnUpdate
     stops because the frame is hidden.

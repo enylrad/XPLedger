@@ -30,6 +30,7 @@ Skin.palette = {
     grid = { 1, 1, 1, 0.07 },
     track = { 0, 0, 0, 0.55 },
     rowLight = { 1, 0.82, 0 },
+    tabLight = { 1, 0.84, 0.24, 0.55 },
     selection = { 1, 0.82, 0, 0.12 },
     stripe = { 1, 1, 1, 0.035 },
     tileEdge = { 0.24, 0.25, 0.29, 1 },
@@ -389,6 +390,18 @@ function Skin:CreateTab(window, label, onClick, icon)
 
     tab:UpdateWidth()
     return tab
+end
+
+function Skin:AddTabMark(frame, tab)
+    if tab.isFlat then
+        return Minimal().AddTabMark(self, frame)
+    end
+    -- The tabs of the game show which one is chosen: this light only goes from one to the other.
+    local light = Theme:CreateTexture(frame, Skin.palette.tabLight)
+    light:SetTexture("Interface\\Buttons\\UI-Common-MouseHilight")
+    light:SetBlendMode("ADD")
+    light:SetAllPoints()
+    return false
 end
 
 function Skin:PlaceTab(window, tab, previous)
