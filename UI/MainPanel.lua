@@ -34,15 +34,22 @@ local REFRESH_THROTTLE = 0.5
 local BUTTONS_HEIGHT, BUTTONS_GAP = 22, 8 -- the row of buttons of a section with several views
 local HEADER_WIDTH = 380 -- what is left beside those buttons
 local SELECTOR_WIDTH = 170
+local ICON_FOLDER = "Interface\\Icons\\"
 local ACCOUNT = "account" -- instead of the key of a character, which always has a hyphen
 
--- The tabs, in order, and the views of each one. The first view of a section is always available.
+-- The tabs, in order, and the views of each one. The first view of a section is always available. The icons are of the
+-- game, and only show where the tabs are at the side of the window.
 local SECTIONS = {
-    { id = "overview", label = "TAB_OVERVIEW", views = { "overview" } },
-    { id = "levels", label = "TAB_LEVELS", views = { "levels" } },
-    { id = "origin", label = "TAB_ORIGIN", views = { "sources", "zones", "prey", "runs" } },
-    { id = "stats", label = "TAB_STATS", views = { "figures", "when", "records" } },
-    { id = "characters", label = "TAB_CHARACTERS", views = { "characters", "friends" } },
+    { id = "overview", label = "TAB_OVERVIEW", icon = "INV_Misc_Map_01", views = { "overview" } },
+    { id = "levels", label = "TAB_LEVELS", icon = "Achievement_Level_60", views = { "levels" } },
+    { id = "origin", label = "TAB_ORIGIN", icon = "Ability_Tracking", views = { "sources", "zones", "prey", "runs" } },
+    { id = "stats", label = "TAB_STATS", icon = "INV_Misc_Book_09", views = { "figures", "when", "records" } },
+    {
+        id = "characters",
+        label = "TAB_CHARACTERS",
+        icon = "Achievement_GuildPerk_EverybodysFriend",
+        views = { "characters", "friends" },
+    },
 }
 local sectionOfView = {}
 for _, section in ipairs(SECTIONS) do
@@ -253,10 +260,13 @@ function MainPanel:Build()
     local previous
     frame.viewButtons = {}
     for _, section in ipairs(SECTIONS) do
-        local tab = Theme:CreateTab(frame, section.label, function()
-            PlayWindowSound("IG_CHARACTER_INFO_TAB")
+        local tab
+        tab = Theme:CreateTab(frame, section.label, function()
+            if not tab.hasSound then
+                PlayWindowSound("IG_CHARACTER_INFO_TAB")
+            end
             self:SelectSection(section)
-        end)
+        end, ICON_FOLDER .. section.icon)
         Theme:PlaceTab(frame, tab, previous)
         frame.tabs[section.id] = tab
         previous = tab
@@ -395,6 +405,7 @@ function MainPanel:SelectView(id)
     for sectionId, tab in pairs(frame.tabs) do
         tab:SetSelected(sectionId == section.id)
     end
+    frame:SetPageTitle(section.label)
 
     ns.settings.panel.tab = section.id
     ns.settings.panel.pages[section.id] = view.id

@@ -171,10 +171,13 @@ local VIEWS = {
 --- Opens a tab and, if it has several views, one of them.
 local function OpenView(tab, view)
     local text = L["TAB_" .. tab]
-    if not interface.find(text) then
+    local function Find()
+        return interface.findTab(text) or interface.find(text)
+    end
+    if not Find() then
         Type("")
     end
-    Press(text)
+    interface.click(assert(Find(), "no tab says " .. text))
     if view then
         Press(L["PAGE_" .. view])
     end
