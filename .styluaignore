@@ -2,3 +2,5 @@
 Libs/
 node_modules/
 .release/
+# Each worktree of Claude Code is another copy of the repository.
+.claude/worktrees/
