@@ -21,9 +21,14 @@ export function readTocVersion() {
     return readText(TOC_FILE).match(/^## Version:\s*(\S+)\s*$/m)?.[1];
 }
 
-/** Parses a Lua file as the game does: Lua 5.1. */
+/** Parses Lua as the game does: Lua 5.1. */
+export function parseLuaText(text) {
+    return luaparse.parse(text, { luaVersion: '5.1', locations: true, comments: false });
+}
+
+/** Parses a Lua file of the repository. */
 export function parseLua(relativePath) {
-    return luaparse.parse(readText(relativePath), { luaVersion: '5.1', locations: true, comments: false });
+    return parseLuaText(readText(relativePath));
 }
 
 /** Every file under `folder` with the given extension, as paths relative to the repository, with forward slashes. */
