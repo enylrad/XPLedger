@@ -57,12 +57,13 @@ local function Run(hoursAgo, name)
     return { name = name, kind = "dungeon", level = 9, startedAt = startedAt, endedAt = startedAt + HOUR, xp = 900 }
 end
 
-local function Level(hoursAgo, xp)
+local function Level(hoursAgo, xp, played)
     local startedAt = now - hoursAgo * HOUR
     return {
         startedAt = startedAt,
         endedAt = startedAt + HOUR,
-        played = HOUR,
+        playedStart = 0,
+        playedEnd = played or HOUR,
         xp = xp,
         kills = 9,
         sources = { mob = xp },
@@ -98,6 +99,7 @@ if not visit.isFirst then
                 class = "MAGE",
                 level = 20,
                 lastSeen = now - HOUR,
+                levels = { [8] = Level(90, 800, 2 * HOUR), [9] = Level(80, 900, HOUR / 2) },
             },
         },
         records = { levels = {} },
@@ -313,6 +315,19 @@ for _, place in ipairs(VIEWS) do
     interface.clickAll()
     interface.wait(1)
     interface.closeOptions() -- a button of Friends opens them
+end
+if not visit.isFirst then
+    ns.MainPanel:SetViewedKey(game.key)
+    OpenView("LEVELS")
+    interface.step("against another character")
+    interface.choose(L["LEVELS_COMPARE_NONE"], "Other (20)")
+    interface.wait(1)
+    interface.play("OnMouseWheel", -1)
+    interface.wait(1)
+    interface.step("the details of a level")
+    interface.pointAt("9")
+    interface.pointAt(nil)
+    interface.choose("Other (20)", L["LEVELS_COMPARE_NONE"])
 end
 OpenView("STATS", "RECORDS")
 interface.wait(1)
