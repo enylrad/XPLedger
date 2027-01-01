@@ -296,6 +296,28 @@ JumpOrAscendStart()
 interface.wait(PET_REST)
 PokePet(PET_PATIENCE)
 
+for _, plinth in ipairs({
+    { "everything", { badge = true, bar = true, textMode = "eta" } },
+    { "only the level", { badge = true, bar = false, textMode = "none" } },
+    { "only the bar", { badge = false, bar = true, textMode = "none" } },
+    { "only the text", { badge = false, bar = false, textMode = "percent" } },
+    { "nothing", { badge = false, bar = false, textMode = "none" } },
+    { "a large pet", { badge = true, bar = true, textMode = "percent", scale = 4 } },
+}) do
+    local name, chosen = unpack(plinth)
+    local settings, usual = ns.settings.pet, {}
+    interface.step("the plinth: " .. name)
+    for key, value in pairs(chosen) do
+        usual[key], settings[key] = settings[key], value
+    end
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+    for key, value in pairs(usual) do
+        settings[key] = value
+    end
+end
+interface.step("the plinth, as it was")
+ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+
 interface.step("moving things")
 interface.setEditMode(true)
 interface.play("OnDragStart")

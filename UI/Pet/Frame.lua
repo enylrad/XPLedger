@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet: the frame
-    Everything on the screen around the drawing: the level badge, the experience
-    bar and its text, the speech bubble, the tooltip and the highlight of the
-    Edit Mode, and what the mouse does.
+    Everything on the screen around the drawing: the plinth (see Plinth), the
+    speech bubble, the tooltip and the highlight of the Edit Mode, and what the
+    mouse does.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -36,25 +36,7 @@ function Pet:Build()
         return self:GetPixel()
     end)
 
-    -- Level badge in the bottom right corner.
-    local badge = CreateFrame("Frame", nil, frame)
-    badge:SetPoint("BOTTOMRIGHT", 0, 2)
-    badge:SetSize(20, 13)
-    badge:SetFrameLevel(frame:GetFrameLevel() + 2)
-    local badgeBackground = Theme:CreateTexture(badge, { 0, 0, 0, 0.6 }, "BACKGROUND")
-    badgeBackground:SetAllPoints()
-    badge.text = Theme:CreateText(badge, "small", "CENTER")
-    badge.text:SetPoint("CENTER", 0, 0)
-    badge.text:SetTextColor(1, 1, 1)
-    frame.badge = badge
-
-    -- Experience bar and text under the pet.
-    frame.xpBar = Theme:CreateXPBar(frame)
-    frame.xpBar:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 2, -1)
-    frame.xpBar:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -2, -1)
-    frame.xpMotion = ns.ProgressMotion.New(frame.xpBar)
-    frame.xpText = Theme:CreateText(frame, "small", "CENTER")
-    frame.xpText:SetTextColor(1, 1, 1)
+    self.plinth = ns.PetPlinth.Create(frame)
 
     -- Speech bubble above the head.
     local speech = CreateFrame("Frame", nil, frame)
@@ -137,15 +119,10 @@ end
 -- Tooltip
 --------------------------------------------------------------------------------
 
---- Lowest shown part of the pet: the text, the bar or the pet itself.
+--- Lowest shown part of the pet: its plinth or the pet itself.
 function Pet:GetBottomPart()
-    local frame = self.frame
-    if frame.xpText:IsShown() then
-        return frame.xpText
-    elseif frame.xpBar:IsShown() then
-        return frame.xpBar
-    end
-    return frame
+    local plinth = self.plinth.frame
+    return plinth:IsShown() and plinth or self.frame
 end
 
 --- Places the (already filled and shown) tooltip under the pet, never above
@@ -250,14 +227,13 @@ end
 -- Experience display
 --------------------------------------------------------------------------------
 
---- Updates the bar, the text and the "almost there" nerves. `silent` skips
---- the speech bubble (at login).
+--- Updates the plinth and the "almost there" nerves. `silent` skips the
+--- speech bubble (at login).
 function Pet:UpdateExperience(silent)
     local frame = self.frame
     if not frame then
         return
     end
-    local settings = ns.settings.pet
     local xp, maxXP, level = ns.Tracker:GetSnapshot()
     local capped = Compat.IsExperienceBlocked()
     local progress = (xp and maxXP and maxXP > 0) and xp / maxXP or 0
@@ -271,20 +247,7 @@ function Pet:UpdateExperience(silent)
     end
     self.excited = excited
 
-    local showBar = settings.bar and not capped
-    local showText = settings.textMode ~= "none" and not capped
-    frame.xpBar:SetShown(showBar)
-    frame.xpText:SetShown(showText)
-    if not frame:IsShown() or not (showBar or showText) then
-        return
-    end
-    local estimate = ns.Tracker:GetEstimate()
-    if showBar then
-        frame.xpMotion:Set(ns.Launcher.GetBarValues(estimate))
-    end
-    if showText then
-        frame.xpText:ClearAllPoints()
-        frame.xpText:SetPoint("TOP", showBar and frame.xpBar or frame, "BOTTOM", 0, -2)
-        frame.xpText:SetText((ns.Launcher.BuildTexts(estimate, settings.textMode)))
+    if frame:IsShown() then
+        self.plinth:Update(ns.Tracker:GetEstimate())
     end
 end

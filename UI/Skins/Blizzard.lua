@@ -41,6 +41,8 @@ Skin.palette = {
     warning = { 1, 0.5, 0.25, 1 },
     better = { 0.25, 1, 0.25, 1 }, -- GREEN_FONT_COLOR-like
     worse = { 1, 0.25, 0.25, 1 }, -- RED_FONT_COLOR-like
+    stopped = { 0.40, 0.42, 0.44, 1 }, -- the bar while the experience is turned off
+    levelEdge = { 0.36, 0.38, 0.42, 1 },
 }
 
 -- The leather and the stripes of the character window of Forever. Only that game has the leather, so a client that has
@@ -48,6 +50,15 @@ Skin.palette = {
 local LEATHER, LEATHER_STRIPE = "UI-Character-Info-General-BG", "UI-Character-Info-Line-Bounce"
 local PLAQUE, PLAQUE_WIDTH, PLAQUE_HEIGHT = "UI-Character-Info-Title", 206, 31
 local hasLeather = ns.Compat.HasAtlas(LEATHER)
+
+-- The lines around a box that is loose on the screen, from the outside in. With the leather, a board of wood between
+-- two dark lines. In the others it is the border of a tooltip, and this is how far its line gets.
+local BOARD = {
+    { color = { 0.11, 0.06, 0.02 }, width = 1 },
+    { color = { 0.52, 0.38, 0.23 }, width = 2 },
+    { color = { 0, 0, 0 }, width = 1 },
+}
+local TOOLTIP_LINE = 3
 
 -- The tabs at the side of that window, each with an icon.
 local SIDE_TAB = "LargeSideTabButtonTemplate"
@@ -66,6 +77,7 @@ if hasLeather then
     palette.tileEdge = { 0.31, 0.23, 0.13, 1 }
     palette.tileTop = { 0.15, 0.10, 0.06, 1 }
     palette.tileBottom = { 0.05, 0.03, 0.02, 1 }
+    palette.levelEdge = { 0.42, 0.30, 0.15, 1 }
 end
 
 Skin.metrics = {
@@ -138,23 +150,48 @@ function Skin:CreateText(parent, role, justify, layer)
     return text
 end
 
+--- Fills a frame behind what it has, `inset` pixels from its sides. A later layer, of a higher level, goes over it.
+local function AddLayer(frame, color, sublevel, inset)
+    local layer = Theme:CreateTexture(frame, color, "BACKGROUND", sublevel)
+    layer:SetPoint("TOPLEFT", inset, -inset)
+    layer:SetPoint("BOTTOMRIGHT", -inset, inset)
+    return layer
+end
+
+--- The same with two colors, one at the top and another at the bottom.
+local function AddGradientLayer(frame, top, bottom, sublevel, inset)
+    local layer = AddLayer(frame, { 1, 1, 1 }, sublevel, inset)
+    layer:SetGradient("VERTICAL", CreateColor(unpack(bottom)), CreateColor(unpack(top)))
+end
+
 local TILE_EDGES = 2 -- pixels that the two lines around a tile take
 
 --- Fills a frame, inside a black line and a thin one of its own color, darker at the bottom. The lines are `outset`
 --- pixels out of the frame, or inside it.
 local function AddTileArt(frame, outset)
     local palette = Skin.palette
-    local function AddLayer(color, sublevel, inset)
-        local layer = Theme:CreateTexture(frame, color, "BACKGROUND", sublevel)
-        layer:SetPoint("TOPLEFT", inset, -inset)
-        layer:SetPoint("BOTTOMRIGHT", -inset, inset)
-        return layer
-    end
     local outer = -(outset or 0)
-    AddLayer({ 0, 0, 0 }, -3, outer)
-    AddLayer(palette.tileEdge, -2, outer + 1)
-    local fill = AddLayer({ 1, 1, 1 }, -1, outer + TILE_EDGES)
-    fill:SetGradient("VERTICAL", CreateColor(unpack(palette.tileBottom)), CreateColor(unpack(palette.tileTop)))
+    AddLayer(frame, { 0, 0, 0 }, -3, outer)
+    AddLayer(frame, palette.tileEdge, -2, outer + 1)
+    AddGradientLayer(frame, palette.tileTop, palette.tileBottom, -1, outer + TILE_EDGES)
+end
+
+function Skin:CreateBox(parent)
+    if not hasLeather then
+        return self:CreatePanel(parent, "launcher"), TOOLTIP_LINE
+    end
+    local frame, inset = CreateFrame("Frame", nil, parent), 0
+    for i, line in ipairs(BOARD) do
+        AddLayer(frame, line.color, i - #BOARD - 1, inset)
+        inset = inset + line.width
+    end
+    AddGradientLayer(frame, Skin.palette.tileTop, Skin.palette.tileBottom, 0, inset)
+    return frame, inset
+end
+
+function Skin:AddLevelBoxArt(frame)
+    AddLayer(frame, Skin.palette.levelEdge, -2, -1)
+    AddLayer(frame, { 0, 0, 0 }, -1, 0)
 end
 
 function Skin:AddStripe(row)
@@ -573,8 +610,13 @@ function Skin:CreateXPBar(parent, isLarge)
     fill:SetMinMaxValues(0, 1)
     fill:SetFrameLevel(quest:GetFrameLevel() + 1)
 
+    local stoppedColor
+    function bar:SetStopped(isStopped)
+        stoppedColor = isStopped and palette.stopped or nil
+    end
+
     function bar:SetProgress(progress, restedEnd, questEnd)
-        local color = not isLarge and restedEnd > progress and palette.rested or palette.xp
+        local color = stoppedColor or not isLarge and restedEnd > progress and palette.rested or palette.xp
         fill:SetStatusBarColor(color[1], color[2], color[3], 1)
         fill:SetValue(progress)
         quest:SetValue(questEnd or 0)

@@ -12,9 +12,13 @@ function callsIn(calls, step) {
     return calls.slice(start + 1, end);
 }
 
+// Where the texts of the pet are: in the plinth under it, and in the bubble over it.
+const PLINTH = 'XPLedgerPet/Frame1';
+const BUBBLE = 'XPLedgerPet/Frame2';
+
 /** What the pet said in one step of the walk. */
 function petSaysIn(calls, step) {
-    return callsIn(calls, step).flatMap((call) => /^XPLedgerPet.*:SetText (.+)/.exec(call)?.[1] ?? []);
+    return callsIn(calls, step).flatMap((call) => (call.startsWith(BUBBLE) ? (/:SetText (.+)/.exec(call)?.[1] ?? []) : []));
 }
 
 /** The usual lines of the pets in a language, and the ones of the voice without a filter, which the file has last. */
@@ -168,6 +172,48 @@ for (const flavor of FLAVORS) {
                     assert.ok(before > 0.98, `it was at ${before}`);
                     assert.equal(after, 0);
                 }
+            });
+
+            test('the plinth of the pet shows the level of the new one once its bar is full', { skip: visit === 'first login' }, () => {
+                const told = callsIn(calls, 'experience').filter((call) => call.startsWith(PLINTH));
+                const levels = told.flatMap((call, i) => (call.startsWith(`${PLINTH}/Frame1/FontString1:SetText `) ? [[Number(call.split(' ').at(-1)), i]] : []));
+                const rises = levels.filter(([level], i) => i > 0 && level > levels[i - 1][0]);
+                assert.deepEqual(rises.map(([level]) => level), [11, 12, 13]);
+                if (!visit.includes('Minimal')) {
+                    for (const [, at] of rises) {
+                        const [last] = told.slice(0, at).flatMap((call) => /\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).slice(-1);
+                        assert.ok(Number(last) > 0.98, `the bar was at ${last}`);
+                    }
+                }
+            });
+
+            test('the plinth is as large as the parts that the player wants', { skip: visit === 'first login' }, () => {
+                const last = (name, method) => callsIn(calls, `the plinth: ${name}`).findLast((call) => call.startsWith(`${PLINTH}:${method} `))?.split(' ').slice(1);
+                const sizeOf = (name) => last(name, 'SetSize').map(Number);
+                const [width, height] = sizeOf('everything');
+                const [levelWidth, levelHeight] = sizeOf('only the level');
+                assert.deepEqual([levelWidth, levelHeight], [height, height]);
+                assert.ok(width > levelWidth);
+                assert.ok(sizeOf('only the bar')[1] < sizeOf('only the text')[1]);
+                assert.ok(sizeOf('only the text')[1] < height);
+                assert.ok(sizeOf('a large pet')[0] > width);
+                assert.deepEqual(last('nothing', 'SetShown'), ['false']);
+                assert.deepEqual(last('everything', 'SetShown'), ['true']);
+            });
+
+            test('a second figure is only under a large pet', { skip: visit === 'first login' }, () => {
+                const secondIn = (name) => callsIn(calls, `the plinth: ${name}`).findLast((call) => call.startsWith(`${PLINTH}/FontString2:SetText`));
+                assert.equal(secondIn('everything'), `${PLINTH}/FontString2:SetText `);
+                assert.match(secondIn('a large pet'), /SetText .+/);
+            });
+
+            test('the plinth goes away at the level cap, and says that the experience is turned off', { skip: visit === 'first login' }, () => {
+                const plinthIn = (step) => callsIn(calls, step).filter((call) => call.startsWith(`${PLINTH}:SetShown`)).at(-1);
+                assert.equal(plinthIn('almost the next level'), `${PLINTH}:SetShown true`);
+                assert.equal(plinthIn('the level cap'), `${PLINTH}:SetShown false`);
+                const turnedOff = callsIn(calls, 'the experience, turned off');
+                assert.ok(turnedOff.includes(`${PLINTH}:SetShown true`));
+                assert.ok(turnedOff.includes(`${PLINTH}/FontString1:SetText XP turned off`));
             });
 
             test('the line under the tabs ends at the chosen one, and stays there', { skip: !isFlat }, () => {

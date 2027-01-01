@@ -32,6 +32,9 @@ Skin.palette = {
     warning = { 0.98, 0.62, 0.25, 1 },
     better = { 0.37, 0.80, 0.48, 1 },
     worse = { 0.91, 0.37, 0.34, 1 },
+    stopped = { 0.40, 0.42, 0.44, 1 }, -- the bar while the experience is turned off
+    box = { 0.05, 0.06, 0.08, 0.94 },
+    boxEdge = { 1, 1, 1, 0.14 },
 }
 
 Skin.metrics = {
@@ -374,6 +377,11 @@ function Skin:CreateXPBar(parent)
     fill:SetPoint("TOPLEFT")
     fill:SetPoint("BOTTOMLEFT")
 
+    function bar:SetStopped(isStopped)
+        local color = isStopped and Theme.colors.stopped or Theme.colors.xp
+        fill:SetVertexColor(color[1], color[2], color[3], 1)
+    end
+
     --- Updates the bar. Every value is a fraction of the level (0..1);
     --- questEnd marks the progress after turning in the completed quests.
     function bar:SetProgress(progress, restedEnd, questEnd)
@@ -396,6 +404,18 @@ function Skin:CreateXPBar(parent)
         quest:SetShown(questEnd > progress)
     end
     return bar
+end
+
+local BOX_LINE = 1 -- width of the line that Flat draws
+
+function Skin:CreateBox(parent)
+    local frame = CreateFrame("Frame", nil, parent)
+    Flat(frame, Theme.colors.box, Theme.colors.boxEdge)
+    return frame, BOX_LINE
+end
+
+function Skin:AddLevelBoxArt(frame)
+    Theme:CreateTexture(frame, Theme.colors.levelBox, "BACKGROUND"):SetAllPoints()
 end
 
 --------------------------------------------------------------------------------
