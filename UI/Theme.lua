@@ -238,9 +238,11 @@ end
 -- Tables
 --------------------------------------------------------------------------------
 -- A column is { key, x, width, justify }: the locale key of its title, where it starts, its width and the side its
--- texts keep to. It may also have the role of its texts in the rows. A row is made of the pieces below, because each
--- table adds its own between them.
+-- texts keep to. It may also have the role of its texts in the rows, or the color of a bar that it has instead of texts
+-- (bar). A row is made of the pieces below, because each table adds its own between them.
+
 local COLUMN_GAP = 4
+local BAR_MARGIN, ROW_BAR_HEIGHT = 6, 7
 
 --- Places the columns one after another, for a table that does not say where each one starts.
 function Theme.PlaceColumns(columns)
@@ -259,7 +261,9 @@ function Theme:CreateTableHeader(parent, columns, top, lineTop)
         local title = self:CreateText(parent, "label", column.justify)
         title:SetPoint("TOPLEFT", column.x, top)
         title:SetWidth(column.width)
-        self:SetLocalizedText(title, column.key)
+        if column.key then
+            self:SetLocalizedText(title, column.key)
+        end
         titles[i] = title
     end
     local line = self:CreateTexture(parent, self.colors.border)
@@ -282,14 +286,30 @@ function Theme:CreateRow(frameType, parent, height, index)
     return row
 end
 
---- Gives the row a text for each column, in row.cells. The first one stands out.
+--- Creates the bar of a column in a row. It fills up to its barWidth.
+local function CreateRowBar(row, column)
+    local track = Theme:CreateTexture(row, Theme.colors.track, "BORDER")
+    track:SetPoint("LEFT", column.x + BAR_MARGIN, 0)
+    track:SetSize(column.width - 2 * BAR_MARGIN, ROW_BAR_HEIGHT)
+    local bar = Theme:CreateTexture(row, column.bar)
+    bar:SetPoint("LEFT", track, "LEFT")
+    bar:SetHeight(ROW_BAR_HEIGHT)
+    bar.barWidth = column.width - 2 * BAR_MARGIN
+    return bar
+end
+
+--- Gives the row a text or a bar for each column, in row.cells. The first one stands out.
 function Theme:AddRowCells(row, columns)
     row.cells = {}
     for i, column in ipairs(columns) do
-        local cell = self:CreateText(row, column.role or (i == 1 and "normal" or "muted"), column.justify)
-        cell:SetPoint("LEFT", column.x, 0)
-        cell:SetWidth(column.width)
-        row.cells[i] = cell
+        if column.bar then
+            row.cells[i] = CreateRowBar(row, column)
+        else
+            local cell = self:CreateText(row, column.role or (i == 1 and "normal" or "muted"), column.justify)
+            cell:SetPoint("LEFT", column.x, 0)
+            cell:SetWidth(column.width)
+            row.cells[i] = cell
+        end
     end
 end
 

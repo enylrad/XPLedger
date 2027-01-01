@@ -459,6 +459,47 @@ for (const flavor of FLAVORS) {
                 assert.match(told, /Open world, 100%, 1,000, No experience: Dungeons, Raids, Battlegrounds, Scenarios & delves/);
             });
 
+            // What each row of the tables says at the end of a step, and how long its bar is.
+            const rowsIn = (step) => {
+                const rows = new Map();
+                for (const call of callsIn(calls, step)) {
+                    const [, row, cell, value] = /^(XPLedgerMainPanel.*)\/((?:FontString|Texture)\d+):(?:SetText|SetWidth) (.+)/.exec(call) ?? [];
+                    if (row) rows.set(row, { ...rows.get(row), [cell]: withoutMarks(value) });
+                }
+                return [...rows.values()].map((cells) => Object.entries(cells).sort(([one], [other]) => one.localeCompare(other)).map(([, value]) => value).join(', '));
+            };
+
+            test('the tables of Origin start with the one that gave the most, which has the longest bar', comparing, () => {
+                const has = (view, expected) => {
+                    const rows = rowsIn(`another character, ${view}`);
+                    const first = rows.indexOf(expected[0]);
+                    assert.notEqual(first, -1, rows.join('\n'));
+                    assert.deepEqual(rows.slice(first, first + expected.length), expected);
+                };
+                has('ZONES', ['Westfall, 4,000, 20, 10, 2.0k, 150', 'Durotar, 1,000, 30, 2, 1.0k, 37.5']);
+                has('PREY', ['Boar, 30, 600, 38', 'Wolf, 15, 900, 19']);
+                has('PREY', ['The Lost Map, 800, 20, 52', 'A Letter, 200, 19, 13']);
+            });
+
+            test('the runs go from the last one, and the best one stands out', comparing, () => {
+                const rows = rowsIn('another character, RUNS').filter((row) => row.includes(', 1h 0m, '));
+                const names = rows.map((row) => row.split(', ')[0]);
+                assert.deepEqual(names, ['Uldaman', 'Gnomeregan', 'Stockade']);
+                assert.deepEqual(rows.map((row) => Number(row.split(', ').at(-1))), [41, 82, 20.5]);
+                const told = callsIn(calls, 'another character, RUNS');
+                const [last, best, slowest] = names.map((name) => {
+                    const row = told.find((call) => call.endsWith(`:SetText ${name}`)).split('/FontString')[0];
+                    return told.findLast((call) => call.startsWith(`${row}/Texture`) && call.includes(':SetVertexColor ')).split(':SetVertexColor ')[1];
+                });
+                assert.equal(last, slowest);
+                assert.notEqual(best, last);
+            });
+
+            test('the run in progress says so instead of its date', comparing, () => {
+                const [first] = rowsIn('open ORIGIN, RUNS').filter((row) => row.startsWith('The Deadmines'));
+                assert.match(first, /In progress/);
+            });
+
             test('a command does the same by its other name, and an unknown one tells which there are', () => {
                 const told = (step) => callsIn(calls, step).filter((call) => call.startsWith('chat '));
                 const opened = (step) => callsIn(calls, step).filter((call) => call.startsWith('OpenToCategory'));

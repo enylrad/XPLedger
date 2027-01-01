@@ -422,6 +422,7 @@ ns.Locales.enUS = {
     STATS_ZONE_FASTEST = "Fastest zone",
     STATS_ZONE_KILLS = "Zone with most kills",
     STATS_ZONES = "Zones",
+    STATS_CREATURES = "Creatures",
     STATS_COL_ZONE = "Zone",
     STATS_COL_XP = "XP",
     STATS_COL_KILLS = "Kills",

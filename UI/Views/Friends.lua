@@ -18,7 +18,7 @@ local Friends = { id = "friends", label = "PAGE_FRIENDS" }
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
 local TABLE_TOP = 0
-local TABLE_ROWS = 8
+local TABLE_ROWS, TABLE_ROW_HEIGHT = 8, 20
 local DETAIL_TOP = -190
 local SORT_WIDTH = 130
 
@@ -177,7 +177,7 @@ function Friends:Build(content)
     sortLabel:SetPoint("RIGHT", self.sortSelector, "LEFT", -8, 0)
     Theme:SetLocalizedText(sortLabel, "RANK_SORT_BY")
 
-    self.table = Blocks.CreateTable(content, {
+    self.table = ns.Table.New(content, {
         { key = "RANK_COL_RANK", width = 24, justify = "RIGHT" },
         { key = "RANK_COL_NAME", width = 160 + ns.MainPanel.EXTRA_WIDTH, justify = "LEFT" },
         { key = "STATS_COL_LEVEL", width = 76, justify = "RIGHT" },
@@ -185,7 +185,8 @@ function Friends:Build(content)
         { key = "RANK_COL_RATE", width = 70, justify = "RIGHT" },
         { key = "RANK_COL_PLAYED", width = 90, justify = "RIGHT" },
         { key = "RANK_COL_SEEN", width = 106, justify = "RIGHT" },
-    }, 0, TABLE_TOP, CONTENT_WIDTH, TABLE_ROWS)
+    }, CONTENT_WIDTH, TABLE_ROWS, TABLE_ROW_HEIGHT)
+    self.table:SetPoint("TOPLEFT", 0, TABLE_TOP)
     self.table.tooltip = function(tooltip, entry)
         tooltip:AddLine(DisplayName(entry, true))
         local muted = Theme.colors.muted
@@ -259,15 +260,13 @@ function Friends:Refresh()
         if entry.mine then
             name = name .. " " .. accent .. "(" .. L["RANK_MINE"] .. ")|r"
         end
-        return {
-            rank .. ".",
+        return rank .. ".",
             name,
             LevelText(entry),
             ns.FormatInteger(entry.deaths),
             RateText(entry),
             PlayedText(entry),
-            SeenText(entry),
-        }
+            SeenText(entry)
     end, "STATS_NO_DATA")
 
     for index, detail in ipairs(DETAILS) do

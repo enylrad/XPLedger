@@ -57,6 +57,7 @@ UI\Skins\Minimal.lua
 UI\Skins\Blizzard.lua
 UI\Motion.lua
 UI\ListMotion.lua
+UI\Table.lua
 UI\MarkMotion.lua
 UI\Notices.lua
 UI\Tooltip.lua
