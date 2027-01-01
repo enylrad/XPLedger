@@ -181,10 +181,10 @@ for (const flavor of FLAVORS) {
                 assert.equal(valuesOf('Size', moved).at(-1), 4);
             });
 
-            // The options are built in an earlier step: the game has given their page another parent since then.
-            test('a list of the options opens over the rest of the screen every time', { skip: !isOwnSlider }, () => {
-                const raised = callsIn(calls, '/xpl options').filter((call) => call.endsWith(':SetFrameStrata FULLSCREEN_DIALOG'));
-                assert.notEqual(raised.length, 0);
+            test('a list of the options opens outside the page, where its clicks get to it', { skip: !isOwnSlider }, () => {
+                const opened = callsIn(calls, '/xpl options').filter((call) => call.endsWith(':SetPoint TOPLEFT 4 -4'));
+                assert.notEqual(opened.length, 0);
+                assert.deepEqual(opened.filter((call) => !/^UIParent\/Frame\d+\/Button1:/.test(call)), []);
             });
 
             test('the export opens with the levels of the character', () => {
