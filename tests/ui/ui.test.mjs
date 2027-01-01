@@ -248,6 +248,17 @@ for (const flavor of FLAVORS) {
                 }
             });
 
+            test('the records show the goals, how far they are and who holds each record', () => {
+                const told = callsIn(calls, 'open STATS, RECORDS');
+                const textsBeside = (text) => {
+                    const box = told.find((call) => call.endsWith(`:SetText ${text}`)).split('/FontString')[0];
+                    return told.flatMap((call) => (call.startsWith(`${box}/FontString`) && call.includes(':SetText ') ? [call.split(':SetText ')[1]] : []));
+                };
+                assert.ok(textsBeside('Reach level 12').includes('reached'));
+                assert.ok(textsBeside('Session: 300 XP').includes('3,360 so far'));
+                assert.ok(textsBeside('Biggest gain').some((text) => text.includes('Tester')));
+            });
+
             test('the tabs are at the side, with their icons, only where the window has the leather', () => {
                 const tabs = calls.filter((call) => call.endsWith(' LargeSideTabButtonTemplate'));
                 const isAtTheSide = flavor === 'Forever' && ['Blizzard style', 'first login'].includes(visit);

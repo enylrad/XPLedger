@@ -419,10 +419,13 @@ if not visit.isFirst then
     ns.MainPanel:SetViewedKey(game.key)
 end
 OpenView("STATS", "RECORDS")
+interface.pointAt(L["RECORD_KIND_bestRun"])
+interface.pointAt(nil)
+OpenView("STATS", "FIGURES")
 interface.wait(1)
 interface.step("from row to row")
-for _, kind in ipairs({ "sessionRate", "bestRun" }) do
-    interface.pointAt(L["RECORD_KIND_" .. kind])
+for _, figure in ipairs({ "STATS_PLAYED", "STATS_LEVEL_SLOWEST" }) do
+    interface.pointAt(L[figure])
     interface.wait(0.5)
 end
 interface.pointAt(nil)

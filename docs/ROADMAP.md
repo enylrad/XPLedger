@@ -14,7 +14,7 @@ Each one is a pull request of its own, or a few, opened when no other is.
 - **A review of how every part of the addon looks**, from top to bottom and one part at a time: the shortcut, the main
   window and its views, the tooltips, the notices, the level-up summary, the pet and the options. Each part has a
   preview that the owner approves before it is coded.
-- **The rest of the new main window**, whose mockups are approved: the new content of the records and of Characters.
+- **The rest of the new main window**, whose mockups are approved: the new content of Characters.
 - **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).
