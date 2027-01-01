@@ -1,37 +1,21 @@
-// The check reads the files of the repository it is in, so each test runs a copy beside a made-up TOC and changelog.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import { CHANGELOG_FILE } from './changelog.mjs';
-import { TOC_FILE, repositoryRoot } from './lib.mjs';
-
-const CHECKS_FOLDER = join('tools', 'checks');
-const COPIED_FILES = ['release.mjs', 'changelog.mjs', 'lib.mjs'];
-/** Ignored by git, and inside the repository so that the copy finds node_modules. */
-const COPIES_FOLDER = join(repositoryRoot, '.release');
+import { TOC_FILE } from './lib.mjs';
+import { runCheckOn } from './made-up-repository.mjs';
 
 const PROJECT_LINE = '## X-Curse-Project-ID: 1234567';
 
 /** What the check answers for a version that the TOC and the changelog agree on, and for its tag if there is one. */
 function checkRelease(version, { projectLine = PROJECT_LINE, tag } = {}) {
-    mkdirSync(COPIES_FOLDER, { recursive: true });
-    const root = mkdtempSync(join(COPIES_FOLDER, 'release-check-'));
-    try {
-        mkdirSync(join(root, CHECKS_FOLDER), { recursive: true });
-        for (const file of COPIED_FILES) {
-            copyFileSync(join(repositoryRoot, CHECKS_FOLDER, file), join(root, CHECKS_FOLDER, file));
-        }
-        writeFileSync(join(root, TOC_FILE), `## Version: ${version}\n${projectLine}\n`);
-        const heading = `## [${version}] - 2026-03-01`;
-        writeFileSync(join(root, CHANGELOG_FILE), `${heading}\n\n- Hello.\n\n${heading} (Español)\n\n- Hola.\n`);
-        // Always set, because these tests also run in GitHub Actions for a real tag.
-        const env = { ...process.env, GITHUB_REF_TYPE: tag ? 'tag' : 'branch', GITHUB_REF_NAME: tag ?? 'develop' };
-        return spawnSync(process.execPath, [join(root, CHECKS_FOLDER, 'release.mjs')], { encoding: 'utf8', env });
-    } finally {
-        rmSync(root, { recursive: true });
-    }
+    const heading = `## [${version}] - 2026-03-01`;
+    const files = {
+        [TOC_FILE]: `## Version: ${version}\n${projectLine}\n`,
+        [CHANGELOG_FILE]: `${heading}\n\n- Hello.\n\n${heading} (Español)\n\n- Hola.\n`,
+    };
+    // Always set, because these tests also run in GitHub Actions for a real tag.
+    const env = { GITHUB_REF_TYPE: tag ? 'tag' : 'branch', GITHUB_REF_NAME: tag ?? 'develop' };
+    return runCheckOn(files, ['release.mjs', 'changelog.mjs', 'lib.mjs'], env);
 }
 
 test('a version and a beta are accepted', () => {
