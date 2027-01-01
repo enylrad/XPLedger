@@ -25,6 +25,7 @@ Skin.palette = {
     grid = { 1, 1, 1, 0.06 },
     track = { 1, 1, 1, 0.07 },
     plot = { 0.31, 0.76, 0.97, 1 },
+    plotLow = { 0.24, 0.35, 0.41, 1 }, -- the bars beside the best one
     thumb = { 0.58, 0.61, 0.67, 1 },
     soft = { 0.31, 0.76, 0.97, 0.10 },
     rowLight = { 0.31, 0.76, 0.97, 0.14 },

@@ -230,13 +230,21 @@ for (const flavor of FLAVORS) {
                     'ORIGIN, ZONES': 'Zone',
                     'ORIGIN, PREY': 'Creature',
                     'ORIGIN, RUNS': 'Instance',
-                    'STATS, FIGURES': 'Fastest level',
-                    'STATS, WHEN': 'Experience per weekday',
+                    'STATS, FIGURES': 'Combat and quests',
+                    'STATS, WHEN': 'By weekday',
                     'STATS, RECORDS': 'Account records',
                     'CHARACTERS, FRIENDS': 'Sort by',
                 };
                 for (const [step, text] of Object.entries(steps)) {
                     assert.ok(callsIn(calls, `open ${step}`).some((call) => call.endsWith(`:SetText ${text}`)), `${step}: ${text}`);
+                }
+            });
+
+            test('the best day and the best hour stand out in their graphs', () => {
+                const colors = { 'Blizzard style': '1 0.82 0 1', 'Minimal style': '0.31 0.76 0.97 1' };
+                if (colors[visit]) {
+                    const painted = callsIn(calls, 'open STATS, WHEN').filter((call) => call.endsWith(`:SetVertexColor ${colors[visit]}`));
+                    assert.equal(painted.length, 2);
                 }
             });
 
@@ -493,6 +501,20 @@ for (const flavor of FLAVORS) {
                 });
                 assert.equal(last, slowest);
                 assert.notEqual(best, last);
+            });
+
+            test('each figure is beside its name, and the sources that gave something are in the legend', comparing, () => {
+                const told = callsIn(calls, 'another character, FIGURES').map(withoutMarks);
+                const figure = (label) => {
+                    const row = calls.find((call) => call.startsWith('XPLedgerMainPanel') && call.endsWith(`/FontString1:SetText ${label}`)).split('/FontString1')[0];
+                    return told.findLast((call) => call.startsWith(`${row}/FontString2:SetText `))?.split(':SetText ')[1];
+                };
+                assert.equal(figure('Levels completed'), '2');
+                assert.equal(figure('Average per level'), '1h 15m');
+                assert.equal(figure('Fastest'), 'Lv 9 · 30m');
+                assert.equal(figure('Slowest'), 'Lv 8 · 2h 0m');
+                assert.equal(figure('Main source'), 'Quests · 60%');
+                assert.ok(told.some((call) => /:SetText +Monsters +Quests +Exploration$/.test(call)));
             });
 
             test('the run in progress says so instead of its date', comparing, () => {

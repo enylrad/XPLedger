@@ -30,6 +30,7 @@ Skin.palette = {
     grid = { 1, 1, 1, 0.07 },
     track = { 0, 0, 0, 0.55 },
     plot = { 0.88, 0.69, 0.13, 1 },
+    plotLow = { 0.34, 0.33, 0.29, 1 }, -- the bars beside the best one
     thumb = { 0.55, 0.56, 0.60, 1 },
     soft = { 1, 1, 1, 0.05 },
     rowLight = { 1, 0.82, 0 },
@@ -72,6 +73,7 @@ if hasLeather then
     palette.muted = { 0.70, 0.65, 0.56, 1 }
     palette.grid = { 1, 0.88, 0.67, 0.10 }
     palette.plot = { 0.81, 0.60, 0.17, 1 }
+    palette.plotLow = { 0.36, 0.28, 0.15, 1 }
     palette.thumb = { 0.55, 0.42, 0.25, 1 }
     palette.soft = { 0.47, 0.31, 0.18, 0.28 }
     palette.selection = { 1, 0.78, 0.16, 0.16 }
