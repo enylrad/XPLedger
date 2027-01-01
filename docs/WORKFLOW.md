@@ -89,6 +89,7 @@ chore(release): 0.5.2
 | `CHANGELOG.md` | In the pull request of each release: see [RELEASING.md](RELEASING.md) |
 | `CONTRIBUTING.md` | How to take part changes |
 | `docs/WORKFLOW.md` | Something in the process failed |
+| `docs/ROADMAP.md` | Something is left for later, or is finished: the pull request that finishes it takes it out |
 | `docs/RELEASING.md` | How to publish changes |
 | `.github/rulesets` | With the ruleset on GitHub, in the same change |
 

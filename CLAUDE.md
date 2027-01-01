@@ -20,6 +20,7 @@ Read what the task needs, not everything.
 | Know what loads, and in which order | [XPLedger.toc](XPLedger.toc) |
 | Know how a flavor of the game differs | The header of [Core/Compat.lua](Core/Compat.lua) |
 | Know what the game answered already, before asking the owner to try it, or note what was learned | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) |
+| Know what is still to be done, or note something for later | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | Follow the process, run the checks, try a change in the game, open a pull request | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Publish a version, or handle a secret | [docs/RELEASING.md](docs/RELEASING.md) |
 | Know what GitHub enforces on `develop` and `master` | [.github/rulesets/](.github/rulesets/) |

@@ -139,13 +139,23 @@ for (const flavor of FLAVORS) {
     }
 }
 
-test('an error in the interface is noticed', async () => {
-    const faulty = 'UI/Notices.lua';
+/** The errors of a walk through the addon with one more line that runs when an alert is told. */
+async function errorsWith(line) {
     const { errors } = await walk(FLAVORS[0], VISITS[0], (path) => {
-        const failing = '\nns:RegisterMessage(ns.MESSAGES.ALERT, function() error("on purpose") end)';
-        return path === faulty ? readText(path) + failing : readText(path);
+        const failing = `\nns:RegisterMessage(ns.MESSAGES.ALERT, function() ${line} end)`;
+        return path === 'UI/Notices.lua' ? readText(path) + failing : readText(path);
     });
-    assert.match(errors, /on purpose/);
+    return errors;
+}
+
+test('an error in the interface is noticed', async () => {
+    assert.match(await errorsWith('error("on purpose")'), /on purpose/);
+});
+
+test('a method that the game does not have is an error, and to ask if it exists is not', async () => {
+    assert.match(await errorsWith('CreateFrame("Frame"):SetGlitter(1)'), /SetGlitter/);
+    assert.match(await errorsWith('CreateFrame("Frame"):SetBackdrop({})'), /SetBackdrop/);
+    assert.equal(await errorsWith('if CreateFrame("Frame").SetGlitter then error("it has it") end'), '');
 });
 
 test('the same code always makes the same calls', async () => {
