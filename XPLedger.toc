@@ -82,4 +82,8 @@ UI\Options\MainPage.lua
 UI\Options\PetPage.lua
 UI\Broker.lua
 
+#@do-not-package@
+Dev\Probe.lua
+#@end-do-not-package@
+
 XPLedger.lua

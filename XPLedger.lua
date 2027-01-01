@@ -152,7 +152,7 @@ SLASH_XPLEDGER1 = "/xpl"
 SLASH_XPLEDGER2 = "/xpledger"
 SlashCmdList.XPLEDGER = function(input)
     local command, args = strtrim(input or ""):lower():match("^(%S*)%s*(.-)$")
-    local action = commands[ALIASES[command] or command]
+    local action = commands[ALIASES[command] or command] or ns.commands[command]
     if action then
         action(args)
     else

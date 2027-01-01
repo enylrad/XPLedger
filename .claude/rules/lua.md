@@ -18,6 +18,8 @@ paths:
   Era and the Classic progression realms. An API that differs between them is called only from `Core/Compat.lua`, which
   probes for it (`if C_Thing and C_Thing.Get then`) and never branches on the flavor. Register events with
   `ns:RegisterEvent`, which skips the ones a client does not know.
+- **`Dev/` is for the developer and is not packaged.** Nothing in the addon may need it. `Dev/Probe.lua` calls the game
+  by name, because an API that is missing is an answer too.
 - **Say how sure you are of an API.** Whether it exists in each flavor, what it returns and whether it is protected is
   checked on warcraft.wiki.gg, and what could not be checked is said.
 - **Look in [docs/KNOWLEDGE.md](../../docs/KNOWLEDGE.md) before asking the owner to try something.** It says what the

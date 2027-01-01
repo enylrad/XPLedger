@@ -12,6 +12,7 @@
           ranking    = { ... see Ranking ... },
           realms     = { [serverID] = "Realm" },  -- realm of each server ID seen
                                                   -- (for clients that hide it)
+          dev        = { probe = {} },    -- only where the probe was used, see Dev\Probe.lua
           characters = {
               -- "Name (2)-Realm" is a deleted character whose name another one took.
               ["Name-Realm"] = {

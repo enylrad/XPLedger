@@ -49,6 +49,24 @@ Nothing here can run the game, so no check replaces this. What the game answered
 - To try exactly what would be published, download the `XPLedger` artifact of the pull request's CI run and unpack it
   into `Interface\AddOns`, in place of the link.
 
+## Asking the game
+
+What no document says for sure is asked to the game with the probe, `Dev/Probe.lua`. It is a tool of the developer: the
+packager leaves it out, and it speaks only English.
+
+| Command | What it asks |
+| --- | --- |
+| `/xpl probe env` | The client, and what it hides from addons where the player is. Worth asking in the world, in an instance and in combat |
+| `/xpl probe xp` | For ten minutes, what comes with each gain and each level, and when the bar, the level and the rested pool change. Kill, hand in a quest, discover a zone and level up |
+| `/xpl probe friends` | For ten minutes, whether the messages of the ranking could go out, with one every five seconds to the own account and none to a friend. Go into an instance and fight a boss meanwhile. It also says whether the names of the friends online come with a surname and a realm |
+
+Asking again what is still being watched starts it over. The last 40 reports are in `XPLedgerDB.dev`, in
+`WTF\Account\<account>\SavedVariables\XPLedger.lua` of the game, after a `/reload` or a logout. Each one says the client
+and where it was asked, and holds no name, GUID, account or text that somebody wrote: of those, only the length. Each
+line of a watch has the seconds since its start, and `order` says what the values at its end are.
+
+The answer is noted in [KNOWLEDGE.md](KNOWLEDGE.md), in the pull request that uses it.
+
 ## Pull requests
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. GitHub makes whoever
