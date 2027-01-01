@@ -226,6 +226,33 @@ for (const flavor of FLAVORS) {
                 assert.ok(!told('the experience, turned off').slice(-20).includes('Max level'));
             });
 
+            // The character took one hour for each level up to the 9. The other one took two for the 8, and half for the 9.
+            const withoutMarks = (text) => text.replaceAll(/\|T.*?\|t |\|c[0-9a-f]{8}|\|r/g, '');
+            const comparing = { skip: visit === 'first login' };
+            test('the levels are compared with the ones of another character', comparing, () => {
+                const told = callsIn(calls, 'against another character').flatMap((call) => /^(XPLedgerMainPanel.*\/)FontString\d+:SetText (.+)/.exec(call)?.slice(1) ?? []);
+                const rows = new Map();
+                for (let i = 0; i < told.length; i += 2) {
+                    rows.set(told[i], [...(rows.get(told[i]) ?? []), withoutMarks(told[i + 1])]);
+                }
+                const firstTexts = [...rows.values()].map((texts) => texts.slice(0, 5).join(', '));
+                assert.ok(firstTexts.includes('9, 1h 0m, 1h 0m, 900, +30m'));
+                assert.ok(firstTexts.includes('8, 1h 0m, 1h 0m, 800, -1h 0m'));
+                assert.ok(firstTexts.some((texts) => texts.includes('30m faster')));
+            });
+
+            test('a level that ended is not in progress, also if nobody knows what it took', comparing, () => {
+                const told = callsIn(calls, 'against another character');
+                const rowsInProgress = told.filter((call) => /^XPLedgerMainPanel.*:SetText In progress$/.test(call));
+                assert.equal(new Set(rowsInProgress).size, 1);
+            });
+
+            test('a level tells where its experience came from, in both characters', comparing, () => {
+                const told = callsIn(calls, 'the details of a level').map(withoutMarks);
+                assert.ok(told.includes('GameTooltip:AddLine Level 9 1 1 1'));
+                assert.equal(told.filter((call) => call.startsWith('GameTooltip:AddDoubleLine Monsters 100%')).length, 2);
+            });
+
             test('a command does the same by its other name, and an unknown one tells which there are', () => {
                 const told = (step) => callsIn(calls, step).filter((call) => call.startsWith('chat '));
                 const opened = (step) => callsIn(calls, step).filter((call) => call.startsWith('OpenToCategory'));
