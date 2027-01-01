@@ -24,6 +24,7 @@ Skin.palette = {
     muted = { 0.58, 0.61, 0.67, 1 },
     grid = { 1, 1, 1, 0.06 },
     track = { 1, 1, 1, 0.07 },
+    rowLight = { 0.31, 0.76, 0.97, 0.14 },
     selection = { 0.31, 0.76, 0.97, 0.12 },
     stripe = { 1, 1, 1, 0.025 },
     warning = { 0.98, 0.62, 0.25, 1 },
@@ -135,6 +136,11 @@ end
 function Skin:AddStripe(row)
     local stripe = Theme:CreateTexture(row, Theme.colors.stripe, "BACKGROUND", -1)
     stripe:SetAllPoints()
+    return stripe
+end
+
+function Skin:AddRowLight(frame)
+    Theme:CreateTexture(frame, Theme.colors.rowLight):SetAllPoints()
 end
 
 function Skin:BrandTitle()

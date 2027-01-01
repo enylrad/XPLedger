@@ -314,6 +314,23 @@ for _, place in ipairs(VIEWS) do
     interface.wait(1)
     interface.closeOptions() -- a button of Friends opens them
 end
+OpenView("STATS", "RECORDS")
+interface.wait(1)
+interface.step("from row to row")
+for _, kind in ipairs({ "sessionRate", "bestRun" }) do
+    interface.pointAt(L["RECORD_KIND_" .. kind])
+    interface.wait(0.5)
+end
+interface.pointAt(nil)
+interface.wait(1)
+OpenView("CHARACTERS", not visit.isFirst and "CHARACTERS" or nil)
+interface.wait(1)
+interface.step("the wheel")
+interface.play("OnMouseWheel", -1)
+interface.wait(1)
+interface.step("the wheel, back")
+interface.play("OnMouseWheel", 1)
+interface.wait(1)
 interface.step("escape")
 OpenView("OVERVIEW")
 interface.wait(1)

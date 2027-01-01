@@ -54,6 +54,7 @@ UI\Theme.lua
 UI\Skins\Minimal.lua
 UI\Skins\Blizzard.lua
 UI\Motion.lua
+UI\ListMotion.lua
 UI\Notices.lua
 UI\Tooltip.lua
 UI\Launcher.lua

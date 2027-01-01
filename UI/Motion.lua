@@ -6,6 +6,8 @@
       WindowMotion   the window appears and goes away
       PageMotion     a page that opens appears, and its bars grow one after another
 
+    The lists are in UI\ListMotion.lua.
+
     Nothing here runs when nothing moves: each one has a frame whose OnUpdate
     stops because the frame is hidden.
 ------------------------------------------------------------------------------]]
@@ -14,13 +16,21 @@ local _, ns = ...
 
 local Easing = ns.Easing
 
+-- What the files that move something share.
+local Motion = {
+    LONGEST_FRAME = 0.05, -- seconds: after a hitch a motion goes on, instead of jumping to its end
+    TRAVEL_EASE = 0.038, -- seconds that a light takes to cover most (63 %) of its way
+    LIGHT_EASE = 0.045, -- and that it takes to light up or go out
+    DARK = 0.02, -- a light weaker than this is out
+}
+ns.Motion = Motion
+
 -- Seconds.
 local OPEN_TIME, CLOSE_TIME = 0.15, 0.17
 local PAGE_TIME = 0.11
 local BAR_TIME = 0.15 -- what a bar takes to grow
 local BARS_SPREAD = 0.11 -- between the first bar that grows and the last one
 local BARS_TIME = BAR_TIME + BARS_SPREAD
-local LONGEST_FRAME = 0.05 -- after a hitch the motion goes on, instead of jumping to its end
 
 local OPEN_STEP, CLOSE_STEP = 10, 6 -- pixels that the window goes up when it appears, and down when it goes away
 local MIN_BAR = 1 -- pixels
@@ -70,7 +80,7 @@ function WindowMotion:Finish()
 end
 
 function WindowMotion:Update(elapsed)
-    elapsed = math.min(elapsed, LONGEST_FRAME)
+    elapsed = math.min(elapsed, Motion.LONGEST_FRAME)
     self.age = self.age + elapsed
     local opened, gone = Easing.Out(self.age / OPEN_TIME), 0
     if self.closing then
@@ -140,7 +150,7 @@ function PageMotion:Resize(bar)
 end
 
 function PageMotion:Update(elapsed)
-    self.age = self.age + math.min(elapsed, LONGEST_FRAME)
+    self.age = self.age + math.min(elapsed, Motion.LONGEST_FRAME)
     self.page:SetAlpha(Easing.Out(self.age / PAGE_TIME))
     for i = 1, #self.bars do
         self:Resize(self.bars[i])

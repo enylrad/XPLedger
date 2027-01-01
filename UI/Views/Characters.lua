@@ -110,7 +110,6 @@ function Characters:CreateRow(index)
 
     row.selectedTexture = Theme:CreateTexture(row, Theme.colors.selection, "BACKGROUND")
     row.selectedTexture:SetAllPoints()
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, COLUMNS)
 
     row:SetScript("OnEnter", ShowRowTooltip)
@@ -119,12 +118,11 @@ function Characters:CreateRow(index)
         ns.MainPanel:SetViewedKey(selfRow.key)
         self:Refresh()
     end)
+    ns.RowLight.Add(row)
     return row
 end
 
 function Characters:Build(content)
-    self.offset = 0
-
     Theme:CreateTableHeader(content, COLUMNS, -4, -22)
 
     -- Scrollable list (mouse wheel).
@@ -132,15 +130,13 @@ function Characters:Build(content)
     self.list:SetPoint("TOPLEFT", 0, -26)
     self.list:SetPoint("TOPRIGHT", 0, -26)
     self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
-    self.list:EnableMouseWheel(true)
-    self.list:SetScript("OnMouseWheel", function(_, delta)
-        self.offset = Theme.ClampOffset(self.offset - delta, #(self.entries or {}), VISIBLE_ROWS)
-        self:Refresh()
-    end)
     self.rows = {}
-    for i = 1, VISIBLE_ROWS do
+    for i = 1, VISIBLE_ROWS + 1 do
         self.rows[i] = self:CreateRow(i)
     end
+    self.scroll = ns.ListScroll.New(self.list, self.rows, function()
+        self:RefreshTable()
+    end)
 
     -- Footer.
     local hint = Theme:CreateText(content, "muted")
@@ -169,11 +165,15 @@ end
 
 function Characters:Refresh()
     self.entries = ns.Database:GetCharacterList()
-    self.offset = Theme.ClampOffset(self.offset or 0, #self.entries, VISIBLE_ROWS)
-    local viewedKey = ns.MainPanel:GetViewedKey()
+    self.scroll:SetCount(#self.entries)
+    self:RefreshTable()
+    self.deleteButton:SetShown(ns.MainPanel:GetViewedKey() ~= ns.charKey)
+end
 
+function Characters:RefreshTable()
+    local viewedKey = ns.MainPanel:GetViewedKey()
     for i, row in ipairs(self.rows) do
-        local entry = self.entries[i + self.offset]
+        local entry = self.entries[self.scroll:IndexOf(i)]
         if entry then
             local record = entry.record
             local stats = ns.History:GetCharacterStats(record)
@@ -195,9 +195,6 @@ function Characters:Refresh()
             row:Hide()
         end
     end
-
-    local canDelete = viewedKey ~= ns.charKey
-    self.deleteButton:SetShown(canDelete)
 end
 
 ns.MainPanel:RegisterView(Characters)

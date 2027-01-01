@@ -29,6 +29,7 @@ Skin.palette = {
     muted = { 0.62, 0.62, 0.62, 1 },
     grid = { 1, 1, 1, 0.07 },
     track = { 0, 0, 0, 0.55 },
+    rowLight = { 1, 0.82, 0 },
     selection = { 1, 0.82, 0, 0.12 },
     stripe = { 1, 1, 1, 0.035 },
     tileEdge = { 0.24, 0.25, 0.29, 1 },
@@ -55,6 +56,7 @@ if hasLeather then
     palette.muted = { 0.70, 0.65, 0.56, 1 }
     palette.grid = { 1, 0.88, 0.67, 0.10 }
     palette.selection = { 1, 0.78, 0.16, 0.16 }
+    palette.rowLight = { 1, 0.78, 0.16 }
     palette.tileEdge = { 0.31, 0.23, 0.13, 1 }
     palette.tileTop = { 0.15, 0.10, 0.06, 1 }
     palette.tileBottom = { 0.05, 0.03, 0.02, 1 }
@@ -152,6 +154,26 @@ function Skin:AddStripe(row)
         stripe = Theme:CreateTexture(row, Skin.palette.stripe, "BACKGROUND", -1)
     end
     stripe:SetAllPoints()
+    return stripe
+end
+
+--- Lights a row up from one side to the other, with the strength of the light at each end.
+local function AddGradient(frame, from, to, startGlow, endGlow)
+    local red, green, blue = unpack(Skin.palette.rowLight)
+    local light = Theme:CreateTexture(frame, { 1, 1, 1 })
+    light:SetPoint("TOPLEFT", frame, from)
+    light:SetPoint("BOTTOMRIGHT", frame, to)
+    light:SetGradient("HORIZONTAL", CreateColor(red, green, blue, startGlow), CreateColor(red, green, blue, endGlow))
+end
+
+--- In Forever the light is strongest in the middle of the row, and in the others at its left.
+function Skin:AddRowLight(frame)
+    if hasLeather then
+        AddGradient(frame, "TOPLEFT", "BOTTOM", 0.06, 0.26)
+        AddGradient(frame, "TOP", "BOTTOMRIGHT", 0.26, 0.06)
+    else
+        AddGradient(frame, "TOPLEFT", "BOTTOMRIGHT", 0.22, 0.05)
+    end
 end
 
 --- Creates a frame with the game's tooltip frame (border and background).

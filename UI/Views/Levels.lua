@@ -176,7 +176,6 @@ function Levels:CreateRow(index)
     local row = Theme:CreateRow("Frame", self.list, ROW_HEIGHT, index)
     row:EnableMouse(true)
 
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, COLUMNS)
 
     local track = Theme:CreateTexture(row, Theme.colors.track, "BACKGROUND")
@@ -201,12 +200,11 @@ function Levels:CreateRow(index)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", Theme.HideTooltip)
+    ns.RowLight.Add(row)
     return row
 end
 
 function Levels:Build(content)
-    self.offset = 0
-
     local title = Theme:CreateText(content, "heading")
     title:SetPoint("TOPLEFT", 0, -4)
     Theme:SetLocalizedText(title, "LEVELS_TITLE")
@@ -252,15 +250,13 @@ function Levels:Build(content)
     self.list:SetPoint("TOPLEFT", 0, -160)
     self.list:SetPoint("TOPRIGHT", 0, -160)
     self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
-    self.list:EnableMouseWheel(true)
-    self.list:SetScript("OnMouseWheel", function(_, delta)
-        self.offset = Theme.ClampOffset(self.offset - delta, #(self.rowLevels or {}), VISIBLE_ROWS)
-        self:RefreshTable()
-    end)
     self.rows = {}
-    for i = 1, VISIBLE_ROWS do
+    for i = 1, VISIBLE_ROWS + 1 do
         self.rows[i] = self:CreateRow(i)
     end
+    self.scroll = ns.ListScroll.New(self.list, self.rows, function()
+        self:RefreshTable()
+    end)
     self.tableEmpty = Theme:CreateText(self.list, "muted", "CENTER")
     self.tableEmpty:SetPoint("CENTER")
 
@@ -354,7 +350,7 @@ function Levels:RefreshTable()
     local record = ns.MainPanel:GetViewedRecord()
     local compare = self:GetCompareRecord()
     local levels = self.rowLevels or {}
-    self.offset = Theme.ClampOffset(self.offset or 0, #levels, VISIBLE_ROWS)
+    self.scroll:SetCount(#levels)
 
     local maxPlayed = 0
     for _, level in ipairs(levels) do
@@ -366,7 +362,7 @@ function Levels:RefreshTable()
 
     local accent, muted, text = Theme.colors.accent, Theme.colors.muted, Theme.colors.text
     for i, row in ipairs(self.rows) do
-        local level = levels[i + self.offset]
+        local level = levels[self.scroll:IndexOf(i)]
         row.level = level
         if level then
             local entry = record.levels[level]
@@ -552,7 +548,7 @@ function Levels:Refresh()
         rowLevels[#rowLevels + 1] = levels[i]
     end
     if self.viewedRecord ~= record then
-        self.offset = 0
+        self.scroll:Jump(0)
         self.viewedRecord = record
     end
     self.rowLevels = rowLevels

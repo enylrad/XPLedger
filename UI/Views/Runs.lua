@@ -104,15 +104,14 @@ end
 
 function Runs:CreateRow(index)
     local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, index)
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, COLUMNS)
     row:SetScript("OnEnter", ShowRunTooltip)
     row:SetScript("OnLeave", Theme.HideTooltip)
+    ns.RowLight.Add(row)
     return row
 end
 
 function Runs:Build(content)
-    self.offset = 0
     local tileWidth = (CONTENT_WIDTH - TILE_GAP * 3) / 4
     self.tiles = {}
     for index, key in ipairs({ "RUNS_COUNT", "RUNS_AVG_RATE", "RUNS_AVG_XP", "RUNS_BEST" }) do
@@ -128,15 +127,13 @@ function Runs:Build(content)
     self.list:SetPoint("TOPLEFT", 0, TABLE_TOP)
     self.list:SetPoint("TOPRIGHT", 0, TABLE_TOP)
     self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
-    self.list:EnableMouseWheel(true)
-    self.list:SetScript("OnMouseWheel", function(_, delta)
-        self.offset = Theme.ClampOffset(self.offset - delta, #(self.entries or {}), VISIBLE_ROWS)
-        self:RefreshTable()
-    end)
     self.rows = {}
-    for i = 1, VISIBLE_ROWS do
+    for i = 1, VISIBLE_ROWS + 1 do
         self.rows[i] = self:CreateRow(i)
     end
+    self.scroll = ns.ListScroll.New(self.list, self.rows, function()
+        self:RefreshTable()
+    end)
     self.empty = Theme:CreateText(self.list, "muted", "CENTER")
     self.empty:SetPoint("CENTER")
     Theme:SetLocalizedText(self.empty, "RUNS_EMPTY")
@@ -200,11 +197,11 @@ end
 
 function Runs:RefreshTable()
     local entries = self.entries
-    self.offset = Theme.ClampOffset(self.offset or 0, #entries, VISIBLE_ROWS)
+    self.scroll:SetCount(#entries)
     local accent = Theme.Hex(Theme.colors.accent)
 
     for i, row in ipairs(self.rows) do
-        local run = entries[i + self.offset]
+        local run = entries[self.scroll:IndexOf(i)]
         row.run = run
         if run then
             local name = run.name or "?"
@@ -280,11 +277,12 @@ local function CreateRecordList(parent, x, top, rowCount)
     return list
 end
 
-local function CreateRecordRow(list, index, columns)
+local function CreateRecordRow(list, index, columns, onEnter)
     local row = Theme:CreateRow("Button", list, ROW_HEIGHT, index)
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, columns)
+    row:SetScript("OnEnter", onEnter)
     row:SetScript("OnLeave", Theme.HideTooltip)
+    ns.RowLight.Add(row)
     return row
 end
 
@@ -333,10 +331,9 @@ function Records:Build(content)
     local accountList = CreateRecordList(content, 0, top - 22, #ns.Records.KINDS)
     self.accountRows = {}
     for i, kind in ipairs(ns.Records.KINDS) do
-        local row = CreateRecordRow(accountList, i, ACCOUNT_COLUMNS)
+        local row = CreateRecordRow(accountList, i, ACCOUNT_COLUMNS, ShowAccountRecordTooltip)
         row.kind = kind
         Theme:SetLocalizedText(row.cells[1], "RECORD_KIND_" .. kind)
-        row:SetScript("OnEnter", ShowAccountRecordTooltip)
         self.accountRows[i] = row
     end
 
@@ -344,16 +341,13 @@ function Records:Build(content)
     local x = COLUMN_WIDTH + 20
     SectionTitle(content, "RECORDS_LEVELS", x, top)
     self.levelList = CreateRecordList(content, x, top - 22, RECORD_ROWS)
-    self.levelList:EnableMouseWheel(true)
-    self.levelOffset = 0
-    self.levelList:SetScript("OnMouseWheel", function(_, delta)
-        self.levelOffset = Theme.ClampOffset(self.levelOffset - delta, #(self.levelEntries or {}), RECORD_ROWS)
-        self:RefreshLevelRecords()
-    end)
     self.levelRows = {}
-    for i = 1, RECORD_ROWS do
+    for i = 1, RECORD_ROWS + 1 do
         self.levelRows[i] = CreateRecordRow(self.levelList, i, LEVEL_COLUMNS)
     end
+    self.levelScroll = ns.ListScroll.New(self.levelList, self.levelRows, function()
+        self:RefreshLevelRecords()
+    end)
     self.levelEmpty = Theme:CreateText(self.levelList, "muted", "CENTER")
     self.levelEmpty:SetPoint("CENTER")
     Theme:SetLocalizedText(self.levelEmpty, "RECORDS_EMPTY")
@@ -365,9 +359,9 @@ end
 
 function Records:RefreshLevelRecords()
     local entries = self.levelEntries
-    self.levelOffset = Theme.ClampOffset(self.levelOffset, #entries, RECORD_ROWS)
+    self.levelScroll:SetCount(#entries)
     for i, row in ipairs(self.levelRows) do
-        local entry = entries[i + self.levelOffset]
+        local entry = entries[self.levelScroll:IndexOf(i)]
         if entry then
             row.cells[1]:SetText(L["LEVEL_SHORT"]:format(entry.level))
             row.cells[2]:SetText(ns.FormatDuration(entry.value))

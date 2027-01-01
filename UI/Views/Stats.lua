@@ -303,16 +303,17 @@ local function CreateTable(parent, columns, x, y, width, rows)
     local tableFrame = CreateFrame("Frame", nil, parent)
     tableFrame:SetPoint("TOPLEFT", x, y)
     tableFrame:SetSize(width, 22 + rows * ROW_HEIGHT)
-    tableFrame.offset = 0
     tableFrame.entries = {}
 
     Theme:CreateTableHeader(tableFrame, Theme.PlaceColumns(columns), 0, -18)
 
+    tableFrame.list = CreateFrame("Frame", nil, tableFrame)
+    tableFrame.list:SetPoint("TOPLEFT", 0, -22)
+    tableFrame.list:SetSize(width, rows * ROW_HEIGHT)
     tableFrame.rows = {}
-    for i = 1, rows do
-        local row = Theme:CreateRow("Frame", tableFrame, ROW_HEIGHT, i, -22)
+    for i = 1, rows + 1 do
+        local row = Theme:CreateRow("Frame", tableFrame.list, ROW_HEIGHT, i)
         row:EnableMouse(true)
-        Theme:AddRowHighlight(row)
         local accent = Theme.colors.accent
         row.selectedTexture = Theme:CreateTexture(row, { accent[1], accent[2], accent[3], 0.12 }, "BACKGROUND")
         row.selectedTexture:SetAllPoints()
@@ -331,6 +332,7 @@ local function CreateTable(parent, columns, x, y, width, rows)
                 tableFrame.onClick(self.entry)
             end
         end)
+        ns.RowLight.Add(row)
         tableFrame.rows[i] = row
     end
 
@@ -341,10 +343,11 @@ local function CreateTable(parent, columns, x, y, width, rows)
 
     function tableFrame:Redraw()
         for i, row in ipairs(self.rows) do
-            local entry = self.entries[i + self.offset]
+            local index = self.scroll:IndexOf(i)
+            local entry = self.entries[index]
             row.entry = entry
             if entry then
-                local values = self.format(entry, i + self.offset)
+                local values = self.format(entry, index)
                 for columnIndex, cell in ipairs(row.cells) do
                     cell:SetText(values[columnIndex] or "")
                 end
@@ -360,15 +363,13 @@ local function CreateTable(parent, columns, x, y, width, rows)
     --- `format(entry, rank)` returns the cell texts of a row.
     function tableFrame:SetEntries(entries, format, emptyKey)
         self.entries, self.format = entries, format
-        self.offset = Theme.ClampOffset(self.offset, #entries, #self.rows)
+        self.scroll:SetCount(#entries)
         self.empty:SetText(L[emptyKey])
         self:Redraw()
     end
 
-    tableFrame:EnableMouseWheel(true)
-    tableFrame:SetScript("OnMouseWheel", function(self, delta)
-        self.offset = Theme.ClampOffset(self.offset - delta, #self.entries, #self.rows)
-        self:Redraw()
+    tableFrame.scroll = ns.ListScroll.New(tableFrame.list, tableFrame.rows, function()
+        tableFrame:Redraw()
     end)
     return tableFrame
 end
@@ -413,7 +414,7 @@ function Figures:Build(page)
     page:EnableMouseWheel(true)
     page:SetScript("OnMouseWheel", function(_, delta)
         local rowCount = math.ceil(#SUMMARY / TILE_COLUMNS)
-        self.summaryOffset = Theme.ClampOffset(self.summaryOffset - delta, rowCount, SUMMARY_ROWS)
+        self.summaryOffset = ns.Clamp(self.summaryOffset - delta, 0, math.max(0, rowCount - SUMMARY_ROWS))
         self:LayoutSummary()
     end)
     self.summaryHint = Theme:CreateText(page, "muted")
