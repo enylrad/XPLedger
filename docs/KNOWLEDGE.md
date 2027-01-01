@@ -61,4 +61,4 @@ Each fact has a proof:
 
 | Fact | Flavor | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- | --- |
-| The game calls `SetParent` on the page of an addon each time it shows it (`SettingsPanelMixin:DisplayLayout`). A frame inside that had a strata of its own is left with the one of the page, so it has to ask for it again when it opens | Retail and Forever | `Read` | `SetParent` is in the source, 2027-01-01. In Forever 1.60 the lists of the Minimal style could not be used that day, which agrees | That the strata is the cause: no one has looked at it in the game |
+| A menu of the addon inside the page of the options, which scrolls, is seen but its clicks do not get to it. To ask for its strata each time it opens does not fix it. As a child of the whole screen, like the menus of the game, it gets them | Forever | `Once` | The owner, 2027-01-01 and 2027-01-02, with the Minimal style, in 1.60: first it failed, and with the change it worked. The error log was empty. How the game does it is in the source (`Blizzard_Menu/Menu.lua`) | Why it happens, and the other flavors |
