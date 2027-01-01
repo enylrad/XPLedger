@@ -63,6 +63,8 @@ Theme.sourceColors = {
     other = { 0.55, 0.58, 0.64 },
 }
 
+Theme.compareColor = { 0.66, 0.63, 0.29 } -- the other character, when two are compared
+
 Theme.contextColors = {
     world = { 0.37, 0.80, 0.48 },
     dungeon = { 0.31, 0.60, 0.97 },
@@ -238,8 +240,8 @@ end
 -- Tables
 --------------------------------------------------------------------------------
 -- A column is { key, x, width, justify }: the locale key of its title, where it starts, its width and the side its
--- texts keep to. A row is made of the pieces below, because each table adds its own between them.
-
+-- texts keep to. It may also have the role of its texts in the rows. A row is made of the pieces below, because each
+-- table adds its own between them.
 local COLUMN_GAP = 4
 
 --- Places the columns one after another, for a table that does not say where each one starts.
@@ -286,11 +288,42 @@ end
 function Theme:AddRowCells(row, columns)
     row.cells = {}
     for i, column in ipairs(columns) do
-        local cell = self:CreateText(row, i == 1 and "normal" or "muted", column.justify)
+        local cell = self:CreateText(row, column.role or (i == 1 and "normal" or "muted"), column.justify)
         cell:SetPoint("LEFT", column.x, 0)
         cell:SetWidth(column.width)
         row.cells[i] = cell
     end
+end
+
+--- Creates a bar with one part for each source of experience. SetSources({ [source] = xp }) shows their shares.
+function Theme:CreateSourceBar(parent, width, height)
+    local bar = CreateFrame("Frame", nil, parent)
+    bar:SetSize(width, height)
+    self:CreateTexture(bar, self.colors.track, "BACKGROUND"):SetAllPoints()
+    bar.parts = {}
+    for i, source in ipairs(ns.Sources.SOURCES) do
+        local part = self:CreateTexture(bar, self.sourceColors[source])
+        part:SetPoint("TOP")
+        part:SetPoint("BOTTOM")
+        bar.parts[i] = part
+    end
+
+    function bar:SetSources(sources)
+        local total, left = 0, 0
+        for _, source in ipairs(ns.Sources.SOURCES) do
+            total = total + (sources[source] or 0)
+        end
+        for i, source in ipairs(ns.Sources.SOURCES) do
+            local xp, part = sources[source] or 0, self.parts[i]
+            part:SetShown(xp > 0)
+            if xp > 0 then
+                part:SetPoint("LEFT", left, 0)
+                part:SetWidth(width * xp / total)
+                left = left + width * xp / total
+            end
+        end
+    end
+    return bar
 end
 
 --- The OnLeave of a row that shows a tooltip.

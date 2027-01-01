@@ -392,6 +392,11 @@ function templateMethods.SetCustomOnMouseUpHandler(self, handler)
     end
 end
 
+--- A text without its colors.
+local function PlainText(text)
+    return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
 function templateMethods.SetupMenu(self, generator)
     states[self].generateMenu = generator
 end
@@ -400,8 +405,29 @@ function templateMethods.GenerateMenu(self)
     states[self].generateMenu(self, NewWidget("Menu", nil, self))
 end
 
-function methods.CreateRadio(_, _, isSelected)
+local wanted -- what interface.choose looks for
+
+function methods.CreateRadio(_, text, isSelected, select)
     isSelected()
+    if wanted and PlainText(text) == wanted then
+        wanted = nil -- the choice may build the same list again
+        select()
+    end
+end
+
+--- Chooses what says `text` in a visible list: one of the game, or one of the addon that shows `current`.
+function interface.choose(current, text)
+    wanted = text
+    for _, widget in ipairs(widgets) do
+        if wanted and states[widget].generateMenu and IsVisible(widget) then
+            templateMethods.GenerateMenu(widget)
+        end
+    end
+    if wanted then
+        wanted = nil
+        interface.click(assert(interface.find(current), "no list shows " .. current))
+        interface.click(assert(interface.find(text), "no list has " .. text))
+    end
 end
 
 --------------------------------------------------------------------------------
@@ -653,7 +679,7 @@ end
 local function FindWith(script, text)
     for _, widget in ipairs(widgets) do
         local holder, shown = states[widget].parent, states[widget].Text
-        if type(shown) == "string" and shown:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == text then
+        if shown and PlainText(tostring(shown)) == text then
             if holder and states[holder].scripts[script] and IsVisible(widget) then
                 return holder
             end

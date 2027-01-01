@@ -131,7 +131,7 @@ ns.Locales.esES = {
     GRAPH_POINT_LEVEL = "Nivel %.2f",
 
     -- Levels tab
-    LEVELS_TITLE = "Progreso por nivel",
+    LEVELS_TITLE = "Tiempo por nivel",
     LEVELS_COMPARE = "Comparar con",
     LEVELS_COMPARE_NONE = "Nadie",
     LEVELS_PARTIAL = "Registrado parcialmente",
@@ -145,13 +145,11 @@ ns.Locales.esES = {
     LEVELS_PREVIOUS_AVG = "Media de los niveles anteriores",
     LEVELS_AHEAD = "%s más rápido",
     LEVELS_BEHIND = "%s más lento",
-    LEVELS_CUMULATIVE = "Jugado acumulado",
-    LEVELS_RUN_START = "Aquí empieza el registro",
     LEVELS_COL_LEVEL = "Nivel",
     LEVELS_COL_PLAYED = "Jugado",
     LEVELS_COL_REAL = "Tiempo real",
     LEVELS_COL_XP = "XP",
-    LEVELS_COL_SOURCE = "Fuente principal",
+    LEVELS_COL_SOURCE = "De dónde salió",
     LEVELS_COL_DIFF = "Diferencia",
     LEVELS_EMPTY = "Todavía no hay niveles registrados para este personaje.",
     LEVEL_PLAYED = "Tiempo jugado",
