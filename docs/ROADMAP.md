@@ -22,6 +22,11 @@ Each one is a pull request of its own, or a few, opened when no other is.
 - **A review of how every part of the addon looks**, from top to bottom and one part at a time: the shortcut, the main
   window and its seven views, the tooltips, the notices, the level-up summary, the pet and the options. Each part has a
   preview that the owner approves before it is coded.
+- **The main window in five tabs**: overview, levels, where the experience comes from, statistics and characters, with a
+  selector of character for all of them. In Forever the tabs are on the side, with icons of the game, which are still
+  to be chosen. It moves softly: it appears, the light travels from row to row and the bars grow. The mockups are
+  approved.
+- **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).
 - **The name of the addon is thought again**, last of all. Another name must not lose what the players have saved under
