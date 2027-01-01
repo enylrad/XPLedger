@@ -3,8 +3,11 @@
 // The TOC version is what players see in the options, the top entry of the changelog is what CurseForge shows as
 // the notes of the file, and the tag is what publishes. Any of them left behind ships wrong and cannot be taken
 // back. The notes are for players, so every version has them in English and in Spanish.
-import { CHANGELOG_FILE, SPANISH_MARKER, readEntries } from './changelog.mjs';
+import { CHANGELOG_FILE, SPANISH_MARKER, isVersion, readEntries } from './changelog.mjs';
 import { TOC_FILE, createReport, readText, readTocVersion } from './lib.mjs';
+
+/** The project of CurseForge. Without it, or with a 0, the packager leaves CurseForge out and says nothing. */
+const PROJECT_LINE = /^## X-Curse-Project-ID: [1-9]\d*\s*$/m;
 
 const TAG_PREFIX = 'v';
 
@@ -13,8 +16,8 @@ const report = createReport('release');
 const tocVersion = readTocVersion();
 if (!tocVersion) {
     report.problem(`${TOC_FILE}: "## Version:" is missing.`);
-} else if (!/^\d+\.\d+\.\d+$/.test(tocVersion)) {
-    report.problem(`${TOC_FILE}: the version "${tocVersion}" is not three numbers, such as 0.5.1.`);
+} else if (!isVersion(tocVersion)) {
+    report.problem(`${TOC_FILE}: the version "${tocVersion}" is neither like 0.5.1 nor, for a beta, like 0.5.1-beta.2.`);
 }
 
 const allEntries = readEntries(readText(CHANGELOG_FILE));
@@ -37,6 +40,9 @@ if (!newest) {
 const tag = process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : undefined;
 if (tag !== undefined && tocVersion && tag !== TAG_PREFIX + tocVersion) {
     report.problem(`the tag is ${tag}, but ${TOC_FILE} says ${tocVersion}: the tag must be ${TAG_PREFIX}${tocVersion}.`);
+}
+if (tag !== undefined && !PROJECT_LINE.test(readText(TOC_FILE))) {
+    report.problem(`${TOC_FILE}: "## X-Curse-Project-ID: <number>" is missing, so nothing would reach CurseForge.`);
 }
 
 report.finish(`${tocVersion} in ${TOC_FILE} and ${CHANGELOG_FILE}${tag === undefined ? '' : `, and in the tag ${tag}`}.`);
