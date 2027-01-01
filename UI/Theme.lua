@@ -33,6 +33,7 @@
       PlaceSelector(window, selector)      where the list of characters goes
       CreateButton, CreateCheckbox, CreateSlider, CreateDropdown,
       CreateSegmented, CreateStat, BrandTitle
+      AddRim(frame)                        the lines around a large bar
       CreateXPBar(parent, isLarge)         a large one has a frame, and keeps its
                                            color while the character is rested.
                                            bar:SetStopped(isStopped) turns it gray
@@ -294,8 +295,11 @@ function Theme:AddRowCells(row, columns)
     end
 end
 
---- Creates a bar with one part for each source of experience. SetSources({ [source] = xp }) shows their shares.
-function Theme:CreateSourceBar(parent, width, height)
+local PART_PADDING = 6 -- at each side of the label of a part
+
+--- Creates a bar with one part for each source of experience. SetSources({ [source] = xp }) shows their shares, and
+--- with `hasLabels` it also writes them in the parts that have room.
+function Theme:CreateSourceBar(parent, width, height, hasLabels)
     local bar = CreateFrame("Frame", nil, parent)
     bar:SetSize(width, height)
     self:CreateTexture(bar, self.colors.track, "BACKGROUND"):SetAllPoints()
@@ -304,6 +308,10 @@ function Theme:CreateSourceBar(parent, width, height)
         local part = self:CreateTexture(bar, self.sourceColors[source])
         part:SetPoint("TOP")
         part:SetPoint("BOTTOM")
+        if hasLabels then
+            part.label = self:CreateText(bar, "normal", "CENTER", "OVERLAY")
+            part.label:SetPoint("CENTER", part)
+        end
         bar.parts[i] = part
     end
 
@@ -319,6 +327,10 @@ function Theme:CreateSourceBar(parent, width, height)
                 part:SetPoint("LEFT", left, 0)
                 part:SetWidth(width * xp / total)
                 left = left + width * xp / total
+            end
+            if part.label then
+                part.label:SetText(xp > 0 and ns.L["SOURCE_" .. source] .. " " .. ns.FormatPercent(xp / total) or "")
+                part.label:SetShown(xp > 0 and part.label:GetStringWidth() + 2 * PART_PADDING <= width * xp / total)
             end
         end
     end

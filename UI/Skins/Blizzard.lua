@@ -579,6 +579,10 @@ end
 -- Experience bar
 --------------------------------------------------------------------------------
 
+function Skin:AddRim(frame)
+    AddTileArt(frame, TILE_EDGES)
+end
+
 --- Status bar textured and colored like the game's experience bar: purple in
 --- the normal state, blue while rested, with a translucent rested overlay.
 --- A large one stays purple: it has a legend, which says what the blue is.
@@ -590,7 +594,7 @@ function Skin:CreateXPBar(parent, isLarge)
     bar:SetStatusBarColor(palette.rested[1], palette.rested[2], palette.rested[3], 0.35)
     bar:SetMinMaxValues(0, 1)
     if isLarge then
-        AddTileArt(bar, TILE_EDGES)
+        self:AddRim(bar)
     end
 
     local background = bar:CreateTexture(nil, "BACKGROUND")

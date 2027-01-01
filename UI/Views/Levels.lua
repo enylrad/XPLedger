@@ -190,17 +190,6 @@ function Levels:CreateRow(index)
     return row
 end
 
-function Levels:BuildTiles(content)
-    local width = (CONTENT_WIDTH - GAP * 3) / 4
-    self.tiles = {}
-    for index, key in ipairs({ "LEVELS_CURRENT", "LEVELS_RECENT", "LEVELS_TOTAL", "LEVELS_RECENT_AVG" }) do
-        local tile = Theme:CreateStat(content, key)
-        tile:SetWidth(width)
-        tile:SetPoint("TOPLEFT", (index - 1) * (width + GAP), 0)
-        self.tiles[index] = tile
-    end
-end
-
 --- Creates the graph under its heading, which also has who is who and the list to choose the other character.
 function Levels:BuildGraph(content)
     local heading = Theme:CreateHeading(content, "LEVELS_TITLE")
@@ -262,7 +251,8 @@ function Levels:BuildTable(content)
 end
 
 function Levels:Build(content)
-    self:BuildTiles(content)
+    local tiles = { "LEVELS_CURRENT", "LEVELS_RECENT", "LEVELS_TOTAL", "LEVELS_RECENT_AVG" }
+    self.tiles = ns.MainPanel.CreateTiles(content, tiles)
     self:BuildGraph(content)
     self:BuildTable(content)
 end

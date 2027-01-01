@@ -360,6 +360,9 @@ end
 -- Experience bar
 --------------------------------------------------------------------------------
 
+--- Its bars have no lines around them.
+function Skin:AddRim() end
+
 function Skin:CreateXPBar(parent)
     local bar = CreateFrame("Frame", nil, parent)
     bar:SetHeight(Theme.metrics.launcher.barHeight)

@@ -1,8 +1,10 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Sources view
-    Breakdown of the experience of the selected character by source (mobs,
-    quests, exploration...) and by activity (open world, dungeons,
-    battlegrounds...), for the current level or for everything tracked.
+    Where the experience of the selected character came from, on the current
+    level or on all of them:
+      - tiles (experience, kills, quests, rested bonus)
+      - a bar with the share of each source
+      - the sources and the activities, the one that gave the most first
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -12,10 +14,18 @@ local L = ns.L
 
 local Sources = { id = "sources", label = "PAGE_SOURCES", followsSelection = true }
 
-local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2 -- two columns, 20 px apart
-local COLUMN_GAP = 20
-local COLUMNS_TOP = -26
-local ROW_HEIGHT = 36
+local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
+local COLUMN_GAP = 16
+local COLUMN_WIDTH = (CONTENT_WIDTH - COLUMN_GAP) / 2
+
+-- Where each part of the page starts, from its top.
+local STACK_TOP, COLUMNS_TOP = -60, -116
+
+local STACK_HEIGHT = 30
+local ROWS_TOP = Theme.HEADING_HEIGHT + 6 -- from the top of a column
+local ROW_HEIGHT = 38
+local BAR_TOP, BAR_HEIGHT = -18, 9
+local AMOUNT_WIDTH = 70 -- what the experience takes at the right of its share
 
 local SCOPES = {
     { value = "level", label = "SCOPE_LEVEL" },
@@ -23,88 +33,83 @@ local SCOPES = {
 }
 
 --------------------------------------------------------------------------------
--- Breakdown column
+-- A column
 --------------------------------------------------------------------------------
 
---- Creates a column with a title, a stacked overview bar and one row per bucket.
+local function CreateColumnRow(column, index)
+    local row = CreateFrame("Frame", nil, column)
+    row:SetPoint("TOPLEFT", 0, -ROWS_TOP - (index - 1) * ROW_HEIGHT)
+    row:SetSize(COLUMN_WIDTH, ROW_HEIGHT)
+    row.name = Theme:CreateText(row, "normal")
+    row.name:SetPoint("TOPLEFT")
+    row.amount = Theme:CreateText(row, "muted", "RIGHT")
+    row.amount:SetPoint("TOPRIGHT")
+    row.share = Theme:CreateText(row, "normal", "RIGHT")
+    row.share:SetPoint("TOPRIGHT", -AMOUNT_WIDTH, 0)
+
+    local track = Theme:CreateTexture(row, Theme.colors.track, "BACKGROUND")
+    track:SetPoint("TOPLEFT", 0, BAR_TOP)
+    track:SetSize(COLUMN_WIDTH, BAR_HEIGHT)
+    row.bar = Theme:CreateTexture(row, { 1, 1, 1 })
+    row.bar:SetPoint("TOPLEFT", track, "TOPLEFT")
+    row.bar:SetHeight(BAR_HEIGHT)
+    return row
+end
+
+--- Creates a column with a heading, a row for each bucket that gave something and a line with the ones that did not.
 local function CreateColumn(parent, titleKey, buckets, colors, labelPrefix)
     local column = CreateFrame("Frame", nil, parent)
-    column:SetWidth(COLUMN_WIDTH)
-    column:SetHeight(60 + #buckets * ROW_HEIGHT)
+    column:SetSize(COLUMN_WIDTH, ROWS_TOP + #buckets * ROW_HEIGHT)
+    local heading = Theme:CreateHeading(column, titleKey)
+    heading:SetPoint("TOPLEFT")
+    heading:SetPoint("TOPRIGHT")
 
-    local title = Theme:CreateText(column, "heading")
-    title:SetPoint("TOPLEFT")
-    Theme:SetLocalizedText(title, titleKey)
-
-    -- Stacked overview bar.
-    local stackTrack = Theme:CreateTexture(column, Theme.colors.track, "BACKGROUND")
-    stackTrack:SetPoint("TOPLEFT", 0, -22)
-    stackTrack:SetSize(COLUMN_WIDTH, 10)
-    column.stackSegments = {}
-    for i, bucket in ipairs(buckets) do
-        local color = colors[bucket]
-        column.stackSegments[i] = Theme:CreateTexture(column, { color[1], color[2], color[3], 1 })
-        column.stackSegments[i]:SetHeight(10)
+    local rows, order, values = {}, {}, {}
+    for i in ipairs(buckets) do
+        rows[i], order[i] = CreateColumnRow(column, i), i
     end
+    local others = Theme:CreateText(column, "muted")
+    others:SetWidth(COLUMN_WIDTH)
 
-    column.rows = {}
-    for i, bucket in ipairs(buckets) do
-        local color = colors[bucket]
-        local top = -46 - (i - 1) * ROW_HEIGHT
-        local row = {}
-
-        row.label = Theme:CreateText(column, "normal")
-        row.label:SetPoint("TOPLEFT", 0, top)
-        Theme:SetLocalizedText(row.label, function()
-            return Theme.Swatch(color, 9) .. "  " .. L[labelPrefix .. bucket]
-        end)
-
-        row.value = Theme:CreateText(column, "muted", "RIGHT")
-        row.value:SetPoint("TOPRIGHT", 0, top)
-
-        local track = Theme:CreateTexture(column, Theme.colors.track, "BACKGROUND")
-        track:SetPoint("TOPLEFT", 0, top - 17)
-        track:SetSize(COLUMN_WIDTH, 4)
-
-        row.bar = Theme:CreateTexture(column, { color[1], color[2], color[3], 1 })
-        row.bar:SetPoint("TOPLEFT", track, "TOPLEFT")
-        row.bar:SetHeight(4)
-
-        column.rows[i] = row
+    local function GaveMore(one, other)
+        local oneXP, otherXP = values[buckets[one]] or 0, values[buckets[other]] or 0
+        if oneXP == otherXP then
+            return one < other
+        end
+        return oneXP > otherXP
     end
-
-    column.empty = Theme:CreateText(column, "muted")
-    column.empty:SetPoint("TOPLEFT", 0, -46)
 
     --- Fills the column with an { [bucket] = xp } map.
-    function column:SetValues(values)
+    function column:SetValues(newValues)
+        values = newValues
+        table.sort(order, GaveMore)
         local total = 0
         for _, bucket in ipairs(buckets) do
             total = total + (values[bucket] or 0)
         end
 
-        local previous -- the segments go one after another, also while they grow
-        for i, bucket in ipairs(buckets) do
-            local amount = values[bucket] or 0
-            local share = total > 0 and amount / total or 0
-            local row = self.rows[i]
-            row.value:SetText(("%s  ·  %s"):format(ns.FormatPercent(share), ns.FormatNumber(amount)))
-            ns.PageMotion:Grow(row.bar, "SetWidth", COLUMN_WIDTH * share)
-            row.bar:SetShown(share > 0)
-
-            local segment = self.stackSegments[i]
-            segment:ClearAllPoints()
-            segment:SetShown(share > 0)
-            if share > 0 then
-                segment:SetPoint("TOPLEFT", previous or stackTrack, previous and "TOPRIGHT" or "TOPLEFT")
-                ns.PageMotion:Grow(segment, "SetWidth", COLUMN_WIDTH * share)
-                previous = segment
+        local shown, missing = 0, nil
+        for i, row in ipairs(rows) do
+            local bucket = buckets[order[i]]
+            local xp, name = values[bucket] or 0, L[labelPrefix .. bucket]
+            row:SetShown(xp > 0)
+            if xp > 0 then
+                shown = i
+                row.name:SetText(name)
+                row.share:SetText(ns.FormatPercent(xp / total))
+                row.amount:SetText(ns.FormatInteger(xp))
+                row.bar:SetVertexColor(unpack(colors[bucket]))
+                ns.PageMotion:Grow(row.bar, "SetWidth", COLUMN_WIDTH * xp / total)
+            else
+                missing = missing and missing .. ", " .. name or name
             end
         end
-        self.empty:SetText(total > 0 and "" or L["SOURCES_EMPTY"])
-        for _, row in ipairs(self.rows) do
-            row.label:SetShown(total > 0)
-            row.value:SetShown(total > 0)
+
+        others:SetPoint("TOPLEFT", 0, -ROWS_TOP - shown * ROW_HEIGHT)
+        if total == 0 then
+            others:SetText(L["SOURCES_EMPTY"])
+        else
+            others:SetText(missing and L["SOURCES_WITHOUT_XP"]:format(missing) or "")
         end
     end
 
@@ -116,9 +121,6 @@ end
 --------------------------------------------------------------------------------
 
 function Sources:Build(content)
-    self.counts = Theme:CreateText(content, "muted")
-    self.counts:SetPoint("TOPLEFT")
-
     self.scope = Theme:CreateSegmented(content, SCOPES, function()
         return ns.settings.panel.sourcesScope
     end, function(value)
@@ -127,28 +129,50 @@ function Sources:Build(content)
     end)
     self.scope:SetPoint("RIGHT", content.header)
 
+    self.tiles =
+        ns.MainPanel.CreateTiles(content, { "STATS_XP_TOTAL", "STATS_KILLS", "STATS_QUESTS", "SOURCES_RESTED" })
+
+    self.stack = Theme:CreateSourceBar(content, CONTENT_WIDTH, STACK_HEIGHT, true)
+    self.stack:SetPoint("TOPLEFT", 0, STACK_TOP)
+    Theme:AddRim(self.stack)
+
     self.bySource = CreateColumn(content, "SOURCES_BY_SOURCE", ns.Sources.SOURCES, Theme.sourceColors, "SOURCE_")
     self.bySource:SetPoint("TOPLEFT", 0, COLUMNS_TOP)
-
     self.byContext = CreateColumn(content, "SOURCES_BY_CONTEXT", ns.Sources.CONTEXTS, Theme.contextColors, "CONTEXT_")
     self.byContext:SetPoint("TOPLEFT", COLUMN_WIDTH + COLUMN_GAP, COLUMNS_TOP)
+end
+
+--- The experience of the rested bonus in all the levels, which the totals do not keep.
+local function SumRested(record)
+    local rested = 0
+    for _, level in pairs(record.levels or {}) do
+        rested = rested + (level.rested or 0)
+    end
+    return rested
 end
 
 function Sources:Refresh()
     self.scope:Refresh()
     local record = ns.MainPanel:GetViewedRecord()
-    local data
-    if ns.settings.panel.sourcesScope == "level" then
-        data = record.levels and record.levels[record.level]
+    local isLevel = ns.settings.panel.sourcesScope == "level"
+    local data, rested
+    if isLevel then
+        data = record.levels and record.levels[record.level] or {}
+        rested = data.rested
     else
-        data = record.totals
+        data, rested = record.totals or {}, SumRested(record)
     end
-    data = data or {}
 
+    local tiles = self.tiles
+    Theme:SetLocalizedText(tiles[1].label, isLevel and "SOURCES_LEVEL_XP" or "STATS_XP_TOTAL")
+    tiles[1].value:SetText(ns.FormatInteger(data.xp))
+    tiles[2].value:SetText(ns.FormatInteger(data.kills))
+    tiles[3].value:SetText(ns.FormatInteger(data.quests))
+    tiles[4].value:SetText(ns.FormatInteger(rested))
+
+    self.stack:SetSources(data.sources or {})
     self.bySource:SetValues(data.sources or {})
     self.byContext:SetValues(data.contexts or {})
-    local kills, quests = ns.FormatInteger(data.kills or 0), ns.FormatInteger(data.quests or 0)
-    self.counts:SetText(L["SOURCES_COUNTS"]:format(kills, quests))
 end
 
 ns.MainPanel:RegisterView(Sources)

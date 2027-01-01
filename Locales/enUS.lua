@@ -255,6 +255,9 @@ ns.Locales.enUS = {
     ALERT_GOAL_LATE = "%s after the deadline.",
     ALERT_SESSION_GOAL = "Session goal reached: %s XP in %s.",
     ALERT_RESTED_DEPLETED = "Your rested experience has run out.",
+    SOURCES_LEVEL_XP = "XP on this level",
+    SOURCES_RESTED = "From rested bonus",
+    SOURCES_WITHOUT_XP = "No experience: %s",
     SOURCES_EMPTY = "No experience recorded yet.",
     SOURCES_COUNTS = "Kills: %s  ·  Quests: %s",
 
