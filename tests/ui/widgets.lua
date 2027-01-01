@@ -158,6 +158,7 @@ for _, name in ipairs({
     "RegisterForDrag",
     "SetClampRectInsets",
     "SetClampedToScreen",
+    "SetClipsChildren",
     "SetDontSavePosition",
     "SetHitRectInsets",
     "SetMovable",

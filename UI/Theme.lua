@@ -15,9 +15,10 @@
       CreatePanel(parent, variant, frameType, name)
                                            variants: launcher, tile, menu
       SetHighlight(panel, enabled)         hover feedback of a panel
-      AddStripe(row)                       what is behind every other row of a table
+      AddStripe(row)                       what is behind every other row of a table,
+                                           which it returns
       AddRowLight(frame)                   the light over the row that is pointed at,
-                                           see RowLight in UI\Motion.lua
+                                           see RowLight in UI\ListMotion.lua
       CreateWindow(name, contentWidth, contentHeight, onClose)
                                            returns a frame with .contentArea,
                                            .subtitle, SetWindowTitle(text) and
@@ -257,18 +258,16 @@ function Theme:CreateTableHeader(parent, columns, top, lineTop)
     return titles
 end
 
---- Creates the row number `index` of a table, as wide as the frame that holds it. The first one is at `top` (0 by
---- default), and the others go under it.
-function Theme:CreateRow(frameType, parent, height, index, top)
-    top = (top or 0) - (index - 1) * height
+--- Creates the row number `index` of a table, as wide as the frame that holds it.
+function Theme:CreateRow(frameType, parent, height, index)
+    local top = (1 - index) * height
     local row = CreateFrame(frameType, nil, parent)
     row.top = top
     row:SetHeight(height)
     row:SetPoint("TOPLEFT", 0, top)
     row:SetPoint("TOPRIGHT", 0, top)
-    if index % 2 == 1 then
-        self:AddStripe(row)
-    end
+    row.stripe = self:AddStripe(row)
+    row.stripe:SetShown(index % 2 == 1)
     return row
 end
 
@@ -281,11 +280,6 @@ function Theme:AddRowCells(row, columns)
         cell:SetWidth(column.width)
         row.cells[i] = cell
     end
-end
-
---- How many entries a list has scrolled past, once kept between its start and its last full page.
-function Theme.ClampOffset(offset, entryCount, rowCount)
-    return ns.Clamp(offset, 0, math.max(0, entryCount - rowCount))
 end
 
 --- The OnLeave of a row that shows a tooltip.

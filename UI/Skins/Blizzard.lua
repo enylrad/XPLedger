@@ -154,6 +154,7 @@ function Skin:AddStripe(row)
         stripe = Theme:CreateTexture(row, Skin.palette.stripe, "BACKGROUND", -1)
     end
     stripe:SetAllPoints()
+    return stripe
 end
 
 --- Lights a row up from one side to the other, with the strength of the light at each end.

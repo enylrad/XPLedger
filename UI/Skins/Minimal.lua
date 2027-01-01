@@ -136,6 +136,7 @@ end
 function Skin:AddStripe(row)
     local stripe = Theme:CreateTexture(row, Theme.colors.stripe, "BACKGROUND", -1)
     stripe:SetAllPoints()
+    return stripe
 end
 
 function Skin:AddRowLight(frame)
