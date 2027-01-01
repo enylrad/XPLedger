@@ -96,7 +96,7 @@ end
 
 --- Turns sharing on or off.
 function Ranking:SetEnabled(enabled)
-    GetSettings().enabled = enabled and true or false
+    ns.Preferences:Set("ranking.enabled", enabled)
     if not enabled then
         Ranking.ClearQueue()
         wipe(peers)
