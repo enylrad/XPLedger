@@ -136,6 +136,17 @@ for (const flavor of FLAVORS) {
                 assert.ok(opening.some((alpha) => alpha > 0 && alpha < 1));
             });
 
+            test('the light of a table goes from row to row without jumping, and goes out', () => {
+                const told = callsIn(calls, 'from row to row');
+                const light = /^(XPLedgerMainPanel.*):SetPoint TOPLEFT 0 /.exec(told.find((call) => /:SetPoint TOPLEFT 0 /.test(call)))[1];
+                const own = told.filter((call) => call.startsWith(`${light}:`));
+                const tops = own.flatMap((call) => /SetPoint TOPLEFT 0 (.+)/.exec(call)?.[1] ?? []).map(Number);
+                const [first, last] = [tops[0], Math.round(tops.at(-1))];
+                assert.ok(last < first);
+                assert.ok(tops.some((top) => top < first - 1 && top > last + 1));
+                assert.equal(own.at(-1), `${light}:Hide`);
+            });
+
             test('the bars of a page grow from nothing when it opens', () => {
                 const sizesOf = (step) => {
                     const sizes = new Map();

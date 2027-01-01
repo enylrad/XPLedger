@@ -312,7 +312,6 @@ local function CreateTable(parent, columns, x, y, width, rows)
     for i = 1, rows do
         local row = Theme:CreateRow("Frame", tableFrame, ROW_HEIGHT, i, -22)
         row:EnableMouse(true)
-        Theme:AddRowHighlight(row)
         local accent = Theme.colors.accent
         row.selectedTexture = Theme:CreateTexture(row, { accent[1], accent[2], accent[3], 0.12 }, "BACKGROUND")
         row.selectedTexture:SetAllPoints()
@@ -331,6 +330,7 @@ local function CreateTable(parent, columns, x, y, width, rows)
                 tableFrame.onClick(self.entry)
             end
         end)
+        ns.RowLight.Add(row)
         tableFrame.rows[i] = row
     end
 

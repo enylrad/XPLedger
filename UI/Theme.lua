@@ -16,6 +16,8 @@
                                            variants: launcher, tile, menu
       SetHighlight(panel, enabled)         hover feedback of a panel
       AddStripe(row)                       what is behind every other row of a table
+      AddRowLight(frame)                   the light over the row that is pointed at,
+                                           see RowLight in UI\Motion.lua
       CreateWindow(name, contentWidth, contentHeight, onClose)
                                            returns a frame with .contentArea,
                                            .subtitle, SetWindowTitle(text) and
@@ -227,7 +229,6 @@ end
 -- texts keep to. A row is made of the pieces below, because each table adds its own between them.
 
 local COLUMN_GAP = 4
-local ROW_HIGHLIGHT = { 1, 1, 1, 0.05 }
 
 --- Places the columns one after another, for a table that does not say where each one starts.
 function Theme.PlaceColumns(columns)
@@ -261,6 +262,7 @@ end
 function Theme:CreateRow(frameType, parent, height, index, top)
     top = (top or 0) - (index - 1) * height
     local row = CreateFrame(frameType, nil, parent)
+    row.top = top
     row:SetHeight(height)
     row:SetPoint("TOPLEFT", 0, top)
     row:SetPoint("TOPRIGHT", 0, top)
@@ -268,12 +270,6 @@ function Theme:CreateRow(frameType, parent, height, index, top)
         self:AddStripe(row)
     end
     return row
-end
-
---- Lights the row up while the pointer is over it.
-function Theme:AddRowHighlight(row)
-    local highlight = self:CreateTexture(row, ROW_HIGHLIGHT, "HIGHLIGHT")
-    highlight:SetAllPoints()
 end
 
 --- Gives the row a text for each column, in row.cells. The first one stands out.

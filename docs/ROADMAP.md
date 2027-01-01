@@ -23,7 +23,7 @@ Each one is a pull request of its own, or a few, opened when no other is.
   window and its views, the tooltips, the notices, the level-up summary, the pet and the options. Each part has a
   preview that the owner approves before it is coded.
 - **The rest of the new main window**, whose mockups are approved: the new content of each page, and the rest of its soft
-  motion: the light and the mark of the tab travel, the lists slide and the experience bar fills up little by little.
+  motion: the mark of the tab travels, the lists slide and the experience bar fills up little by little.
 - **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).

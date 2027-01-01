@@ -306,6 +306,10 @@ function methods.IsShown(self)
     return states[self].isShown
 end
 
+function methods.GetParent(self)
+    return states[self].parent
+end
+
 function methods.SetParent(self, parent)
     states[self].parent = parent
 end
@@ -640,15 +644,33 @@ function interface.click(widget)
     RunScript(widget, "OnClick", "LeftButton")
 end
 
---- Returns the first visible thing that can be clicked and says `text`, whatever its color, or nil.
-function interface.find(text)
+--- Returns the first visible thing that says `text`, whatever its color, and has that script, or nil.
+local function FindWith(script, text)
     for _, widget in ipairs(widgets) do
         local holder, shown = states[widget].parent, states[widget].Text
         if type(shown) == "string" and shown:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == text then
-            if holder and states[holder].scripts.OnClick and IsVisible(widget) then
+            if holder and states[holder].scripts[script] and IsVisible(widget) then
                 return holder
             end
         end
+    end
+end
+
+--- Returns what can be clicked and says `text`, or nil.
+function interface.find(text)
+    return FindWith("OnClick", text)
+end
+
+local pointed
+
+--- Takes the pointer to what says `text`, or away from everything (nil).
+function interface.pointAt(text)
+    if pointed then
+        RunScript(pointed, "OnLeave")
+    end
+    pointed = text and assert(FindWith("OnEnter", text), "nothing to point at says " .. text)
+    if pointed then
+        RunScript(pointed, "OnEnter")
     end
 end
 

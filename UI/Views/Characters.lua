@@ -110,7 +110,6 @@ function Characters:CreateRow(index)
 
     row.selectedTexture = Theme:CreateTexture(row, Theme.colors.selection, "BACKGROUND")
     row.selectedTexture:SetAllPoints()
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, COLUMNS)
 
     row:SetScript("OnEnter", ShowRowTooltip)
@@ -119,6 +118,7 @@ function Characters:CreateRow(index)
         ns.MainPanel:SetViewedKey(selfRow.key)
         self:Refresh()
     end)
+    ns.RowLight.Add(row)
     return row
 end
 

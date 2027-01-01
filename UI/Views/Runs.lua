@@ -104,10 +104,10 @@ end
 
 function Runs:CreateRow(index)
     local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, index)
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, COLUMNS)
     row:SetScript("OnEnter", ShowRunTooltip)
     row:SetScript("OnLeave", Theme.HideTooltip)
+    ns.RowLight.Add(row)
     return row
 end
 
@@ -280,11 +280,12 @@ local function CreateRecordList(parent, x, top, rowCount)
     return list
 end
 
-local function CreateRecordRow(list, index, columns)
+local function CreateRecordRow(list, index, columns, onEnter)
     local row = Theme:CreateRow("Button", list, ROW_HEIGHT, index)
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, columns)
+    row:SetScript("OnEnter", onEnter)
     row:SetScript("OnLeave", Theme.HideTooltip)
+    ns.RowLight.Add(row)
     return row
 end
 
@@ -333,10 +334,9 @@ function Records:Build(content)
     local accountList = CreateRecordList(content, 0, top - 22, #ns.Records.KINDS)
     self.accountRows = {}
     for i, kind in ipairs(ns.Records.KINDS) do
-        local row = CreateRecordRow(accountList, i, ACCOUNT_COLUMNS)
+        local row = CreateRecordRow(accountList, i, ACCOUNT_COLUMNS, ShowAccountRecordTooltip)
         row.kind = kind
         Theme:SetLocalizedText(row.cells[1], "RECORD_KIND_" .. kind)
-        row:SetScript("OnEnter", ShowAccountRecordTooltip)
         self.accountRows[i] = row
     end
 

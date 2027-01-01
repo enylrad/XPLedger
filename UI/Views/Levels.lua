@@ -176,7 +176,6 @@ function Levels:CreateRow(index)
     local row = Theme:CreateRow("Frame", self.list, ROW_HEIGHT, index)
     row:EnableMouse(true)
 
-    Theme:AddRowHighlight(row)
     Theme:AddRowCells(row, COLUMNS)
 
     local track = Theme:CreateTexture(row, Theme.colors.track, "BACKGROUND")
@@ -201,6 +200,7 @@ function Levels:CreateRow(index)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", Theme.HideTooltip)
+    ns.RowLight.Add(row)
     return row
 end
 
