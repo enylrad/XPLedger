@@ -56,7 +56,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, or **Nihil**, a little and ve
 
 | Tab                  | What it tells you                                                                      |
 | -------------------- | -------------------------------------------------------------------------------------- |
-| 🏠 **Overview**      | XP/hour, time to level, your session and what is left to level up                      |
+| 🏠 **Overview**      | How far the next level is, the time to get there, your XP/hour and your session         |
 | 📈 **Levels**        | How long each level took, with a chart to compare two characters                       |
 | 🧩 **Origin**        | Where your XP comes from: sources, zones, creatures, quests, and every dungeon or delve |
 | 🔎 **Stats**         | 40+ statistics: best day, streaks, goals, and the records of your account              |
@@ -177,7 +177,7 @@ Elige compañía: **Mrgl**, una cría de múrloc, o **Nihil**, una cría del Vac
 
 | Pestaña              | Qué te cuenta                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------ |
-| 🏠 **Resumen**       | XP por hora, tiempo para subir, tu sesión y lo que falta para el siguiente nivel           |
+| 🏠 **Resumen**       | Cuánto falta para el siguiente nivel, el tiempo para llegar, tu XP por hora y tu sesión    |
 | 📈 **Niveles**       | Cuánto te llevó cada nivel, con una gráfica para comparar dos personajes                   |
 | 🧩 **Origen**        | De dónde sale tu XP: fuentes, zonas, criaturas, misiones, y cada mazmorra o profundidad    |
 | 🔎 **Estadísticas**  | Más de 40: mejor día, rachas, objetivos y los récords de tu cuenta                         |

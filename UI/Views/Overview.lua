@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Overview view
-    Live figures of the logged character: stat tiles, level progress over a
-    selectable time range and the XP/hour of the session in time blocks.
+    Live figures of the logged character: where the level is, how long the
+    next one takes and in how many kills, quests or runs, the XP/hour of the
+    session in time blocks and the progress over a selectable time range.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -12,17 +13,34 @@ local L = ns.L
 local Overview = { id = "overview", label = "TAB_OVERVIEW" }
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
-local TILE_GAP = 8
+local GAP = 8
+
+-- Where each part of the page starts, from its top.
+local LEGEND_TOP, TILES_TOP, WAYS_TOP, GRAPHS_TOP = -32, -56, -114, -154
+
+local LEVEL_WIDTH = 36 -- at each side of the bar
+local BAR_HEIGHT, LEVEL_HEIGHT = 22, 26
+local BAR_TEXT_PADDING, BAR_TEXT_LEVEL = 9, 6 -- the text is over the light of the bar (see ProgressMotion)
+local SWATCH_SIZE = 8
+local LEGEND_SPACE = "     "
+
+local WAY_HEIGHT, WAY_TEXT_GAP = 26, 6
+-- What levels up: the figure of the estimate, and its texts for many and for one.
+local WAYS = {
+    { "killsToLevel", "ACTIONS_KILLS", "ACTIONS_KILLS_ONE" },
+    { "questsToLevel", "ACTIONS_QUESTS", "ACTIONS_QUESTS_ONE" },
+    { "runsToLevel", "ACTIONS_RUNS", "ACTIONS_RUNS_ONE" },
+}
+
+local GRAPH_WIDTH, GRAPH_HEIGHT = (CONTENT_WIDTH - 2 * GAP) / 2, 200
+local RANGE_WIDTH = 110
+local CLOCK_WIDTH = 40 -- what "20:15" needs under a bar
 local MAX_RATE_BLOCKS = 36
 local BLOCK_STEP_MINUTES = 5 -- a block lasts this, or a multiple of it in a long session
 local GRAPH_REFRESH_SECONDS = 30
 
-local RANGES = {
-    { value = "session", label = "RANGE_SESSION" },
-    { value = "day", label = "RANGE_DAY" },
-    { value = "week", label = "RANGE_WEEK" },
-    { value = "all", label = "RANGE_ALL" },
-}
+local RANGES = { "session", "day", "week", "all" }
+local RANGE_LABELS = { session = "RANGE_SESSION", day = "RANGE_DAY", week = "RANGE_WEEK", all = "RANGE_ALL" }
 
 --------------------------------------------------------------------------------
 -- Formatting helpers
@@ -75,8 +93,7 @@ local function BuildRateBlocks()
     local now = time()
     local elapsed = math.max(ns.MINUTE, now - session.startedAt)
     local steps = math.max(1, math.ceil(elapsed / ns.MINUTE / MAX_RATE_BLOCKS / BLOCK_STEP_MINUTES))
-    local blockMinutes = steps * BLOCK_STEP_MINUTES
-    local blockSeconds = blockMinutes * ns.MINUTE
+    local blockSeconds = steps * BLOCK_STEP_MINUTES * ns.MINUTE
     local count = math.max(1, math.ceil(elapsed / blockSeconds))
 
     local sums = {}
@@ -89,7 +106,7 @@ local function BuildRateBlocks()
     end
 
     local groups = {}
-    local accent = Theme.colors.accent
+    local color = Theme.colors.plot
     for index = 1, count do
         local blockStart = session.startedAt + (index - 1) * blockSeconds
         local blockEnd = math.min(now, blockStart + blockSeconds)
@@ -98,92 +115,213 @@ local function BuildRateBlocks()
         local rate = xp * ns.HOUR / duration
         groups[index] = {
             label = date("%H:%M", blockStart),
-            stacks = { { { value = rate, color = accent } } },
+            stacks = { { { value = rate, color = color } } },
             blockStart = blockStart,
             blockEnd = blockEnd,
             xp = xp,
             rate = rate,
         }
     end
-    return groups, blockMinutes
+    return groups
 end
 
 --------------------------------------------------------------------------------
 -- View
 --------------------------------------------------------------------------------
 
-function Overview:Build(content)
-    local tileWidth = (CONTENT_WIDTH - TILE_GAP * 3) / 4
+--- Creates the bar of the level, between this level and the next one, and its legend.
+function Overview:BuildLevel(content)
+    self.level = Theme:CreateText(content, "level")
+    self.level:SetPoint("LEFT", content, "TOPLEFT", 0, -LEVEL_HEIGHT / 2)
+    self.nextLevel = Theme:CreateText(content, "level", "RIGHT")
+    self.nextLevel:SetPoint("RIGHT", content, "TOPRIGHT", 0, -LEVEL_HEIGHT / 2)
+    self.nextLevel:SetTextColor(unpack(Theme.colors.muted))
+
+    local bar = Theme:CreateXPBar(content, true)
+    bar:SetSize(CONTENT_WIDTH - 2 * LEVEL_WIDTH, BAR_HEIGHT)
+    bar:SetPoint("TOP", 0, (BAR_HEIGHT - LEVEL_HEIGHT) / 2)
+    self.xpMotion = ns.ProgressMotion.New(bar)
+
+    local texts = CreateFrame("Frame", nil, bar)
+    texts:SetAllPoints()
+    texts:SetFrameLevel(bar:GetFrameLevel() + BAR_TEXT_LEVEL)
+    self.xp = Theme:CreateText(texts, "normal")
+    self.xp:SetPoint("LEFT", BAR_TEXT_PADDING, 0)
+    self.percent = Theme:CreateText(texts, "normal", "RIGHT")
+    self.percent:SetPoint("RIGHT", -BAR_TEXT_PADDING, 0)
+
+    self.remaining = Theme:CreateText(content, "muted", "RIGHT")
+    self.remaining:SetPoint("TOPRIGHT", -LEVEL_WIDTH, LEGEND_TOP)
+    self.legend = Theme:CreateText(content, "muted")
+    self.legend:SetPoint("TOPLEFT", LEVEL_WIDTH, LEGEND_TOP)
+    self.legend:SetPoint("RIGHT", self.remaining, "LEFT", -GAP, 0)
+end
+
+function Overview:BuildTiles(content)
+    local width = (CONTENT_WIDTH - GAP * 3) / 4
     self.tiles = {}
-    for index, key in ipairs({ "STAT_RATE", "STAT_ETA", "STAT_SESSION_XP", "STAT_SESSION_TIME" }) do
+    for index, key in ipairs({ "STAT_ETA", "STAT_RATE", "STAT_SESSION_XP", "STAT_SESSION_TIME" }) do
         local tile = Theme:CreateStat(content, key)
-        tile:SetWidth(tileWidth)
-        tile:SetPoint("TOPLEFT", (index - 1) * (tileWidth + TILE_GAP), 0)
+        tile:SetWidth(width)
+        tile:SetPoint("TOPLEFT", (index - 1) * (width + GAP), TILES_TOP)
         self.tiles[index] = tile
     end
+end
 
-    -- Actions left to level up, under the tiles.
-    self.actions = Theme:CreateText(content, "muted")
-    self.actions:SetPoint("TOPLEFT", 2, -54)
-    self.actions:SetPoint("RIGHT", 0, 0)
+--- Creates "about 163 kills or 14 quests or 3 runs", each in a box. What is not known yet has none.
+function Overview:BuildWays(content)
+    local line = CreateFrame("Frame", nil, content)
+    line:SetSize(CONTENT_WIDTH, WAY_HEIGHT)
+    line:SetPoint("TOPLEFT", 0, WAYS_TOP)
+    line.intro = Theme:CreateText(line, "muted")
+    line.intro:SetPoint("LEFT")
+    Theme:SetLocalizedText(line.intro, "ACTIONS_TO_LEVEL")
+    for index in ipairs(WAYS) do
+        local box = CreateFrame("Frame", nil, line)
+        box:SetHeight(WAY_HEIGHT)
+        Theme:CreateTexture(box, Theme.colors.soft, "BACKGROUND"):SetAllPoints()
+        box.count = Theme:CreateText(box, "value")
+        box.unit = Theme:CreateText(box, "muted")
+        box.unit:SetPoint("LEFT", box.count, "RIGHT", WAY_TEXT_GAP, 0)
+        box.before = Theme:CreateText(box, "muted") -- the "or" between this box and the last one
+        box.before:SetPoint("RIGHT", box, "LEFT", -GAP, 0)
+        Theme:SetLocalizedText(box.before, "ACTIONS_OR")
+        line[index] = box
+    end
+    self.ways = line
+end
 
-    local progressTitle = Theme:CreateText(content, "heading")
-    progressTitle:SetPoint("TOPLEFT", 0, -76)
-    Theme:SetLocalizedText(progressTitle, "GRAPH_PROGRESS_TITLE")
+function Overview:BuildGraphs(content)
+    local function AddGraph(key, side)
+        local heading = Theme:CreateHeading(content, key)
+        heading:SetWidth(GRAPH_WIDTH)
+        heading:SetPoint("TOP" .. side, 0, GRAPHS_TOP)
+        local graph = ns.Graph:Create(content)
+        graph:SetSize(GRAPH_WIDTH, GRAPH_HEIGHT)
+        graph:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -GAP)
+        return graph, heading
+    end
+    self.rateGraph = AddGraph("GRAPH_RATE_TITLE", "LEFT")
+    local heading
+    self.progressGraph, heading = AddGraph("GRAPH_PROGRESS_TITLE", "RIGHT")
 
-    self.range = Theme:CreateSegmented(content, RANGES, function()
+    self.range = Theme:CreateDropdown(heading, RANGE_WIDTH, function()
+        local options = {}
+        for index, range in ipairs(RANGES) do
+            options[index] = { value = range, label = L[RANGE_LABELS[range]] }
+        end
+        return options
+    end, function()
         return ns.settings.panel.range
-    end, function(value)
-        ns.settings.panel.range = value
+    end, function(range)
+        ns.settings.panel.range = range
         self:RefreshGraphs()
     end)
-    self.range:SetPoint("TOPRIGHT", 0, -72)
+    self.range:SetPoint("RIGHT")
+end
 
-    self.progressGraph = ns.Graph:Create(content)
-    self.progressGraph:SetPoint("TOPLEFT", 0, -96)
-    self.progressGraph:SetPoint("TOPRIGHT", 0, -96)
-    self.progressGraph:SetHeight(126)
+function Overview:Build(content)
+    self:BuildLevel(content)
+    self:BuildTiles(content)
+    self:BuildWays(content)
+    self:BuildGraphs(content)
+end
 
-    self.rateTitle = Theme:CreateText(content, "heading")
-    self.rateTitle:SetPoint("TOPLEFT", 0, -232)
+--- True when there is no next level. A player who turned the experience off still has one.
+local function IsAtCap(estimate)
+    return estimate.atMaxLevel or (estimate.blocked and not estimate.disabled)
+end
 
-    self.rateGraph = ns.Graph:Create(content)
-    self.rateGraph:SetPoint("TOPLEFT", 0, -250)
-    self.rateGraph:SetPoint("BOTTOMRIGHT", 0, 0)
+--- What the colors of the bar are, for the ones it has.
+local function FormatLegend(estimate)
+    local rested, quests = "", ""
+    if estimate.rested > 0 then
+        rested = ("%s %s %s"):format(
+            Theme.Swatch(Theme.colors.rested, SWATCH_SIZE),
+            L["TOOLTIP_RESTED"],
+            ns.FormatInteger(estimate.rested)
+        )
+    end
+    if estimate.questReadyXP > 0 and estimate.maxXP > 0 then
+        local reached = math.floor((estimate.xp + estimate.questReadyXP) / estimate.maxXP * 100)
+        local key = reached >= 100 and "OVERVIEW_QUESTS_LEVEL_UP" or "OVERVIEW_QUESTS_REACH"
+        local text = L[key]:format(estimate.questReadyCount, reached)
+        quests = Theme.Swatch(Theme.sourceColors.quest, SWATCH_SIZE) .. " " .. text
+    end
+    return rested .. (rested ~= "" and quests ~= "" and LEGEND_SPACE or "") .. quests
+end
+
+function Overview:RefreshLevel(estimate)
+    local isAtCap = IsAtCap(estimate)
+    self.level:SetText(estimate.level)
+    self.nextLevel:SetText(isAtCap and "" or estimate.level + 1)
+    if isAtCap then
+        self.xpMotion:Set(1, 1, 1)
+    else
+        self.xpMotion:Set(ns.Launcher.GetBarValues(estimate))
+    end
+    if isAtCap or estimate.disabled then
+        self.xp:SetText(L[isAtCap and "LAUNCHER_MAX_LEVEL" or "TOOLTIP_XP_DISABLED"])
+        self.percent:SetText("")
+        self.legend:SetText("")
+        self.remaining:SetText("")
+        return
+    end
+    self.xp:SetText(ns.FormatInteger(estimate.xp) .. " / " .. ns.FormatInteger(estimate.maxXP))
+    self.percent:SetText(("%.1f%%"):format(estimate.progress * 100))
+    self.legend:SetText(FormatLegend(estimate))
+    self.remaining:SetText(L["OVERVIEW_LEFT"]:format(ns.FormatInteger(estimate.remaining)))
+end
+
+--- Shares the line among the ways to level up that are known.
+function Overview:RefreshWays(estimate)
+    local line, known = self.ways, 0
+    local isLeveling = not (estimate.atMaxLevel or estimate.blocked)
+    for index, way in ipairs(WAYS) do
+        local count = isLeveling and estimate[way[1]]
+        line[index]:SetShown(count and true or false)
+        if count then
+            known = known + 1
+            line[index].count:SetText(ns.FormatInteger(count))
+            line[index].unit:SetText(L[count == 1 and way[3] or way[2]])
+        end
+    end
+    line:SetShown(known > 0)
+    if known == 0 then
+        return
+    end
+    local left = line.intro:GetStringWidth() + GAP
+    local between = line[1].before:GetStringWidth() + 2 * GAP
+    local width = (CONTENT_WIDTH - left - (known - 1) * between) / known
+    local isFirst = true
+    for _, box in ipairs(line) do
+        if box:IsShown() then
+            box:SetWidth(width)
+            box:SetPoint("LEFT", left, 0)
+            box.count:SetPoint(
+                "LEFT",
+                (width - box.count:GetStringWidth() - WAY_TEXT_GAP - box.unit:GetStringWidth()) / 2,
+                0
+            )
+            box.before:SetShown(not isFirst)
+            left, isFirst = left + width + between, false
+        end
+    end
 end
 
 function Overview:RefreshStats()
     local estimate = ns.Tracker:GetEstimate()
     local rate = estimate.rate or estimate.sessionRate
-    self.tiles[1].value:SetText(rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"])
-    if estimate.atMaxLevel or estimate.blocked then
-        self.tiles[2].value:SetText(L["LAUNCHER_MAX_LEVEL"])
+    if IsAtCap(estimate) then
+        self.tiles[1].value:SetText(L["LAUNCHER_MAX_LEVEL"])
     else
-        self.tiles[2].value:SetText(ns.FormatDuration(estimate.eta))
+        self.tiles[1].value:SetText(ns.FormatDuration(estimate.eta))
     end
+    self.tiles[2].value:SetText(rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"])
     self.tiles[3].value:SetText(ns.FormatInteger(estimate.sessionXP))
     self.tiles[4].value:SetText(ns.FormatDuration(estimate.sessionTime))
-    self.actions:SetText(self:FormatActions(estimate))
-end
-
---- "About 42 kills · 6 quests · 2 runs to level up", or an empty string.
-function Overview:FormatActions(estimate)
-    if estimate.atMaxLevel or estimate.blocked then
-        return ""
-    end
-    local parts = {}
-    local function Add(count, key)
-        if count then
-            parts[#parts + 1] = L[key]:format(ns.FormatInteger(count))
-        end
-    end
-    Add(estimate.killsToLevel, "ACTIONS_KILLS")
-    Add(estimate.questsToLevel, "ACTIONS_QUESTS")
-    Add(estimate.runsToLevel, "ACTIONS_RUNS")
-    if #parts == 0 then
-        return ""
-    end
-    return L["ACTIONS_TO_LEVEL"]:format(table.concat(parts, "  ·  "))
+    self:RefreshLevel(estimate)
+    self:RefreshWays(estimate)
 end
 
 function Overview:RefreshGraphs()
@@ -194,7 +332,7 @@ function Overview:RefreshGraphs()
 
     self.progressGraph:SetData({
         kind = "line",
-        series = { { points = points, color = Theme.colors.accent } },
+        series = { { points = points, color = Theme.colors.plot } },
         yFormatter = FormatLevelValue,
         xFormatter = function(value)
             return showsDays and ns.FormatShortDate(value) or date("%H:%M", value)
@@ -210,11 +348,10 @@ function Overview:RefreshGraphs()
         end,
     })
 
-    local groups, blockMinutes = BuildRateBlocks()
-    self.rateTitle:SetText(L["GRAPH_RATE_TITLE"]:format(blockMinutes))
     self.rateGraph:SetData({
         kind = "bars",
-        groups = groups,
+        groups = BuildRateBlocks(),
+        labelWidth = CLOCK_WIDTH,
         yFormatter = ns.FormatNumber,
         tooltip = function(tooltip, group)
             local muted = Theme.colors.muted

@@ -12,7 +12,8 @@ paths:
 - **Keys** are in upper case with the area first (`GOAL_`, `STATS_`). A family built at run time (`"SOURCE_" .. id`) has
   one key for each value, and a new value adds its key in every language.
 - **The same values in every language**: a text that takes `%d` in English takes `%d` in Spanish. `%%` is a percent
-  sign. There are no plural forms, so a text with a count reads well for one and for many.
+  sign. There are no plural forms: a text with a count reads well for one and for
+  many, or has another key for one, with the same name and `_ONE`.
 - **Set the text of a frame with `Theme:SetLocalizedText`**, so that it follows a change of language. Never keep
   `L[...]` in a local of the file.
 - **Spanish is the one of Spain, with the words of the official client**: delves are "profundidades" and scenarios are

@@ -6,7 +6,8 @@
       line   one or more series of { x, y } points; hovering snaps to the
              nearest point of any series without hover = false
       bars   groups of one or two stacked bars (the second one is used to
-             compare against another character)
+             compare against another character). labelWidth is the room
+             that each label needs, if it is a long one
 
     Usage:
       local graph = ns.Graph:Create(parent)
@@ -26,6 +27,7 @@ local GRID_LINES = 4
 local MAX_LINE_POINTS = 240
 local MIN_SEGMENT = 2 -- pixels: shorter segments are merged into the next one
 local BAR_GAP_RATIO = 0.3
+local LABEL_WIDTH = 26 -- pixels for the label of a group: the ones that do not fit are left out
 
 local GraphMixin = {}
 
@@ -363,7 +365,8 @@ function GraphMixin:RenderBars(width, height)
 
     local slot = width / #groups
     local groupWidth = slot * (1 - BAR_GAP_RATIO)
-    local labelEvery = math.max(1, math.ceil(#groups / math.max(1, math.floor(width / 26))))
+    local labelEvery =
+        math.max(1, math.ceil(#groups / math.max(1, math.floor(width / (data.labelWidth or LABEL_WIDTH)))))
     self.barSlots = {}
 
     for index, group in ipairs(groups) do

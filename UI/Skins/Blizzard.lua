@@ -29,6 +29,8 @@ Skin.palette = {
     muted = { 0.62, 0.62, 0.62, 1 },
     grid = { 1, 1, 1, 0.07 },
     track = { 0, 0, 0, 0.55 },
+    plot = { 0.88, 0.69, 0.13, 1 },
+    soft = { 1, 1, 1, 0.05 },
     rowLight = { 1, 0.82, 0 },
     tabLight = { 1, 0.84, 0.24, 0.55 },
     selection = { 1, 0.82, 0, 0.12 },
@@ -44,6 +46,7 @@ Skin.palette = {
 -- The leather and the stripes of the character window of Forever. Only that game has the leather, so a client that has
 -- it gets its look, and the others get the stone of Retail.
 local LEATHER, LEATHER_STRIPE = "UI-Character-Info-General-BG", "UI-Character-Info-Line-Bounce"
+local PLAQUE, PLAQUE_WIDTH, PLAQUE_HEIGHT = "UI-Character-Info-Title", 206, 31
 local hasLeather = ns.Compat.HasAtlas(LEATHER)
 
 -- The tabs at the side of that window, each with an icon.
@@ -56,6 +59,8 @@ if hasLeather then
     palette.border = { 0.42, 0.31, 0.16, 1 }
     palette.muted = { 0.70, 0.65, 0.56, 1 }
     palette.grid = { 1, 0.88, 0.67, 0.10 }
+    palette.plot = { 0.81, 0.60, 0.17, 1 }
+    palette.soft = { 0.47, 0.31, 0.18, 0.28 }
     palette.selection = { 1, 0.78, 0.16, 0.16 }
     palette.rowLight = { 1, 0.78, 0.16 }
     palette.tileEdge = { 0.31, 0.23, 0.13, 1 }
@@ -70,6 +75,7 @@ Skin.metrics = {
 -- Font object of every text role. These exist in every client and carry each
 -- flavor's own typeface, size and color.
 local FONT_ROLES = {
+    level = "GameFontNormalHuge",
     title = "GameFontNormalLarge",
     heading = "GameFontNormal",
     normal = "GameFontHighlight",
@@ -132,17 +138,22 @@ function Skin:CreateText(parent, role, justify, layer)
     return text
 end
 
---- Fills a frame, inside a black line and a thin one of its own color, darker at the bottom.
-local function AddTileArt(frame)
+local TILE_EDGES = 2 -- pixels that the two lines around a tile take
+
+--- Fills a frame, inside a black line and a thin one of its own color, darker at the bottom. The lines are `outset`
+--- pixels out of the frame, or inside it.
+local function AddTileArt(frame, outset)
     local palette = Skin.palette
-    local outline = Theme:CreateTexture(frame, { 0, 0, 0 }, "BACKGROUND", -3)
-    outline:SetAllPoints()
-    local edge = Theme:CreateTexture(frame, palette.tileEdge, "BACKGROUND", -2)
-    edge:SetPoint("TOPLEFT", 1, -1)
-    edge:SetPoint("BOTTOMRIGHT", -1, 1)
-    local fill = Theme:CreateTexture(frame, { 1, 1, 1 }, "BACKGROUND", -1)
-    fill:SetPoint("TOPLEFT", 2, -2)
-    fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    local function AddLayer(color, sublevel, inset)
+        local layer = Theme:CreateTexture(frame, color, "BACKGROUND", sublevel)
+        layer:SetPoint("TOPLEFT", inset, -inset)
+        layer:SetPoint("BOTTOMRIGHT", -inset, inset)
+        return layer
+    end
+    local outer = -(outset or 0)
+    AddLayer({ 0, 0, 0 }, -3, outer)
+    AddLayer(palette.tileEdge, -2, outer + 1)
+    local fill = AddLayer({ 1, 1, 1 }, -1, outer + TILE_EDGES)
     fill:SetGradient("VERTICAL", CreateColor(unpack(palette.tileBottom)), CreateColor(unpack(palette.tileTop)))
 end
 
@@ -204,6 +215,29 @@ function Skin:SetHighlight(panel, enabled)
     elseif panel.SetBackdropBorderColor then
         panel:SetBackdropBorderColor(red, green, blue, 1)
     end
+end
+
+local HEADING_LINE = { 0.54, 0.45, 0.19 }
+
+--- On a plaque of the character window in Forever, and over a line that fades away in the others.
+function Skin:CreateHeading(parent, key)
+    local heading = Minimal().CreateHeading(self, parent, key)
+    if hasLeather then
+        local plaque = heading:CreateTexture(nil, "BACKGROUND")
+        plaque:SetAtlas(PLAQUE)
+        plaque:SetSize(PLAQUE_WIDTH, PLAQUE_HEIGHT)
+        plaque:SetPoint("LEFT")
+        heading.text:ClearAllPoints()
+        heading.text:SetPoint("CENTER", plaque, 0, 1)
+    else
+        local red, green, blue = unpack(HEADING_LINE)
+        local line = Theme:CreateTexture(heading, { 1, 1, 1 })
+        line:SetPoint("BOTTOMLEFT")
+        line:SetPoint("BOTTOMRIGHT")
+        line:SetHeight(1)
+        line:SetGradient("HORIZONTAL", CreateColor(red, green, blue, 1), CreateColor(red, green, blue, 0))
+    end
+    return heading
 end
 
 function Skin:BrandTitle()
@@ -508,13 +542,17 @@ end
 
 --- Status bar textured and colored like the game's experience bar: purple in
 --- the normal state, blue while rested, with a translucent rested overlay.
-function Skin:CreateXPBar(parent)
+--- A large one stays purple: it has a legend, which says what the blue is.
+function Skin:CreateXPBar(parent, isLarge)
     local palette = Skin.palette
     local bar = CreateFrame("StatusBar", nil, parent) -- rested overlay
     bar:SetHeight(Theme.metrics.launcher.barHeight)
     bar:SetStatusBarTexture(STATUSBAR_TEXTURE)
     bar:SetStatusBarColor(palette.rested[1], palette.rested[2], palette.rested[3], 0.35)
     bar:SetMinMaxValues(0, 1)
+    if isLarge then
+        AddTileArt(bar, TILE_EDGES)
+    end
 
     local background = bar:CreateTexture(nil, "BACKGROUND")
     background:SetTexture(Theme.WHITE)
@@ -536,7 +574,7 @@ function Skin:CreateXPBar(parent)
     fill:SetFrameLevel(quest:GetFrameLevel() + 1)
 
     function bar:SetProgress(progress, restedEnd, questEnd)
-        local color = restedEnd > progress and palette.rested or palette.xp
+        local color = not isLarge and restedEnd > progress and palette.rested or palette.xp
         fill:SetStatusBarColor(color[1], color[2], color[3], 1)
         fill:SetValue(progress)
         quest:SetValue(questEnd or 0)

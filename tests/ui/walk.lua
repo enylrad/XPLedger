@@ -339,6 +339,45 @@ interface.wait(1)
 interface.step("open again")
 SlashCmdList.XPLEDGER("")
 interface.wait(1)
+
+interface.step("the level")
+local player, questXP = game.player, 250
+local level, rested = player.level, player.rested
+_G.C_QuestLog = {
+    GetNumQuestLogEntries = function()
+        return 1
+    end,
+    GetInfo = function()
+        return { questID = 1 }
+    end,
+    ReadyForTurnIn = function()
+        return true
+    end,
+}
+function _G.GetQuestLogRewardXP()
+    return questXP
+end
+player.rested = 300
+game.fire("QUEST_ACCEPTED")
+interface.wait(3)
+interface.step("almost the next level")
+questXP = 700
+game.fire("QUEST_ACCEPTED")
+Kill(300)
+interface.step("the level cap")
+player.level = game.maxLevel
+interface.wait(3)
+interface.step("the experience, turned off")
+player.level = level
+function _G.IsXPUserDisabled()
+    return true
+end
+interface.wait(3)
+_G.IsXPUserDisabled, _G.C_QuestLog, _G.GetQuestLogRewardXP = nil, nil, nil
+player.rested = rested
+game.fire("QUEST_ACCEPTED")
+interface.wait(3)
+
 interface.step("the whole account")
 ns.settings.panel.statsScope = "account"
 for _, place in ipairs({ { "STATS", "FIGURES" }, { "STATS", "WHEN" }, { "ORIGIN", "ZONES" }, { "ORIGIN", "PREY" } }) do
@@ -401,7 +440,6 @@ for _, command in ipairs({ "hide", "show", "lock", "unlock", "reset", "" }) do
 end
 interface.wait(20)
 interface.step("the summary of a level without zones")
-local level = game.player.level
 game.player.level = ns.Compat.GetMaxLevel()
 Type("levelup demo")
 game.player.level = level
