@@ -476,7 +476,6 @@ function Skin:CreateDropdown(parent, width, options, getter, setter)
     arrow:SetText("v")
 
     local menu = self:CreatePanel(dropdown, "menu")
-    menu:SetFrameStrata("FULLSCREEN_DIALOG")
     menu:SetToplevel(true)
     menu:SetPoint("TOPLEFT", dropdown, "BOTTOMLEFT", 0, -2)
     menu:SetWidth(width)
@@ -534,6 +533,9 @@ function Skin:CreateDropdown(parent, width, options, getter, setter)
         Theme:CloseMenus()
         local blocker = Theme:GetMenuBlocker()
         blocker:Show()
+        -- Every time: the game gives the page of the options another parent each time it shows it, and that leaves the
+        -- menu in the strata of the page, under the blocker, which would take its clicks.
+        menu:SetFrameStrata(blocker:GetFrameStrata())
         menu:SetFrameLevel(blocker:GetFrameLevel() + 10)
         menu:Show()
         Theme.openMenu = menu

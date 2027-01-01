@@ -152,6 +152,12 @@ for (const flavor of FLAVORS) {
                 assert.equal(valuesOf('Size', moved).at(-1), 4);
             });
 
+            // The options are built in an earlier step: the game has given their page another parent since then.
+            test('a list of the options opens over the rest of the screen every time', { skip: !isOwnSlider }, () => {
+                const raised = callsIn(calls, '/xpl options').filter((call) => call.endsWith(':SetFrameStrata FULLSCREEN_DIALOG'));
+                assert.notEqual(raised.length, 0);
+            });
+
             test('the export opens with the levels of the character', () => {
                 const exported = callsIn(calls, '/xpl export');
                 assert.ok(exported.some((call) => /:SetText Levels of Tester.* \(CSV\)$/.test(call)));
