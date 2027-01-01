@@ -24,7 +24,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - Drag it anywhere. **Right-click** to lock or unlock its position.
   - **Left-click** opens the main window. Hover for a detailed summary: rate, time to
     level, kills / quests / runs left, quest log experience and when the rested pool is full.
-- **Main window**
+- **Main window**, which opens and changes page softly
   - *Overview*: XP/hour, time to level, session XP and time, level progress over time
     (session, 24 hours, 7 days or all), the XP/hour of the session in time blocks and the
     kills, quests and runs left to level up.

@@ -417,7 +417,7 @@ function Levels:RefreshTable()
             cells[DIFF_COLUMN]:SetText(diffText)
 
             local fill = maxPlayed > 0 and (played or 0) / maxPlayed or 0
-            row.bar:SetWidth(math.max(1, BAR_WIDTH * fill))
+            ns.PageMotion:Grow(row.bar, "SetWidth", BAR_WIDTH * fill)
             row.bar:SetShown(fill > 0)
             row:Show()
         else

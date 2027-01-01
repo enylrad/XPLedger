@@ -121,7 +121,36 @@ for (const flavor of FLAVORS) {
 
             test('a click on the pet opens or closes the window when the player asks for that', () => {
                 const done = callsIn(calls, 'the pet, with the window on a click');
-                assert.equal(done.filter((call) => call.startsWith('XPLedgerMainPanel:SetShown')).length, 1);
+                assert.equal(done.filter((call) => /^XPLedgerMainPanel:(Show|Hide)$/.test(call)).length, 1);
+            });
+
+            test('the window goes away little by little with Escape, and comes back the same way', () => {
+                const changes = (step) => callsIn(calls, step).filter((call) => /^XPLedgerMainPanel:(Show|Hide|SetAlpha)/.test(call));
+                const alphas = (step) => changes(step).flatMap((call) => /SetAlpha (.+)/.exec(call)?.[1] ?? []).map(Number);
+                const [closing, opening] = [alphas('escape'), alphas('open again')];
+                assert.equal(changes('escape').at(-1), 'XPLedgerMainPanel:Hide');
+                assert.equal(closing.at(-1), 0);
+                assert.ok(closing.some((alpha) => alpha > 0 && alpha < 1));
+                assert.deepEqual(changes('open again').slice(0, 2), ['XPLedgerMainPanel:SetAlpha 0', 'XPLedgerMainPanel:Show']);
+                assert.equal(opening.at(-1), 1);
+                assert.ok(opening.some((alpha) => alpha > 0 && alpha < 1));
+            });
+
+            test('the bars of a page grow from nothing when it opens', () => {
+                const sizesOf = (step) => {
+                    const sizes = new Map();
+                    for (const call of callsIn(calls, step)) {
+                        const [, bar, size] = /^(XPLedgerMainPanel.*Texture\d+:Set(?:Width|Height)) (.+)/.exec(call) ?? [];
+                        if (bar) sizes.set(bar, [...(sizes.get(bar) ?? []), Number(size)]);
+                    }
+                    return [...sizes.values()].filter((list) => list.length > 1);
+                };
+                const grown = sizesOf('open again');
+                assert.notEqual(grown.length, 0);
+                for (const sizes of grown) {
+                    assert.equal(sizes[0], 1);
+                    assert.deepEqual(sizes, sizes.toSorted((one, other) => one - other));
+                }
             });
 
             test('a command does the same by its other name, and an unknown one tells which there are', () => {

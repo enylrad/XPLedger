@@ -48,10 +48,12 @@ Core\LevelUpStats.lua
 Core\Spells.lua
 Core\Zones.lua
 Core\Export.lua
+Core\Easing.lua
 
 UI\Theme.lua
 UI\Skins\Minimal.lua
 UI\Skins\Blizzard.lua
+UI\Motion.lua
 UI\Notices.lua
 UI\Tooltip.lua
 UI\Launcher.lua

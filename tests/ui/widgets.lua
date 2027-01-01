@@ -306,6 +306,10 @@ function methods.IsShown(self)
     return states[self].isShown
 end
 
+function methods.SetParent(self, parent)
+    states[self].parent = parent
+end
+
 function methods.GetName(self)
     return states[self].path
 end
@@ -618,6 +622,13 @@ function interface.play(script, ...)
         if states[widgets[i]].scripts[script] and IsVisible(widgets[i]) then
             RunScript(widgets[i], script, ...)
         end
+    end
+end
+
+--- Presses Escape, which hides the frames that are in the list of the game.
+function interface.pressEscape()
+    for _, name in ipairs(_G.UISpecialFrames) do
+        methods.Hide(_G[name])
     end
 end
 

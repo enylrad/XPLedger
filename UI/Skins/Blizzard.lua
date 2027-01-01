@@ -249,7 +249,7 @@ local function CreateDialogWindow(self, name)
     return frame, 14, 4
 end
 
-function Skin:CreateWindow(name, contentWidth, contentHeight)
+function Skin:CreateWindow(name, contentWidth, contentHeight, onClose)
     local frame, sideExtra, topExtra
     if Theme.HasTemplate("ButtonFrameTemplate") then
         frame = CreateFrame("Frame", name, UIParent, "ButtonFrameTemplate")
@@ -280,9 +280,7 @@ function Skin:CreateWindow(name, contentWidth, contentHeight)
     frame.inset = inset
 
     if frame.CloseButton then
-        frame.CloseButton:SetScript("OnClick", function()
-            frame:Hide()
-        end)
+        frame.CloseButton:SetScript("OnClick", onClose)
     end
 
     frame.subtitle = self:CreateText(frame, "label", "RIGHT")
