@@ -229,8 +229,9 @@ tools/    linking into the game, setup, the checks of npm run check, the compari
           with another version, the pet art
 tests/    the tests of Core/, a walk through the whole addon, and the made-up game they run against
 tooling/  the guards behind the git hooks
-docs/     how a change is made (WORKFLOW.md), how a version is published (RELEASING.md), and what the game
-          answered and how good the proof is (KNOWLEDGE.md)
+docs/     how a change is made (WORKFLOW.md), how a version is published (RELEASING.md), what the game
+          answered and how good the proof is (KNOWLEDGE.md), and what is still to be done (ROADMAP.md): a
+          pull request that finishes something takes it out
 ```
 
 Adding a language: copy `Locales/enUS.lua` and `Locales/PetPhrases_enUS.lua`, translate the values,
