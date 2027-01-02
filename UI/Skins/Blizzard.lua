@@ -118,15 +118,6 @@ local DIALOG_BACKDROP = {
     insets = { left = 11, right = 12, top = 12, bottom = 11 },
 }
 
-local SLIDER_BACKDROP = {
-    bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
-    edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
-    tile = true,
-    tileSize = 8,
-    edgeSize = 8,
-    insets = { left = 3, right = 3, top = 6, bottom = 6 },
-}
-
 local STATUSBAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
 
 local function Minimal()
@@ -629,110 +620,6 @@ function Skin:CreateXPBar(parent, isLarge)
         self:SetValue(restedEnd)
     end
     return bar
-end
-
---------------------------------------------------------------------------------
--- Checkbox
---------------------------------------------------------------------------------
-
-function Skin:CreateCheckbox(parent, label, getter, setter)
-    local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    check:SetSize(26, 26)
-    -- Template labels differ between clients; use our own and blank theirs.
-    for _, key in ipairs({ "Text", "text" }) do
-        if check[key] and check[key].SetText then
-            check[key]:SetText("")
-        end
-    end
-    check.label = self:CreateText(check, "normal")
-    check.label:SetPoint("LEFT", check, "RIGHT", 2, 1)
-    self:SetLocalizedText(check.label, label)
-    check:SetHitRectInsets(0, -200, 0, 0)
-
-    function check:Refresh()
-        self:SetChecked(getter() and true or false)
-    end
-
-    check:SetScript("OnClick", function(self)
-        setter(self:GetChecked() and true or false)
-        self:Refresh()
-    end)
-    check:Refresh()
-    return check
-end
-
---------------------------------------------------------------------------------
--- Slider
---------------------------------------------------------------------------------
-
---- Modern settings slider with stepper arrows (mainline-API clients).
-local function CreateModernSlider(self, parent, label, minValue, maxValue, step, formatter, getter, setter)
-    local mixin = MinimalSliderWithSteppersMixin
-    local hasTemplate = Theme.HasTemplate("MinimalSliderWithSteppersTemplate")
-    if not mixin or not mixin.Event or not mixin.Label or not hasTemplate then
-        return nil
-    end
-
-    local holder = self:CreateSliderHolder(parent, label, 280, 44)
-
-    local slider = CreateFrame("Frame", nil, holder, "MinimalSliderWithSteppersTemplate")
-    slider:SetPoint("BOTTOMLEFT", 0, 0)
-    slider:SetPoint("BOTTOMRIGHT", -44, 0)
-    slider:SetHeight(20)
-
-    local steps = math.max(1, ns.Round((maxValue - minValue) / step))
-    local formatters = {
-        [mixin.Label.Right] = function(value)
-            return formatter(value)
-        end,
-    }
-    local ok = pcall(slider.Init, slider, getter(), minValue, maxValue, steps, formatters)
-    if not ok then
-        holder:Hide()
-        return nil
-    end
-
-    local updating = false
-    slider:RegisterCallback(mixin.Event.OnValueChanged, function(_, value)
-        if not updating then
-            setter(ns.Round(value / step) * step)
-        end
-    end, holder)
-
-    function holder:Refresh()
-        updating = true
-        slider:SetValue(getter())
-        updating = false
-    end
-
-    return holder
-end
-
---- Slider with the classic Blizzard options slider art.
-local function CreateClassicSlider(self, parent, label, minValue, maxValue, step, formatter, getter, setter)
-    local holder = self:CreateSliderHolder(parent, label, 280, 44)
-    holder.value = self:CreateText(holder, "accent", "RIGHT")
-    holder.value:SetPoint("TOPRIGHT")
-
-    local slider = CreateFrame("Slider", nil, holder, BackdropTemplate())
-    slider:SetOrientation("HORIZONTAL")
-    slider:SetHeight(17)
-    slider:SetPoint("BOTTOMLEFT", 0, 2)
-    slider:SetPoint("BOTTOMRIGHT", 0, 2)
-    Theme.ApplyBackdrop(slider, SLIDER_BACKDROP)
-    slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-    slider:SetMinMaxValues(minValue, maxValue)
-    slider:SetValueStep(step)
-    if slider.SetObeyStepOnDrag then
-        slider:SetObeyStepOnDrag(true)
-    end
-
-    Theme.BindSlider(holder, slider, minValue, maxValue, step, formatter, getter, setter)
-    return holder
-end
-
-function Skin:CreateSlider(parent, ...)
-    return CreateModernSlider(self, parent, ...) or CreateClassicSlider(self, parent, ...)
 end
 
 --------------------------------------------------------------------------------

@@ -31,8 +31,7 @@
       AddTabMark(frame, tab)               what goes from tab to tab, over them.
                                            Returns true if it stays on the chosen one
       PlaceSelector(window, selector)      where the list of characters goes
-      CreateButton, CreateCheckbox, CreateSlider, CreateDropdown,
-      CreateSegmented, CreateStat, BrandTitle
+      CreateButton, CreateDropdown, CreateSegmented, CreateStat, BrandTitle
       AddRim(frame)                        the lines around a large bar
       CreateXPBar(parent, isLarge)         a large one has a frame, and keeps its
                                            color while the character is rested.
@@ -112,7 +111,6 @@ end
 -- Templates present in every client since the original game.
 local UNIVERSAL_TEMPLATES = {
     UIPanelButtonTemplate = true,
-    UICheckButtonTemplate = true,
     UIPanelCloseButton = true,
 }
 
@@ -340,45 +338,6 @@ end
 --- The OnLeave of a row that shows a tooltip.
 function Theme.HideTooltip()
     GameTooltip:Hide()
-end
-
---------------------------------------------------------------------------------
--- Sliders (each skin draws its own, over these pieces)
---------------------------------------------------------------------------------
-
---- Creates the frame that holds a slider, with its label on top.
-function Theme:CreateSliderHolder(parent, label, width, height)
-    local holder = CreateFrame("Frame", nil, parent)
-    holder:SetSize(width, height)
-    holder.label = self:CreateText(holder, "normal")
-    holder.label:SetPoint("TOPLEFT")
-    self:SetLocalizedText(holder.label, label)
-    return holder
-end
-
---- Ties a slider to a setting: it moves in whole steps, with the wheel too, and `holder.value` says where it is.
---- Gives `holder` its Refresh(), which shows the setting without changing it.
-function Theme.BindSlider(holder, slider, minValue, maxValue, step, formatter, getter, setter)
-    local isRefreshing = false
-    function holder:Refresh()
-        isRefreshing = true
-        slider:SetValue(getter())
-        isRefreshing = false
-        self.value:SetText(formatter(getter()))
-    end
-
-    slider:SetScript("OnValueChanged", function(_, value)
-        value = ns.Round(value / step) * step
-        holder.value:SetText(formatter(value))
-        if not isRefreshing then
-            setter(value)
-        end
-    end)
-    slider:EnableMouseWheel(true)
-    slider:SetScript("OnMouseWheel", function(_, delta)
-        slider:SetValue(ns.Clamp(slider:GetValue() + delta * step, minValue, maxValue))
-    end)
-    holder:Refresh()
 end
 
 --------------------------------------------------------------------------------
