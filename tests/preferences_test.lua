@@ -15,7 +15,7 @@ local function UntouchedSettings()
         levelUpScale = 1,
         levelUpParts = { portrait = true, stats = true, spells = true, zones = true },
         goals = { sessionXP = 0 },
-        alerts = { rested = true, goals = true, records = true, milestones = true, sound = true },
+        alerts = { rested = true, goals = true, milestones = true, sound = true },
         launcher = { shown = true, locked = false, perCharacter = false, scale = 1, alpha = 1, textMode = "eta" },
         pet = {
             enabled = false,
@@ -78,12 +78,12 @@ test("what the player chose before is loaded as it was, up to the end of each sl
         chosen.goals.sessionXP, chosen.panel.tab = 5000, "levels"
         return chosen
     end
-    equal(suite.login({ schema = 4, settings = Choose() }).settings, Choose())
+    equal(suite.login({ schema = 5, settings = Choose() }).settings, Choose())
 end)
 
 test("a damaged value goes back to its default, and the ones beside it stay", function()
     local ns = suite.login({
-        schema = 4,
+        schema = 5,
         settings = {
             locale = {},
             style = "neon",
@@ -104,9 +104,9 @@ test("a damaged value goes back to its default, and the ones beside it stay", fu
 end)
 
 test("the addon speaks the language that was chosen from the start", function()
-    equal(suite.login({ schema = 4, settings = { locale = "esES" } }).activeLocale, "esES")
+    equal(suite.login({ schema = 5, settings = { locale = "esES" } }).activeLocale, "esES")
     game.logout()
-    equal(suite.login({ schema = 4, settings = { locale = "xxXX" } }).activeLocale, "enUS", "a damaged one")
+    equal(suite.login({ schema = 5, settings = { locale = "xxXX" } }).activeLocale, "enUS", "a damaged one")
 end)
 
 --------------------------------------------------------------------------------

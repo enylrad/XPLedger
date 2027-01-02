@@ -40,7 +40,6 @@ local PREFERENCES = {
 
     ["alerts.rested"] = { default = true }, -- the rested pool ran out
     ["alerts.goals"] = { default = true }, -- level or session goal reached
-    ["alerts.records"] = { default = true }, -- a personal best was beaten
     ["alerts.milestones"] = { default = true }, -- every 10 levels
     ["alerts.sound"] = { default = true },
 

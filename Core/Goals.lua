@@ -6,7 +6,7 @@
     Stored data:
       char.goal = { level, deadline, setAt, reachedAt }
       settings.goals.sessionXP        0 disables the session goal
-      settings.alerts.<kind>          rested, goals, records, milestones, sound
+      settings.alerts.<kind>          rested, goals, milestones, sound
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -19,8 +19,7 @@ local Goals = ns:NewModule("Goals")
 
 --- Writes an alert in the chat and tells the interface to show its notice (MESSAGES.ALERT),
 --- unless the alert kind is disabled in the options.
---- A notice has an id ("goal", "session", "record" or "rested"), a title, a text if there is something else to say, and
---- what the record was before (previous).
+--- A notice has an id ("goal", "session" or "rested"), a title, and a text if there is something else to say.
 function Goals:Alert(kind, message, notice)
     if kind and ns.settings.alerts[kind] == false then
         return

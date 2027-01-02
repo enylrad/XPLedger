@@ -63,9 +63,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   ranking shares the level and progress of each character, deaths, XP/hour, optimization,
   time to level, time played, kills, quests, runs and XP share by source.
 - **Goals and alerts**: a level goal with an optional deadline (projected from your recent
-  pace) and an experience goal per session. Alerts when a goal is reached, a record is
-  beaten or the rested pool runs out, in the chat and in a small box at the top of the screen,
-  which goes away on its own or with a click. Plus a message in the chat every 10 levels.
+  pace) and an experience goal per session. Alerts when a goal is reached or the
+  rested pool runs out, in the chat and in a small box at the top of the screen, which goes away
+  on its own or with a click. Plus a message in the chat every 10 levels.
 - **Session summary**: the last session is summarized at login, and `/xpl session` compares
   the current one with the previous.
 - **Level up summary**

@@ -85,7 +85,6 @@ function defaultOptions({ isSharing, hasPet }) {
         '# Goals and alerts',
         'Alert when rested runs out | yes',
         'Alert when a goal is reached | yes',
-        'Alert when a record is beaten | yes',
         'Print a milestone every 10 levels | yes',
         'Sound with the alerts | yes',
         'Sum up the last session | yes',
@@ -384,7 +383,7 @@ for (const flavor of FLAVORS) {
 
             test('while the summary is shown there is room for one notice, and the rest come after it', () => {
                 const over = onScreen('notices with the summary');
-                assert.equal(over[0], 'New record: best hour');
+                assert.equal(over[0], 'Session goal reached');
                 assert.equal(over.length, 2);
                 const after = onScreen('the summary, twelve seconds later');
                 assert.match(after[0], /^Goal reached: level \d+$/);
