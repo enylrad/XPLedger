@@ -37,7 +37,8 @@ Each one is a pull request of its own, or a few, opened when no other is.
      - each pet with its gestures, its rage form and its moments: on foot, mounted, in flight, swimming, falling, in a
        fight and with a boss;
      - the ranking with a friend, also with one who still has 0.5.2, and with sharing off;
-     - every language, for texts that are cut or missing;
+     - every language, for texts that are cut or missing, also in the bubble of the pet. No native speaker has read the
+       lines of the pets in French, German, Portuguese and Italian;
      - what it costs, with `/xpl log`, and no error with `/console scriptErrors 1`.
   2. **The owner goes through it** in both styles, Blizzard and Minimal, in Retail, in Forever, and in one of the games
      with the older API at least. What fails is fixed in a pull request of its own, and its test is done again.
