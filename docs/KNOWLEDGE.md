@@ -83,6 +83,13 @@ Each fact has a proof:
 | The averages do not start again on `/reload` | Retail | `Solid` | The same probe | Going back to the list of characters, and the others |
 | The memory is only known after `UpdateAddOnMemoryUsage`, which counts every addon and stops the game: 97 to 119 milliseconds with 65 addons, and 167 to 226 with 106 | Retail and Forever | `Solid` | A probe of the same addon, 2026-12-31, eight times in Forever and four in Retail | The others |
 
+## Packing data
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| The game packs a table by itself: `C_EncodingUtil` has `SerializeCBOR`, `CompressString` and `EncodeBase64`, and their opposites. Base64 is letters, digits, `+`, `/` and `=` | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | The clients 4.4.2 and 3.80.2. If the keys that are numbers come back as numbers, and how long it takes |
+| What 167 KB of saved data take in such a text is some 52 KB | None | `Guess` | The saved file of an account, 2027-01-02, compressed out of the game with the same method | The game, and how long a box of text takes to show or to paste it |
+
 ## Art of the game
 
 | Fact | Flavor | Proof | How it was tried | Not covered |

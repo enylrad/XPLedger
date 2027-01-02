@@ -31,7 +31,7 @@ globals = {
 read_globals = {
     "BNGetInfo", "BNGetNumFriends", "BackdropTemplateMixin", "BreakUpLargeNumbers",
     "ButtonFrameTemplate_HideButtonBar", "ButtonFrameTemplate_HidePortrait", "CUSTOM_CLASS_COLORS", "C_AddOns",
-    "C_BattleNet", "C_ChatInfo", "C_CurrencyInfo", "C_EventUtils", "C_LFGList", "C_Map", "C_PetBattles",
+    "C_BattleNet", "C_ChatInfo", "C_CurrencyInfo", "C_EncodingUtil", "C_EventUtils", "C_LFGList", "C_Map", "C_PetBattles",
     "C_PlayerInfo", "C_QuestLog", "C_Spell", "C_SpellBook", "C_Texture", "C_Timer", "C_TooltipInfo", "C_Trainer",
     "C_XMLUtil", "ChatFontNormal", "Constants", "CreateColor", "CreateFrame",
     "CreateSettingsButtonInitializer", "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME", "DoEmote",
