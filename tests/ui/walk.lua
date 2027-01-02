@@ -34,6 +34,7 @@ end
 
 local game = LoadFile(readTests, "tests/game.lua", flavor)
 local interface = LoadFile(readTests, "tests/ui/widgets.lua", game, visit.hasTemplates)
+LoadFile(readTests, "tests/ui/options.lua", interface, interface.record)
 
 local ns = {}
 for path in addonFiles:gmatch("[^\n]+") do
@@ -245,7 +246,7 @@ interface.wait(10)
 if visit.isFirst then
     interface.accept() -- the pet asks if it can stay
     Type("options")
-    Press(L["OPT_RANK_SHARE"])
+    interface.setOption(L["OPT_RANK_SHARE"], true)
     interface.closeOptions()
 end
 
@@ -480,10 +481,37 @@ interface.step("the summary of a level without zones")
 game.player.level = ns.Compat.GetMaxLevel()
 Type("levelup demo")
 game.player.level = level
-Type("options")
-Press(L["OPT_RESET_ALL"])
-interface.accept()
-interface.wait(1)
+
+if interface.hasOptions() then
+    interface.step("the options, as they were")
+    Type("options")
+    interface.step("the options, one by one")
+    interface.changeAllOptions()
+    interface.step("the options, changed")
+    Type("options")
+    interface.step("a dimmed button")
+    interface.pressOption(L["OPT_RANK_OPEN"])
+    interface.step("the options, by default")
+    interface.resetOptions()
+    Type("options")
+    interface.step("a change out of the options")
+    Type("lock")
+    interface.step("a friend, with the options open")
+    interface.setOption(L["OPT_RANK_SHARE"], true)
+    HearFromFriend("D", 23, 6)
+    interface.step("the options, in another language")
+    interface.setOption(L["OPT_LANGUAGE"], "Español")
+    interface.step("the options, in the language of before")
+    interface.setOption("Language", "English")
+    interface.step("the options, reloaded")
+    interface.setOption("Language", "Español")
+    interface.accept()
+    interface.setOption("Language", "English")
+    interface.step("everything, deleted")
+    interface.pressOption(L["OPT_RESET_ALL"])
+    interface.accept()
+    interface.wait(1)
+end
 game.fire("PLAYER_LOGOUT")
 
 return table.concat(interface.calls, "\n"), table.concat(game.takeErrors(), "\n")

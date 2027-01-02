@@ -98,6 +98,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     options with an animated preview.
 - **Options** in the game's AddOns settings: language, interface style, rate window, idle
   threshold, shortcut, level up summary, goals and alerts, friends ranking, pet and data reset.
+  The main page has the game's own controls, its search and its button for the defaults, and
+  explains each option when you point at it.
 - **Two interface styles**
   - *Blizzard* (default): built from the game's own templates, fonts and art, so the addon
     looks native in every client: Retail frames on Retail, Forever's art on Forever (the tabs are
