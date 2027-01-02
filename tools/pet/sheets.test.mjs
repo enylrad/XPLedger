@@ -49,6 +49,10 @@ async function readFrames() {
             function parent:GetWidth() return PetSprite.SIZE end
             for species, sheet in pairs(PetSprite.SHEETS) do
                 local sprite = PetSprite.Create(parent)
+                if sheet ~= "Kitten" then
+                    local edges = table.concat({ PetSprite.GetShadowEdges() }, " ")
+                    lines[#lines + 1] = table.concat({ sheet, "shadow", 0, "", edges }, " ")
+                end
                 sprite:SetSpecies(species)
                 for name in animations:gmatch("%S+") do
                     if PetSprite.RAGE_FORMS[species] or name ~= "rage" then

@@ -22,7 +22,7 @@ const kitten = require('./kitten-art');
 const rage = require('./rage-art');
 const burst = require('./burst-art');
 
-const { SIZE, ICONS } = murloc;
+const { SIZE, ICONS, SHADOW } = murloc;
 
 // File name, palette and drawing of every species. The order matters only
 // for the preview. A new species is more than a drawing: it also needs its
@@ -35,12 +35,12 @@ const { SIZE, ICONS } = murloc;
 const SPECIES = [
     {
         file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose, animations: murloc.ANIMATIONS,
-        more: murloc.MORE_ANIMATIONS,
+        more: murloc.MORE_ANIMATIONS, shadow: SHADOW,
         between: murloc.between, betweenOf: murloc.betweenOf,
     },
     {
         file: 'Void', palette: voidling.PALETTE, compose: voidling.compose, animations: voidling.ANIMATIONS,
-        more: voidling.MORE_ANIMATIONS,
+        more: voidling.MORE_ANIMATIONS, shadow: SHADOW,
         between: voidling.between, betweenOf: voidling.betweenOf,
         collapse: rage.COLLAPSE, crystal: rage.CRYSTAL,
     },
@@ -115,6 +115,7 @@ function renderSheet(species) {
     Object.entries(species.more || {}).forEach(([row, poses]) => drawAnimation(poses, Number(row)));
     (species.collapse || []).forEach((draw, column) => drawCell(COLLAPSE_ROW, column, draw()));
     drawRows(species.crystal || [], 0, CRYSTAL_ROW * SIZE, species.palette);
+    drawRows(species.shadow || [], SIZE, ICON_ROW * SIZE, species.palette);
     // Effect icons, the same on every sheet (always in the murloc colors).
     const perRow = SIZE / ICON_SIZE;
     ICONS.forEach((rows, index) => {

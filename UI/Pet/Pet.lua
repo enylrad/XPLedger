@@ -143,7 +143,7 @@ function Pet:OnUpdate(elapsed)
     elseif self.state == "ghost" then
         offset = GHOST_FLOAT + math.sin(now * GHOST_FLOAT_SPEED) * GHOST_FLOAT
     elseif move then
-        shake, offset, squash, widening = move(now - self.stateSince)
+        shake, offset, squash, widening = move(now - self.stateSince, now)
     end
     if scale ~= self.sprite.scale or squash ~= self.sprite.squash then
         self.sprite:SetScale(scale, squash, widening)
