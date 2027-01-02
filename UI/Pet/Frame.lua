@@ -166,7 +166,10 @@ function Pet:FillTooltip(tooltip)
         ns.SummaryTooltip:Fill(tooltip, false)
     end
     tooltip:AddLine(" ")
-    local clickHint = ns.settings.pet.clickAction == "panel" and "TOOLTIP_HINT_CLICK" or "PET_HINT_CLICK"
+    local clickHint = ns.PetTalk:HasWords(self:GetSpecies()) and "PET_HINT_CLICK" or "PET_HINT_CLICK_STROKE"
+    if ns.settings.pet.clickAction == "panel" then
+        clickHint = "TOOLTIP_HINT_CLICK"
+    end
     tooltip:AddLine(L[clickHint], muted[1], muted[2], muted[3])
     local lockHint = self:IsLocked() and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
     tooltip:AddLine(lockHint, muted[1], muted[2], muted[3])

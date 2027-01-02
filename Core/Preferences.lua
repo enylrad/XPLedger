@@ -60,7 +60,7 @@ local PREFERENCES = {
     ["pet.clickAction"] = { default = "poke", choices = { "poke", "panel" } }, -- say hello, or open the window
     ["pet.summaryTooltip"] = { default = false }, -- experience summary in the tooltip
     ["pet.showAtMaxLevel"] = { default = true }, -- keep the pet at the level cap (the shortcut hides)
-    ["pet.species"] = { default = "murloc", choices = { "murloc", "void" } }, -- the sheets of UI\Pet\Sprite.lua
+    ["pet.species"] = { default = "murloc", choices = { "murloc", "void", "kitten" } }, -- as in UI\Pet\Sprite.lua
     ["pet.cheer"] = { default = false }, -- says a cheering line now and then
     ["pet.cheerSeconds"] = { -- time between cheers
         default = 300,

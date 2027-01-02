@@ -8,6 +8,7 @@
 local _, ns = ...
 
 local Pet = ns.Pet
+local PetSprite = ns.PetSprite
 local PetState = ns.PetState
 
 local RISE = 0.26 -- seconds on the way up
@@ -47,6 +48,9 @@ function Pet:UpdateJump(reaction, now)
     if not reaction.hasDust then
         reaction.hasDust = true
         self.effects:Burst("dust", DUST)
+        if PetSprite.HasAnimation(self:GetSpecies(), "land") then
+            self.sprite:SetAnimation("land")
+        end
     end
     local left = math.max(0, 1 - (since - DROP) / SETTLE)
     return 0, SQUASH * left, WIDENING * left

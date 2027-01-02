@@ -46,6 +46,7 @@ local HELP_SEPARATOR = "\n\n"
 
 local told = {} -- the value of each preference as the game shows it, by its path
 local preferenceLines = {} -- in the order of the pages
+local linesByPath = {} -- the same ones
 local rows = {} -- what the game calls an initializer, by the path of its preference
 local countRows = {} -- the ones whose text has a number
 
@@ -81,7 +82,8 @@ local function IsAllowed(line)
     if line.condition then
         return line.condition()
     end
-    return not line.parent or ns.Preferences:Get(line.parent)
+    local parent = linesByPath[line.parent]
+    return not parent or ns.Preferences:Get(line.parent) and IsAllowed(parent)
 end
 
 local function WriteHelp(line)
@@ -157,6 +159,7 @@ local function AddPreference(category, line)
     local setting = Settings.RegisterProxySetting(category, variable, kind, L[line.text], default, Get, Set)
     told[path] = Get()
     preferenceLines[#preferenceLines + 1] = line
+    linesByPath[path] = line
 
     local row
     if line.prefix then

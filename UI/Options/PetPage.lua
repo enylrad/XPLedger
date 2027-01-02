@@ -77,6 +77,10 @@ end
 local DEDICATION_COLOR = { 1, 0.62, 0.82 }
 local HEART_SIZE = 12
 
+local function HasWords()
+    return ns.PetTalk:HasWords(ns.Pet:GetSpecies())
+end
+
 local function HasHarshVoice()
     return ns.PetTalk:HasHarshVoice(ns.Pet:GetSpecies())
 end
@@ -170,6 +174,8 @@ Options.PET_SECTIONS = {
             text = "OPT_PET_LANGUAGE",
             prefix = "LANGUAGE_",
             others = { auto = "OPT_PET_LANGUAGE_AUTO" },
+            parent = "pet.species",
+            condition = HasWords,
         },
         {
             path = "pet.harsh",
@@ -179,8 +185,14 @@ Options.PET_SECTIONS = {
             parent = "pet.species",
             condition = HasHarshVoice,
         },
-        { path = "pet.deathCount", text = "OPT_PET_DEATH_COUNT" },
-        { path = "pet.cheer", text = "OPT_PET_CHEER", help = "OPT_PET_CHEER_DESC" },
+        { path = "pet.deathCount", text = "OPT_PET_DEATH_COUNT", parent = "pet.species", condition = HasWords },
+        {
+            path = "pet.cheer",
+            text = "OPT_PET_CHEER",
+            help = "OPT_PET_CHEER_DESC",
+            parent = "pet.species",
+            condition = HasWords,
+        },
         {
             path = "pet.cheerSeconds",
             text = "OPT_PET_CHEER_INTERVAL",
@@ -194,6 +206,8 @@ Options.PET_SECTIONS = {
         {
             text = "OPT_PET_CHEER_TEST",
             button = "OPT_PET_CHEER_TEST_BUTTON",
+            parent = "pet.species",
+            condition = HasWords,
             click = function()
                 if not ns.PetTalk:Cheer() then
                     ns:Print(L["OPT_PET_CHEER_HIDDEN"])

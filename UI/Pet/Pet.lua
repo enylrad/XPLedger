@@ -1,12 +1,13 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet
-    Optional pixel art companion (a murloc hatchling or Nihil, a Void hatchling)
-    that keeps the player company, reacts to what happens in game, can show
-    the experience bar and, when asked, cheers the player on (see Talk).
+    Optional pixel art companion (a murloc hatchling, Nihil, a Void hatchling, or
+    Purragon, a kitten) that keeps the player company, reacts to what happens in
+    game, can show the experience bar and, when asked, cheers the player on (see
+    Talk).
 
-    Settings (settings.pet): enabled, asked, species ("murloc" or "void"),
-    locked, scale, position, bar, textMode, badge, clickAction ("poke" or
-    "panel"), summaryTooltip, showAtMaxLevel (unlike the shortcut, the pet
+    Settings (settings.pet): enabled, asked, species ("murloc", "void" or
+    "kitten"), locked, scale, position, bar, textMode, badge, clickAction ("poke"
+    or "panel"), summaryTooltip, showAtMaxLevel (unlike the shortcut, the pet
     stays at the level cap), and the ones of what it says (see Talk): cheer,
     cheerSeconds, locale, harsh and deathCount.
 
@@ -56,7 +57,7 @@ local function GetLevel()
     return level or ns.SafeNumber(UnitLevel("player")) or 1
 end
 
---- The chosen companion: "murloc" or "void".
+--- The chosen companion: "murloc", "void" or "kitten".
 function Pet:GetSpecies()
     return ns.settings.pet.species
 end

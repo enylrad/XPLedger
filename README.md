@@ -75,7 +75,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     closes on click. Each part can be turned off. `/xpl levelup demo` shows it in any version of the game.
   - *In chat*: played and real time spent on the level and its main source.
 - **Pet** (optional, asked on the first login): a pixel art companion that levels up with
-  you. Pick a murloc hatchling or Nihil, a little Void hatchling.
+  you. Pick a murloc hatchling, Nihil, a little Void hatchling, or Purragon, a kitten that
+  says no word: it only purrs, meows and hisses, and what follows about lines is for the other two.
   - It can cheer you on now and then (off by default, every 20 seconds to 30 minutes) with
     text in its speech bubble that fits what you are doing: fighting, low on health,
     questing, in a dungeon, swimming, fishing, flying, dancing, resting, dead, about to level
@@ -87,13 +88,13 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - It keeps count of your deaths (the game's *Total deaths* statistic where the client has
     it) and tells you on each one (optional), with special lines
     on the 5th, 10th, 20th... and 100th death. With the friends ranking on, it also tells you
-    when one of your Battle.net friends dies or levels up.
+    when one of your Battle.net friends dies or levels up (with Purragon, a notice on the screen does).
   - It reacts to what you do: cheers on a level up, parties on an achievement, fights in
     combat (and panics at low health where the game shows it), celebrates a win or wipes its
     brow when you run away, is knocked out when you die and floats as a ghost until you are
     back, walks when you move and rides when you ride or fly (the murloc on a turtle, Nihil on a
-    rift of the Void), swims, gasps when you run out of air, fishes and eats the catch, sleeps
-    while you are away, rests with a mug in inns, jumps and lands when you do, celebrates
+    rift of the Void, Purragon in a saddlebag), swims, gasps when you run out of air, fishes
+    and eats the catch, sleeps while you are away, rests with a mug in inns, jumps and lands when you do, celebrates
     the bosses you beat, dances with your `/dance` until you move and copies emotes like `/wave`
     or `/roar`.
   - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous

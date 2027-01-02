@@ -138,7 +138,7 @@ test('the kitten shows all the drawings of each gesture, and no other', () => {
     const own = frames.filter(({ sheet }) => sheet === 'Kitten');
     Object.entries(layOut().cells).forEach(([gesture, cells]) => {
         const shown = own
-            .filter(({ animation }) => animation === gesture)
+            .filter(({ animation }) => animation === gesture || (gesture === 'jump' && animation === 'land'))
             .map(({ left, top }) => ((top * height) / SIZE) * columns + (left * width) / SIZE);
         const sorted = (list) => [...new Set(list)].sort((one, other) => one - other);
         assert.deepEqual(sorted(shown), sorted(cells), gesture);

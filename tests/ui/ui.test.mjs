@@ -164,10 +164,13 @@ for (const flavor of FLAVORS) {
                 const before = optionsIn(calls, 'the options, as they were');
                 const after = optionsIn(calls, 'the options, changed');
                 const same = after.filter((line, i) => line === before[i]);
-                assert.deepEqual(same.filter((line) => !line.startsWith('#') && !line.includes('| [')), []);
-                // What the pet says now and then is the only one that was off, so its line is not dimmed any more.
+                // What the pet says now and then is the only one that was off, so its line is not dimmed any more, unless
+                // the pet is now the one without words.
+                const isKitten = after.includes('Companion | Purragon (kitten)');
+                const [dimmed, working] = isKitten ? [['- Every | 5 min (dimmed)'], []] : [[], ['- Every | 5 min']];
+                assert.deepEqual(same.filter((line) => !line.startsWith('#') && !line.includes('| [')), dimmed);
                 const inside = after.filter((line) => line.startsWith('- '));
-                assert.deepEqual(inside.filter((line) => !line.endsWith(' (dimmed)')), ['- Every | 5 min']);
+                assert.deepEqual(inside.filter((line) => !line.endsWith(' (dimmed)')), working);
                 const opened = callsIn(calls, 'a dimmed button').filter((call) => call.endsWith('MainPanel:Show'));
                 assert.deepEqual(opened, []);
             });
@@ -293,6 +296,18 @@ for (const flavor of FLAVORS) {
                 assert.notEqual(petSaysIn(calls, 'the buttons of the pet').length, 0);
                 assert.notEqual(petSaysIn(calls, 'the animations of the pet').length, 0);
                 assert.ok(optionsIn(calls, 'how often the pet cheers').includes('- Every | 20 s'));
+            });
+
+            test('the options of what the pet says are for the ones with words', () => {
+                const lines = optionsIn(calls, 'the options, with a pet without words');
+                assert.deepEqual(lines.slice(lines.indexOf('# What it says') + 1), [
+                    'Language of its messages | Same as the addon (dimmed)',
+                    'Unfiltered Nihil | no (dimmed)',
+                    'Say how often you have died | yes (dimmed)',
+                    'Cheer me on now and then | yes (dimmed)',
+                    '- Every | 20 s (dimmed)',
+                    'Try a message | [Try] (dimmed)',
+                ]);
             });
 
             test('a change of language offers to reload, until the page has the chosen one', () => {
@@ -423,6 +438,24 @@ for (const flavor of FLAVORS) {
             test('the pet talks in the language of the addon, or in its own', { skip: visit === 'first login' }, () => {
                 assertSays(petSaysIn(calls, 'the pet, in the language of the addon'), readVoices('esES').usual);
                 assertSays(petSaysIn(calls, 'the pet, in a language of its own'), readVoices('enUS').usual);
+            });
+
+            test('the kitten only makes its sounds, and news with a name are on the screen', () => {
+                const done = callsIn(calls, 'the kitten');
+                const said = petSaysIn(calls, 'the kitten');
+                assertSays(said, readVoices('enUS').usual.split('kitten = {')[1]);
+                const clicks = done.flatMap((call, i) => (call === 'click XPLedgerPet' ? [i] : []));
+                assert.equal(clicks.length, 3);
+                clicks.forEach((click, i) => {
+                    const answer = done.slice(click, clicks[i + 1]).find((call) => call.startsWith(BUBBLE) && call.includes(':SetText '));
+                    assert.ok(answer?.endsWith(':SetText Purrrr...'), answer);
+                });
+                assert.ok(said.includes('Mrrow!'), 'for the achievement');
+                assert.equal(petSaysIn(calls, 'the kitten, in the air').filter((line) => line === 'Mrrp!').length, 1, 'two jumps');
+                assert.ok(done.some((call) => call.includes('Left-click: stroke it')));
+                assert.ok(petSaysIn(calls, 'the kitten, without air').includes('Mmmfff!!'));
+                assert.deepEqual(petSaysIn(calls, 'a friend, with the kitten').filter((line) => line.includes('Friend')), []);
+                assert.match(onScreen('a friend, with the kitten')[0], /Friend/);
             });
 
             test('Nihil talks without a filter when the player asks for it', { skip: visit === 'first login' }, () => {

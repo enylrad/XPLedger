@@ -30,11 +30,12 @@ A small bar with your level, the time left and your XP, with the rested part and
 
 ### 🐾 A pet that levels up with you
 
-Pick your companion: **Mrgl**, a murloc hatchling, or **Nihil**, a little and very pessimistic Void hatchling.
+Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very pessimistic Void hatchling, or **Purragon**, a kitten.
 
 *   ⚔️ It **fights** when you fight, **celebrates** your wins and turns into a **ghost** when you die.
 *   🎣 It swims, fishes, naps while you are away and copies your `/dance`.
 *   💬 It can **cheer you on** with over 200 lines per pet. The murloc mostly says _mrgl_.
+*   🐱 **Purragon** says no word. It purrs, meows and hisses, and it likes to be stroked.
 *   😈 **Unfiltered Nihil** mocks how you play, without mercy. Only if you dare to turn it on.
 *   👆 Click it. Click it more. Do **not** annoy Nihil too much. You were warned. 👁️
 *   💀 It counts your deaths. Sorry.
@@ -151,11 +152,12 @@ Una barra pequeña con tu nivel, el tiempo que falta y tu experiencia, con la pa
 
 ### 🐾 Una mascota que sube de nivel contigo
 
-Elige compañía: **Mrgl**, una cría de múrloc, o **Nihil**, una cría del Vacío pequeña y muy pesimista.
+Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vacío pequeña y muy pesimista, o **Michigón**, un gatito.
 
 *   ⚔️ **Lucha** cuando luchas, **celebra** tus victorias y se vuelve un **fantasma** cuando mueres.
 *   🎣 Nada, pesca, duerme mientras no estás y copia tu `/bailar`.
 *   💬 Puede **animarte** con más de 200 frases por mascota. El múrloc dice sobre todo _mrgl_.
+*   🐱 **Michigón** no dice ni una palabra. Ronronea, maúlla y bufa, y le gusta que lo acaricies.
 *   😈 **Nihil sin filtro** se burla de cómo juegas, sin piedad. Solo si te atreves a activarlo.
 *   👆 Haz clic. Haz más clic. **No** molestes demasiado a Nihil. Avisado quedas. 👁️
 *   💀 Lleva la cuenta de tus muertes. Lo sentimos.
