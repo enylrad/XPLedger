@@ -18,6 +18,34 @@ local SPEECH_WIDTH = 190 -- longest line of the speech bubble before it wraps
 local SPEECH_DURATION = 2.5 -- seconds a line stays, unless the caller says another time
 local FRIEND_SPEECH = 4 -- the same for the news of a friend
 
+--- Creates a speech bubble, hidden. Its Say shows a text, and long ones wrap at SPEECH_WIDTH.
+function Pet.CreateSpeech(parent)
+    local speech = CreateFrame("Frame", nil, parent)
+    speech:SetFrameLevel(parent:GetFrameLevel() + 3)
+    if Theme.ApplyBackdrop(speech, { bgFile = Theme.WHITE, edgeFile = Theme.WHITE, edgeSize = 1 }) then
+        speech:SetBackdropColor(0.05, 0.07, 0.06, 0.88)
+        speech:SetBackdropBorderColor(0.37, 0.68, 0.31, 1)
+    end
+    local label = Theme:CreateText(speech, "normal", "CENTER")
+    label:SetPoint("CENTER")
+    label:SetWordWrap(true) -- the other texts stay on one line
+    if label.SetMaxLines then
+        label:SetMaxLines(0)
+    end
+    speech:Hide()
+
+    function speech:Say(text)
+        -- Measure the text on one line, then wrap it if it is too long.
+        label:SetWidth(0)
+        label:SetText(text)
+        local width = math.min(label:GetStringWidth(), SPEECH_WIDTH)
+        label:SetWidth(width + 1)
+        self:SetSize(width + 15, label:GetStringHeight() + 10)
+        self:Show()
+    end
+    return speech
+end
+
 function Pet:Build()
     local frame = CreateFrame("Button", "XPLedgerPet", UIParent)
     frame:SetFrameStrata("MEDIUM")
@@ -32,23 +60,8 @@ function Pet:Build()
     self.effects = ns.PetEffects.Create(frame, GetPixel)
     self.rages = { void = ns.PetVoidRage.Create("void", frame, self.sprite, GetPixel) }
 
-    -- Speech bubble above the head.
-    local speech = CreateFrame("Frame", nil, frame)
-    speech:SetPoint("BOTTOM", frame, "TOP", 0, 2)
-    speech:SetFrameLevel(frame:GetFrameLevel() + 3)
-    if Theme.ApplyBackdrop(speech, { bgFile = Theme.WHITE, edgeFile = Theme.WHITE, edgeSize = 1 }) then
-        speech:SetBackdropColor(0.05, 0.07, 0.06, 0.88)
-        speech:SetBackdropBorderColor(0.37, 0.68, 0.31, 1)
-    end
-    speech.text = Theme:CreateText(speech, "normal", "CENTER")
-    speech.text:SetPoint("CENTER")
-    -- Theme texts stay on one line; long phrases need to wrap (see Pet:Say).
-    speech.text:SetWordWrap(true)
-    if speech.text.SetMaxLines then
-        speech.text:SetMaxLines(0)
-    end
-    speech:Hide()
-    frame.speech = speech
+    frame.speech = Pet.CreateSpeech(frame)
+    frame.speech:SetPoint("BOTTOM", frame, "TOP", 0, 2)
 
     -- Edit Mode highlight.
     local selection = CreateFrame("Frame", nil, frame)
@@ -132,21 +145,14 @@ end
 -- Speech bubble
 --------------------------------------------------------------------------------
 
---- Shows a text in the speech bubble. Long lines wrap at SPEECH_WIDTH.
+--- Shows a text in the speech bubble.
 function Pet:Say(text, duration)
     if not text then
         return
     end
     local speech = self.frame.speech
-    local label = speech.text
-    -- Measure the text on one line, then wrap it if it is too long.
-    label:SetWidth(0)
-    label:SetText(text)
-    local width = math.min(label:GetStringWidth(), SPEECH_WIDTH)
-    label:SetWidth(width + 1)
-    speech:SetSize(width + 15, label:GetStringHeight() + 10)
+    speech:Say(text)
     speech.hideAt = GetTime() + (duration or SPEECH_DURATION)
-    speech:Show()
 end
 
 --- Tells news about a Battle.net friend of the ranking (see Ranking):

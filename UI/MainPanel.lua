@@ -271,16 +271,9 @@ function MainPanel:Build()
     end)
     frame:Hide()
 
-    -- Escape hides at once the frames of this list, and the window takes its time to go away: this empty one is there
-    -- for it. It is still shown for the game when the whole interface is hidden, which closes nothing.
-    self.escape = CreateFrame("Frame", "XPLedgerMainPanelEscape", UIParent)
-    self.escape:Hide()
-    self.escape:SetScript("OnHide", function(escape)
-        if not escape:IsShown() then
-            self:Close()
-        end
+    self.escape = ns.WindowMotion.CreateEscape("XPLedgerMainPanelEscape", function()
+        self:Close()
     end)
-    tinsert(UISpecialFrames, self.escape:GetName())
 
     -- Tabs.
     frame.tabs = {}

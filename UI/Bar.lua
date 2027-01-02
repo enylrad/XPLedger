@@ -60,23 +60,11 @@ end
 -- Frame construction
 --------------------------------------------------------------------------------
 
-function Bar:Build()
-    local anchor = CreateFrame("Frame", "XPLedgerAnchor", UIParent)
-    anchor:SetFrameStrata("MEDIUM")
-    anchor:SetClampedToScreen(true)
-    anchor:SetMovable(true)
-    -- The position is stored in our saved variables, not in the layout cache.
-    if anchor.SetDontSavePosition then
-        anchor:SetDontSavePosition(true)
-    end
-    self.anchor = anchor
-
-    local frame, lineWidth = Theme:CreateBox(anchor, "Button", "XPLedgerBar")
+--- Creates the box with its texts and its experience bar, all of them empty.
+function Bar.CreateBox(parent, frameType, name)
+    local frame, lineWidth = Theme:CreateBox(parent, frameType, name)
     local inset = lineWidth + PADDING
     frame:SetSize(WIDTH, LEVEL_SIZE + inset * 2)
-    frame:SetPoint("CENTER")
-    frame:EnableMouse(true)
-    frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     local box = CreateFrame("Frame", nil, frame)
     box:SetPoint("LEFT", inset, 0)
@@ -89,16 +77,33 @@ function Bar:Build()
     frame.xpBar:SetHeight(BAR_HEIGHT)
     frame.xpBar:SetPoint("LEFT", box, "RIGHT", LEVEL_GAP, BAR_Y)
     frame.xpBar:SetPoint("RIGHT", -inset, BAR_Y)
-    frame.xpMotion = ns.ProgressMotion.New(frame.xpBar, function()
-        self:ShowLevel()
-    end)
 
     frame.percentText = Theme:CreateText(frame, "label", "RIGHT")
     frame.percentText:SetPoint("RIGHT", -inset, TEXT_Y)
     frame.timeText = Theme:CreateText(frame, "label")
     frame.timeText:SetPoint("LEFT", box, "RIGHT", LEVEL_GAP, TEXT_Y)
     frame.timeText:SetPoint("RIGHT", frame.percentText, "LEFT", -TEXT_GAP, 0)
+    return frame
+end
 
+function Bar:Build()
+    local anchor = CreateFrame("Frame", "XPLedgerAnchor", UIParent)
+    anchor:SetFrameStrata("MEDIUM")
+    anchor:SetClampedToScreen(true)
+    anchor:SetMovable(true)
+    -- The position is stored in our saved variables, not in the layout cache.
+    if anchor.SetDontSavePosition then
+        anchor:SetDontSavePosition(true)
+    end
+    self.anchor = anchor
+
+    local frame = Bar.CreateBox(anchor, "Button", "XPLedgerBar")
+    frame:SetPoint("CENTER")
+    frame:EnableMouse(true)
+    frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    frame.xpMotion = ns.ProgressMotion.New(frame.xpBar, function()
+        self:ShowLevel()
+    end)
     frame.flash = Theme.CreateFlash(frame)
 
     self.frame = frame

@@ -372,9 +372,40 @@ for (const flavor of FLAVORS) {
                 assert.equal(tabs.length, isAtTheSide ? 5 : 0);
             });
 
-            test('only the first login asks if the player wants a pet', () => {
-                const isAsked = callsIn(calls, 'login').some((call) => call.includes('XPLEDGER_PET_INTRO'));
-                assert.equal(isAsked, visit === 'first login');
+            // What the button that closes the welcome says at the end of a step.
+            const startOf = (step) => callsIn(calls, step).findLast((call) => /^XPLedgerWelcome\/.*:SetText (Choose one|Start with)/.test(call));
+            test('only the first login opens the welcome, where nothing is chosen yet', () => {
+                const shown = callsIn(calls, 'login').filter((call) => call.startsWith('XPLedgerWelcome:Show'));
+                assert.equal(shown.length, visit === 'first login' ? 1 : 0);
+                if (shown.length) {
+                    assert.match(startOf('login'), /SetText Choose one$/);
+                }
+            });
+
+            test('who closes the welcome with Escape goes on without a pet', { skip: visit !== 'first login' }, () => {
+                assert.ok(callsIn(calls, 'the welcome, closed with Escape').some((call) => call.includes('No pet. If you change your mind')));
+                assert.match(startOf('/xpl welcome'), /SetText Start without a pet$/);
+            });
+
+            test('a pet of the welcome waves when it is pointed at, and then calms down', { skip: visit !== 'first login' }, () => {
+                const told = callsIn(calls, 'the card of a pet, pointed at').filter((call) => call.startsWith('XPLedgerWelcome/'));
+                const hello = told.findIndex((call) => call.endsWith(':SetText Hello. The Void greets you too.'));
+                assert.notEqual(hello, -1);
+                const bubble = told[hello].split('/FontString')[0];
+                assert.ok(told.indexOf(`${bubble}:Hide`) > hello);
+            });
+
+            test('Nihil is chosen with the voice that the player ticks', { skip: visit !== 'first login' }, () => {
+                const ticked = callsIn(calls, 'the voice without a filter, ticked');
+                assert.ok(ticked.some((call) => call.endsWith(':SetText You chose me. Your first mistake today.')));
+                assert.match(startOf('the voice without a filter, ticked'), /SetText Start with Nihil$/);
+                assert.ok(callsIn(calls, 'the welcome, with the unfiltered pet').includes('XPLedgerPet:SetShown true'));
+            });
+
+            test('the welcome can take the pet away, and bring another one', { skip: visit !== 'first login' }, () => {
+                const petIn = (step) => callsIn(calls, step).findLast((call) => call.startsWith('XPLedgerPet:SetShown'));
+                assert.equal(petIn('the welcome, with no pet'), 'XPLedgerPet:SetShown false');
+                assert.equal(petIn('the welcome, with the murloc'), 'XPLedgerPet:SetShown true');
             });
 
             test('a goal that is reached shows on the screen, with its sound', () => {

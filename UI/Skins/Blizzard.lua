@@ -512,6 +512,27 @@ function Skin:CreateButton(parent, label, width, height, onClick)
     return button
 end
 
+local CHECK_SIZE, CHECK_LABEL_GAP = 26, 2
+
+function Skin:CreateCheckbox(parent, label, getter, setter)
+    local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    check:SetSize(CHECK_SIZE, CHECK_SIZE)
+    check.label = self:CreateText(check, "normal")
+    check.label:SetPoint("LEFT", check, "RIGHT", CHECK_LABEL_GAP, 0)
+    self:SetLocalizedText(check.label, label)
+
+    function check:Refresh()
+        self:SetChecked(getter())
+        self:SetHitRectInsets(0, -self.label:GetStringWidth() - CHECK_LABEL_GAP, 0, 0)
+    end
+    check:SetScript("OnClick", function()
+        setter(check:GetChecked())
+        check:Refresh()
+    end)
+    check:Refresh()
+    return check
+end
+
 --- Row of panel buttons where the selected one stays highlighted.
 function Skin:CreateSegmented(parent, options, getter, setter)
     local holder = CreateFrame("Frame", nil, parent)
@@ -557,8 +578,8 @@ function Skin:CreateSegmented(parent, options, getter, setter)
 end
 
 --- Creates a box with the background of the tiles and nothing in it.
-function Skin:CreateCard(parent)
-    local card = CreateFrame("Frame", nil, parent)
+function Skin:CreateCard(parent, frameType)
+    local card = CreateFrame(frameType or "Frame", nil, parent)
     AddTileArt(card)
     return card
 end
