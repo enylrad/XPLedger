@@ -3,8 +3,9 @@
     Lightweight chart drawn with plain textures and Line objects (available on
     every supported client). Supports:
 
-      line   one or more series of { x, y } points; hovering snaps to the
-             nearest point of any series
+      line   one or more series of { x, y } points, joined by a smooth line
+             (see Core\Curve.lua); hovering snaps to the nearest point of
+             any series
       bars   groups of one or two stacked bars (the second one is used to
              compare against another character). labelWidth is the room
              that each label needs, if it is a long one
@@ -25,8 +26,12 @@ local Theme = ns.Theme
 local PADDING_LEFT, PADDING_RIGHT, PADDING_TOP, PADDING_BOTTOM = 44, 10, 8, 20
 local GRID_LINES = 4
 local MAX_LINE_POINTS = 240
-local MIN_SEGMENT = 2 -- pixels: shorter segments are merged into the next one
-local LINE_THICKNESS = 2
+local LINE_TOLERANCE = 1 -- pixels: what a line may leave out of the points that do not change its shape
+-- The image of a line fades out at both sides, and is solid in the half between them. So no edge of it looks jagged.
+local LINE_TEXTURE = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Line.tga"
+local LINE_THICKNESS = 3.5
+local JOINT_SIZE = LINE_THICKNESS / 2
+local SHARP_TURN = 0.9 -- the cosine of a turn that would show a gap at its outer side
 local BAR_GAP_RATIO = 0.3
 local LABEL_WIDTH = 26 -- pixels for the label of a group: the ones that do not fit are left out
 
@@ -173,10 +178,10 @@ function GraphMixin:Texture(color, layer)
     return texture
 end
 
-function GraphMixin:Line(color, thickness)
+function GraphMixin:Line(color)
     local line = Acquire(self, "lines", function()
         local created = self.plot:CreateLine(nil, "ARTWORK", nil, 1)
-        created:SetTexture("Interface\\Buttons\\WHITE8X8")
+        created:SetTexture(LINE_TEXTURE)
         -- Snapping each short segment to the pixel grid on its own leaves
         -- gaps between them: the line looks dotted.
         if created.SetSnapToPixelGrid then
@@ -188,7 +193,7 @@ function GraphMixin:Line(color, thickness)
         return created
     end)
     line:SetVertexColor(color[1], color[2], color[3], color[4] or 1)
-    line:SetThickness(thickness or 2)
+    line:SetThickness(LINE_THICKNESS)
     return line
 end
 
@@ -262,35 +267,25 @@ local function Downsample(points, limit)
     return result
 end
 
---- Points of a scaled series worth drawing: the first, the last and every
---- point at least MIN_SEGMENT pixels away from the previous one kept.
-local function DrawablePoints(scaled)
-    local kept = { scaled[1] }
-    for i = 2, #scaled - 1 do
-        local last, point = kept[#kept], scaled[i]
-        local dx, dy = point.x - last.x, point.y - last.y
-        if dx * dx + dy * dy >= MIN_SEGMENT * MIN_SEGMENT then
-            kept[#kept + 1] = point
-        end
-    end
-    if #scaled > 1 then
-        kept[#kept + 1] = scaled[#scaled]
-    end
-    return kept
+--- True when a line turns at a point so much that its two segments leave a gap between them.
+local function IsSharp(before, point, after)
+    local x, y, nextX, nextY = point.x - before.x, point.y - before.y, after.x - point.x, after.y - point.y
+    local lengths = math.sqrt((x * x + y * y) * (nextX * nextX + nextY * nextY))
+    return x * nextX + y * nextY < SHARP_TURN * lengths
 end
 
---- Draws a continuous line through scaled points: segments of a useful
---- length, with a square on every joint so no gap shows between them.
-function GraphMixin:DrawPolyline(scaled, color, thickness)
-    local points = DrawablePoints(scaled)
+--- Draws a smooth line through scaled points. Only a climb that is almost upright still has corners, each with a square
+--- that closes it.
+function GraphMixin:DrawCurve(scaled, color)
+    local points = ns.Curve.Smooth(ns.Curve.Simplify(scaled, LINE_TOLERANCE))
     for i = 2, #points do
         local from, to = points[i - 1], points[i]
-        local line = self:Line(color, thickness)
+        local line = self:Line(color)
         line:SetStartPoint("BOTTOMLEFT", self.plot, from.x, from.y)
         line:SetEndPoint("BOTTOMLEFT", self.plot, to.x, to.y)
-        if i < #points then
+        if i < #points and IsSharp(from, to, points[i + 1]) then
             local joint = self:Texture(color)
-            joint:SetSize(thickness, thickness)
+            joint:SetSize(JOINT_SIZE, JOINT_SIZE)
             joint:SetPoint("CENTER", self.plot, "BOTTOMLEFT", to.x, to.y)
         end
     end
@@ -326,7 +321,7 @@ function GraphMixin:RenderLines(width, height)
             scaled[i] = { x = x, y = y, point = point }
         end
         self.scaled[index] = scaled
-        self:DrawPolyline(scaled, series.color, LINE_THICKNESS)
+        self:DrawCurve(scaled, series.color)
     end
 
     -- X axis labels at the start, middle and end.
