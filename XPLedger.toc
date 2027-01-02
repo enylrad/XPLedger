@@ -73,6 +73,7 @@ UI\Pet\Specks.lua
 UI\Pet\VoidSpecks.lua
 UI\Pet\VoidStage.lua
 UI\Pet\VoidRage.lua
+UI\Pet\SandSpecks.lua
 UI\Pet\Talk.lua
 UI\Pet\Pet.lua
 UI\Pet\Rage.lua

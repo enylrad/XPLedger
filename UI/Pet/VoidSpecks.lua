@@ -22,21 +22,8 @@ local NIGHT = { { 0.14, 0.07, 0.3 }, { 0.23, 0.13, 0.5 }, { 0.08, 0.04, 0.19 } }
 local SMOKE_SHRINKS = 0.7 -- part of its size that it loses
 local GATHER_FLATNESS = 0.8 -- how tall the ring that it comes from is, compared with its width
 
-local function Random(low, high)
-    return low + math.random() * (high - low)
-end
-
-local function Chance(probability)
-    return math.random() < probability
-end
-
---- Straight from a ring to its middle, which is `y` high.
-local function FallStraight(speck, near, far, y, flatness)
-    local turn, distance = Random(0, TURN), Random(near, far)
-    local x, up = math.cos(turn) * distance, math.sin(turn) * distance * flatness
-    speck.x, speck.y = x, y + up
-    speck.vx, speck.vy = -x / speck.life, -up / speck.life
-end
+local Random, Chance = ns.PetSpecks.Random, ns.PetSpecks.Chance
+local FallStraight, FlyOut = ns.PetSpecks.FallStraight, ns.PetSpecks.FlyOut
 
 --- In a spiral to the point of the axis that is `y` high.
 local function FallTurning(speck, near, far, y)
@@ -45,22 +32,15 @@ local function FallTurning(speck, near, far, y)
     speck.color = Chance(0.55) and CYAN or Chance(0.5) and PINK or LILAC
 end
 
---- Out of the middle in any direction.
-local function FlyOut(speck, slowest, fastest)
-    local turn, speed = Random(0, TURN), Random(slowest, fastest)
-    speck.vx, speck.vy = math.cos(turn) * speed, math.sin(turn) * speed
-    return turn
-end
-
 -- How each kind of speck begins.
 local KINDS = {
     gulp = function(speck)
         speck.life, speck.color = Random(0.35, 0.65), CYAN
-        FallStraight(speck, 18, 34, 16, 1)
+        FallStraight(speck, 18, 34, 0, 16, 1)
     end,
     gather = function(speck)
         speck.life, speck.color = Random(0.18, 0.42), Chance(0.6) and CYAN or LILAC
-        FallStraight(speck, 30, 46, 24, GATHER_FLATNESS)
+        FallStraight(speck, 30, 46, 0, 24, GATHER_FLATNESS)
     end,
     crush = function(speck)
         FallTurning(speck, 39, 66, 9)
@@ -132,6 +112,6 @@ ns.PetVoidSpecks = {
     kinds = KINDS,
     bursts = BURSTS,
     waves = WAVES,
-    waveColor = { 0.72, 0.96, 1 },
+    waveColors = { { 0.72, 0.96, 1 } },
     streams = STREAMS,
 }
