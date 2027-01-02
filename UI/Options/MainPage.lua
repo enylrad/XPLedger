@@ -131,29 +131,4 @@ Options.MAIN_SECTIONS = {
             end,
         },
     },
-    {
-        title = "OPT_SECTION_DATA",
-        { path = "debugLog", text = "OPT_DEBUG_LOG", fullText = "OPT_DEBUG_LOG_FULL", help = "OPT_DEBUG_LOG_DESC" },
-        {
-            text = "OPT_RESET_CHAR",
-            button = "OPT_RESET_CHAR_BUTTON",
-            click = function()
-                Theme:Confirm(L["OPT_RESET_CHAR_CONFIRM"], function()
-                    ns.Database:ResetCharacter(ns.charKey)
-                end)
-            end,
-        },
-        {
-            text = "OPT_DATA_INFO",
-            count = function()
-                return ns.Database:CountCharacters()
-            end,
-            button = "OPT_RESET_ALL",
-            click = function()
-                Theme:Confirm(L["OPT_RESET_ALL_CONFIRM"], function()
-                    ns.Database:ResetAll()
-                end)
-            end,
-        },
-    },
 }

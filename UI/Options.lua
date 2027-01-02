@@ -5,7 +5,8 @@
     without them has no page, only the commands.
 
     What is in each page is a list, in a file of UI\Options that loads after this
-    one: MainPage for the one of the addon, and PetPage for the one under it.
+    one: MainPage for the one of the addon, and PetPage and DataPage for the ones
+    under it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -21,7 +22,7 @@ local HELP_SEPARATOR = "\n\n"
 --------------------------------------------------------------------------------
 -- The lines of a page of the game
 --
--- A section has its `title`, perhaps a `help`, and its lines, which are of three
+-- A section has its `title`, perhaps a `help`, and its lines, which are of four
 -- kinds. The texts are keys of Locales\.
 --   A preference, by its `path`. What it takes, in Core\Preferences.lua, says
 --   which control it has: a list, a slider, whose value says `describe`, or a box
@@ -31,11 +32,13 @@ local HELP_SEPARATOR = "\n\n"
 --     others     the choices with another text, by their value
 --     isPercent  a part of 1, which the player sees as a percentage
 --     change     saves it, when that is more than to save it
+--   A list whose choice is not saved, by its `name`: the `choices`, the first one
+--   by default, their `prefix`, and what reads it and takes it, `get` and `change`.
 --   A `button`, with what it does in `click`. With `count`, the text of the line
 --   takes that number.
 --   One that the addon draws, in the frame of a `template`, which has its height.
 --   `draw` gets it each time it comes into view.
--- The first two can have:
+-- All but the last can have:
 --     fullText      what does not fit in the line, which cuts a long text
 --     help          the explanation, after it
 --     describeMore  returns one more text for the end, or nil, each time it is read
@@ -114,7 +117,7 @@ end
 local function ListChoices(line)
     return function()
         local list = Settings.CreateControlTextContainer()
-        for _, choice in ipairs(ns.Preferences:GetChoices(line.path)) do
+        for _, choice in ipairs(line.choices or ns.Preferences:GetChoices(line.path)) do
             list:Add(choice, L[line.others and line.others[choice] or line.prefix .. choice])
         end
         return list:GetData()
@@ -173,6 +176,13 @@ local function AddPreference(category, line)
     return row
 end
 
+local function AddChoice(category, line)
+    local variable, default = PREFIX .. line.name, line.choices[1]
+    local setting =
+        Settings.RegisterProxySetting(category, variable, type(default), L[line.text], default, line.get, line.change)
+    return Settings.CreateDropdown(category, setting, ListChoices(line), GetHelp(line))
+end
+
 local function AddButton(layout, line)
     local function GetText()
         return line.count and L[line.text]:format(line.count()) or L[line.text]
@@ -211,7 +221,14 @@ local function AddLine(category, layout, line)
         AddDrawing(layout, line)
         return
     end
-    local row = line.path and AddPreference(category, line) or AddButton(layout, line)
+    local row
+    if line.path then
+        row = AddPreference(category, line)
+    elseif line.choices then
+        row = AddChoice(category, line)
+    else
+        row = AddButton(layout, line)
+    end
     if line.fullText then
         row:AddSearchTags(L[line.fullText])
     end
@@ -298,6 +315,8 @@ function Options:OnLogin()
 
     local petCategory, petLayout = Settings.RegisterVerticalLayoutSubcategory(category, L["OPT_SECTION_PET"])
     AddSections(petCategory, petLayout, self.PET_SECTIONS)
+    local dataCategory, dataLayout = Settings.RegisterVerticalLayoutSubcategory(category, L["OPT_SECTION_DATA"])
+    AddSections(dataCategory, dataLayout, self.DATA_SECTIONS)
     Settings.RegisterAddOnCategory(category)
     self.category = category
 

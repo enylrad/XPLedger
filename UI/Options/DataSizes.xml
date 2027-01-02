@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
+    <!-- The line of the options with what the data takes, as tall as its most bars. See UI\Options\PetPreview.xml for
+         why it is here. UI\Options\DataPage.lua draws what is inside. -->
+    <Frame name="XPLedgerDataSizesTemplate" virtual="true">
+        <Size x="600" y="190"/>
+    </Frame>
+</Ui>

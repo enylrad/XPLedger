@@ -90,6 +90,12 @@ Each fact has a proof:
 | The game packs a table by itself: `C_EncodingUtil` has `SerializeCBOR`, `CompressString` and `EncodeBase64`, and their opposites. Base64 is letters, digits, `+`, `/` and `=` | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | The clients 4.4.2 and 3.80.2. If the keys that are numbers come back as numbers, and how long it takes |
 | What 167 KB of saved data take in such a text is some 52 KB | None | `Guess` | The saved file of an account, 2027-01-02, compressed out of the game with the same method | The game, and how long a box of text takes to show or to paste it |
 
+## The saved file
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| In Windows each line of the file ends in CR and LF, nothing is indented, and a list goes without its keys. Counted that way in memory, three files of 4, 19 and 171 KB come out up to 4 % short | Retail, Forever | `Solid` | The files of two accounts, 2027-01-02, measured out of the game | macOS, and the other flavors |
+
 ## Art of the game
 
 | Fact | Flavor | Proof | How it was tried | Not covered |
