@@ -15,7 +15,7 @@ const zlib = require('zlib');
 const murloc = require('./murloc-art');
 const voidling = require('./void-art');
 
-const { SIZE, ANIMATIONS, ICONS } = murloc;
+const { SIZE, ICONS, betweenOf } = murloc;
 
 // File name, palette and drawing of every species. The order matters only
 // for the preview. A new species is more than a drawing: it also needs its
@@ -23,10 +23,12 @@ const { SIZE, ANIMATIONS, ICONS } = murloc;
 // new pet" in UI/Pet/Talk.lua). `rage` is the optional bigger form the
 // species turns into when it is clicked too much: frames of rageSize pixels
 // drawn by rage(frame), plus the `collapse` frames that lead into it.
+// `between(from, to)` is optional too: the pose halfway between two. With it,
+// the species goes in SMOOTH, in UI/Pet/Sprite.lua.
 const SPECIES = [
-    { file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose },
+    { file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose, animations: murloc.ANIMATIONS },
     {
-        file: 'Void', palette: voidling.PALETTE, compose: voidling.compose,
+        file: 'Void', palette: voidling.PALETTE, compose: voidling.compose, animations: voidling.ANIMATIONS,
         rage: voidling.composeRage, rageFrames: voidling.RAGE, rageSize: voidling.RAGE_SIZE,
         collapse: voidling.composeCollapse, collapseFrames: voidling.COLLAPSE,
     },
@@ -70,7 +72,9 @@ function putPixel(rgba, x, y, color, palette) {
 /** Renders one species into an RGBA buffer (top-left origin). */
 function renderSheet(species) {
     const rgba = Buffer.alloc(WIDTH * HEIGHT * 4);
-    ANIMATIONS.forEach((frames, row) => {
+    species.animations.forEach((poses, row) => {
+        const pairs = species.between ? betweenOf(row) : [];
+        const frames = poses.concat(pairs.map(([from, to]) => species.between(poses[from - 1], poses[to - 1])));
         if (frames.length > COLUMNS) {
             throw new Error(`the ${frames.length} frames of row ${row} do not fit in it`);
         }

@@ -7,13 +7,16 @@
 
     Animation fields:
       row        sheet row (0-based)
-      fps        frames per second
-      sequence   columns to show (1-based), in order
+      fps        poses per second
+      sequence   poses to show, in order. They are the first columns (from 1);
+                 the next ones are the drawings halfway between two poses, in
+                 the order in which the sequence needs them, see SMOOTH
       loopFrom   step the sequence restarts from (default 1), so an animation
                  can play an intro once and then loop its last frames
       cells      cells per side of every frame (default 1). The rage form uses
                  2: 64x64 frames, four per pair of rows from `row` on, shown
                  at twice the size of the pet (see Sprite:SetScale)
+      isAbrupt   true if it has nothing between its poses
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -26,6 +29,9 @@ local TEXTURE_DIR = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Pet\\"
 PetSprite.SIZE = 32
 PetSprite.COLUMNS = 8
 PetSprite.ROWS = 32
+
+local POSES = 4 -- poses of an animation, in the first columns
+local STEPS_PER_POSE = 2 -- the pose and what leads to the next one
 
 -- The sheet of every species of the preference "pet.species". A new one also
 -- needs its own phrases, written for its personality, in every locale: see
@@ -41,6 +47,10 @@ PetSprite.SHEETS = {
 PetSprite.RAGE_FORMS = {
     void = true,
 }
+
+-- Species whose sheet has the drawings halfway between two poses. The others
+-- go straight from a pose to the next one.
+PetSprite.SMOOTH = {}
 
 local ANIMATIONS = {
     idle = { row = 0, fps = 3, sequence = { 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 4, 4, 2 } },
@@ -65,10 +75,35 @@ local ANIMATIONS = {
     scratch = { row = 19, fps = 5, sequence = { 1, 2, 1, 2, 3, 1, 2, 4 } },
     excited = { row = 20, fps = 5, sequence = { 1, 2, 3, 1, 2, 3, 1, 4 } },
     jump = { row = 21, fps = 10, sequence = { 1, 2, 3, 3, 3, 4 }, loopFrom = 6 },
-    rage = { row = 22, fps = 6, cells = 2, sequence = { 1, 2, 2, 2, 3, 4, 3, 4 }, loopFrom = 5 },
+    rage = { row = 22, fps = 6, cells = 2, sequence = { 1, 2, 2, 2, 3, 4, 3, 4 }, loopFrom = 5, isAbrupt = true },
     -- Crushed into a ball of Void on the way into the rage form (and out).
-    collapse = { row = 26, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4 },
+    collapse = { row = 26, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
 }
+
+--- Works out what an animation shows: `steps`, the columns one after another, and `between`, the pairs of poses with
+--- a drawing halfway. One serves both ways, and a pair for which there is no column left goes straight on.
+local function Prepare(animation)
+    local sequence, loopFrom = animation.sequence, animation.loopFrom or 1
+    local steps, between, columns = {}, {}, {}
+    for index, pose in ipairs(sequence) do
+        local nextPose = sequence[index + 1] or sequence[loopFrom]
+        local pair = math.min(pose, nextPose) .. "-" .. math.max(pose, nextPose)
+        local hasRoom = POSES + #between < PetSprite.COLUMNS
+        if pose ~= nextPose and not columns[pair] and hasRoom and not animation.isAbrupt then
+            between[#between + 1] = pair
+            columns[pair] = POSES + #between
+        end
+        steps[#steps + 1] = pose
+        steps[#steps + 1] = columns[pair] or pose
+    end
+    animation.steps, animation.between = steps, between
+    animation.firstStep = (loopFrom - 1) * STEPS_PER_POSE + 1
+    animation.stepDuration = 1 / (animation.fps * STEPS_PER_POSE)
+end
+
+for _, animation in pairs(ANIMATIONS) do
+    Prepare(animation)
+end
 
 local Sprite = {}
 Sprite.__index = Sprite
@@ -127,10 +162,13 @@ function Sprite:ShowFrame()
         return
     end
     local cells = animation.cells or 1
-    local frame = animation.sequence[self.step] - 1
+    local frame = animation.steps[self.step]
+    if not PetSprite.SMOOTH[self.species] then
+        frame = animation.sequence[math.ceil(self.step / STEPS_PER_POSE)]
+    end
     local perRow = PetSprite.COLUMNS / cells
-    local column = (frame % perRow) * cells
-    local row = animation.row + math.floor(frame / perRow) * cells
+    local column = ((frame - 1) % perRow) * cells
+    local row = animation.row + math.floor((frame - 1) / perRow) * cells
     local left, right = column / PetSprite.COLUMNS, (column + cells) / PetSprite.COLUMNS
     local top, bottom = row / PetSprite.ROWS, (row + cells) / PetSprite.ROWS
     self.texture:SetTexCoord(left, right, top, bottom)
@@ -138,14 +176,14 @@ end
 
 function Sprite:Update(elapsed)
     local animation = self.animation
-    local duration = 1 / animation.fps
+    local duration = animation.stepDuration
     self.elapsed = self.elapsed + elapsed
     if self.elapsed >= duration then
         -- A long hitch skips frames instead of fast-forwarding through them.
         self.elapsed = self.elapsed % duration
         self.step = self.step + 1
-        if self.step > #animation.sequence then
-            self.step = animation.loopFrom or 1
+        if self.step > #animation.steps then
+            self.step = animation.firstStep
         end
         self:ShowFrame()
     end
