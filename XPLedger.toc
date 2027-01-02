@@ -72,6 +72,7 @@ UI\Pet\Plinth.lua
 UI\Pet\Talk.lua
 UI\Pet\Pet.lua
 UI\Pet\Rage.lua
+UI\Pet\Jump.lua
 UI\Pet\States.lua
 UI\Pet\Frame.lua
 UI\Pet\Situation.lua

@@ -212,6 +212,17 @@ for (const flavor of FLAVORS) {
                     assert.equal(rowsOf('the pet, at its place').at(-1), idle);
                 });
 
+                test('the pet goes up with the player, and ends on the ground', () => {
+                    const shown = callsIn(calls, 'the pet, in the air');
+                    const rows = shown.filter((call) => call.startsWith(`${PET}:SetTexCoord`))
+                        .map((call) => Number(call.split(' ')[3]) * 32);
+                    assert.ok(rows.includes(21), 'the drawing of the jump');
+                    const heights = shown.filter((call) => call.startsWith(`${PET}:SetPoint TOPLEFT`))
+                        .map((call) => Number(call.split(' ').at(-1)));
+                    assert.ok(Math.max(...heights) > 0);
+                    assert.equal(heights.at(-1), 0, 'it ends on the ground');
+                });
+
                 test('Nihil says sorry with a gesture of its own when it comes back from its rage form', () => {
                     const shown = callsIn(calls, 'the pet');
                     const top = 24 / 32; // the row of the gesture in the sheet

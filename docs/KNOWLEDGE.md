@@ -54,6 +54,7 @@ Each fact has a proof:
 | `IsMounted` says whether the player is on a mount | Retail and Forever | `Read` | Source, 2027-01-02, in the branches `live` and `forever` | The other flavors: it is not documented there, and no use of it was found in the files that were read. A druid in travel or flight form |
 | `GetMirrorTimerInfo(index)` and `GetMirrorTimerProgress("BREATH")` say how much air is left, in milliseconds, and the scale of the bar is negative while it runs out | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta`. That the scale tells the way it goes is not in it | What they answer at 0, while the player drowns, and with a potion to breathe |
 | `IsSwimming` and `IsSubmerged` say whether the player swims, and is under the water | Retail and Forever | `Read` | Source, 2027-01-02, in the branches `live` and `forever` | The other flavors, where they are not documented. What each one answers on the water and under it, so the addon asks both |
+| `IsFalling` says whether the player is falling | All | `Read` | 2027-01-02: source, in the branches `live` and `forever`, and for the others its page in warcraft.wiki.gg, which lists 1.15.9, 2.5.6 and 5.5.4 | Whether it is already true on the way up of a jump, which neither says: the pet jumps when it turns true. Whether it stays true on a slow fall, and what it says on steps and slopes |
 
 ## Messages between Battle.net friends
 

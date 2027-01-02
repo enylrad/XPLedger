@@ -128,6 +128,13 @@ function Effects:Spawn(kind)
         particle.vy = Random(8, 12)
         particle.wobble = 1.5
         particle.life = Random(1.2, 1.8)
+    elseif kind == "dust" then
+        region:SetVertexColor(0.85, 0.81, 0.68, 1)
+        particle.size = Random(1, 2)
+        particle.x, particle.y = Random(9, 23), 1
+        particle.vx, particle.vy = Random(-14, 14), Random(3, 8)
+        particle.gravity = -18
+        particle.life = Random(0.3, 0.5)
     elseif kind == "zee" then
         particle.size = 6
         particle.x, particle.y = 22, 24
@@ -158,6 +165,13 @@ function Effects:Spawn(kind)
     region:Show()
     self.particles[#self.particles + 1] = particle
     self:Place(particle)
+end
+
+--- Spawns several particles of a kind at once.
+function Effects:Burst(kind, count)
+    for _ = 1, count do
+        self:Spawn(kind)
+    end
 end
 
 function Effects:Place(particle)

@@ -135,6 +135,15 @@ function Compat.GetBreathLeft()
     return nil
 end
 
+--- Returns whether the player is in the air without flying, or nil when the game does not tell.
+function Compat.IsFalling()
+    local falling = IsFalling and IsFalling()
+    if falling == nil or ns.IsSecret(falling) then
+        return nil
+    end
+    return IsTrue(falling)
+end
+
 --- Returns true while the player moves, also without walking.
 function Compat.IsMoving()
     return IsTrue(IsPlayerMoving and IsPlayerMoving())

@@ -17,6 +17,7 @@
     The rest of the module is in the files that load after this one, which add
     their functions to it:
       Rage       what a click does, up to the rage form
+      Jump       goes through the air with the player
       States     shows what the pet is doing, which Core/PetState.lua decides
       Frame      the bubble and the tooltip around it, and the mouse
       Situation  what happens to the player, told to Core/PetState.lua
@@ -116,13 +117,17 @@ function Pet:OnUpdate(elapsed)
     self.specks:Update(elapsed)
     local now = GetTime()
 
-    -- The rage form (see UpdateRage).
+    self:FollowJump()
+
+    -- The ones that end by themselves, without waiting for the next check.
     local reaction = PetState.reaction
-    if reaction and reaction.name == "rage" and now >= reaction.untilTime then
+    local isTimed = reaction and (reaction.name == "rage" or reaction.name == "jump")
+    if isTimed and now >= reaction.untilTime then
         self:UpdateState()
         reaction = PetState.reaction
     end
-    local scale, shake, tall, squash = 1, 0, 1, 0
+    local scale, shake, tall, squash, widening = 1, 0, 1, 0, nil
+    local offset = 0 -- height of the drawing
     if self.state == "rage" and reaction and reaction.name == "rage" then
         scale, shake, tall = self:UpdateRage(reaction, now, elapsed)
         self.raging = true
@@ -130,23 +135,19 @@ function Pet:OnUpdate(elapsed)
         self:EndRage()
     elseif self.state == "sorry" and reaction then
         squash = self:UpdateApology(reaction, now)
+    elseif self.state == "jump" and reaction and reaction.name == "jump" then
+        offset, squash, widening = self:UpdateJump(reaction, now)
+    elseif self.state == "ghost" then
+        offset = GHOST_FLOAT + math.sin(now * GHOST_FLOAT_SPEED) * GHOST_FLOAT
     end
     if scale ~= self.sprite.scale or squash ~= self.sprite.squash then
-        self.sprite:SetScale(scale, squash)
+        self.sprite:SetScale(scale, squash, widening)
     end
     if tall ~= self.tall then
         self.tall = tall
         self:PlaceSpeech(tall)
     end
 
-    -- Vertical offset of the drawing: jump arc or ghostly floating.
-    local offset = 0
-    if reaction and reaction.lift and now < reaction.untilTime and self.state == reaction.state then
-        local progress = (now - reaction.startedAt) / (reaction.untilTime - reaction.startedAt)
-        offset = math.sin(progress * math.pi) * reaction.lift
-    elseif self.state == "ghost" then
-        offset = GHOST_FLOAT + math.sin(now * GHOST_FLOAT_SPEED) * GHOST_FLOAT
-    end
     local pixel = self:GetPixel()
     offset = ns.Round(offset * pixel)
     shake = ns.Round(shake * pixel)
