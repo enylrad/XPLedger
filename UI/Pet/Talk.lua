@@ -65,7 +65,7 @@
     in tools/pet/build-pets.js), its entries in PetSprite.SHEETS and
     SPECIES_ANIMATIONS (UI\Pet\Sprite.lua), in Pet.MOVES (UI\Pet\Moves.lua)
     and in the choices of "pet.species" (Core\Preferences.lua), and PET_NAME_<species> and PET_SPECIES_<species> in
-    Locales\enUS.lua and esES.lua. An unfiltered voice is optional too: it
+    Locales\enUS.lua and the other languages. An unfiltered voice is optional too: it
     is still the same personality, only crueler, and it mocks how the player
     plays (deaths, slowness, choices), never the person, their real traits
     or any group of people; no swearing. A rage form is optional: its

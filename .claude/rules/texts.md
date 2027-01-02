@@ -7,11 +7,11 @@ paths:
 
 # Texts
 
-- **Every text a player sees** is a key in `Locales/enUS.lua` and in `Locales/esES.lua`, with the same key in the same
-  place. No text for people is written in `Core/` or `UI/`, apart from the words of the slash command.
+- **Every text a player sees** is a key in `Locales/enUS.lua` and in the file of each other language, with the same
+  key in the same place. No text for people is written in `Core/` or `UI/`, apart from the words of the slash command.
 - **Keys** are in upper case with the area first (`GOAL_`, `STATS_`). A family built at run time (`"SOURCE_" .. id`) has
   one key for each value, and a new value adds its key in every language.
-- **The same values in every language**: a text that takes `%d` in English takes `%d` in Spanish. `%%` is a percent
+- **The same values in every language**: a text that takes `%d` in English takes `%d` in the others. `%%` is a percent
   sign. There are no plural forms: a text with a count reads well for one and for
   many, or has another key for one, with the same name and `_ONE`.
 - **Set the text of a frame with `Theme:SetLocalizedText`**, so that it follows a change of language. Never keep
@@ -19,8 +19,10 @@ paths:
 - **Spanish is the one of Spain, with the words of the official client**: delves are "profundidades" and scenarios are
   "gestas". esMX uses the same texts. What the game already translates, such as the name of a class or a zone, is used
   as the game gives it.
-- **Comments and keys are in English**, also in the Spanish files. Only the values are translated, and the
-  `Notes-esES`, `Notes-esMX`, `Category-esES` and `Category-esMX` lines of the TOC, which change with the English ones.
+- **French addresses the player as "vous", as the client does**, and the pets say "tu". Delves are "gouffres". A mark
+  after a space (`!`, `?`, `:`) has a no-break space before it.
+- **Comments and keys are in English**, also in the files of the other languages. Only the values are translated, and the
+  `Notes-` and `Category-` lines of each language in the TOC, which change with the English ones.
 - **Numbers and durations** go through `ns.FormatInteger`, `ns.FormatNumber` and `ns.FormatDuration`.
 - **Dates** go through `ns.FormatDate` and `ns.FormatShortDate`. Their formats are the `DATE_` keys, the only ones that
   may take other values in each language, because each one orders a date its own way.

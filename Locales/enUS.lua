@@ -42,6 +42,7 @@ ns.Locales.enUS = {
     LANGUAGE_auto = "Automatic (game language)",
     LANGUAGE_enUS = "English",
     LANGUAGE_esES = "Español",
+    LANGUAGE_frFR = "Français",
 
     -- Experience sources
     SOURCE_mob = "Monsters",

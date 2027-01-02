@@ -5,7 +5,8 @@ experience, estimates the time left to level up and keeps a leveling history for
 character on your account.
 
 Supports **Retail (Midnight)**, **WoW: Forever**, **Classic Era / Anniversary** and the
-**Classic progression** realms from a single package. Available in **English** and **Spanish**.
+**Classic progression** realms from a single package. Available in **English**, **Spanish** and
+**French**.
 
 ## Install
 
@@ -244,7 +245,7 @@ Core/     namespace, events and message bus, localization, compatibility layer, 
           summaries, statistics, deaths, friends ranking (messages, figures, queue, rows, report),
           what each level up gives (stats, class abilities, recommended zones), CSV export,
           easing and curves, what the pet is doing
-Locales/  enUS (base) and esES (also used for esMX), and what the pets say
+Locales/  enUS (base), esES (also used for esMX) and frFR, and what the pets say
 UI/       theme facade, skins (Blizzard, Minimal), bar, notices, tooltip, welcome,
           graph widget, level-up summary, main panel, views (overview, levels, characters, sources,
           runs, stats, records, friends), pets (sprite, rage form and what flies around it, effects,
@@ -262,7 +263,8 @@ docs/     how a change is made (WORKFLOW.md), how a version is published (RELEAS
 ```
 
 Adding a language: copy `Locales/enUS.lua` and `Locales/PetPhrases_enUS.lua`, translate the values,
-register both in the TOC and add its code to `ns.AVAILABLE_LOCALES` in `Core/Locale.lua`.
+register both in the TOC, with its `Notes` and `Category`, add its code to `ns.AVAILABLE_LOCALES` in
+`Core/Locale.lua` and to the languages of `tools/checks/toc.mjs`, and its name (`LANGUAGE_`) to every language.
 
 ## License
 

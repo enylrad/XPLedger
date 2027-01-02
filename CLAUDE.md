@@ -47,6 +47,6 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
   notice without waiting for them.
 - **Screenshots are a recommendation.** Where the general rules ask for them in light and dark, here they are welcome
   when the interface changes, one for each skin, and no pull request waits for them.
-- The product speaks English and Spanish, the one of Spain.
+- The product speaks English, Spanish (the one of Spain) and French.
 - `gh` acts as the account of the owner, in the same call: `GH_TOKEN=$(gh auth token -u enylrad) gh …` in Git Bash, or
   `$env:GH_TOKEN = gh auth token -u enylrad; gh …` in PowerShell.

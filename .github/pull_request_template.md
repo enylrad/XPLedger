@@ -47,6 +47,6 @@ with made-up names. "Before" only if it already existed. Delete this section oth
 - [ ] The tests fail if the behavior breaks
 - [ ] I read the whole diff as if somebody else had written it
 - [ ] No data of a real person, also in the screenshots: no real character or friend names
-- [ ] Every new text is in English and in Spanish
+- [ ] Every new text is in every language of the addon
 - [ ] Data saved by earlier versions still loads, or nothing that is saved changed
 - [ ] The README and the other documents say what is true now
