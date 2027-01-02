@@ -1,11 +1,14 @@
 'use strict';
 /*
-    XPLedger - what is around the kitten (pixel art): where it rides and hides, the gold of a boss, and water.
+    XPLedger - what is around the kitten (pixel art): where it rides and hides, the gold of a boss, water, fire, and
+    the shadows that it casts when it sleeps.
 
     Each one is drawn on the kitten that it gets, over what it has already.
 */
 
-const { SIZE, stamp } = require('./murloc-art');
+const { SIZE, PAD, Canvas, ellipse, capsule, stamp } = require('./murloc-art');
+
+const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /** Fills columns and rows, both ends included. `color` may depend on the place. */
 function fill(canvas, [left, right], [top, bottom], color) {
@@ -14,6 +17,18 @@ function fill(canvas, [left, right], [top, bottom], color) {
             canvas.set(x, y, typeof color === 'function' ? color(x, y) : color);
         }
     }
+}
+
+/** A filled shape, from its corners. */
+function polygon(canvas, points, color) {
+    fill(canvas, [-PAD, SIZE + PAD - 1], [-PAD, SIZE + PAD - 1], (x, y) => {
+        const middleY = y + 0.5;
+        const crossed = points.filter(([ax, ay], i) => {
+            const [bx, by] = points[(i + 1) % points.length];
+            return (ay > middleY) !== (by > middleY) && x + 0.5 < (bx - ax) * (middleY - ay) / (by - ay) + ax;
+        });
+        return crossed.length % 2 ? color : canvas.get(x, y);
+    });
 }
 
 //------------------------------------------------------------------------------
@@ -108,7 +123,7 @@ function chestFront(kitten) {
 }
 
 //------------------------------------------------------------------------------
-// Water
+// Water, fire and shadows
 //------------------------------------------------------------------------------
 
 /** Water from a row down and from a column to the right. `moment` moves its waves. */
@@ -121,4 +136,80 @@ function water(kitten, y, moment, left = 0) {
     }
 }
 
-module.exports = { bag, barrel, crate, chestLid, chestGold, chestFront, water };
+/** A flame to the right, from a point. */
+function flame(kitten, x, y, { long, wide }) {
+    const at = (points) => points.map(([along, across]) => [x + along, y + across]);
+    kitten.layer((canvas) => polygon(canvas, at([
+        [0, 0], [long * 0.45, -wide], [long * 0.6, -wide * 0.5], [long, -wide * 1.1], [long * 0.8, 0],
+        [long, wide * 0.9], [long * 0.5, wide],
+    ]), 'R'));
+    polygon(kitten.figure, at([
+        [1, 0], [long * 0.45, 1 - wide], [long * 0.75, -0.5], [long * 0.8, wide * 0.5], [long * 0.45, wide - 1],
+    ]), 'Y');
+    polygon(kitten.figure, at([[1, 0], [long * 0.35, -1], [long * 0.55, 0], [long * 0.35, 1.2]]), 'W');
+}
+
+function smoke(kitten, x, y, size) {
+    kitten.layer((canvas) => {
+        ellipse(canvas, x, y, size, size * 0.8, 'X');
+        ellipse(canvas, x + size, y - size * 0.7, size * 0.7, size * 0.6, 'L');
+    });
+}
+
+/** A shadow has no black line: its edge is only darker. */
+function shadow(kitten, drawShape) {
+    const canvas = new Canvas(PAD);
+    drawShape(canvas);
+    canvas.each((x, y, color) => {
+        if (color !== '.') {
+            const isEdge = NEIGHBOURS.some(([ox, oy]) => canvas.get(x + ox, y + oy) === '.');
+            kitten.figure.set(x, y, isEdge ? 'z' : 'Z');
+        }
+    });
+}
+
+function catShadow(kitten) {
+    shadow(kitten, (canvas) => {
+        ellipse(canvas, 17, 15, 6.6, 5.4, 'Z');
+        polygon(canvas, [[11, 13], [11, 5], [16, 10]], 'Z');
+        polygon(canvas, [[18, 10], [23, 5], [23, 13]], 'Z');
+        ellipse(canvas, 19, 21, 8, 5, 'Z');
+    });
+}
+
+// The shadow that is not the one of a cat: it grows, opens its wings and flaps them. `down` is how much lower its head
+// is, and `nearWing` the same for the wing of this side, so that the head is seen. `lights` are its eye and its fire.
+const DRAGON_SHADOWS = [
+    { wing: [[18, 20], [21, 13], [24, 10], [25, 14], [27, 18], [24, 20]], down: 5, nearWing: 1, lights: [] },
+    {
+        wing: [[18, 17], [22, 9], [27, 6], [27, 11], [30, 14], [27, 15], [26, 19], [22, 18]],
+        down: 2, nearWing: 4, lights: [],
+    },
+    {
+        wing: [[18, 16], [22, 6], [30, 1], [29.5, 6], [32, 10], [28.5, 11], [28.5, 15], [24.5, 14.5], [22, 19]],
+        down: 0, nearWing: 2, lights: [[14, 6], [15, 6]],
+    },
+    {
+        wing: [[18, 15], [23, 8], [31, 6], [30, 10.5], [32, 15], [28, 15], [27, 19], [23.5, 17.5], [21, 20]],
+        down: 0, nearWing: 4, lights: [[14, 6], [15, 6], [7, 7], [5, 6], [6, 9]],
+    },
+];
+
+/** `moment` is one of DRAGON_SHADOWS, from 0. */
+function dragonShadow(kitten, moment) {
+    const { wing, down, nearWing, lights } = DRAGON_SHADOWS[moment];
+    shadow(kitten, (canvas) => {
+        polygon(canvas, wing, 'Z');
+        polygon(canvas, wing.map(([x, y]) => [Math.max(1, 30.5 - x), y + nearWing]), 'Z');
+        capsule(canvas, 17, 24, 17.5, 10 + down, 2.5, 'Z'); // neck
+        ellipse(canvas, 16, 7 + down, 3.4, 2.7, 'Z');
+        capsule(canvas, 14, 7.6 + down, 10.5, 8 + down, 1.6, 'Z'); // muzzle
+        polygon(canvas, [[15, 6 + down], [18.5, 0.5 + down], [17.5, 6.5 + down]], 'Z'); // horns
+        polygon(canvas, [[17, 7 + down], [22, 2.5 + down], [19, 8.5 + down]], 'Z');
+    });
+    kitten.light(lights, 'Y');
+}
+
+module.exports = {
+    bag, barrel, crate, chestLid, chestGold, chestFront, water, flame, smoke, catShadow, dragonShadow,
+};

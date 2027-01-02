@@ -44,6 +44,8 @@ const PALETTE = {
     e: [188, 136, 78, 255],  // the same, highlight
     S: [176, 186, 198, 255], // steel
     s: [112, 122, 138, 255], // steel shade
+    Z: [104, 82, 150, 255],  // a shadow
+    z: [72, 56, 112, 255],   // its edge
 };
 
 const FLOOR = 30; // last row of its feet
@@ -113,6 +115,9 @@ const PUFFED_CHEEK = ['.hhh.', 'hhhhh', 'GhhhG', '.ggg.'];
 // What it has or plays with.
 const THINGS = {
     mouse: ['.nn.XXX..', '.nnXXXXX.', 'XKXXXXXXn', 'XXXXXXXXn', 'nX.nX.nXn'],
+    star: ['...Y...', '..YYY..', 'YYYWYYY', '.YYYYy.', '.YYyYy.', '.Y...y.'],
+    yarn: ['..RRR..', '.RrRRr.', 'RRRrRrR', 'RrRRrRR', 'RRrRRrR', '.rRRrR.', '..RrR..'],
+    yarnTurned: ['..RrR..', '.rRRRR.', 'RRrRRrR', 'RrRRrRR', 'RRRrRRR', '.RrRRr.', '..RRr..'],
     fish: ['..FFFF..f', '.FFFFFFff', 'FKFFFFFF.', '.FFFFFFff', '..aaaa..f'],
     dinner: ['...FFFFF...ff', '.FFFFFFFF.fff', 'FKFFfFFFFFFf.', 'FFFFfFFFFFFf.', '.FFaaaaaa.fff', '...aaaaa...ff'],
     bitten: ['...FF...F..ff', '.FFFFF..FFfff', 'FKFFfF.LFFFf.', 'FFFFfFLLLFFf.', '.FFaaaaaa.fff', '...aaaaa...ff'],
@@ -391,6 +396,11 @@ class Kitten {
     /** Loose pixels, without a contour. */
     light(points, color) {
         points.forEach(([x, y]) => this.figure.set(Math.round(x), Math.round(y), color));
+    }
+
+    /** Moves all that is drawn up. */
+    lift(rise) {
+        this.figure = new Canvas(PAD).draw(this.figure, 0, -rise);
     }
 
     /** Turns all that is drawn to the other side. */
