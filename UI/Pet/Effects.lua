@@ -35,7 +35,7 @@ local CONFETTI_COLORS = {
 
 -- Particles spawned while an effect is active: `burst` when it starts, then
 -- `rate` per second, and up to `rushRate` more the faster the player runs.
--- `with` is another kind that goes along with each one.
+-- `also` is another one that goes on at the same time.
 local EMITTERS = {
     party = { kind = "confetti", rate = 14, burst = 24 },
     happy = { kind = "sparkle", rate = 5, burst = 6 },
@@ -55,15 +55,28 @@ local EMITTERS = {
 
 -- The ones of a single species, instead of those.
 local OWN_EMITTERS = {
-    void = { run = { kind = "trail", rate = 26, rushRate = 40 } },
-    kitten = { run = { kind = "kick", rate = 8, with = "wind" } },
+    murloc = { dash = { kind = "leaf", rate = 5, rushRate = 13, also = { kind = "step", rate = 7 } } },
+    void = {
+        run = { kind = "trail", rate = 26, rushRate = 40 },
+        dash = { kind = "wake", rate = 24, rushRate = 42 },
+    },
+    kitten = {
+        run = { kind = "kick", rate = 8, also = { kind = "wind", rate = 8 } },
+        dash = { kind = "kick", rate = 8, rushRate = 8, also = { kind = "wind", rate = 9 } },
+    },
 }
 
--- The trail of Nihil: bits of the Void that it leaves behind, longer the faster it goes.
+-- The trail of Nihil: bits of the Void that it leaves behind, longer the faster it goes. Sunk into its rift it leaves
+-- them along the ground, as a wake.
 local TRAIL_COLORS = { { 0.36, 0.2, 0.66 }, { 0.48, 0.31, 0.82 }, { 0.65, 0.48, 0.94 } }
 local TRAIL_SPARK, SPARK_CHANCE = { 0.5, 0.91, 1 }, 1 / 7
 local TRAIL_LIFE, RUSH_LIFE = 0.5, 0.35
 local TRAIL_SPEED, RUSH_SPEED = 34, 26
+
+-- What falls from the bush of the murloc: its colors in tools/pet/hide-art.js.
+local LEAF_COLORS = { { 0.16, 0.41, 0.35 }, { 0.34, 0.62, 0.44 }, { 0.1, 0.28, 0.26 } }
+local LEAF_SIZE, LEAF_LIFE, FLAT_CHANCE = 2, 0.8, 2 / 3 -- most of them are seen from the side
+local LEAF_SPEED, LEAF_LIFT, LEAF_GRAVITY = 16, 12, -68
 
 local DUST_COLOR = { 0.85, 0.81, 0.68 }
 local FEET, STEP_SPEED, STEP_LIFE = 8, 14, 0.45 -- from the middle to the side
@@ -72,7 +85,9 @@ local SMOKE_HEIGHT, SMOKE_START, SMOKE_SPEED, SMOKE_LIFE = 13, 4, 18, 0.7 -- it 
 
 -- How much of its life a particle takes to go out: the rest of it, times this.
 local FADE = 2
-local FADES = { confetti = 3, trail = 0.9, step = 1, kick = 1, wind = 0.9, smoke = 0.9 }
+local FADES = { confetti = 3, trail = 0.9, wake = 0.9, step = 1, kick = 1, wind = 0.9, smoke = 0.9 }
+
+local IS_BEHIND = { trail = true, wake = true, leaf = true } -- they come out from behind the pet
 
 local function Random(low, high)
     return low + math.random() * (high - low)
@@ -85,7 +100,7 @@ Effects.__index = Effects
 --- of a sprite pixel in screen pixels.
 function PetEffects.Create(frame, getPixel)
     return setmetatable(
-        { frame = frame, getPixel = getPixel, particles = {}, pool = {}, credit = 0, rush = 0 },
+        { frame = frame, getPixel = getPixel, particles = {}, pool = {}, credit = 0, alsoCredit = 0, rush = 0 },
         Effects
     )
 end
@@ -99,7 +114,7 @@ end
 function Effects:SetEmitter(name, species)
     local own = OWN_EMITTERS[species]
     self.emitter = name and (own and own[name] or EMITTERS[name])
-    self.credit = 0
+    self.credit, self.alsoCredit = 0, 0
     if self.emitter and self.frame:IsShown() then
         for _ = 1, self.emitter.burst or 0 do
             self:Spawn(self.emitter.kind)
@@ -133,8 +148,7 @@ function Effects:Acquire(kind)
         texture:SetBlendMode("BLEND")
     end
     texture:SetVertexColor(1, 1, 1, 1)
-    -- The trail comes out from behind the pet.
-    texture:SetDrawLayer(kind == "trail" and "BACKGROUND" or "OVERLAY")
+    texture:SetDrawLayer(IS_BEHIND[kind] and "BACKGROUND" or "OVERLAY")
     return texture
 end
 
@@ -198,13 +212,26 @@ function Effects:Spawn(kind)
         particle.x, particle.y = 5, Random(6, 26)
         particle.vx = -40
         particle.life = 0.3
-    elseif kind == "trail" then
+    elseif kind == "leaf" then
+        local side = math.random() < 0.5 and 1 or -1
+        local color = LEAF_COLORS[math.random(1, #LEAF_COLORS)]
+        region:SetVertexColor(color[1], color[2], color[3], 1)
+        particle.size, particle.thickness = LEAF_SIZE, math.random() < FLAT_CHANCE and LEAF_SIZE / 2 or LEAF_SIZE
+        particle.x, particle.y = MIDDLE + side * Random(9, 13), Random(12, 24)
+        particle.vx, particle.vy = side * LEAF_SPEED, LEAF_LIFT
+        particle.gravity = LEAF_GRAVITY
+        particle.life = LEAF_LIFE
+    elseif kind == "trail" or kind == "wake" then
         local color = math.random() < SPARK_CHANCE and TRAIL_SPARK or TRAIL_COLORS[math.random(1, #TRAIL_COLORS)]
         region:SetVertexColor(color[1], color[2], color[3], 1)
         particle.life = TRAIL_LIFE + RUSH_LIFE * self.rush
         particle.size = Random(2, 4)
         particle.growth = (1 - particle.size) / particle.life
-        particle.x, particle.y = MIDDLE + Random(3, 10), Random(5, 21)
+        if kind == "trail" then
+            particle.x, particle.y = MIDDLE + Random(3, 10), Random(5, 21)
+        else
+            particle.x, particle.y = MIDDLE + Random(6, 12), Random(2.5, 7.5)
+        end
         particle.vx = TRAIL_SPEED + RUSH_SPEED * self.rush
         particle.wobble, particle.wobbleSpeed = 0.6, 9
     elseif kind == "zee" then
@@ -280,16 +307,23 @@ function Effects:Clear()
     self.particles = {}
 end
 
+--- Spawns what an emitter gives in `elapsed` seconds. `credit` is the part of a particle that was left from before, and
+--- it returns the one that is left now.
+function Effects:Emit(emitter, credit, elapsed)
+    credit = credit + elapsed * (emitter.rate + (emitter.rushRate or 0) * self.rush)
+    while credit >= 1 do
+        credit = credit - 1
+        self:Spawn(emitter.kind)
+    end
+    return credit
+end
+
 function Effects:Update(elapsed)
     local emitter = self.emitter
-    if emitter and emitter.rate > 0 then
-        self.credit = self.credit + elapsed * (emitter.rate + (emitter.rushRate or 0) * self.rush)
-        while self.credit >= 1 do
-            self.credit = self.credit - 1
-            self:Spawn(emitter.kind)
-            if emitter.with then
-                self:Spawn(emitter.with)
-            end
+    if emitter then
+        self.credit = self:Emit(emitter, self.credit, elapsed)
+        if emitter.also then
+            self.alsoCredit = self:Emit(emitter.also, self.alsoCredit, elapsed)
         end
     end
     -- Runs every frame while the pet is shown: the list is compacted in

@@ -665,11 +665,12 @@ end
 -- The player
 --------------------------------------------------------------------------------
 
---- Lets time go by: the timers, and the OnUpdate of what is visible.
-function interface.wait(seconds)
-    for _ = 1, seconds / FRAME_TIME do
-        game.advance(FRAME_TIME)
-        interface.play("OnUpdate", FRAME_TIME)
+--- Lets time go by: the timers, and the OnUpdate of what is visible. `frameTime` is for what needs shorter frames.
+function interface.wait(seconds, frameTime)
+    frameTime = frameTime or FRAME_TIME
+    for _ = 1, seconds / frameTime do
+        game.advance(frameTime)
+        interface.play("OnUpdate", frameTime)
     end
 end
 

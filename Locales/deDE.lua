@@ -639,6 +639,7 @@ ns.Locales.deDE = {
     PET_STATE_walk = "Unterwegs",
     PET_STATE_run = "Rennt",
     PET_STATE_sneak = "Schleicht",
+    PET_STATE_dash = "Huscht vorbei",
     PET_STATE_hide = "Versteckt sich",
     PET_STATE_ride = "Reitet",
     PET_STATE_boss = "Boss besiegt!",

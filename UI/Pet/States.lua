@@ -31,6 +31,7 @@ local STATES = {
     "walk",
     "run",
     "sneak",
+    "dash",
     "hide",
     "ride",
     "swim",
@@ -55,7 +56,7 @@ local OWN_STATES = {
 }
 
 -- Where it is hidden. A cloud of smoke covers it when it goes in and when it comes out.
-local HIDDEN = { sneak = true, hide = true }
+local HIDDEN = { sneak = true, dash = true, hide = true }
 local SMOKE = 16 -- particles
 
 local statesBySpecies = {}

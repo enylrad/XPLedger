@@ -31,7 +31,7 @@ test("the most important thing that happens to the player wins", function()
     state.running = true
     equal((state:Resolve()), "run")
     state.stealthed = true
-    equal((state:Resolve()), "sneak")
+    equal((state:Resolve()), "dash")
     state.riding = true
     equal((state:Resolve()), "ride")
     state.swimming = true
@@ -119,7 +119,10 @@ test("it hides with the player in stealth, and waits hidden when they stop", fun
     game.player.stealthed, game.player.moving = true, true
     Look("sneak", "on the way")
     game.player.speed = 14
-    Look("sneak", "faster than usual")
+    Look("dash", "faster than usual")
+    equal(state.rush, 1)
+    game.player.speed = 8
+    Look("sneak", "with a little help")
     game.player.moving = false
     Look("hide", "still")
     state.afk, state.resting, state.excited = true, true, true

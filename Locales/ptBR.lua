@@ -639,6 +639,7 @@ ns.Locales.ptBR = {
     PET_STATE_walk = "A caminho",
     PET_STATE_run = "Correndo",
     PET_STATE_sneak = "De fininho",
+    PET_STATE_dash = "De fininho e com pressa",
     PET_STATE_hide = "Se escondendo",
     PET_STATE_ride = "Cavalgando",
     PET_STATE_boss = "Chefe vencido!",

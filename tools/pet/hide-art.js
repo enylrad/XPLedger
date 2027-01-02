@@ -2,16 +2,16 @@
 /*
     Levelkin - How each pet hides with a player in stealth (pixel art).
 
-    The murloc carries a bush, Nihil sinks into a rift of the Void and the kitten goes under a box. There are two rows
-    for each one, as the sheets of the species have no room left: how it goes, and how it waits. They are made of eight
-    drawings of their own, with nothing between them.
+    The murloc carries a bush, Nihil sinks into a rift of the Void and the kitten goes under a box. They are in sheets
+    of their own, as the ones of the species have no room left: one with how it goes and how it waits, and another with
+    how it goes when the player is fast. Each row is made of eight drawings, with nothing between them.
 */
 
 const murloc = require('./murloc-art');
 const voidling = require('./void-art');
 const kitten = require('./kitten-art');
 
-const { PAD, Canvas, ellipse } = murloc;
+const { PAD, SIZE, Canvas, ellipse } = murloc;
 
 const DRAWINGS = 8;
 const drawEach = (draw) => Array.from({ length: DRAWINGS }, (_, i) => draw(i));
@@ -98,6 +98,45 @@ const waitInBush = (i) => {
     return composeBush({ pose: { eyes: BUSH_LOOKS[i], dy: isLast ? 4 : 3 }, rustle: isLast ? 1 : 0 });
 };
 
+// In a hurry the bush leans, and its feet are a wheel.
+const LEAN = 0.13; // columns for each row above the floor
+const WHEEL_FEET = 3;
+const WHEELS = [[12, 0], [20, 0.5]]; // where each one is, and the part of the turn in which it is
+const isWideEye = (x, y) => y > 8 && y < 17 && ((x > 7 && x < 14) || (x > 17 && x < 24));
+
+function drawWheel(out, middle, turn) {
+    for (let i = 0; i < WHEEL_FEET; i++) {
+        const angle = (turn + i / WHEEL_FEET) * Math.PI * 2;
+        const foot = new Canvas(PAD);
+        ellipse(foot, middle + Math.cos(angle) * 2.6, 27.4 + Math.sin(angle) * 1.9, 1.9, 1.5, i ? 'g' : 'G');
+        out.draw(foot.outline());
+    }
+}
+
+function dashInBush(i) {
+    const out = new Canvas();
+    const figure = murloc.compose({ arms: ['down', 'down'], eyes: 'wide', dy: -3 });
+    const isUp = i % 2 === 1;
+    const put = (x, y, color) => out.set(x + Math.round((FLOOR - y) * LEAN), y, color);
+    WHEELS.forEach(([middle, late]) => drawWheel(out, middle, i / DRAWINGS + late));
+    figure.each((x, y, color) => {
+        if (color !== '.' && isCrest(x, y + 3)) {
+            out.set(x - 1 + Math.round((FLOOR + 2 - y) * LEAN), y - 2, color);
+        }
+    });
+    drawBush(isUp ? 5 : 4, isUp ? 1 : -1).each((x, y, color) => {
+        if (color !== '.') {
+            put(x, y, color);
+        }
+    });
+    figure.each((x, y, color) => {
+        if ('WPK'.includes(color) && isWideEye(x, y)) {
+            put(x, y, color);
+        }
+    });
+    return out;
+}
+
 //------------------------------------------------------------------------------
 // Nihil, sunk into a rift on the ground, with its horns and its eyes out
 //------------------------------------------------------------------------------
@@ -145,8 +184,39 @@ const waitInRift = (i) => composeRift({
     moment: i,
 });
 
+// In a hurry it is flat against the ground, its horns back, with the rift stretched behind it.
+const LONG_RIFT = { x: 16.5, y: 28, rx: 15, ry: 2.5 };
+
+function dashInRift(i) {
+    const out = new Canvas();
+    const rift = new Canvas(PAD);
+    ellipse(rift, LONG_RIFT.x, LONG_RIFT.y, LONG_RIFT.rx, LONG_RIFT.ry, (nx, ny) => riftColor(nx * 0.95, ny, i * 2));
+    out.draw(rift);
+    const figure = voidling.compose({
+        arms: ['down', 'down'],
+        eyes: 'sleepy',
+        mouth: 'smile',
+        shear: -0.26,
+        flat: 1.6,
+        dx: 1,
+        dy: 7 + [0, 0, 1, 1, 0, 0, -1, -1][i],
+        horns: [[4.5, 3.5], [5, 3.5]],
+        twinkle: i % 4 < 2,
+    });
+    const ripple = (x) => Math.sin((x - i * 4) / SIZE * Math.PI * 4) * (x > 12 ? 0.9 : 0.3);
+    figure.each((x, y, color) => {
+        const nx = (x + 0.5 - LONG_RIFT.x) / LONG_RIFT.rx;
+        if (color !== '.' && Math.abs(nx) < 1 && y < 27.4 + Math.sqrt(1 - nx * nx) + ripple(x)) {
+            out.set(x, y, color);
+        }
+    });
+    // The wave that it opens, at its front.
+    [[3, 26], [2, 27], [1, 26 + i % 2], [4, 25 + i % 2]].forEach(([x, y]) => out.set(x, y, 'E'));
+    return out;
+}
+
 //------------------------------------------------------------------------------
-// The sheets: the rows of `sneak` and of `hide`, as in UI/Pet/Sprite.lua
+// The sheets: the rows of `sneak` and of `hide`, and the one of `dash`, as in UI/Pet/Sprite.lua
 //------------------------------------------------------------------------------
 
 const SHEETS = [
@@ -157,6 +227,9 @@ const SHEETS = [
         palette: kitten.PALETTE,
         drawRows: () => [kitten.drawGesture('sneak'), kitten.drawGesture('hide')],
     },
+    { file: 'MurlocDash', palette: BUSH_PALETTE, drawRows: () => [drawEach(dashInBush)] },
+    { file: 'VoidDash', palette: voidling.PALETTE, drawRows: () => [drawEach(dashInRift)] },
+    { file: 'KittenDash', palette: kitten.PALETTE, drawRows: () => [kitten.drawGesture('dash')] },
 ];
 
 module.exports = { SHEETS };

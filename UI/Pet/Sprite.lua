@@ -8,7 +8,8 @@
 
     Animation fields:
       row        sheet row (0-based)
-      fps        poses per second
+      fps        poses per second, and `rushFps` up to how many more the faster
+                 the player goes
       sequence   poses to show, in order. They are the first columns (from 1);
                  the next ones are the drawings halfway between two poses, in
                  the order in which the sequence needs them, see Prepare.
@@ -117,6 +118,7 @@ local function Prepare(animation)
     animation.steps, animation.between = steps, between
     animation.firstStep = (loopFrom - 1) * STEPS_PER_POSE + 1
     animation.stepDuration = 1 / (animation.fps * STEPS_PER_POSE)
+    animation.haste = (animation.rushFps or 0) / animation.fps
 end
 
 -- Red, green, blue and alpha of the animations that change the colors of the pet.
@@ -188,6 +190,7 @@ local KITTEN_ANIMATIONS = {
     run = { row = 0, fps = 16, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, sheet = "KittenRun", sheetRows = 1 },
     sneak = { row = 0, fps = 9, sequence = EACH, sheet = "KittenHide", sheetRows = 2 },
     hide = { row = 1, fps = 2, sequence = EACH, sheet = "KittenHide", sheetRows = 2 },
+    dash = { row = 0, fps = 13, rushFps = 6, sequence = EACH, sheet = "KittenDash", sheetRows = 1 },
 }
 for _, animation in pairs(KITTEN_ANIMATIONS) do
     animation.isAbrupt = true
@@ -200,6 +203,15 @@ local SPECIES_ANIMATIONS = {
     murloc = setmetatable({
         sneak = { row = 0, fps = 8, sequence = EACH, isAbrupt = true, sheet = "MurlocHide", sheetRows = 2 },
         hide = { row = 1, fps = 2, sequence = EACH, isAbrupt = true, sheet = "MurlocHide", sheetRows = 2 },
+        dash = {
+            row = 0,
+            fps = 14,
+            rushFps = 12,
+            sequence = EACH,
+            isAbrupt = true,
+            sheet = "MurlocDash",
+            sheetRows = 1,
+        },
     }, { __index = SHARED_ANIMATIONS }),
     void = setmetatable({
         scratch = { row = 19, fps = 9, sequence = { 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4 } },
@@ -222,6 +234,16 @@ local SPECIES_ANIMATIONS = {
             isSunk = true,
             sheet = "VoidHide",
             sheetRows = 2,
+        },
+        dash = {
+            row = 0,
+            fps = 12,
+            rushFps = 8,
+            sequence = EACH,
+            isAbrupt = true,
+            isSunk = true,
+            sheet = "VoidDash",
+            sheetRows = 1,
         },
         -- Back from its rage form.
         sorry = { row = 24, fps = 7, sequence = { 1, 1, 1, 1, 2, 2, 2, 2, 3, 4 }, loopFrom = 9 },
@@ -271,7 +293,7 @@ end
 --- Creates an animated companion filling `parent`.
 function PetSprite.Create(parent)
     local sprite = setmetatable(
-        { parent = parent, elapsed = 0, step = 1, scale = 1, squash = 0, widening = 0, x = 0, y = 0 },
+        { parent = parent, elapsed = 0, step = 1, rush = 0, scale = 1, squash = 0, widening = 0, x = 0, y = 0 },
         Sprite
     )
     sprite.texture = PetSprite.CreateTexture(parent, "ARTWORK")
@@ -354,10 +376,15 @@ function Sprite:ShowFrame()
     self.texture:SetTexCoord(column / PetSprite.COLUMNS, (column + 1) / PetSprite.COLUMNS, row / rows, (row + 1) / rows)
 end
 
+--- How much the player runs, from 0 to 1.
+function Sprite:SetRush(rush)
+    self.rush = rush
+end
+
 function Sprite:Update(elapsed)
     local animation = self.animation
     local duration = animation.stepDuration
-    self.elapsed = self.elapsed + elapsed
+    self.elapsed = self.elapsed + elapsed * (1 + animation.haste * self.rush)
     if self.elapsed >= duration then
         -- A long hitch skips frames instead of fast-forwarding through them.
         self.elapsed = self.elapsed % duration
