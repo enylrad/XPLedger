@@ -104,7 +104,7 @@ Each fact has a proof:
 | Fact | Flavor | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- | --- |
 | In Windows each line of the file ends in CR and LF, nothing is indented, and a list goes without its keys. Counted that way in memory, three files of 4, 19 and 171 KB come out up to 4 % short | Retail, Forever | `Solid` | The files of two accounts, 2027-01-02, measured out of the game | macOS, and the other flavors |
-| The game ties what an addon saves to its folder. A folder with a TOC and no code still loads what it has saved, and gives it to the addon that names it in `OptionalDeps` | All | `Guess` | None. The copy of what XPLedger saved is built on it | Everything: try it before publishing |
+| The game ties what an addon saves to its folder. A folder with a TOC and no code still loads what it has saved, and gives it to the addon that names it in `OptionalDeps` | Forever 1.60.1.71619, Retail 12.1.7.71586 | `Solid` | 2027-01-02, the first login with the folder renamed and another one after leaving the game. What Levelkin saved was compared with the old files. In Forever, with three characters, one with 40 levels, and in Retail, with four, only what was played since was different. The old files kept their data | Classic, the old folder turned off at the first login, and the apps that update the addons |
 
 ## Art of the game
 

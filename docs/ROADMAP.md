@@ -11,9 +11,9 @@ Each one is a pull request of its own, or a few, opened when no other is.
 
 - **The addon is called Levelkin**, and was XPLedger until 0.5.2. Another one on CurseForge, XP Ledger, has the same
   folder, the same `/xpl` and the same `XPLedgerDB`. What is left:
-  1. **Try in the game that nothing saved is lost**, with a copy of `WTF` made first: the characters, the pet and the
-     options are there after the first login with the new name, and after leaving the game and coming back. Also with
-     XPLedger turned off at that first login, and turned on later: the old history is added, and the chat says so.
+  1. **Try in the game the old history that comes late**, with a copy of `WTF` made first: XPLedger is turned off at the
+     first login, and turned on later. The old history is added to what was played since, and the chat says so. With
+     XPLedger on from the first login, nothing was lost in Retail and Forever.
   2. **Publish a beta first.** It is the only way to see what the apps of the players do with a folder that changes its
      name. What is tried first is the package over an installed 0.5.2.
   3. **When that version is published**, on CurseForge the name, the address, the logo and the description, and the link
