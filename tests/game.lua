@@ -49,6 +49,11 @@ local game = {
         maxXP = 1000,
         rested = 0,
         resting = false,
+        underwater = false,
+        moving = false,
+        mounted = false,
+        flying = false, -- on a mount or with wings of its own
+        onTaxi = false, -- on a flight path
         dead = false,
         ghost = false,
         inCombat = false,
@@ -241,6 +246,11 @@ _G.UnitAffectingCombat = PlayerField("inCombat")
 _G.UnitHealth = PlayerField("health")
 _G.GetNormalizedRealmName = PlayerField("realm")
 _G.IsResting = PlayerField("resting")
+_G.IsSubmerged = PlayerField("underwater")
+_G.IsPlayerMoving = PlayerField("moving")
+_G.IsMounted = PlayerField("mounted")
+_G.IsFlying = PlayerField("flying")
+_G.UnitOnTaxi = PlayerField("onTaxi")
 
 function _G.UnitName()
     return game.player.name, game.player.surname

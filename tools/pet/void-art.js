@@ -13,7 +13,7 @@ const murloc = require('./murloc-art');
 
 const {
     SIZE, PAD, PROPS, Canvas, ellipse, stamp, stampCentered, roundShade, mouthRows,
-    aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
+    layersOf, cycle, shadowOf, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
 } = murloc;
 
 // Colors on top of the murloc palette (same letters, so the shared stamps and
@@ -33,6 +33,7 @@ const PALETTE = Object.assign({}, murloc.PALETTE, {
     V: [62, 36, 116, 255],   // edge of the ball that it is crushed into
     X: [44, 98, 168, 255],   // light of the Void, far
     x: [26, 58, 116, 255],   // light of the Void, farther
+    Z: [96, 168, 224, 255],  // light of the Void, near
 });
 
 const VOID = {
@@ -121,14 +122,7 @@ function swayOf(pose) {
 /** Draws the figure (without shadow) on a padded canvas. */
 function drawFigure(shape, pose) {
     const figure = new Canvas(PAD);
-    const layer = (draw, shade = true) => {
-        const canvas = new Canvas(PAD);
-        draw(canvas);
-        if (shade) {
-            canvas.autoshade();
-        }
-        figure.draw(canvas.outline());
-    };
+    const layer = layersOf(figure);
     const flat = pose.flat || 0;
     const puff = pose.puff || 0;
     const rx = shape.rx + puff + flat;
@@ -275,17 +269,48 @@ function between(from, to) {
     return pose;
 }
 
+/** What it rides: a rift that turns under it, with the tentacles of something that looks out. */
+function drawRift(moment) {
+    const figure = new Canvas(PAD);
+    const layer = layersOf(figure);
+    layer((canvas) => {
+        [-1, 1].forEach((side, i) => {
+            const curl = cycle([0, 1.5, 3, 1.5], moment + i * 2);
+            const bend = [16 + side * 13, 21 - curl * 0.5];
+            taper(canvas, 16 + side * 9.6, 26, 2.4, ...bend, 1.8, 'X');
+            taper(canvas, ...bend, 1.8, 16 + side * (10 + curl), 16.5 - curl * 0.6, 0.8, 'X');
+        });
+        canvas.autoshade('X', 'x', 'Z');
+    }, false);
+    layer((canvas) => ellipse(canvas, 16, 26, 14, 4.9, (nx, ny) => {
+        const distance = Math.hypot(nx, ny);
+        if (distance > 0.88) {
+            return 'e';
+        } else if (distance > 0.72) {
+            return 'X';
+        } else if (distance < 0.22) {
+            return 'E';
+        }
+        const arm = (Math.atan2(ny, nx) / Math.PI * 2 + distance * 3 - moment * 0.5 + 8) % 2;
+        return arm < 0.8 ? 'X' : 'P';
+    }), false);
+    return figure;
+}
+
 function compose(pose) {
     const shape = VOID;
     const out = new Canvas();
     let figure = drawFigure(shape, pose);
-    const shadow = pose.noShadow ? 0 : shape.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
+    const shadow = shadowOf(shape, pose);
     if (pose.shear) {
         figure = figure.sheared(pose.shear);
     }
     addRim(figure);
     if (shadow > 0) {
         ellipse(out, 16 + Math.round(pose.dx || 0), 30.8, shadow, 1.2, 'z');
+    }
+    if (pose.mount !== undefined) {
+        out.draw(drawRift(pose.mount));
     }
     out.draw(figure, Math.round(pose.dx || 0), Math.round(pose.dy || 0));
     if (pose.pool !== undefined) {
@@ -304,6 +329,7 @@ function compose(pose) {
 //   reach          how much the right arm goes up, to reach the horn
 //   itch           moment of the sparks of the horn that it scratches
 //   planets        moment of the stars that go round it
+//   mount          moment of the turn of the rift that it rides
 //   light          a light of LIGHTS and where it is, from the centre
 //   swallowed      a small star in the belly: how low it is
 //   twinkle        other specks shine
@@ -504,6 +530,9 @@ const ANIMATIONS = [
     ],
 ];
 
+const gliding = { eyes: 'look', mouth: 'smile', shear: -0.1 };
+const riding = { mouth: 'smile', arms: ['out', 'out'], sits: true, dy: -5 };
+
 // Back from its rage form: what have I done, a hand on its head, and an embarrassed laugh.
 const SORRY = [
     { eyes: 'wide', mouth: 'o', arms: ['down', 'down'], dy: -1, horns: [[0.6, -0.5], [-0.6, -0.5]] },
@@ -522,7 +551,27 @@ const BETWEEN = {
     [SORRY_ROW]: [[1, 2], [2, 3], [3, 4]],
 };
 
+// The rows after the drawings of its rage form, by their number.
+const MORE_ANIMATIONS = {
+    [SORRY_ROW]: SORRY,
+    // It does not walk: it glides, with its tendrils behind.
+    [murloc.WALK_ROW]: [
+        variant(gliding, { sway: [1.5, 2.2, 3], arms: ['back', 'down'] }),
+        variant(gliding, { sway: [3, 2.6, 1.6], arms: ['out', 'stroke'], twinkle: true }),
+        variant(gliding, { sway: [2, 3, 2.4], arms: ['out', 'stroke'] }),
+        variant(gliding, { sway: [1.2, 1.8, 3], arms: ['back', 'down'], twinkle: true }),
+    ],
+    [murloc.RIDE_ROW]: [
+        variant(riding, { mount: 0, sway: [-2, 0, 2], horns: [[-1, 0], [0, 0]] }),
+        variant(riding, { mount: 1, sway: [-2, 1, 2], horns: [[-2, 1], [-1, 1]] }),
+        variant(riding, variant(cheer, {
+            mount: 2, sway: [-3, 0, 3], arms: ['up', 'up'], horns: [[-1, 0], [0, 0]], twinkle: true,
+        })),
+        variant(riding, { eyes: 'look', mount: 3, sway: [-2, -1, 2], horns: [[-2, 1], [-1, 1]], twinkle: true }),
+    ],
+};
+
 /** The pairs of poses with a drawing between them. */
 const betweenOf = (row) => BETWEEN[row] || murloc.betweenOf(row);
 
-module.exports = { PALETTE, ANIMATIONS, SORRY, SORRY_ROW, compose, between, betweenOf, addRim };
+module.exports = { PALETTE, ANIMATIONS, MORE_ANIMATIONS, compose, between, betweenOf, addRim };

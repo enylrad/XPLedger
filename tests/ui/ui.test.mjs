@@ -201,6 +201,17 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual(played.slice(-2), turns.slice(-2));
                 });
 
+                test('the pet walks and rides with the player, and does not jump off its mount', () => {
+                    const rowsOf = (step) => callsIn(calls, step)
+                        .filter((call) => call.startsWith(`${PET}:SetTexCoord`))
+                        .map((call) => Number(call.split(' ')[3]) * 32);
+                    const [walk, ride, idle] = [25, 26, 0]; // rows of the sheet
+                    // It looks at the player some times each second, so it is idle for a moment.
+                    const shown = rowsOf('the pet, on the way');
+                    assert.deepEqual(shown.filter((row, i) => row !== shown[i - 1]), [idle, walk, ride]);
+                    assert.equal(rowsOf('the pet, at its place').at(-1), idle);
+                });
+
                 test('Nihil says sorry with a gesture of its own when it comes back from its rage form', () => {
                     const shown = callsIn(calls, 'the pet');
                     const top = 24 / 32; // the row of the gesture in the sheet

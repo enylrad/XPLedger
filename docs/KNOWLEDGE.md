@@ -45,6 +45,14 @@ Each fact has a proof:
 | --- | --- | --- | --- | --- |
 | `PARTY_KILL` tells of a creature that the player or the group kills, also without experience. Retail and Forever may hide who killed and who died, so only its arrival is used | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era` and `classic_anniversary`. The one of `classic_beta` does not document it | Whether it comes before the end of the fight, whether the kill of a pet counts, and how far the group can be |
 
+## Moving
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| `IsPlayerMoving` says whether the player moves, and nothing marks it as secret | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | Whether it is true when the player is carried, falls or is pushed |
+| `UnitOnTaxi("player")` says whether the player is on a flight path | All | `Read` | Source, 2027-01-02. It is documented in `live` and `forever`, and the button to leave a vehicle or `UIParent.lua` use it in the other four | |
+| `IsMounted` says whether the player is on a mount | Retail and Forever | `Read` | Source, 2027-01-02, in the branches `live` and `forever` | The other flavors: it is not documented there, and no use of it was found in the files that were read. A druid in travel or flight form |
+
 ## Messages between Battle.net friends
 
 | Fact | Flavor | Proof | How it was tried | Not covered |

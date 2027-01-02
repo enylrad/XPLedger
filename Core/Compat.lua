@@ -116,6 +116,16 @@ local function IsTrue(value)
     return not ns.IsSecret(value) and (value == true or value == 1)
 end
 
+--- Returns true while the player moves, also without walking.
+function Compat.IsMoving()
+    return IsTrue(IsPlayerMoving and IsPlayerMoving())
+end
+
+--- Returns true while something carries the player: a mount, a flight path or wings of its own.
+function Compat.IsRiding()
+    return IsTrue(IsMounted and IsMounted()) or IsTrue(UnitOnTaxi and UnitOnTaxi("player")) or Compat.IsFlying()
+end
+
 --- Returns true while the player lies dead, before releasing the spirit.
 function Compat.IsDead()
     return IsTrue(UnitIsDead("player"))

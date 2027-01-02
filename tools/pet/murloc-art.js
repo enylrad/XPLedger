@@ -21,7 +21,9 @@
       23 crystal that turns around the rage form (CRYSTAL in rage-art.js), in its
          upper left corner
       24 sorry, after the rage form (SORRY in void-art.js)
-      25-30 unused
+      25 walk
+      26 ride, on a turtle or on a rift of the Void
+      27-30 unused
     Row 31 holds the 8x8 effect icons (ICONS, 4 per row of the cell).
     The Lua side (UI/Pet/Sprite.lua) must use the same row order.
 */
@@ -58,6 +60,11 @@ const PALETTE = {
     A: [58, 132, 200, 215],  // water
     a: [176, 226, 255, 240], // water highlight, a tear
     z: [0, 0, 0, 70],        // ground shadow
+    o: [186, 122, 66, 255],  // shell of the turtle
+    O: [124, 74, 44, 255],   // shell shade
+    i: [226, 170, 102, 255], // shell highlight
+    j: [214, 190, 104, 255], // skin of the turtle
+    J: [160, 136, 70, 255],  // skin of the turtle, shade
 };
 
 //------------------------------------------------------------------------------
@@ -553,6 +560,7 @@ const MURLOC = {
 //   side               turned to the right
 //   rod, bend, bobber  angle of the fishing rod, how much it gives way, and height of the float
 //   juggle, tail, pool moment of the fish in the air, of the hem of the ghost and of the waves
+//   mount              moment of the step of what it rides
 //   hat, sweat, tear, stars, weapon, prop, noShadow
 //------------------------------------------------------------------------------
 
@@ -586,14 +594,21 @@ const ARMS = {
     juggle1: [-3.4, -4],
     juggle2: [-4.4, -0.6],
     limp: [-3.5, 2.6],
+    swingF: [-3, 0.4],
+    swingB: [-0.6, 3],
+    back: [-4.6, -3],
 };
 
 const LEGS = {
     stand: [[0, 0], [0, 0]],
     kick1: [[-0.5, -1.5], [0.3, 0]],
     kick2: [[-0.3, 0], [0.5, -1.5]],
+    step1: [[-0.6, -2], [0.2, 0.2]],
+    step2: [[-0.2, 0.2], [0.6, -2]],
     sit: [[-1.6, 0.4], [1.6, 0.4]],
 };
+
+const MOUNT_SHADOW = 10; // wider than any pet
 
 const WATER_LINE = 30; // where the float of the rod rests
 
@@ -663,10 +678,9 @@ function drawPool(out, moment) {
     }
 }
 
-/** Draws the figure (without shadow) on a padded canvas. */
-function drawFigure(shape, pose) {
-    const figure = new Canvas(PAD);
-    const layer = (draw, shade = true) => {
+/** What puts one part on a figure, over the ones before it and with its own contour. */
+function layersOf(figure) {
+    return (draw, shade = true) => {
         const canvas = new Canvas(PAD);
         draw(canvas);
         if (shade) {
@@ -674,6 +688,47 @@ function drawFigure(shape, pose) {
         }
         figure.draw(canvas.outline());
     };
+}
+
+/** What a list of four values that goes round is at a moment, which may be between two of them. */
+function cycle(values, moment) {
+    const index = Math.floor(moment);
+    const [from, to] = [values[index % 4], values[(index + 1) % 4]];
+    return from + (to - from) * (moment - index);
+}
+
+/** A turtle that walks towards us: its shell, which goes behind the rider. */
+function drawTurtle(moment) {
+    const figure = new Canvas(PAD);
+    const layer = layersOf(figure);
+    layer((canvas) => [[8, [0, 0, 1, 0]], [24, [1, 0, 0, 0]]].forEach(([x, lift]) => {
+        ellipse(canvas, x, 29 - cycle(lift, moment) * 1.4, 2.7, 2, (nx, ny) => (ny > 0.3 ? 'J' : 'j'));
+    }), false);
+    layer((canvas) => ellipse(canvas, 16, 24, 11.5, 5.6, roundShade('o', 'O', 'i')), false);
+    const plates = [[7, 23], [8, 24], [7, 25], [25, 23], [24, 24], [25, 25], [9, 27], [23, 27]];
+    plates.forEach(([x, y]) => figure.set(x, y, 'O'));
+    return figure;
+}
+
+/** And its head, in front. It blinks once in each turn. */
+function drawTurtleHead(moment) {
+    const figure = new Canvas(PAD);
+    const x = 16 + cycle([-0.5, 0, 0.5, 0], moment);
+    const y = 26.6 + cycle([0, 0.5, 0, 0.5], moment);
+    layersOf(figure)((canvas) => ellipse(canvas, x, y, 5.6, 4, (nx, ny) => (ny > 0.7 ? 'J' : 'j')), false);
+    const left = Math.round(x);
+    const top = Math.round(y - 2);
+    const eye = moment === 2 ? ['..', 'KK'] : ['WK', 'KK'];
+    stamp(figure, eye, left - 4, top);
+    stamp(figure, eye, left + 2, top);
+    stamp(figure, ['K..K', '.KK.'], left - 2, top + 3);
+    return figure;
+}
+
+/** Draws the figure (without shadow) on a padded canvas. */
+function drawFigure(shape, pose) {
+    const figure = new Canvas(PAD);
+    const layer = layersOf(figure);
     const [headX, headY] = pose.head || [0, 0];
     const cx = shape.head.cx + headX;
     const cy = shape.head.cy + headY + Number(pose.squash || 0) + (pose.slump || 0);
@@ -801,7 +856,7 @@ function between(from, to) {
     pose.arms = armsOf(from).map((arm, i) => halfPoint(aim(arm), aim(armsOf(to)[i])));
     pose.feet = feetOf(from).map((foot, i) => halfPoint(foot, feetOf(to)[i]));
     // What goes round comes back to its first moment after the last one.
-    Object.entries({ juggle: 4, planets: 4, tail: 4, pool: 8 }).forEach(([key, turn]) => {
+    Object.entries({ juggle: 4, planets: 4, tail: 4, pool: 8, mount: 4 }).forEach(([key, turn]) => {
         if (from[key] !== undefined && to[key] !== undefined) {
             pose[key] = half(from[key], to[key] < from[key] ? to[key] + turn : to[key]);
         }
@@ -816,11 +871,20 @@ function between(from, to) {
     return pose;
 }
 
+/** Half the width of the shadow on the ground, 0 for none. It is smaller in the air. */
+function shadowOf(shape, pose) {
+    if (pose.noShadow) {
+        return 0;
+    }
+    return pose.mount !== undefined ? MOUNT_SHADOW : shape.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
+}
+
 function compose(pose) {
     const shape = MURLOC;
     const out = new Canvas();
     let figure = drawFigure(shape, pose);
-    const shadow = pose.noShadow ? 0 : shape.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
+    const isRiding = pose.mount !== undefined;
+    const shadow = shadowOf(shape, pose);
 
     if (pose.shear) {
         figure = figure.sheared(pose.shear);
@@ -830,7 +894,13 @@ function compose(pose) {
     if (shadow > 0) {
         ellipse(out, 16 + Math.round(pose.dx || 0), 30.8, shadow, 1.2, 'z');
     }
+    if (isRiding) {
+        out.draw(drawTurtle(pose.mount));
+    }
     out.draw(figure, Math.round(pose.dx || 0), Math.round(pose.dy || 0));
+    if (isRiding) {
+        out.draw(drawTurtleHead(pose.mount));
+    }
     if (pose.pool !== undefined) {
         drawPool(out, pose.pool);
     }
@@ -841,6 +911,10 @@ function compose(pose) {
 // Animations (one sheet row each): four poses, and then the drawings that go
 // between two of them, in the order of BETWEEN.
 //------------------------------------------------------------------------------
+
+const WALK_ROW = 25;
+const RIDE_ROW = 26;
+const WALK_HOP = -1.2; // so that it is up in three of every four drawings
 
 const idle = { eyes: 'open', mouth: 'closed' };
 const variant = (base, changes) => Object.assign({}, base, changes);
@@ -1013,6 +1087,26 @@ const ANIMATIONS = [
 
 // The pairs of poses (from 1) with a drawing between them, by row. They are the ones that the order of each animation
 // in UI/Pet/Sprite.lua needs, and come in that order: sheets.test.mjs checks it. The rest go round.
+const walking = { mouth: 'smile' };
+const stepping = variant(walking, { squash: true, dy: WALK_HOP });
+const riding = { mouth: 'smile', legs: 'sit', dy: -8 };
+
+// The rows after the drawings that only one of them has, by their number.
+const MORE_ANIMATIONS = {
+    [WALK_ROW]: [
+        variant(walking, { legs: 'step1', arms: ['swingB', 'swingF'], dx: -1, shear: 0.05, fins: 1 }),
+        stepping,
+        variant(walking, { legs: 'step2', arms: ['swingF', 'swingB'], dx: 1, shear: -0.05, fins: -1 }),
+        stepping,
+    ],
+    [RIDE_ROW]: [
+        variant(riding, { mount: 0 }),
+        variant(riding, { arms: ['lean', 'lean'], mount: 1, dy: -9, fins: 1 }),
+        variant(riding, { eyes: 'happy', mouth: 'open', mount: 2 }),
+        variant(riding, { arms: ['lean', 'lean'], mount: 3, dy: -9, fins: 1 }),
+    ],
+};
+
 const ROUND = [[1, 2], [2, 3], [3, 4], [4, 1]];
 const BETWEEN = {
     0: [[1, 2], [1, 3], [2, 4]], // idle
@@ -1093,9 +1187,9 @@ const ICONS = [
 ];
 
 module.exports = {
-    SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose, between, betweenOf, ROUND,
+    SIZE, PAD, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, ICONS, compose, between, betweenOf, ROUND,
     // Shared with void-art.js.
-    aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
+    layersOf, cycle, shadowOf, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,
     PROPS, PARTY_HAT,
 };
