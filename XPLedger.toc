@@ -85,6 +85,7 @@ UI\Pet\Moves.lua
 UI\Pet\States.lua
 UI\Pet\Frame.lua
 UI\Pet\Situation.lua
+UI\Welcome.lua
 UI\LevelUp.lua
 UI\Graph.lua
 UI\MainPanel.lua
