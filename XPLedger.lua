@@ -86,12 +86,12 @@ local function GoalCommand(args)
     end
 end
 
---- /xpl pet [reset | demo]
+--- /xpl pet [demo]
 local function PetCommand(args)
     local Pet = ns.Pet
     local action = args:match("^(%S*)")
-    if action == "reset" then
-        Pet:ResetPosition()
+    if action == "reset" then -- up to 0.5.2 the pet had a position of its own
+        ns.Bar:ResetPosition()
     elseif action == "demo" then
         Pet:Demo()
     else
@@ -108,19 +108,19 @@ local commands = {
         ns.Options:Open()
     end,
     lock = function()
-        ns.Launcher:SetLocked(true)
+        ns.Bar:SetLocked(true)
     end,
     unlock = function()
-        ns.Launcher:SetLocked(false)
+        ns.Bar:SetLocked(false)
     end,
     show = function()
-        ns.Launcher:SetShown(true)
+        ns.Bar:SetShown(true)
     end,
     hide = function()
-        ns.Launcher:SetShown(false)
+        ns.Bar:SetShown(false)
     end,
     reset = function()
-        ns.Launcher:ResetPosition()
+        ns.Bar:ResetPosition()
     end,
     goal = GoalCommand,
     export = function(args)

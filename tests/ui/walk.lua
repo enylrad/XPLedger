@@ -401,27 +401,26 @@ Jump(0.8)
 interface.wait(PET_REST)
 PokePet(PET_PATIENCE)
 
-for _, plinth in ipairs({
-    { "everything", { badge = true, bar = true, textMode = "eta" } },
-    { "only the level", { badge = true, bar = false, textMode = "none" } },
-    { "only the bar", { badge = false, bar = true, textMode = "none" } },
-    { "only the text", { badge = false, bar = false, textMode = "percent" } },
-    { "nothing", { badge = false, bar = false, textMode = "none" } },
-    { "a large pet", { badge = true, bar = true, textMode = "percent", scale = 4 } },
-}) do
-    local name, chosen = unpack(plinth)
-    local settings, usual = ns.settings.pet, {}
-    interface.step("the plinth: " .. name)
-    for key, value in pairs(chosen) do
-        usual[key], settings[key] = settings[key], value
-    end
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
-    for key, value in pairs(usual) do
-        settings[key] = value
-    end
+interface.step("the bar, hidden under the pet")
+ns.Bar:SetShown(false)
+_G.XPLedgerPet:GetScript("OnEnter")(_G.XPLedgerPet)
+_G.XPLedgerPet:GetScript("OnLeave")(_G.XPLedgerPet)
+interface.step("the bar, as it was")
+ns.Bar:SetShown(true)
+interface.step("the pet, locked")
+interface.rightClick(_G.XPLedgerPet)
+interface.wait(1)
+interface.step("the pet, as it was")
+interface.rightClick(_G.XPLedgerPet)
+interface.step("the bar, twice as large")
+ns.Preferences:Set("bar.scale", 2)
+ns.Preferences:Set("bar.scale", 1)
+if ns.settings.pet.enabled then
+    interface.step("without the pet")
+    ns.Pet:SetEnabled(false)
+    interface.step("with the pet again")
+    ns.Pet:SetEnabled(true)
 end
-interface.step("the plinth, as it was")
-ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 
 interface.step("moving things")
 interface.setEditMode(true)
@@ -535,18 +534,14 @@ end
 player.rested = 300
 game.fire("QUEST_ACCEPTED")
 interface.wait(3)
-for _, mode in ipairs({ "percent", "rate", "remaining", "eta" }) do
-    interface.step("the shortcut: " .. mode)
-    ns.Preferences:Set("launcher.textMode", mode)
-end
-local shortcut = _G.XPLedgerLauncher
-interface.step("the summary of the shortcut")
-shortcut:GetScript("OnEnter")(shortcut)
-interface.step("the summary of the shortcut, locked")
-ns.Launcher:SetLocked(true)
-interface.step("the shortcut, as it was")
-ns.Launcher:SetLocked(false)
-shortcut:GetScript("OnLeave")(shortcut)
+local bar = _G.XPLedgerBar
+interface.step("the summary of the bar")
+bar:GetScript("OnEnter")(bar)
+interface.step("the summary of the bar, locked")
+ns.Bar:SetLocked(true)
+interface.step("the summary of the bar, as it was")
+ns.Bar:SetLocked(false)
+bar:GetScript("OnLeave")(bar)
 interface.step("the summary in a tooltip that is not of the game")
 ns.SummaryTooltip:Fill({
     AddLine = function(_, text)
@@ -612,10 +607,11 @@ PokePet(CALM_CLICKS)
 ns.settings.pet.species, ns.settings.pet.harsh = usualSpecies, false
 ns:SetLocale("enUS")
 
-interface.step("the pet, with the window on a click")
-ns.settings.pet.clickAction = "panel"
-PokePet(1)
-ns.settings.pet.clickAction = "poke"
+interface.step("a click on the bar")
+interface.click(_G.XPLedgerBar)
+interface.wait(1)
+interface.click(_G.XPLedgerBar)
+interface.wait(1)
 
 Type("config")
 interface.closeOptions()
@@ -735,7 +731,7 @@ if interface.hasOptions() then
         interface.step("the options, with another pet")
         Type("options")
         interface.step("the buttons of the pet")
-        interface.pressOption(L["OPT_RESET_POSITION"], petPage)
+        interface.pressOption(L["OPT_RESET_POSITION"])
         interface.pressOption(L["OPT_PET_CHEER_TEST"])
         interface.setOption(L["OPT_PET_SHOW"], true)
         interface.pressOption(L["OPT_PET_CHEER_TEST"])

@@ -121,7 +121,7 @@ function ProgressMotion.New(bar, onFull)
     return self
 end
 
---- Takes the bar to its new values (see Launcher.GetBarValues). Nobody sees the way of one that is hidden.
+--- Takes the bar to its new values (see Bar.GetValues). Nobody sees the way of one that is hidden.
 function ProgressMotion:Set(progress, restedEnd, questEnd)
     self.rested, self.quest = restedEnd - progress, questEnd - progress
     if not self.goal or not self.bar:IsVisible() then

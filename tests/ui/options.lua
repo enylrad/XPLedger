@@ -267,8 +267,8 @@ function interface.setOption(text, wanted, page)
 end
 
 --- Clicks a button, which works also in a line that is dimmed: in Classic Era the game does not stop it.
-function interface.pressOption(text, page)
-    FindLine(text, page).click()
+function interface.pressOption(text)
+    FindLine(text).click()
 end
 
 --- Gives every option another value, from the last one to the first, so that none is dimmed before its turn. One that

@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Main panel
-    Movable window opened from the launcher, the pet, the broker displays, the
+    Movable window opened from the bar, the pet, the broker displays, the
     addon compartment or /xpl. It is a shell that hosts views registered by the
     files in UI\Views. Each tab is a section (see SECTIONS) with one view, or
     with several and a button for each at the top of the page.
