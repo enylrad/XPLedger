@@ -9,6 +9,7 @@
 
 const { ellipse, capsule, roundShade } = require('./murloc-art');
 const { PALETTE, Kitten, SHADED } = require('./kitten-parts');
+const things = require('./kitten-things');
 
 const DRAWINGS = 8; // of each gesture
 
@@ -193,6 +194,53 @@ const YAWN = [
     },
     { head: { eyes: 'closed', mouth: 'lick' }, hy: 1 },
     { head: { eyes: 'half' }, tail: [112, -2, -10] },
+];
+
+// It dives into the gold and comes out with a coin on its head. `deep` is how far down it is, `coin` the height of the
+// one on it, and `flying` the ones in the air.
+const BOSS = [
+    { flying: [] },
+    { deep: 9, head: { eyes: 'wide', ears: 'back' }, flying: [[9, 17], [23, 16]] },
+    { deep: 4, head: { eyes: 'wide', ears: 'back' }, flying: [[6, 13], [26, 11], [11, 9]] },
+    { deep: 2, coin: 7, head: { eyes: 'closed', ears: 'back' }, flying: [[3, 18], [29, 16]] },
+    { deep: 1, coin: 3, head: { eyes: 'happy', mouth: 'open' }, flying: [] },
+    { deep: 1, coin: 5, head: { eyes: 'happy', turn: 2, blush: true }, flying: [[4, 27]] },
+    { deep: 1, coin: 6, head: { eyes: 'happy', mouth: 'open', blush: true }, flying: [] },
+    { deep: 1, coin: 6, head: { eyes: 'happy', turn: -2, blush: true }, flying: [] },
+];
+
+// By the water, and then a paw goes in.
+const FISH = [
+    { fish: 32, tail: [112, -2, -22] },
+    { fish: 31, tail: [106, -2, -12] },
+    { deep: 1, fish: 31, tail: [100, -2, 2], paw: 20 },
+    {
+        deep: 2, fish: 31, tail: [117, -2, 0], paw: -40, head: { eyes: 'closed', ears: 'back' },
+        drops: [[23, 26], [26, 25], [29, 27], [25, 23]],
+    },
+    {
+        deep: 1, fish: 24, tail: [115, -2, -10], paw: 35, head: { eyes: 'wide', ears: 'back', mouth: 'small' },
+        drops: [[22, 24], [24, 21], [31, 22], [30, 19]],
+    },
+    { fish: 27, tail: [108, -2, -20], head: { eyes: 'wide' } },
+    { fish: 31, tail: [102, -2, -10], head: { ears: ['up', 'twitch'] } },
+    { fish: 33, tail: [106, -2, 2] },
+];
+
+const EAT = [
+    { food: 'dinner', dip: 0, head: { eyes: 'down' } },
+    { food: 'dinner', dip: 3, head: { eyes: 'closed', mouth: 'none' } },
+    { food: 'bitten', dip: 1, head: { eyes: 'happy', mouth: 'small' } },
+    { food: 'bitten', dip: 3, head: { eyes: 'closed', mouth: 'none' } },
+    { food: 'half', dip: 1, head: { eyes: 'happy', mouth: 'small' } },
+    { food: 'half', dip: 3, head: { eyes: 'closed', mouth: 'none' } },
+    { food: 'bones', dip: 0, head: { eyes: 'happy', mouth: 'lick' } },
+    { food: 'bones', dip: 0, head: { eyes: 'happy', blush: true } },
+];
+
+const STROKES = [
+    [215, 320, 335, 235], [240, 300, 310, 260], [265, 280, 285, 285], [295, 255, 255, 310],
+    [320, 220, 235, 335], [300, 240, 260, 310], [280, 265, 285, 285], [250, 295, 310, 255],
 ];
 
 const CONFETTI = [
@@ -462,6 +510,127 @@ const GESTURES = {
             eyes: 'happy', tilt: 0.2, ears: ['up', i % 2 ? 'low' : 'twitch'], mouth: i % 4 < 2 ? 'smile' : 'open',
         });
         kitten.leg(23, 26, [74, 96, 78, 100, 74, 96][i]);
+    },
+
+    /** In the bag of the saddle, looking at the way. */
+    ride(kitten, i) {
+        const y = [-1, -2, -2, -1, 0, -1, -2, -1][i];
+        kitten.tail(23, 21 + y, 70 + sway(i) * 14, 6, -12);
+        kitten.head(15, 14 + y, {
+            turn: [0, 0, 2, 3, 3, 0, -2, -2][i],
+            ears: [i % 4 === 1 ? 'back' : 'up', i % 4 === 3 ? 'back' : 'up'],
+            eyes: i < 2 ? 'happy' : 'open',
+        });
+        things.bag(kitten, y);
+        [11, 19].forEach((x) => kitten.paw(x, 21 + y));
+    },
+
+    /** In a barrel: it does not like water. Once it shakes a paw. */
+    swim(kitten, i) {
+        const isShaking = i === 1 || i === 2;
+        const y = i > 1 && i < 5 ? 1 : 0;
+        kitten.tail(23.5, 22 + y, 75 + sway(i) * 16, 4, -16);
+        kitten.head(15, 15 + y, {
+            eyes: isShaking ? 'down' : i === 5 ? 'half' : 'sad',
+            ears: i % 4 === 3 ? ['back', 'low'] : 'back',
+            mouth: 'flat',
+            turn: i > 2 && i < 6 ? 2 : 0,
+        });
+        things.barrel(kitten, y);
+        if (isShaking) {
+            kitten.leg(7, 22 + y, 250);
+        } else {
+            kitten.paw(11, 21.5 + y, 1.9, 1.4);
+        }
+        kitten.paw(19, 21.5 + y, 1.9, 1.4);
+        things.water(kitten, 28, i * 2);
+        if (i === 2) {
+            kitten.light([[4, 25], [2, 26], [6, 23]], 'a');
+        }
+    },
+
+    /** Under the water, full of air. The addon puts the blue and the bubbles. */
+    gasp(kitten, i) {
+        standing(kitten, {
+            x: 0.5,
+            y: [0, -1, -1, 0, 1, 1, 1, 0][i] - 3,
+            hx: -1,
+            hy: 1,
+            hip: 2,
+            chest: -1,
+            legs: STROKES[i],
+            tail: [124 + sway(i) * 8, -6, -12 + sway(i) * 12],
+            head: { eyes: i === 6 ? 'closed' : 'wide', ears: 'back', mouth: 'puff', puffed: true, nod: -1 },
+        });
+    },
+
+    boss(kitten, i) {
+        const { deep, coin, head, flying } = BOSS[i];
+        things.chestLid(kitten);
+        if (head) {
+            kitten.head(16, 13 + deep, head);
+        }
+        if (coin) {
+            kitten.layer((canvas) => ellipse(canvas, 16, coin, 2.9, 1.5, 'Y'));
+            kitten.light([[15, coin - 1]], 'W');
+        }
+        things.chestGold(kitten, i < 3 ? i : 0);
+        [[8, 21], [22, 20], [18, 22], [13, 22]].forEach((point, j) => kitten.light([point], (i + j) % 3 ? 'Y' : 'W'));
+        if (i > 3) {
+            const isLeftUp = i % 2 === 0;
+            kitten.paw(10.8, isLeftUp ? 19.4 : 20.4);
+            kitten.paw(21.2, isLeftUp ? 20.4 : 19.4);
+        }
+        things.chestFront(kitten);
+        flying.forEach(([x, y]) => kitten.light([[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]], 'Y'));
+    },
+
+    fish(kitten, i) {
+        const { deep = 0, fish, tail, paw, head, drops = [] } = FISH[i];
+        kitten.thing('fish', 26, fish, i < 4);
+        things.water(kitten, 29, i * 2, 21);
+        kitten.tail(6.4, 26.5, ...tail);
+        kitten.layer((canvas) => {
+            capsule(canvas, 9.5, 26, 13.5, 23.5, 4.6, 'G');
+            kitten.stripes(canvas, 7, 12, () => 22);
+        }, { isShaded: true, lineAt: SHADED });
+        kitten.leg(9, 27.3, 330);
+        kitten.leg(16, 25.6);
+        kitten.collar(15 + deep, 20.5 + deep);
+        kitten.head(15 + deep, 14 + deep, { turn: 4, eyes: 'down', nod: deep ? 1 : 0, ...head });
+        if (paw) {
+            kitten.leg(18.5 + deep, 24.5, paw);
+        } else {
+            kitten.leg(18.2, 25.6);
+        }
+        kitten.light(drops, 'a');
+    },
+
+    eat(kitten, i) {
+        const { food, dip, head } = EAT[i];
+        kitten.tail(22, 22, 60 + sway(i) * 12, 4, -14);
+        kitten.layer((canvas) => ellipse(canvas, 16.3, 23.4, 7.4, 4.8, roundShade('G', 'g', 'h')), { lineAt: SHADED });
+        kitten.leg(9.8, 26, 265);
+        kitten.leg(22.8, 26, 275);
+        kitten.head(16, 14 + dip, head);
+        kitten.thing(food, 16, 28);
+    },
+
+    /** It gets into a box, and only its eyes are seen. */
+    box(kitten, i) {
+        if (i === 0) {
+            kitten.tail(21, 17, 60, 8, -14);
+        }
+        kitten.head(16, 13 + [-1, 3, 7, 11, 7, 6, 6, 7][i], {
+            eyes: ['open', 'happy', 'half', 'closed', 'angry', 'open', 'open', 'half'][i],
+            ears: i === 3 || i === 4 ? 'back' : 'up',
+            turn: i === 5 ? 3 : i === 6 ? -3 : 0,
+            nod: -1,
+        });
+        things.crate(kitten);
+        if (i === 7) {
+            kitten.paw(21, 20);
+        }
     },
 };
 

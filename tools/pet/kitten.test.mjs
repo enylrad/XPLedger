@@ -8,8 +8,12 @@ const require = createRequire(import.meta.url);
 const { SIZE } = require('./murloc-art.js');
 const { PALETTE, DRAWINGS, GESTURES, draw } = require('./kitten-art.js');
 
+// What is under the water goes on under the cell, and is not seen.
+const IN_WATER = ['swim', 'fish'];
+
 for (const gesture of GESTURES) {
     test(`every drawing of ${gesture} fits in its cell`, () => {
+        const bottom = IN_WATER.includes(gesture) ? Infinity : SIZE;
         for (let i = 0; i < DRAWINGS; i++) {
             const cut = [];
             let drawn = 0;
@@ -19,7 +23,7 @@ for (const gesture of GESTURES) {
                 }
                 assert.ok(PALETTE[color], `unknown color '${color}'`);
                 drawn++;
-                if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) {
+                if (x < 0 || y < 0 || x >= SIZE || y >= bottom) {
                     cut.push([x, y]);
                 }
             });

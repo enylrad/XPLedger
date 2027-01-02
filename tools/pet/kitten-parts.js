@@ -35,7 +35,15 @@ const PALETTE = {
     X: [196, 190, 196, 255], // mouse
     C: [79, 195, 247, 255],  // party blue (the XPLedger accent)
     Q: [255, 111, 181, 255], // party pink
-    F: [132, 186, 220, 255], // pale blue
+    F: [132, 186, 220, 255], // fish, and pale blue
+    f: [74, 118, 160, 255],  // its fins
+    a: [186, 232, 255, 255], // water highlight, and the belly of the fish
+    A: [58, 132, 200, 255],  // water
+    w: [150, 100, 54, 255],  // wood and leather
+    d: [108, 68, 38, 255],   // the same, shade
+    e: [188, 136, 78, 255],  // the same, highlight
+    S: [176, 186, 198, 255], // steel
+    s: [112, 122, 138, 255], // steel shade
 };
 
 const FLOOR = 30; // last row of its feet
@@ -105,6 +113,11 @@ const PUFFED_CHEEK = ['.hhh.', 'hhhhh', 'GhhhG', '.ggg.'];
 // What it has or plays with.
 const THINGS = {
     mouse: ['.nn.XXX..', '.nnXXXXX.', 'XKXXXXXXn', 'XXXXXXXXn', 'nX.nX.nXn'],
+    fish: ['..FFFF..f', '.FFFFFFff', 'FKFFFFFF.', '.FFFFFFff', '..aaaa..f'],
+    dinner: ['...FFFFF...ff', '.FFFFFFFF.fff', 'FKFFfFFFFFFf.', 'FFFFfFFFFFFf.', '.FFaaaaaa.fff', '...aaaaa...ff'],
+    bitten: ['...FF...F..ff', '.FFFFF..FFfff', 'FKFFfF.LFFFf.', 'FFFFfFLLLFFf.', '.FFaaaaaa.fff', '...aaaaa...ff'],
+    half: ['...F.L.L...ff', '.FFF.L.L.Lfff', 'FKFFfL.L.LFf.', 'FFFFLLLLLLFf.', '.FFa.L.L.Lfff', '...a.L.L...ff'],
+    bones: ['..L..L.L...LL', '.LLL.L.L.L.LL', 'LKLL.L.L.LLL.', 'LLLLLLLLLLLL.', '.LLL.L.L.L.LL', '..L..L.L...LL'],
 };
 const HAT = PARTY_HAT.map((cells) => cells.replace(/K/g, '.')); // it gets its contour as any other part
 
@@ -366,8 +379,13 @@ class Kitten {
     }
 
     /** One of THINGS, with its middle at a point. */
-    thing(name, x, y) {
-        this.layer((canvas) => stampCentered(canvas, THINGS[name], x, y));
+    thing(name, x, y, isMirrored = false) {
+        this.layer((canvas) => stampCentered(canvas, THINGS[name], x, y, isMirrored));
+    }
+
+    /** A paw over the edge of something. */
+    paw(x, y, rx = 1.9, ry = 1.5) {
+        this.layer((canvas) => ellipse(canvas, x, y, rx, ry, 'B'));
     }
 
     /** Loose pixels, without a contour. */
