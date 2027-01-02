@@ -84,3 +84,10 @@ function TooltipParts.AddXPBar(tooltip, progress, restedEnd, questEnd)
     InsertBar(tooltip, xpBar, XP_BAR_WIDTH)
     DrawXPBar()
 end
+
+--- Adds how far a level is: the bar, with the rested part if it is known, and the figure.
+function TooltipParts.AddLevelProgress(tooltip, fraction, restedFraction)
+    TooltipParts.AddXPBar(tooltip, fraction, math.min(1, fraction + (restedFraction or 0)))
+    -- Not rounded up: a level almost done is not a whole one.
+    Theme.AddPair(tooltip, ns.L["TOOLTIP_PROGRESS"], ("%d%%"):format(math.floor(fraction * 100)))
+end

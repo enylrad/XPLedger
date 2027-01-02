@@ -8,6 +8,7 @@
 local _, ns = ...
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
 local L = ns.L
 
 local Overview = { id = "overview", label = "TAB_OVERVIEW" }
@@ -328,13 +329,9 @@ function Overview:RefreshGraphs()
             return showsDays and ns.FormatShortDate(value) or date("%H:%M", value)
         end,
         tooltip = function(tooltip, point)
-            tooltip:AddLine(ns.FormatShortDate(point[1], true), 1, 1, 1)
-            tooltip:AddLine(
-                L["GRAPH_POINT_LEVEL"]:format(point[2]),
-                Theme.colors.accent[1],
-                Theme.colors.accent[2],
-                Theme.colors.accent[3]
-            )
+            local level = math.floor(point[2])
+            TooltipParts.AddHead(tooltip, ns.FormatShortDate(point[1], true), L["TOOLTIP_LEVEL"]:format(level))
+            TooltipParts.AddLevelProgress(tooltip, point[2] - level)
         end,
     })
 
@@ -344,7 +341,8 @@ function Overview:RefreshGraphs()
         labelWidth = CLOCK_WIDTH,
         yFormatter = ns.FormatNumber,
         tooltip = function(tooltip, group)
-            tooltip:AddLine(("%s - %s"):format(date("%H:%M", group.blockStart), date("%H:%M", group.blockEnd)), 1, 1, 1)
+            local from, to = date("%H:%M", group.blockStart), date("%H:%M", group.blockEnd)
+            TooltipParts.AddHead(tooltip, ("%s - %s"):format(from, to))
             Theme.AddPair(tooltip, L["TOOLTIP_XP"], ns.FormatInteger(group.xp))
             Theme.AddPair(tooltip, L["STAT_RATE"], ns.FormatNumber(group.rate))
         end,

@@ -11,16 +11,10 @@ local Ranking = ns.Ranking
 local RATE_FRESH = 900 -- seconds: an older XP/hour is not shown
 local MIN_SPEED_PLAYED = 600 -- seconds played before the speed means something
 
---- Progress of another character of the account, from its last sample
---- (level + fraction), or nil.
+--- Progress of another character of the account, in the units of the messages, or nil.
 local function SavedProgress(record)
-    local samples = type(record.samples) == "table" and record.samples
-    local values = samples and samples.v
-    local value = values and ns.SafeNumber(values[#values])
-    if not value or not record.level or math.floor(value) ~= record.level then
-        return nil
-    end
-    return math.floor((value - record.level) * Ranking.PROGRESS_SCALE)
+    local fraction = ns.History:GetLevelFraction(record)
+    return fraction and math.floor(fraction * Ranking.PROGRESS_SCALE)
 end
 
 --- Levels gained per hour played (level 1 counts as none), or nil.

@@ -62,3 +62,14 @@ test("a finished level is compared with the one before, when both are known", fu
     equal({ ns.History:CompareLevel(9) }, { 5000, -2000 }, "slower")
     equal({ ns.History:CompareLevel(5) }, {}, "unknown")
 end)
+
+test("how far a level is comes from the last time it was seen, if it is of that level", function()
+    local ns = suite.login()
+    local function FractionOf(record)
+        return ns.History:GetLevelFraction(record)
+    end
+    equal(FractionOf({ level = 12, samples = { t = { 1, 2 }, v = { 12, 12.5 } } }), 0.5)
+    equal(FractionOf({ level = 13, samples = { t = { 1, 2 }, v = { 12, 12.5 } } }), nil, "of another level")
+    equal(FractionOf({ level = 13, samples = "damaged" }), nil, "damaged")
+    equal(FractionOf({ level = 13 }), nil, "never seen")
+end)

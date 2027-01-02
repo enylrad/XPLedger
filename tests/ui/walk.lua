@@ -442,6 +442,17 @@ if not visit.isFirst then
     OpenView("STATS", "FIGURES")
     interface.step("the first character again")
     ns.MainPanel:SetViewedKey(game.key)
+    local usualSort = ns.settings.panel.rankingSort
+    ns.settings.panel.rankingSort = "level" -- the friend is the first one
+    for _, place in ipairs({ { "CHARACTERS", "150%" }, { "FRIENDS", ns.L["LEVEL_SHORT"]:format(22) } }) do
+        local view, text = unpack(place)
+        OpenView("CHARACTERS", view)
+        interface.wait(1)
+        interface.step("the details of a row, " .. view)
+        interface.pointAt(text)
+        interface.pointAt(nil)
+    end
+    ns.settings.panel.rankingSort = usualSort
 end
 OpenView("STATS", "RECORDS")
 interface.pointAt(L["RECORD_KIND_bestRun"])
