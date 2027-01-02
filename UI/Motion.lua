@@ -58,6 +58,21 @@ function WindowMotion.New(window, place)
     return self
 end
 
+--- Creates what closes with Escape a window that takes its time to go away, and is shown and hidden with it. Escape
+--- hides at once the frames of its list, so the one in it is this, which is empty. It is still shown for the game when
+--- the whole interface is hidden, which closes nothing.
+function WindowMotion.CreateEscape(name, close)
+    local escape = CreateFrame("Frame", name, UIParent)
+    escape:Hide()
+    escape:SetScript("OnHide", function()
+        if not escape:IsShown() then
+            close()
+        end
+    end)
+    tinsert(UISpecialFrames, name)
+    return escape
+end
+
 function WindowMotion:Open()
     -- A window that was going away comes back from where it is.
     local shown = self.window:IsShown() and self.window:GetAlpha() or 0
