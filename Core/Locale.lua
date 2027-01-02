@@ -19,7 +19,7 @@ local LOCALE_ALIASES = {
 }
 
 -- Locales selectable from the options panel, in display order.
-ns.AVAILABLE_LOCALES = { "auto", "enUS", "esES", "frFR", "deDE", "ptBR" }
+ns.AVAILABLE_LOCALES = { "auto", "enUS", "esES", "frFR", "deDE", "ptBR", "itIT" }
 
 ns.activeLocale = "enUS"
 

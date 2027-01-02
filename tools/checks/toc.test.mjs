@@ -4,7 +4,7 @@ import { ADDON_NAME, TOC_FILE } from './lib.mjs';
 import { runCheckOn } from './made-up-repository.mjs';
 
 const TAGS = ['Interface: 120100', 'Title: A', 'Version: 1.0.0']
-    .concat(['Notes', 'Category'].flatMap((tag) => ['', '-esES', '-esMX', '-frFR', '-deDE', '-ptBR'].map((locale) => `${tag}${locale}: A`)))
+    .concat(['Notes', 'Category'].flatMap((tag) => ['', '-esES', '-esMX', '-frFR', '-deDE', '-ptBR', '-itIT'].map((locale) => `${tag}${locale}: A`)))
     .map((tag) => `## ${tag}`);
 const START = '#@do-not-package@';
 const END = '#@end-do-not-package@';
