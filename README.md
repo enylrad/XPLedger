@@ -264,4 +264,11 @@ register both in the TOC and add its code to `ns.AVAILABLE_LOCALES` in `Core/Loc
 
 ## License
 
-GNU Lesser General Public License v3.0 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for the GNU GPL v3 they build on.
+Copyright (C) 2026-2027 enylrad and the contributors of XPLedger.
+
+The addon is free software, the drawings of its pets included, under the GNU Lesser General Public License v3.0
+(LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for the GNU GPL v3 they build on. The
+libraries in `Libs/` belong to their own authors.
+
+World of Warcraft, its murlocs and the rest of its world belong to Blizzard Entertainment, and this license does not
+cover them. XPLedger is made by players: Blizzard neither makes it nor endorses it.
