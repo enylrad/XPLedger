@@ -18,6 +18,9 @@ Each one is a pull request of its own, or a few, opened when no other is.
 - **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).
+- **A welcome screen**, towards the end, for who opens the addon for the first time: whether they want a pet, and which
+  one. Who wants none goes on without it. It takes the place of the question with yes and no that the game asks today,
+  and has a preview that the owner approves before it is coded.
 - **The name of the addon is thought again**, last of all. Another name must not lose what the players have saved under
   this one.
 
