@@ -179,6 +179,33 @@ test("the ranking puts the highest first, and those without a value last", funct
     equal(Order("speed"), { "Second-Realm", "First-Realm", game.key })
 end)
 
+test(
+    "the better value of two characters is the higher one, or the lower one of the deaths and the time left",
+    function()
+        local ns = LoginSharing()
+        local first = { level = 20, progress = 500, deaths = 3, eta = 600, played = 36000, kills = 10, runs = 0 }
+        local second = { level = 20, progress = 400, deaths = 5, eta = 1200, played = 72000, kills = 10 }
+        local winners = {}
+        for _, figure in ipairs(ns.Ranking.FIGURES) do
+            local better = ns.Ranking.GetBetter(figure, first, second)
+            equal(ns.Ranking.GetBetter(figure, second, first), better, "the order changes nothing in " .. figure.id)
+            winners[figure.id] = better == first and "first" or better and "second"
+        end
+        -- Nobody wins with the time played, a tie or what is not known of one of them.
+        equal(winners, { level = "first", eta = "first", speed = "first", deaths = "first" })
+        equal(ns.Ranking.GetBetter(ns.Ranking.FIGURES[1], { level = 20 }, { level = 21 }), { level = 21 })
+    end
+)
+
+test("the ranking by pace puts first who is earning the most, and last who is not playing", function()
+    local ns = LoginSharing()
+    Receive(Message())
+    local entries = ns.Ranking:GetEntries("rate")
+    equal(entries[1].key, FRIEND)
+    equal(ns.Ranking.GetSortValue(entries[1], "rate"), 9000)
+    equal(ns.Ranking.GetSortValue(entries[2], "rate"), nil)
+end)
+
 test("the pace of a friend shows for a quarter of an hour, and the time left goes down meanwhile", function()
     local ns = LoginSharing()
     Receive(Message()) -- 9000 of experience an hour and 1200 seconds left, a second ago

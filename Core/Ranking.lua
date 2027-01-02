@@ -211,18 +211,23 @@ function Ranking.ShortName(key, withRealm)
     return name .. "-" .. ns.ShortRealm(realm)
 end
 
---- Name used in death notices: the first name only (no Forever surname),
---- plus the short realm when it is not the player's.
-function Ranking.NoticeName(key)
-    local name, realm = SplitKey(key)
+--- The first name only, without the realm or the surname of Forever, for where there is little room.
+function Ranking.FirstName(key)
+    local name = SplitKey(key)
     if not name then
         return key
     end
-    local separator = ns.Compat.GetSurnameSeparator()
-    local cut = name:find(separator, 1, true)
-    if cut and cut > 1 then
-        name = name:sub(1, cut - 1)
+    local cut = name:find(ns.Compat.GetSurnameSeparator(), 1, true)
+    return cut and cut > 1 and name:sub(1, cut - 1) or name
+end
+
+--- Name used in death notices: the first name, plus the short realm when it is not the player's.
+function Ranking.NoticeName(key)
+    local _, realm = SplitKey(key)
+    if not realm then
+        return key
     end
+    local name = Ranking.FirstName(key)
     if realm == "" or ns.char and realm == ns.char.realm then
         return name
     end

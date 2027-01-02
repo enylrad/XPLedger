@@ -41,6 +41,14 @@ test("a duration shows its two largest units", function()
     equal(ns.FormatDuration(2 * 86400 + 5 * 3600), "2d 5h")
 end)
 
+test("how long ago something was shows only its largest unit", function()
+    local ns = suite.load()
+    equal(ns.FormatAge(20 * 60 + 59), "20m")
+    equal(ns.FormatAge(3600), "1h")
+    equal(ns.FormatAge(23 * 3600 + 59 * 60), "23h")
+    equal(ns.FormatAge(18 * 86400 + 23 * 3600), "18d")
+end)
+
 test("a duration that cannot be known is not shown as a number", function()
     local ns = suite.load()
     for _, seconds in ipairs({ -1, math.huge, 0 / 0 }) do

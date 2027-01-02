@@ -63,7 +63,7 @@ local DEFAULT_STATE = {
         range = "session",
         sourcesScope = "level",
         statsScope = "character", -- or "account"
-        rankingSort = "deaths", -- Friends view: "deaths", "level", "speed" or "optimization"
+        rankingSort = "deaths", -- Friends view: see Ranking:GetEntries
     },
 }
 
