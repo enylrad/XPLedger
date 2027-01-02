@@ -15,11 +15,11 @@
       Drag         move (when unlocked, or in Edit Mode on Retail)
 
     The rest of the module is in the files that load after this one, which add
-    their functions to it. Rage goes first, as States reads how long it lasts:
+    their functions to it:
       Rage       what a click does, up to the rage form
-      States     what the pet is doing, and its reactions to an event
+      States     shows what the pet is doing, which Core/PetState.lua decides
       Frame      the bubble and the tooltip around it, and the mouse
-      Situation  what happens to the player, and what the pet makes of it
+      Situation  what happens to the player, told to Core/PetState.lua
     Sprite and Effects draw it, Plinth shows the experience under it, and Talk
     is what it says: they load before.
 ------------------------------------------------------------------------------]]
@@ -29,6 +29,7 @@ local _, ns = ...
 local Pet = ns:NewModule("Pet")
 local Compat = ns.Compat
 local PetSprite = ns.PetSprite
+local PetState = ns.PetState
 
 local DEFAULT_POSITION = { "CENTER", "CENTER", 0, -150 }
 
@@ -67,7 +68,7 @@ end
 function Pet:SetSpecies(species)
     -- The rage form is drawn only on the sheet of the species that has it, so it ends before the sheet changes.
     if self.frame and self:IsRaging() then
-        self.reaction = nil
+        PetState:StopReaction()
         self:EndRage()
     end
     ns.Preferences:Set("pet.species", species)
@@ -115,10 +116,10 @@ function Pet:OnUpdate(elapsed)
     local now = GetTime()
 
     -- The rage form (see UpdateRage).
-    local reaction = self.reaction
+    local reaction = PetState.reaction
     if reaction and reaction.name == "rage" and now >= reaction.untilTime then
         self:UpdateState()
-        reaction = self.reaction
+        reaction = PetState.reaction
     end
     local scale, shake = 1, 0
     if self.state == "rage" and reaction and reaction.name == "rage" then
@@ -173,7 +174,7 @@ end
 function Pet:UpdateVisibility()
     local settings = ns.settings.pet
     local wanted = settings.enabled and (settings.showAtMaxLevel or not Compat.IsAtMaxLevel())
-    local shown = wanted or self.demo ~= nil
+    local shown = wanted or PetState.demo ~= nil
     self.frame:SetShown(shown)
     self.frame.selection:SetShown(shown and self.editing == true)
     if not shown then
@@ -310,7 +311,7 @@ function Pet:Demo()
     local function Next()
         index = index + 1
         local state = Pet.STATES[index]
-        self.demo = state and { state = state } or nil
+        PetState.demo = state
         if state then
             self:Say(L["PET_STATE_" .. state], DEMO_STEP)
         else
@@ -329,10 +330,7 @@ end
 
 function Pet:OnLogin()
     self:SetLevel(GetLevel())
-    self.inCombat = Compat.InCombat()
-    self.underwater = Compat.IsUnderwater()
-    self.afk = Compat.IsAFK()
-    self.resting = Compat.IsResting()
+    PetState:Start()
     self:Build()
     self:UpdateLife(true)
     self:ApplySettings()

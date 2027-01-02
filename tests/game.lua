@@ -35,6 +35,7 @@ local game = {
     sendResult = "Success", -- what the game answers to one: a name of Enum.SendAddonMessageResult
     messagesBlocked = false, -- as in an instance or an encounter
     chat = {}, -- lines printed in the chat
+    target = nil, -- an enemy: { dead }
     player = {
         name = "Tester",
         surname = flavor.surname,
@@ -49,6 +50,8 @@ local game = {
         rested = 0,
         resting = false,
         dead = false,
+        ghost = false,
+        inCombat = false,
         health = 100,
     },
 }
@@ -232,7 +235,9 @@ _G.UnitXP = PlayerField("xp")
 _G.UnitXPMax = PlayerField("maxXP")
 _G.UnitGUID = PlayerField("guid")
 _G.UnitFactionGroup = PlayerField("faction")
-_G.UnitIsDead = PlayerField("dead")
+_G.UnitIsGhost = PlayerField("ghost")
+_G.InCombatLockdown = PlayerField("inCombat")
+_G.UnitAffectingCombat = PlayerField("inCombat")
 _G.UnitHealth = PlayerField("health")
 _G.GetNormalizedRealmName = PlayerField("realm")
 _G.IsResting = PlayerField("resting")
@@ -262,14 +267,6 @@ function _G.IsInInstance()
     return game.inInstance, game.instanceType
 end
 
-function _G.InCombatLockdown()
-    return false
-end
-
-function _G.UnitAffectingCombat()
-    return false
-end
-
 --- The answer comes later, with the TIME_PLAYED_MSG event, which a test fires itself.
 function _G.RequestTimePlayed() end
 
@@ -277,10 +274,19 @@ function _G.UnitHealthMax()
     return 100
 end
 
+function _G.UnitIsDead(unit)
+    if unit == "target" then
+        return game.target ~= nil and game.target.dead
+    end
+    return game.player.dead
+end
+
 --- Whether there is a target.
 function _G.UnitExists()
-    return false
+    return game.target ~= nil
 end
+
+_G.UnitCanAttack = _G.UnitExists
 
 function _G.UnitPowerType()
     return 0, "MANA"

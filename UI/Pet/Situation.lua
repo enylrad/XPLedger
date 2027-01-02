@@ -1,16 +1,16 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet: the situation of the player
     Follows what happens to the player (fights, deaths, levels, fishing, jumps,
-    emotes, doing nothing) and tells the pet how to feel about it.
+    emotes, doing nothing) and tells it to Core/PetState.lua, which decides how
+    the pet feels about it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local Pet = ns.Pet
+local PetState = ns.PetState
 local Compat = ns.Compat
 
-local OUTCOME_DELAY = 1 -- wait for the kill experience after a fight
-local LOW_HEALTH = 0.3 -- panic below this health fraction
 local IDLE_DELAY = 20 -- seconds idle before the first fidget
 local IDLE_MIN, IDLE_MAX = 15, 30
 local ACHIEVEMENT_SPEECH = 3.5 -- seconds in the bubble
@@ -78,19 +78,14 @@ end
 
 --- Follows death, release and resurrection.
 function Pet:UpdateLife(silent)
-    local dead, ghost = Compat.IsDead(), Compat.IsGhost()
-    if dead == self.dead and ghost == self.ghost then
+    local changed, moment = PetState:UpdateLife()
+    if not changed then
         return
     end
-    local wasDown = self.dead or self.ghost
-    self.dead, self.ghost = dead, ghost
-    if (dead or ghost) and not wasDown then
-        self.reaction, self.pendingOutcome, self.inCombat = nil, nil, false
-        -- With the death count on, the count line comes from MESSAGES.DEATH.
-        if not silent and not ns.settings.pet.deathCount then
-            self:Say(ns.PetTalk:Event("dead"))
-        end
-    elseif wasDown and not dead and not ghost and not silent then
+    -- With the death count on, the count line comes from MESSAGES.DEATH.
+    if moment == "dead" and not silent and not ns.settings.pet.deathCount then
+        self:Say(ns.PetTalk:Event("dead"))
+    elseif moment == "revive" and not silent then
         self:React("revive")
         self:Say(ns.PetTalk:Event("revive"), Pet.EVENT_SPEECH)
     end
@@ -98,32 +93,18 @@ function Pet:UpdateLife(silent)
 end
 
 function Pet:OnCombatStart()
-    self.inCombat = true
-    self.combatKills = 0
-    self.pendingOutcome = nil
+    PetState:StartCombat()
     self:UpdateState()
 end
 
---- Combat is over: it is a victory if something died, a relief otherwise.
---- The kill experience arrives a moment later, so the verdict waits a bit.
 function Pet:OnCombatEnd()
-    self.inCombat, self.lowHealth = false, false
-    if not (self.dead or self.ghost or Compat.IsDead()) then
-        self.pendingOutcome = {
-            at = GetTime() + OUTCOME_DELAY,
-            won = (self.combatKills or 0) > 0 or Compat.IsTargetDead(),
-        }
-    end
+    PetState:EndCombat()
     self:UpdateState()
 end
 
-function Pet:ResolveOutcome(won)
-    local pending = self.pendingOutcome
-    if not pending then
-        return
-    end
-    self.pendingOutcome = nil
-    if not self:React((won or pending.won) and "victory" or "relief") then
+--- Shows how a fight ended: "victory", "relief" or nil, when there is nothing to tell yet.
+function Pet:ShowOutcome(outcome)
+    if outcome and not self:React(outcome) then
         self:UpdateState()
     end
 end
@@ -131,11 +112,7 @@ end
 function Pet:OnExperienceGained(gain)
     if gain.action and gain.source == "mob" then
         self:Remember("kill")
-        if self.inCombat then
-            self.combatKills = (self.combatKills or 0) + 1
-        elseif self.pendingOutcome then
-            self:ResolveOutcome(true)
-        end
+        self:ShowOutcome(PetState:AddKill())
     elseif gain.action and gain.source == "quest" then
         self:Remember("quest")
         self:React("quest")
@@ -151,14 +128,12 @@ function Pet:Remember(action)
 end
 
 function Pet:OnJump()
-    if not self.frame:IsShown() or self.underwater or (IsFlying and IsFlying()) then
+    if not self.frame:IsShown() or PetState.underwater or (IsFlying and IsFlying()) then
         return
     end
-    local current = self.reaction
-    if current and current.name == "jump" and GetTime() < current.untilTime then
-        return
+    if not PetState:IsReacting("jump") then
+        self:React("jump")
     end
-    self:React("jump")
 end
 
 function Pet:OnEmote(token)
@@ -179,7 +154,7 @@ end
 --- Plays a fidget now and then while nothing happens.
 function Pet:UpdateIdleFidgets()
     local now = GetTime()
-    if self.demo or self:ResolveState(true) ~= "idle" then
+    if PetState:Resolve(true) ~= "idle" then
         self.idleSince = nil
         return
     end
@@ -187,26 +162,20 @@ function Pet:UpdateIdleFidgets()
         self.idleSince = now
         self.nextFidget = now + IDLE_DELAY
     end
-    local busy = self.reaction and now < self.reaction.untilTime
-    if now >= self.nextFidget and not busy then
+    if now >= self.nextFidget and not PetState:IsReacting() then
         self:React(IDLE_FIDGETS[math.random(1, #IDLE_FIDGETS)])
         self.nextFidget = now + Random(IDLE_MIN, IDLE_MAX)
     end
 end
 
 function Pet:Poll()
-    self.underwater = Compat.IsUnderwater()
+    PetState.underwater = Compat.IsUnderwater()
     self:UpdateLife()
-    if self.inCombat then
-        local health = Compat.GetHealthPercent()
-        self.lowHealth = health ~= nil and health < LOW_HEALTH
-    end
-    if self.pendingOutcome and GetTime() >= self.pendingOutcome.at then
-        self:ResolveOutcome(false)
-    end
+    PetState:UpdateHealth()
+    self:ShowOutcome(PetState:TakeOutcome())
     -- A fight or a death ends the rage form at once.
-    if self:IsRaging() and (self.inCombat or self.dead or self.ghost) then
-        self.reaction = nil
+    if self:IsRaging() and (PetState.inCombat or PetState:IsDown()) then
+        PetState:StopReaction()
     end
     self:UpdateIdleFidgets()
     self:UpdateState()
@@ -237,12 +206,12 @@ function Pet:RegisterEvents()
     end
     ns:RegisterEvent("PLAYER_FLAGS_CHANGED", function(_, unit)
         if unit == "player" then
-            self.afk = Compat.IsAFK()
+            PetState.afk = Compat.IsAFK()
             self:UpdateState()
         end
     end)
     ns:RegisterEvent("PLAYER_UPDATE_RESTING", function()
-        self.resting = Compat.IsResting()
+        PetState.resting = Compat.IsResting()
         self:UpdateState()
     end)
     ns:RegisterEvent("ACHIEVEMENT_EARNED", function()
@@ -252,13 +221,13 @@ function Pet:RegisterEvents()
     end)
     ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", function(_, unit, _, spellID)
         if unit == "player" and IsFishingSpell(spellID) then
-            self.fishing = true
+            PetState.fishing = true
             self:UpdateState()
         end
     end)
     ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP", function(_, unit)
-        if unit == "player" and self.fishing then
-            self.fishing = false
+        if unit == "player" and PetState.fishing then
+            PetState.fishing = false
             self:UpdateState()
         end
     end)

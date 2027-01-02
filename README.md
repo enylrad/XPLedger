@@ -224,7 +224,8 @@ Core/     namespace, events and message bus, localization, compatibility layer, 
           preferences, tracker (rate engine), source attribution, level history, rested estimate,
           quest log experience, instance runs, records, goals and alerts, session
           summaries, statistics, deaths, friends ranking (messages, figures, queue, rows, report),
-          what each level up gives (stats, class abilities, recommended zones), CSV export
+          what each level up gives (stats, class abilities, recommended zones), CSV export,
+          what the pet is doing
 Locales/  enUS (base) and esES (also used for esMX), and what the pets say
 UI/       theme facade, skins (Blizzard, Minimal), launcher, notices, tooltip,
           graph widget, level-up summary, main panel, views (overview, levels, characters, sources,

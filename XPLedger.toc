@@ -50,6 +50,7 @@ Core\Spells.lua
 Core\Zones.lua
 Core\Export.lua
 Core\Easing.lua
+Core\PetState.lua
 
 UI\Theme.lua
 UI\Skins\Minimal.lua

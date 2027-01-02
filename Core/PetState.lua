@@ -1,0 +1,219 @@
+--[[----------------------------------------------------------------------------
+    XPLedger - Pet state
+    Decides what the pet is doing, from what happens to the player. It draws
+    nothing: UI/Pet tells it what happens and shows the state it answers.
+
+    States (highest priority first):
+      dead / ghost  the player is dead (a ghost after releasing the spirit)
+      reactions     a few seconds after an event, see REACTIONS: the rage form,
+                    achievement (party), back to life (revive), level up
+                    (happy), end of a fight (victory or relief), quest turned
+                    in, fish caught, emotes, clicks, jumps, idle fidgets
+      panic / fight in combat (panic with little health, where it is readable)
+      fish          fishing
+      swim          swimming or underwater
+      sleep         away from keyboard
+      rest          in an inn or a city
+      excited       the level bar is almost full
+      idle
+
+    Facts about the player, which UI/Pet keeps up to date: fishing, underwater,
+    afk, resting and excited. `demo` is the state that /xpl pet demo shows
+    instead of any other. The ones that only change here: dead, ghost, inCombat,
+    lowHealth and reaction (the last one that started, see React).
+------------------------------------------------------------------------------]]
+
+local _, ns = ...
+
+local PetState = { combatKills = 0 }
+ns.PetState = PetState
+
+local Compat = ns.Compat
+
+local OUTCOME_DELAY = 1 -- seconds: the experience of the last kill arrives after the fight
+local LOW_HEALTH = 0.3 -- panic below this health fraction
+
+PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/Rage.lua
+
+-- Temporary reactions. A reaction does not interrupt another one with a
+-- higher priority. `effect` overrides the particles of the state, `lift` is
+-- the height of a jump in sprite pixels.
+local REACTIONS = {
+    party = { state = "party", duration = 6, priority = 5 },
+    revive = { state = "revive", duration = 3, priority = 4 },
+    happy = { state = "happy", duration = 3.5, priority = 3 },
+    victory = { state = "victory", duration = 2.4, priority = 3 },
+    relief = { state = "relief", duration = 2.7, priority = 3 },
+    quest = { state = "happy", duration = 1.5, priority = 2, effect = "quest" },
+    catch = { state = "eat", duration = 3, priority = 2 },
+    dance = { state = "dance", duration = 6, priority = 2 },
+    wave = { state = "wave", duration = 2.5, priority = 2 },
+    cheer = { state = "happy", duration = 2.5, priority = 2 },
+    roar = { state = "victory", duration = 2, priority = 2 },
+    nap = { state = "sleep", duration = 6, priority = 2 },
+    love = { state = "happy", duration = 2.5, priority = 2, effect = "love" },
+    yawn = { state = "yawn", duration = 2.2, priority = 2 },
+    eat = { state = "eat", duration = 3, priority = 2 },
+    poke = { state = "happy", duration = 1.2, priority = 1 },
+    annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
+    jump = { state = "jump", duration = 0.6, priority = 1, lift = 7 },
+    rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 6, effect = "rage" },
+    -- Fidgets while idle.
+    idleYawn = { state = "yawn", duration = 2.2, priority = 0 },
+    idleJuggle = { state = "juggle", duration = 4, priority = 0 },
+    idleScratch = { state = "scratch", duration = 2.4, priority = 0 },
+    idleEat = { state = "eat", duration = 3, priority = 0 },
+}
+
+--- Reads what no event tells at login.
+function PetState:Start()
+    self.inCombat = Compat.InCombat()
+    self.underwater = Compat.IsUnderwater()
+    self.afk = Compat.IsAFK()
+    self.resting = Compat.IsResting()
+end
+
+--- Returns the state to show and the active reaction, if any.
+--- `ignoreReactions` gives the state underneath the reactions.
+function PetState:Resolve(ignoreReactions)
+    if self.demo then
+        return self.demo
+    elseif self.dead then
+        return "dead"
+    elseif self.ghost then
+        return "ghost"
+    end
+    if not ignoreReactions then
+        local reaction = self.reaction
+        if reaction then
+            if GetTime() < reaction.untilTime then
+                return reaction.state, reaction
+            end
+            self.reaction = nil
+        end
+    end
+    if self.inCombat or self.pendingOutcome then
+        return self.lowHealth and "panic" or "fight"
+    elseif self.fishing then
+        return "fish"
+    elseif self.underwater then
+        return "swim"
+    elseif self.afk then
+        return "sleep"
+    elseif self.resting then
+        return "rest"
+    elseif self.excited then
+        return "excited"
+    end
+    return "idle"
+end
+
+--------------------------------------------------------------------------------
+-- Reactions
+--------------------------------------------------------------------------------
+
+--- Returns true while a reaction lasts: the one called `name`, or any.
+function PetState:IsReacting(name)
+    local reaction = self.reaction
+    return reaction ~= nil and (not name or reaction.name == name) and GetTime() < reaction.untilTime
+end
+
+--- Starts a temporary reaction (see REACTIONS). Returns true when it plays.
+function PetState:React(name)
+    local definition = REACTIONS[name]
+    if self:IsDown() and name ~= "revive" then
+        return false
+    elseif self:IsReacting() and definition.priority < self.reaction.priority then
+        return false
+    end
+    local now = GetTime()
+    self.reaction = {
+        name = name,
+        state = definition.state,
+        effect = definition.effect,
+        priority = definition.priority,
+        lift = definition.lift,
+        startedAt = now,
+        untilTime = now + definition.duration,
+    }
+    return true
+end
+
+function PetState:StopReaction()
+    self.reaction = nil
+end
+
+--------------------------------------------------------------------------------
+-- Life
+--------------------------------------------------------------------------------
+
+--- Returns true while the player is dead or a ghost.
+function PetState:IsDown()
+    return self.dead or self.ghost or false
+end
+
+--- Follows death, release and resurrection. Returns whether something changed,
+--- and "dead" or "revive" when the player has just died or come back.
+function PetState:UpdateLife()
+    local dead, ghost = Compat.IsDead(), Compat.IsGhost()
+    if dead == self.dead and ghost == self.ghost then
+        return false
+    end
+    local wasDown = self:IsDown()
+    self.dead, self.ghost = dead, ghost
+    if self:IsDown() == wasDown then
+        return true
+    elseif wasDown then
+        return true, "revive"
+    end
+    self.reaction, self.pendingOutcome, self.inCombat = nil, nil, false
+    return true, "dead"
+end
+
+--------------------------------------------------------------------------------
+-- Combat
+--------------------------------------------------------------------------------
+
+function PetState:StartCombat()
+    self.inCombat = true
+    self.combatKills = 0
+    self.pendingOutcome = nil
+end
+
+--- Combat is over: it is a victory if something died, a relief otherwise.
+--- The kill experience arrives a moment later, so the verdict waits a bit.
+function PetState:EndCombat()
+    self.inCombat, self.lowHealth = false, false
+    if not (self:IsDown() or Compat.IsDead()) then
+        self.pendingOutcome = {
+            at = GetTime() + OUTCOME_DELAY,
+            won = self.combatKills > 0 or Compat.IsTargetDead(),
+        }
+    end
+end
+
+function PetState:UpdateHealth()
+    if self.inCombat then
+        local health = Compat.GetHealthPercent()
+        self.lowHealth = health ~= nil and health < LOW_HEALTH
+    end
+end
+
+--- Counts a kill. Returns "victory" when it was the one that a fight already over was waiting for.
+function PetState:AddKill()
+    if self.inCombat then
+        self.combatKills = self.combatKills + 1
+    elseif self.pendingOutcome then
+        self.pendingOutcome = nil
+        return "victory"
+    end
+end
+
+--- Returns how the last fight ended, "victory" or "relief", once and when its wait is over.
+function PetState:TakeOutcome()
+    local pending = self.pendingOutcome
+    if pending and GetTime() >= pending.at then
+        self.pendingOutcome = nil
+        return pending.won and "victory" or "relief"
+    end
+end
