@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet: what the rage form has around it
     The crystals of Void that turn around it, in front of it and behind, and the
-    cracks that open in the ground where it strikes. UI\Pet\Rage.lua says when.
+    cracks that open in the ground where it strikes. UI\Pet\VoidRage.lua says when.
 
     Positions are in pixels of the pet, from its axis and the ground.
 ------------------------------------------------------------------------------]]

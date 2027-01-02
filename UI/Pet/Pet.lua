@@ -116,7 +116,9 @@ end
 function Pet:OnUpdate(elapsed)
     self.sprite:Update(elapsed)
     self.effects:Update(elapsed)
-    self.specks:Update(elapsed)
+    if self.rage then
+        self.rage:Update(elapsed)
+    end
     local now = GetTime()
 
     self:FollowJump()
@@ -131,7 +133,7 @@ function Pet:OnUpdate(elapsed)
     local offset = 0 -- height of the drawing
     local move = Pet.MOVES[self:GetSpecies()][self.state]
     if self.state == "rage" and reaction and reaction.name == "rage" then
-        scale, shake, tall = self:UpdateRage(reaction, now, elapsed)
+        scale, shake, tall = self.rage:Play(reaction, now, elapsed)
         self.raging = true
     elseif self.raging then
         self:EndRage()
@@ -195,7 +197,9 @@ function Pet:UpdateVisibility()
             self:UpdateState()
         end
         self.effects:Clear()
-        self.specks:Clear()
+        if self.rage then
+            self.rage:Clear()
+        end
         self.frame.speech:Hide()
     end
 end

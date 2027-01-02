@@ -3,7 +3,7 @@
     Small particle system around the pet: confetti, sparkles, bubbles and
     the pixel art icons stored in the last row of the sprite sheets (hearts,
     music notes, stars, "!" and "Z"). The rage form has its own, in
-    UI\Pet\VoidSpecks.lua.
+    UI\Pet\Specks.lua.
 
     Positions and speeds are in sprite pixels from the bottom left corner of
     the pet, so the effects scale with it.
