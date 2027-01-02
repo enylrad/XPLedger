@@ -20,6 +20,7 @@ local PetSprite = ns.PetSprite
 local MAX_PARTICLES = 60
 local SPARKLE_TEXTURE = "Interface\\Cooldown\\star4"
 local ICON_SIZE = 8
+local WOBBLE_SPEED = 6
 
 -- Icon index in the sheet (see ICONS in tools/pet/murloc-art.js).
 local ICONS = { heart = 0, note = 1, star = 2, exclaim = 3, zee = 4 }
@@ -40,10 +41,10 @@ local EMITTERS = {
     victory = { kind = "sparkle", rate = 3, burst = 8 },
     boss = { kind = "confetti", rate = 14, burst = 30 },
     gasp = { kind = "bubble", rate = 7, burst = 6 },
-    sleep = { kind = "zee", rate = 0.7, burst = 1 },
+    sleep = { kind = "zee", rate = 1, burst = 1 },
     dance = { kind = "note", rate = 2, burst = 1 },
     level = { kind = "sparkle", rate = 3, burst = 6 },
-    shadow = { kind = "zee", rate = 0.5, burst = 1 },
+    shadow = { kind = "zee", rate = 1, burst = 1 },
     love = { kind = "heart", rate = 3, burst = 2 },
     quest = { kind = "exclaim", rate = 0, burst = 1 },
     revive = { kind = "star", rate = 1.5, burst = 2 },
@@ -139,10 +140,13 @@ function Effects:Spawn(kind)
         particle.gravity = -18
         particle.life = Random(0.3, 0.5)
     elseif kind == "zee" then
-        particle.size = 6
-        particle.x, particle.y = 22, 24
-        particle.vx, particle.vy = 3, 5
-        particle.life = 2.4
+        -- One after another on the same way: up to three at once, each larger than the one under it.
+        particle.size = 4
+        particle.life = 2.8
+        particle.growth = particle.size / particle.life
+        particle.x, particle.y = 21, 24
+        particle.vx, particle.vy = 3.6, 6.2
+        particle.wobble, particle.wobbleSpeed, particle.phase = 0.6, 3, 0
     elseif kind == "note" then
         particle.size = 7
         particle.x, particle.y = Random(4, 28), Random(20, 26)
@@ -185,11 +189,13 @@ function Effects:Place(particle)
         local angle = particle.phase + particle.age * 4
         x, y = 16 + math.cos(angle) * 9, 27 + math.sin(angle) * 2.5
     elseif particle.wobble then
-        x = x + math.sin(particle.age * 6 + particle.phase) * particle.wobble
+        local speed = particle.wobbleSpeed or WOBBLE_SPEED
+        x = x + math.sin(particle.age * speed + particle.phase) * particle.wobble
     end
     region:ClearAllPoints()
     region:SetPoint("CENTER", self.frame, "BOTTOMLEFT", x * pixel, y * pixel)
-    region:SetSize(particle.size * pixel, particle.size * pixel)
+    local size = (particle.size + (particle.growth or 0) * particle.age) * pixel
+    region:SetSize(size, size)
     local remaining = 1 - particle.age / particle.life
     region:SetAlpha(math.min(1, remaining * (particle.kind == "confetti" and 3 or 2)))
 end
