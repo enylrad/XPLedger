@@ -232,6 +232,7 @@ ns.Locales.ptBR = {
     RECORD_KIND_bestRun = "Melhor instância",
     RECORD_KIND_bestRun_DESC = "Maior XP por hora em uma masmorra, imersão ou cenário de pelo menos 5 minutos.",
     MILESTONE = "Nível %d alcançado após %s de jogo.",
+    OLD_HISTORY_ADDED = "Seu histórico do XPLedger já está aqui, junto com o que você jogou desde então.",
     SESSION_CURRENT = "Esta sessão:",
     SESSION_LAST = "Última sessão:",
     SESSION_DURATION = "%s (%s em atividade)",

@@ -232,6 +232,7 @@ ns.Locales.itIT = {
     RECORD_KIND_bestRun = "Istanza migliore",
     RECORD_KIND_bestRun_DESC = "Più PE all’ora in una spedizione, scorribanda o scenario di almeno 5 minuti.",
     MILESTONE = "Livello %d raggiunto dopo %s di gioco.",
+    OLD_HISTORY_ADDED = "La tua cronologia di XPLedger ora è qui, insieme a ciò che hai giocato da allora.",
     SESSION_CURRENT = "Questa sessione:",
     SESSION_LAST = "Ultima sessione:",
     SESSION_DURATION = "%s (%s in attività)",

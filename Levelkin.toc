@@ -44,6 +44,7 @@ Locales\PetPhrases_itIT.lua
 Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua
+Core\OldHistory.lua
 Core\Preferences.lua
 Core\Trace.lua
 Core\Tracker.lua

@@ -232,6 +232,7 @@ ns.Locales.deDE = {
     RECORD_KIND_bestRun = "Beste Instanz",
     RECORD_KIND_bestRun_DESC = "Meiste EP pro Stunde in einem Dungeon, einer Tiefe oder einem Szenario von mindestens 5 Minuten.",
     MILESTONE = "Stufe %d nach %s Spielzeit erreicht.",
+    OLD_HISTORY_ADDED = "Dein Verlauf aus XPLedger ist jetzt hier, zusammen mit dem, was du seitdem gespielt hast.",
     SESSION_CURRENT = "Diese Sitzung:",
     SESSION_LAST = "Letzte Sitzung:",
     SESSION_DURATION = "%s (%s aktiv)",

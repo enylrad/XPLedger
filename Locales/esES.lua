@@ -232,6 +232,7 @@ ns.Locales.esES = {
     RECORD_KIND_bestRun = "Mejor instancia",
     RECORD_KIND_bestRun_DESC = "Mayor XP por hora de una mazmorra, profundidad o gesta de al menos 5 minutos.",
     MILESTONE = "Nivel %d alcanzado tras %s jugado.",
+    OLD_HISTORY_ADDED = "Tu historial de XPLedger ya está aquí, junto con lo que has jugado desde entonces.",
     SESSION_CURRENT = "Esta sesión:",
     SESSION_LAST = "Última sesión:",
     SESSION_DURATION = "%s (%s activo)",

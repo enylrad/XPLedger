@@ -247,9 +247,9 @@ run: it is the addon packaged as a release would be.
 `Levelkin.toc` lists every file in the order the game loads it.
 
 ```
-Core/     namespace, events and message bus, localization, compatibility layer, database,
-          preferences, debug log, tracker (rate engine), source attribution, level history, rested estimate,
-          quest log experience, instance runs, records, goals and alerts, session
+Core/     namespace, events and message bus, localization, compatibility layer, database, what was saved with
+          the old name, preferences, debug log, tracker (rate engine), source attribution, level history,
+          rested estimate, quest log experience, instance runs, records, goals and alerts, session
           summaries, statistics, deaths, friends ranking (messages, figures, queue, rows, report), the data as
           a text and how much it takes,
           what each level up gives (stats, class abilities, recommended zones), CSV export,
