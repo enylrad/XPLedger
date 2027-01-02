@@ -1,7 +1,7 @@
 // Refuses a TOC that names a file that is not there, misses one that is, or loads the addon in the wrong order.
 //
 // The game skips a file it cannot find without a word, and Windows forgives a wrong letter case that macOS and
-// Linux do not.
+// Linux do not. A file of Dev/ that the packager would leave in is refused too.
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ADDON_NAME, TOC_FILE, createReport, listFiles, readText, repositoryRoot } from './lib.mjs';
@@ -15,6 +15,9 @@ const MAX_TOC_LINE_LENGTH = 1024;
 /** Languages the product speaks besides English. Each needs its own description and category in the TOC. */
 const TRANSLATED_LOCALES = ['esES', 'esMX'];
 const TRANSLATED_TAGS = ['Notes', 'Category'];
+/** The tools of the developer. The packager leaves out the folder (.pkgmeta) and the lines between these marks. */
+const DEVELOPER_FOLDER = 'Dev';
+const [UNPACKAGED_START, UNPACKAGED_END] = ['#@do-not-package@', '#@end-do-not-package@'];
 
 const report = createReport('toc');
 
@@ -55,16 +58,26 @@ function filesLoadedByXml(xmlPath) {
 
 const tags = new Map();
 const listedFiles = [];
+let isPackaged = true;
 readText(TOC_FILE).split(/\r?\n/).forEach((line, index) => {
     const lineNumber = index + 1;
     if (line.length > MAX_TOC_LINE_LENGTH) {
         report.problem(`${TOC_FILE}:${lineNumber}: the line has more than ${MAX_TOC_LINE_LENGTH} characters.`);
     }
+    if (line === UNPACKAGED_START || line === UNPACKAGED_END) {
+        isPackaged = line === UNPACKAGED_END;
+    }
     const tag = line.match(/^##\s*([^:]+?)\s*:\s*(.*)$/);
     if (tag) {
         tags.set(tag[1], tag[2]);
     } else if (line.trim() !== '' && !line.startsWith('#')) {
-        listedFiles.push({ path: line.trim().replaceAll('\\', '/'), lineNumber });
+        const path = line.trim().replaceAll('\\', '/');
+        listedFiles.push({ path, lineNumber });
+        if (path.startsWith(`${DEVELOPER_FOLDER}/`) === isPackaged) {
+            const place = isPackaged ? 'between' : 'out of';
+            const marks = `${UNPACKAGED_START} and ${UNPACKAGED_END}`;
+            report.problem(`${TOC_FILE}:${lineNumber}: ${path} must be ${place} the marks ${marks}.`);
+        }
     }
 });
 
@@ -85,6 +98,13 @@ for (const file of listFiles('.', '.lua')) {
     if (!seen.has(file)) {
         report.problem(`${file} is not listed in ${TOC_FILE}, so the game never loads it.`);
     }
+}
+
+if (!isPackaged) {
+    report.problem(`${TOC_FILE}: ${UNPACKAGED_END} is missing.`);
+}
+if (!readText('.pkgmeta').split(/\r?\n/).includes(`  - ${DEVELOPER_FOLDER}`)) {
+    report.problem(`.pkgmeta does not ignore ${DEVELOPER_FOLDER}, so the package would have it.`);
 }
 
 const listedLua = listedFiles.map((file) => file.path).filter((path) => path.endsWith('.lua'));
