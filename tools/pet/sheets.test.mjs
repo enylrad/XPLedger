@@ -14,6 +14,8 @@ const { encodeTGA } = require('../tga.js');
 const rage = require('./rage-art.js');
 const { SIZE } = require('./murloc-art.js');
 const { layOut } = require('./kitten-art.js');
+const dragon = require('./dragon-art.js');
+const { BLOCKS, glasses } = require('./sand-art.js');
 
 const SPRITE_FILE = 'UI/Pet/Sprite.lua';
 const GIANT_FILE = 'UI/Pet/Giant.lua';
@@ -66,16 +68,22 @@ async function readFrames() {
                     end
                 end
             end
+            ns.PetVoidStage.Create(parent):Load("void")
+            lines[#lines + 1] = table.concat({ PetSprite.SHEETS.void, "crystal", 0, "", shown }, " ")
+            local drawings = {
+                void = { FORM = "", BURST = "" },
+                kitten = { DRAGON = "", BALL = "ball", HEAP = "heap", MOULD = "mould" },
+            }
             for species, sheets in pairs(PetSprite.RAGE_FORMS) do
-                ns.PetVoidStage.Create(parent):Load(species)
-                lines[#lines + 1] = table.concat({ PetSprite.SHEETS[species], "crystal", 0, "", shown }, " ")
-                for _, drawing in ipairs({ PetGiant.FORM, PetGiant.BURST }) do
+                for key, name in pairs(drawings[species]) do
+                    local drawing = PetGiant[key]
                     local giant = PetGiant.Create(parent, drawing)
                     local time, frame = 0, 0
                     while frame < drawing.frames do
                         if drawing.getFrame(time) == frame then
                             giant:Show(time, 1, 0)
-                            lines[#lines + 1] = table.concat({ sheets[drawing.sheet], frame, 0, "", shown }, " ")
+                            local sheet = sheets[drawing.sheet]
+                            lines[#lines + 1] = table.concat({ sheet, name .. frame, 0, "", shown }, " ")
                             frame = frame + 1
                         end
                         time = time + 0.01
@@ -164,6 +172,31 @@ for (const { file, art } of LARGE) {
         });
     });
 }
+
+test('the addon cuts the sand dragon, and what goes around it, where it was drawn', () => {
+    const { width, height } = IMAGES.find((image) => image.file === 'SandRage');
+    const perRow = Math.floor(width / dragon.WIDTH);
+    const corner = (i, each) => [(i % each.perRow) * each.width, Math.floor(i / each.perRow) * each.height];
+    const cell = { perRow, width: dragon.WIDTH, height: dragon.HEIGHT };
+    const [freeLeft, freeTop] = corner(dragon.FRAMES, cell);
+    const expected = new Map(Array.from({ length: dragon.FRAMES }, (_, i) => [String(i), [corner(i, cell), cell]]));
+    Object.entries(BLOCKS).forEach(([name, block]) => block.draw().forEach((_, i) => {
+        const [x, y] = corner(i, block);
+        expected.set(name + i, [[freeLeft + block.left + x, freeTop + block.top + y], block]);
+    }));
+    const own = frames.filter((frame) => frame.sheet === 'SandRage');
+    assert.deepEqual(own.map(({ animation }) => animation).sort(), [...expected.keys()].sort());
+    own.forEach(({ animation, left, right, top, bottom }) => {
+        const [[x, y], size] = expected.get(animation);
+        const cut = [left * width, right * width, top * height, bottom * height];
+        assert.deepEqual(cut, [x, x + size.width, y, y + size.height], animation);
+    });
+});
+
+test('the hourglass shows all its drawings', () => {
+    const shown = frames.filter(({ sheet, animation }) => sheet === 'Kitten' && animation === 'rage');
+    assert.equal(new Set(shown.map(({ left }) => left)).size, glasses().length);
+});
 
 test('the addon cuts the whole crystal', () => {
     const { width, height } = IMAGES.find((image) => image.file === 'Void');
