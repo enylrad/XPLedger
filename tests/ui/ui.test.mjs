@@ -339,7 +339,7 @@ for (const flavor of FLAVORS) {
             });
 
             test('a list slides to the next entry with the wheel, and ends with whole rows', { skip: visit === 'first login' }, () => {
-                const rowHeight = 24;
+                const rowHeight = 36;
                 const told = callsIn(calls, 'the wheel');
                 const tops = told.flatMap((call) => /^XPLedgerMainPanel.*Button1:SetPoint TOPLEFT 0 (.+)/.exec(call)?.[1] ?? []).map(Number);
                 assert.ok(tops.length > 2);
@@ -460,6 +460,16 @@ for (const flavor of FLAVORS) {
             // The character took one hour for each level up to the 9. The other one took two for the 8, and half for the 9.
             const withoutMarks = (text) => text.replaceAll(/\|T.*?\|t |\|c[0-9a-f]{8}|\|r/g, '');
             const comparing = { skip: visit === 'first login' };
+
+            test('the characters show what they add up to, and the rested bar of each one', comparing, () => {
+                const shown = callsIn(calls, 'open CHARACTERS, CHARACTERS').join('\n');
+                // 13 of the walk and the one that is playing. Only the highest one rested long enough.
+                assert.match(shown, /:SetText 14\n/);
+                assert.match(shown, /:SetText \S+Other\|r · 20\n/);
+                assert.match(shown, /:SetText 1d 6h\n/);
+                assert.match(shown, /:SetText \S+150%\|r\n/);
+            });
+
             test('the levels are compared with the ones of another character', comparing, () => {
                 const told = callsIn(calls, 'against another character').flatMap((call) => /^(XPLedgerMainPanel.*\/)FontString\d+:SetText (.+)/.exec(call)?.slice(1) ?? []);
                 const rows = new Map();

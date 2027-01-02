@@ -25,8 +25,7 @@ ns.Table = Table
 local TITLE_TOP = -2
 
 local function CreateRow(tableFrame, columns, height, index)
-    local row = Theme:CreateRow("Frame", tableFrame.list, height, index)
-    row:EnableMouse(true)
+    local row = Theme:CreateRow("Button", tableFrame.list, height, index)
     row.selected = Theme:CreateTexture(row, Theme.colors.selection, "BACKGROUND")
     row.selected:SetAllPoints()
     Theme:AddRowCells(row, columns)
@@ -38,7 +37,7 @@ local function CreateRow(tableFrame, columns, height, index)
         end
     end)
     row:SetScript("OnLeave", Theme.HideTooltip)
-    row:SetScript("OnMouseUp", function(self)
+    row:SetScript("OnClick", function(self)
         if self.entry and tableFrame.onClick then
             tableFrame.onClick(self.entry)
         end

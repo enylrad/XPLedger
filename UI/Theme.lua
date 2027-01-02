@@ -240,7 +240,8 @@ end
 --------------------------------------------------------------------------------
 -- A column is { key, x, width, justify }: the locale key of its title, where it starts, its width and the side its
 -- texts keep to. It may also have the role of its texts in the rows, or the color of a bar that it has instead of texts
--- (bar). A row is made of the pieces below, because each table adds its own between them.
+-- (bar), or the size of a box around its text, as the ones of the levels (boxWidth, boxHeight). A row is made of the
+-- pieces below, because each table adds its own between them.
 
 local COLUMN_GAP = 4
 local BAR_MARGIN, ROW_BAR_HEIGHT = 6, 7
@@ -260,7 +261,7 @@ function Theme:CreateTableHeader(parent, columns, top, lineTop)
     local titles = {}
     for i, column in ipairs(columns) do
         local title = self:CreateText(parent, "label", column.justify)
-        title:SetPoint("TOPLEFT", column.x, top)
+        title:SetPoint("TOPLEFT", column.x + (column.bar and BAR_MARGIN or 0), top)
         title:SetWidth(column.width)
         if column.key then
             self:SetLocalizedText(title, column.key)
@@ -299,12 +300,25 @@ local function CreateRowBar(row, column)
     return bar
 end
 
+--- Creates the text of a column in the middle of a box.
+local function CreateBoxedText(row, column)
+    local box = CreateFrame("Frame", nil, row)
+    box:SetSize(column.boxWidth, column.boxHeight)
+    box:SetPoint("LEFT", column.x + (column.width - column.boxWidth) / 2, 0)
+    Theme:AddLevelBoxArt(box)
+    local text = Theme:CreateText(box, column.role, "CENTER")
+    text:SetPoint("CENTER")
+    return text
+end
+
 --- Gives the row a text or a bar for each column, in row.cells. The first one stands out.
 function Theme:AddRowCells(row, columns)
     row.cells = {}
     for i, column in ipairs(columns) do
         if column.bar then
             row.cells[i] = CreateRowBar(row, column)
+        elseif column.boxWidth then
+            row.cells[i] = CreateBoxedText(row, column)
         else
             local cell = self:CreateText(row, column.role or (i == 1 and "normal" or "muted"), column.justify)
             cell:SetPoint("LEFT", column.x, 0)

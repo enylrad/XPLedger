@@ -159,6 +159,9 @@ ns.Locales.enUS = {
     LEVEL_XP = "Experience tracked",
 
     -- Characters tab
+    CHAR_HIGHEST = "Highest",
+    CHAR_PLAYED_ALL = "Time played",
+    CHAR_RESTED_FULL = "Fully rested",
     CHAR_COL_NAME = "Character",
     CHAR_COL_LEVEL = "Level",
     CHAR_COL_PLAYED = "Played",

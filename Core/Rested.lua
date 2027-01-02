@@ -69,6 +69,18 @@ function Rested:Estimate(record)
     return fraction * maxXP, fraction, self:TimeToFull(fraction, record.isResting), record.isResting
 end
 
+--- Returns how many characters have a full pool.
+function Rested:CountFull()
+    local count = 0
+    for _, record in pairs(ns.db.characters) do
+        local _, fraction = self:Estimate(record)
+        if fraction and fraction >= Rested.MAX_FRACTION then
+            count = count + 1
+        end
+    end
+    return count
+end
+
 --- Seconds until a pool at `fraction` of the bar reaches the cap offline.
 function Rested:TimeToFull(fraction, resting)
     local missing = Rested.MAX_FRACTION - fraction
