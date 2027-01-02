@@ -20,7 +20,13 @@ local TILE_GAP = 8
 local TILE_HEIGHT = 48
 local TILE_COLUMNS = 4
 local SUMMARY_ROWS = 5
-local ROW_HEIGHT = 20
+local COLUMN_GAP = 16
+local COLUMN_WIDTH = (CONTENT_WIDTH - COLUMN_GAP) / 2
+
+-- The tables of Zones and Prey: the mark of where the list is goes at their right.
+local THUMB_ROOM = 10
+local TABLE_TOP, ZONE_ROWS, ZONE_ROW_HEIGHT = -60, 10, 28
+local PREY_HEADING_TOP, PREY_TABLE_TOP, PREY_ROWS, PREY_ROW_HEIGHT = -58, -92, 8, 26
 local LIVE_REFRESH_SECONDS = 30 -- the running session keeps growing without gains
 
 local TILE_WIDTH = (CONTENT_WIDTH - TILE_GAP * (TILE_COLUMNS - 1)) / TILE_COLUMNS
@@ -45,6 +51,11 @@ local function Rate(value)
     return value and ns.FormatNumber(value) or UNKNOWN()
 end
 
+--- How long the bar of a value is, beside the one of the best.
+local function Share(value, best)
+    return best > 0 and value / best or 0
+end
+
 local function WeekdayName(weekday)
     return L["STATS_WEEKDAY_" .. weekday]
 end
@@ -59,11 +70,6 @@ local function Holder(entry)
     return record and ns.MainPanel.FormatCharacterName(record) or nil
 end
 
-local function AddRow(tooltip, label, value)
-    local muted = Theme.colors.muted
-    tooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
-end
-
 --- Tooltip that names the holder of an account-wide best.
 local function HolderTooltip(entry, extra)
     if not extra and not ns.MainPanel:IsAccountViewed() then
@@ -75,7 +81,7 @@ local function HolderTooltip(entry, extra)
         end
         local holder = ns.MainPanel:IsAccountViewed() and Holder(entry)
         if holder then
-            AddRow(tooltip, L["STATS_HOLDER"], holder)
+            Theme.AddPair(tooltip, L["STATS_HOLDER"], holder)
         end
     end
 end
@@ -146,7 +152,7 @@ local SUMMARY = {
             end
             return Rate(entry.value),
                 HolderTooltip(entry, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
+                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
                 end)
         end,
     },
@@ -159,7 +165,7 @@ local SUMMARY = {
             end
             return ns.FormatDuration(entry.value),
                 HolderTooltip(entry, function(tooltip)
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
+                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
                 end)
         end,
     },
@@ -184,9 +190,9 @@ local SUMMARY = {
             end
             return ns.FormatInteger(entry.value),
                 HolderTooltip(entry, function(tooltip)
-                    AddRow(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (entry.source or "other")])
-                    AddRow(tooltip, L["STATS_LEVEL"], entry.level or "?")
-                    AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at, true))
+                    Theme.AddPair(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (entry.source or "other")])
+                    Theme.AddPair(tooltip, L["STATS_LEVEL"], entry.level or "?")
+                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at, true))
                 end)
         end,
     },
@@ -251,7 +257,7 @@ local SUMMARY = {
             end
             return entry.name,
                 function(tooltip)
-                    AddRow(tooltip, L["STATS_TIMES"], ns.FormatInteger(entry.count))
+                    Theme.AddPair(tooltip, L["STATS_TIMES"], ns.FormatInteger(entry.count))
                 end
         end,
     },
@@ -296,82 +302,6 @@ end
 local function SetTile(tile, value, tooltip)
     tile.value:SetText(value or UNKNOWN())
     tile.tooltip = tooltip
-end
-
---- Small scrollable table. `columns` = { { key, width, justify }, ... }.
-local function CreateTable(parent, columns, x, y, width, rows)
-    local tableFrame = CreateFrame("Frame", nil, parent)
-    tableFrame:SetPoint("TOPLEFT", x, y)
-    tableFrame:SetSize(width, 22 + rows * ROW_HEIGHT)
-    tableFrame.entries = {}
-
-    Theme:CreateTableHeader(tableFrame, Theme.PlaceColumns(columns), 0, -18)
-
-    tableFrame.list = CreateFrame("Frame", nil, tableFrame)
-    tableFrame.list:SetPoint("TOPLEFT", 0, -22)
-    tableFrame.list:SetSize(width, rows * ROW_HEIGHT)
-    tableFrame.rows = {}
-    for i = 1, rows + 1 do
-        local row = Theme:CreateRow("Frame", tableFrame.list, ROW_HEIGHT, i)
-        row:EnableMouse(true)
-        local accent = Theme.colors.accent
-        row.selectedTexture = Theme:CreateTexture(row, { accent[1], accent[2], accent[3], 0.12 }, "BACKGROUND")
-        row.selectedTexture:SetAllPoints()
-        row.selectedTexture:Hide()
-        Theme:AddRowCells(row, columns)
-        row:SetScript("OnEnter", function(self)
-            if self.entry and tableFrame.tooltip then
-                GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-                tableFrame.tooltip(GameTooltip, self.entry)
-                GameTooltip:Show()
-            end
-        end)
-        row:SetScript("OnLeave", Theme.HideTooltip)
-        row:SetScript("OnMouseUp", function(self)
-            if self.entry and tableFrame.onClick then
-                tableFrame.onClick(self.entry)
-            end
-        end)
-        ns.RowLight.Add(row)
-        tableFrame.rows[i] = row
-    end
-
-    tableFrame.empty = Theme:CreateText(tableFrame, "muted", "CENTER")
-    tableFrame.empty:SetPoint("TOPLEFT", 0, -22)
-    tableFrame.empty:SetPoint("TOPRIGHT", 0, -22)
-    tableFrame.empty:SetHeight(rows * ROW_HEIGHT)
-
-    function tableFrame:Redraw()
-        for i, row in ipairs(self.rows) do
-            local index = self.scroll:IndexOf(i)
-            local entry = self.entries[index]
-            row.entry = entry
-            if entry then
-                local values = self.format(entry, index)
-                for columnIndex, cell in ipairs(row.cells) do
-                    cell:SetText(values[columnIndex] or "")
-                end
-                row.selectedTexture:SetShown(self.isSelected ~= nil and self.isSelected(entry) == true)
-                row:Show()
-            else
-                row:Hide()
-            end
-        end
-        self.empty:SetShown(#self.entries == 0)
-    end
-
-    --- `format(entry, rank)` returns the cell texts of a row.
-    function tableFrame:SetEntries(entries, format, emptyKey)
-        self.entries, self.format = entries, format
-        self.scroll:SetCount(#entries)
-        self.empty:SetText(L[emptyKey])
-        self:Redraw()
-    end
-
-    tableFrame.scroll = ns.ListScroll.New(tableFrame.list, tableFrame.rows, function()
-        tableFrame:Redraw()
-    end)
-    return tableFrame
 end
 
 --------------------------------------------------------------------------------
@@ -473,70 +403,77 @@ function When:Build(page)
 end
 
 function Zones:Build(page)
-    self.whereTiles = {}
-    for index, key in ipairs({ "STATS_ZONE_TOP", "STATS_ZONE_FASTEST", "STATS_ZONE_KILLS", "STATS_ZONES" }) do
-        local tile = CreateTile(page, key)
-        tile:SetPoint("TOPLEFT", (index - 1) * (TILE_WIDTH + TILE_GAP), 0)
-        self.whereTiles[index] = tile
-    end
-    self.zoneTable = CreateTable(page, {
-        { key = "STATS_COL_ZONE", width = 236 + ns.MainPanel.EXTRA_WIDTH, justify = "LEFT" },
-        { key = "STATS_COL_XP", width = 86, justify = "RIGHT" },
-        { key = "STATS_COL_KILLS", width = 70, justify = "RIGHT" },
-        { key = "STATS_COL_QUESTS", width = 70, justify = "RIGHT" },
-        { key = "STATS_COL_RATE", width = 116, justify = "RIGHT" },
-    }, 0, -60, CONTENT_WIDTH, 11)
-    self.zoneTable.tooltip = function(tooltip, zone)
+    local keys = { "STATS_ZONE_TOP", "STATS_ZONE_FASTEST", "STATS_ZONE_KILLS", "STATS_ZONES" }
+    self.tiles = ns.MainPanel.CreateTiles(page, keys)
+    self.table = ns.Table.New(page, {
+        { key = "STATS_COL_ZONE", width = 190, justify = "LEFT" },
+        { key = "STATS_COL_XP", width = 74, justify = "RIGHT", role = "normal" },
+        { width = 162, bar = Theme.colors.plot },
+        { key = "STATS_COL_KILLS", width = 66, justify = "RIGHT" },
+        { key = "STATS_COL_QUESTS", width = 72, justify = "RIGHT" },
+        { key = "STATS_COL_RATE", width = 98, justify = "RIGHT", role = "normal" },
+    }, CONTENT_WIDTH - THUMB_ROOM, ZONE_ROWS, ZONE_ROW_HEIGHT)
+    self.table:SetPoint("TOPLEFT", 0, TABLE_TOP)
+    self.table.scroll:AddThumb(self.table.list)
+    self.table.tooltip = function(tooltip, zone)
         tooltip:AddLine(zone.name, 1, 1, 1)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(zone.xp))
-        AddRow(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(zone.active))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(zone.xp))
+        Theme.AddPair(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(zone.active))
     end
 end
 
+--- Creates a table under its heading, in the half of the page that starts at `left`.
+local function CreatePreyTable(page, titleKey, columns, left)
+    local heading = Theme:CreateHeading(page, titleKey)
+    heading:SetPoint("TOPLEFT", left, PREY_HEADING_TOP)
+    heading:SetWidth(COLUMN_WIDTH)
+    local list = ns.Table.New(page, columns, COLUMN_WIDTH - THUMB_ROOM, PREY_ROWS, PREY_ROW_HEIGHT)
+    list:SetPoint("TOPLEFT", left, PREY_TABLE_TOP)
+    list.scroll:AddThumb(list.list)
+    return list
+end
+
 function Prey:Build(page)
-    self.preyTiles = {}
-    for index, key in ipairs({ "STATS_MOB_TOP", "STATS_MOB_RICHEST", "STATS_MOBS", "STATS_QUEST_TOP" }) do
-        local tile = CreateTile(page, key)
-        tile:SetPoint("TOPLEFT", (index - 1) * (TILE_WIDTH + TILE_GAP), 0)
-        self.preyTiles[index] = tile
-    end
-    local half = (CONTENT_WIDTH - 16) / 2
-    self.mobTable = CreateTable(page, {
-        { key = "STATS_COL_MOB", width = 150 + ns.MainPanel.EXTRA_WIDTH / 2, justify = "LEFT" },
-        { key = "STATS_COL_KILLS", width = 56, justify = "RIGHT" },
-        { key = "STATS_COL_XP", width = 70, justify = "RIGHT" },
-    }, 0, -60, half, 9)
+    local keys = { "STATS_MOB_TOP", "STATS_MOB_RICHEST", "STATS_MOBS", "STATS_QUEST_TOP" }
+    self.tiles = ns.MainPanel.CreateTiles(page, keys)
+    self.mobTable = CreatePreyTable(page, "STATS_CREATURES", {
+        { key = "STATS_COL_MOB", width = 148, justify = "LEFT" },
+        { key = "STATS_COL_KILLS", width = 52, justify = "RIGHT", role = "normal" },
+        { width = 50, bar = Theme.sourceColors.mob },
+        { key = "STATS_COL_XP", width = 62, justify = "RIGHT" },
+    }, 0)
     self.mobTable.tooltip = function(tooltip, mob)
         tooltip:AddLine(mob.name, 1, 1, 1)
-        AddRow(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(mob.xp))
-        AddRow(tooltip, L["STATS_XP_PER_KILL"], ns.FormatNumber(mob.xp / math.max(1, mob.kills)))
+        Theme.AddPair(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(mob.xp))
+        Theme.AddPair(tooltip, L["STATS_XP_PER_KILL"], ns.FormatNumber(mob.xp / math.max(1, mob.kills)))
     end
 
-    self.questTable = CreateTable(page, {
-        { key = "STATS_COL_QUEST", width = 172 + ns.MainPanel.EXTRA_WIDTH / 2, justify = "LEFT" },
-        { key = "STATS_COL_XP", width = 70, justify = "RIGHT" },
-        { key = "STATS_COL_LEVEL", width = 34, justify = "RIGHT" },
-    }, half + 16, -60, half, 9)
+    self.questTable = CreatePreyTable(page, "STATS_QUESTS", {
+        { key = "STATS_COL_QUEST", width = 148, justify = "LEFT" },
+        { key = "STATS_COL_XP", width = 58, justify = "RIGHT", role = "normal" },
+        { width = 64, bar = Theme.sourceColors.quest },
+        { key = "STATS_COL_LEVEL", width = 42, justify = "RIGHT" },
+    }, COLUMN_WIDTH + COLUMN_GAP)
     self.questTable.tooltip = function(tooltip, quest)
         tooltip:AddLine(ns.Stats.QuestName(quest), 1, 1, 1, true)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
-        AddRow(tooltip, L["STATS_LEVEL"], quest.level or "?")
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
+        Theme.AddPair(tooltip, L["STATS_LEVEL"], quest.level or "?")
         if quest.at then
-            AddRow(tooltip, L["STATS_DATE"], ns.FormatDate(quest.at))
+            Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(quest.at))
         end
         local holder = ns.MainPanel:IsAccountViewed() and Holder(quest)
         if holder then
-            AddRow(tooltip, L["STATS_HOLDER"], holder)
+            Theme.AddPair(tooltip, L["STATS_HOLDER"], holder)
         end
     end
 
     -- Since Midnight the kill message is often hidden from addons.
-    self.preyNote = Theme:CreateText(page, "muted")
-    self.preyNote:SetPoint("BOTTOMLEFT", 0, 6)
-    self.preyNote:SetPoint("RIGHT", 0, 0)
-    Theme:SetLocalizedText(self.preyNote, "STATS_PREY_NOTE")
-    self.preyNote:SetShown(ns.Compat.flavor == "retail")
+    local note = Theme:CreateText(page, "muted")
+    note:SetPoint("BOTTOMLEFT", 0, 6)
+    note:SetPoint("RIGHT", 0, 0)
+    Theme:SetLocalizedText(note, "STATS_PREY_NOTE")
+    note:SetShown(ns.Compat.flavor == "retail")
 end
 
 --------------------------------------------------------------------------------
@@ -579,10 +516,10 @@ function When:Show(data)
     local function BucketTooltip(title)
         return function(tooltip, group)
             tooltip:AddLine(title(group.key), 1, 1, 1)
-            AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(group.xp))
-            AddRow(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(group.active))
+            Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(group.xp))
+            Theme.AddPair(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(group.active))
             if group.active >= ns.MINUTE then
-                AddRow(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(group.xp / group.active * ns.HOUR))
+                Theme.AddPair(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(group.xp / group.active * ns.HOUR))
             end
         end
     end
@@ -616,49 +553,53 @@ function When:Show(data)
 end
 
 function Zones:Show(data)
-    local tiles = self.whereTiles
+    local tiles = self.tiles
     local top, fastest, bloodiest = data.topZone, data.fastestZone, data.bloodiestZone
     SetTile(tiles[1], top and top.name, top and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(top.xp))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(top.xp))
     end)
     SetTile(tiles[2], fastest and fastest.name, fastest and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(fastest.rate))
+        Theme.AddPair(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(fastest.rate))
     end)
     SetTile(tiles[3], bloodiest and bloodiest.name, bloodiest and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(bloodiest.kills))
+        Theme.AddPair(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(bloodiest.kills))
     end)
     SetTile(tiles[4], ns.FormatInteger(#data.zoneList))
 
-    self.zoneTable:SetEntries(data.zoneList, function(zone)
-        return { zone.name, ns.FormatInteger(zone.xp), Count(zone.kills), Count(zone.quests), Rate(zone.rate) }
+    self.table:SetEntries(data.zoneList, function(zone)
+        return zone.name,
+            ns.FormatInteger(zone.xp),
+            Share(zone.xp, top.xp),
+            Count(zone.kills),
+            Count(zone.quests),
+            Rate(zone.rate)
     end, "STATS_NO_DATA")
 end
 
 function Prey:Show(data)
-    local tiles = self.preyTiles
+    local tiles = self.tiles
     local mob, richest, quest = data.topMob, data.richestMob, data.topQuest
     SetTile(tiles[1], mob and mob.name, mob and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
+        Theme.AddPair(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
     end)
     SetTile(tiles[2], richest and richest.name, richest and function(tooltip)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(richest.xp))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(richest.xp))
     end)
     SetTile(tiles[3], ns.FormatInteger(#data.mobList))
     SetTile(tiles[4], quest and ns.Stats.QuestName(quest), quest and HolderTooltip(quest, function(tooltip)
-        AddRow(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
+        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
     end))
 
     self.mobTable:SetEntries(data.mobList, function(entry)
-        return { entry.name, ns.FormatInteger(entry.kills), ns.FormatInteger(entry.xp) }
+        return entry.name, ns.FormatInteger(entry.kills), Share(entry.kills, mob.kills), ns.FormatInteger(entry.xp)
     end, "STATS_NO_DATA")
     self.questTable:SetEntries(data.questList, function(entry)
-        return { ns.Stats.QuestName(entry), ns.FormatInteger(entry.xp), entry.level or "?" }
+        return ns.Stats.QuestName(entry), ns.FormatInteger(entry.xp), Share(entry.xp, quest.xp), entry.level or "?"
     end, "STATS_NO_DATA")
 end
 
 -- Shared with the Friends view.
 ns.StatsBlocks = {
-    CreateTable = CreateTable,
     CreateTile = CreateTile,
     SetTile = SetTile,
     TILE_HEIGHT = TILE_HEIGHT,

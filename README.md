@@ -36,7 +36,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     exploration, pet battles, other, and open world, dungeons, raids, battlegrounds, scenarios and
     delves), *Zones* (XP, kills, quests and XP/hour of each one), *Prey* (most killed creatures and
     best rewarded quests) and *Runs* (every dungeon, delve and scenario run with its duration, XP
-    and XP/hour).
+    and XP/hour, and the best one in green).
   - *Stats*: over forty statistics, in three pages. *Figures* (fastest and slowest level, best and
     longest session, deaths, rested share, most repeated instance...), *When* (XP per weekday and
     per hour, best day, streaks) and *Records* (the level goal and the account records: fastest

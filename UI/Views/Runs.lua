@@ -14,24 +14,13 @@ local L = ns.L
 local Runs = { id = "runs", label = "PAGE_RUNS", followsSelection = true }
 local Records = { id = "records", label = "PAGE_RECORDS", followsSelection = true }
 
-local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
-local TILE_GAP = 8
 local ROW_HEIGHT = 20
-local VISIBLE_ROWS = 9
-local TABLE_TOP = -82
+
+local RUNS_TOP, RUN_ROWS, RUN_ROW_HEIGHT = -60, 9, 28
+local RUNS_WIDTH = 690 -- the mark of where the list is goes at its right
+local RATE_COLUMN, BAR_COLUMN = 5, 6
 local RECORD_ROWS = 9
 local COLUMN_WIDTH = (ns.MainPanel.CONTENT_WIDTH - 20) / 2 -- two columns, 20 px apart
-
--- Column layout: locale key of the header, x offset, width and justification.
-local COLUMNS = {
-    { key = "RUNS_COL_NAME", x = 4, width = 204, justify = "LEFT" },
-    { key = "RUNS_COL_LEVEL", x = 212, width = 40, justify = "CENTER" },
-    { key = "RUNS_COL_DURATION", x = 256, width = 76, justify = "RIGHT" },
-    { key = "RUNS_COL_XP", x = 336, width = 86, justify = "RIGHT" },
-    { key = "RUNS_COL_RATE", x = 426, width = 80, justify = "RIGHT" },
-    { key = "RUNS_COL_DATE", x = 510, width = 98, justify = "RIGHT" },
-}
-ns.MainPanel.Widen(COLUMNS, 1)
 
 -- The two lists of records, which have no header.
 local ACCOUNT_COLUMNS = Theme.PlaceColumns({
@@ -66,160 +55,87 @@ local function FormatRate(rate)
     return rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"]
 end
 
-local function ShowRunTooltip(row)
-    local run = row.run
-    if not run then
-        return
-    end
-    local muted = Theme.colors.muted
-    local function Row(label, value)
-        GameTooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
-    end
-    GameTooltip:SetOwner(row, "ANCHOR_CURSOR")
-    GameTooltip:AddLine(run.name or "?", 1, 1, 1)
+local function FillTooltip(tooltip, run)
+    local muted, accent = Theme.colors.muted, Theme.colors.accent
+    tooltip:AddLine(run.name or "?", 1, 1, 1)
     if run.difficulty then
-        GameTooltip:AddLine(run.difficulty, muted[1], muted[2], muted[3])
+        tooltip:AddLine(run.difficulty, muted[1], muted[2], muted[3])
     end
-    Row(L["RUNS_KIND"], L["RUNS_KIND_" .. (run.kind or "dungeon")])
-    Row(L["RUNS_STARTED"], ns.FormatShortDate(run.startedAt, true))
-    Row(L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(run)))
-    Row(L["RUNS_COL_XP"], ns.FormatInteger(run.xp))
-    Row(L["RUNS_KILLS"], ns.FormatInteger(run.kills))
-    Row(L["RUNS_QUESTS"], ns.FormatInteger(run.quests))
+    Theme.AddPair(tooltip, L["RUNS_KIND"], L["RUNS_KIND_" .. (run.kind or "dungeon")])
+    Theme.AddPair(tooltip, L["RUNS_STARTED"], ns.FormatShortDate(run.startedAt, true))
+    Theme.AddPair(tooltip, L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(run)))
+    Theme.AddPair(tooltip, L["RUNS_COL_XP"], ns.FormatInteger(run.xp))
+    Theme.AddPair(tooltip, L["RUNS_KILLS"], ns.FormatInteger(run.kills))
+    Theme.AddPair(tooltip, L["RUNS_QUESTS"], ns.FormatInteger(run.quests))
     if not run.endedAt then
-        GameTooltip:AddLine(
+        tooltip:AddLine(
             run.leftAt and L["RUNS_OUTSIDE"] or L["RUNS_IN_PROGRESS"],
-            Theme.colors.accent[1],
-            Theme.colors.accent[2],
-            Theme.colors.accent[3],
+            accent[1],
+            accent[2],
+            accent[3],
             true
         )
     end
-    GameTooltip:Show()
 end
 
 --------------------------------------------------------------------------------
 -- View
 --------------------------------------------------------------------------------
 
-function Runs:CreateRow(index)
-    local row = Theme:CreateRow("Button", self.list, ROW_HEIGHT, index)
-    Theme:AddRowCells(row, COLUMNS)
-    row:SetScript("OnEnter", ShowRunTooltip)
-    row:SetScript("OnLeave", Theme.HideTooltip)
-    ns.RowLight.Add(row)
-    return row
-end
-
 function Runs:Build(content)
-    local tileWidth = (CONTENT_WIDTH - TILE_GAP * 3) / 4
-    self.tiles = {}
-    for index, key in ipairs({ "RUNS_COUNT", "RUNS_AVG_RATE", "RUNS_AVG_XP", "RUNS_BEST" }) do
-        local tile = Theme:CreateStat(content, key)
-        tile:SetWidth(tileWidth)
-        tile:SetPoint("TOPLEFT", (index - 1) * (tileWidth + TILE_GAP), 0)
-        self.tiles[index] = tile
-    end
-
-    Theme:CreateTableHeader(content, COLUMNS, TABLE_TOP + 22, TABLE_TOP + 4)
-
-    self.list = CreateFrame("Frame", nil, content)
-    self.list:SetPoint("TOPLEFT", 0, TABLE_TOP)
-    self.list:SetPoint("TOPRIGHT", 0, TABLE_TOP)
-    self.list:SetHeight(ROW_HEIGHT * VISIBLE_ROWS)
-    self.rows = {}
-    for i = 1, VISIBLE_ROWS + 1 do
-        self.rows[i] = self:CreateRow(i)
-    end
-    self.scroll = ns.ListScroll.New(self.list, self.rows, function()
-        self:RefreshTable()
-    end)
-    self.empty = Theme:CreateText(self.list, "muted", "CENTER")
-    self.empty:SetPoint("CENTER")
-    Theme:SetLocalizedText(self.empty, "RUNS_EMPTY")
-
-    self.footer = Theme:CreateText(content, "muted")
-    self.footer:SetPoint("BOTTOMLEFT", 0, 6)
-    Theme:SetLocalizedText(self.footer, "RUNS_HINT")
-
     local exportButton = Theme:CreateButton(content, "EXPORT_RUNS", 100, 22, function()
         ns.MainPanel:ShowExport("runs", ns.MainPanel:GetViewedKey())
     end)
-    exportButton:SetPoint("BOTTOMRIGHT", 0, 0)
+    exportButton:SetPoint("RIGHT", content.header)
+
+    self.tiles = ns.MainPanel.CreateTiles(content, { "RUNS_BEST", "RUNS_AVG_RATE", "RUNS_AVG_XP", "RUNS_COUNT" })
+
+    self.table = ns.Table.New(content, {
+        { key = "RUNS_COL_NAME", width = 206, justify = "LEFT" },
+        { key = "RUNS_COL_LEVEL", width = 40, justify = "CENTER", role = "normal" },
+        { key = "RUNS_COL_DURATION", width = 74, justify = "RIGHT", role = "normal" },
+        { key = "RUNS_COL_XP", width = 74, justify = "RIGHT", role = "normal" },
+        { key = "RUNS_COL_RATE", width = 74, justify = "RIGHT", role = "normal" },
+        { width = 94, bar = Theme.colors.plot },
+        { key = "RUNS_COL_DATE", width = 96, justify = "RIGHT" },
+    }, RUNS_WIDTH, RUN_ROWS, RUN_ROW_HEIGHT)
+    self.table:SetPoint("TOPLEFT", 0, RUNS_TOP)
+    self.table.scroll:AddThumb(self.table.list)
+    self.table.tooltip = FillTooltip
+    self.table.isSelected = function(run)
+        return not run.endedAt
+    end
+    self.table.paint = function(cells, run)
+        local isBest = run == self.stats.best
+        cells[RATE_COLUMN]:SetTextColor(unpack(isBest and Theme.colors.better or Theme.colors.text))
+        cells[BAR_COLUMN]:SetVertexColor(unpack(isBest and Theme.colors.better or Theme.colors.plot))
+    end
+
+    local hint = Theme:CreateText(content, "muted")
+    hint:SetPoint("BOTTOMLEFT", 0, 6)
+    Theme:SetLocalizedText(hint, "RUNS_HINT")
 end
 
-function Runs:RefreshTiles(record)
-    local stats = ns.Runs:GetStats(record)
-    local tiles = self.tiles
-    tiles[1].value:SetText(ns.FormatInteger(stats.count))
-    tiles[2].value:SetText(FormatRate(stats.rate))
-    tiles[3].value:SetText(stats.averageXP and ns.FormatNumber(stats.averageXP) or L["DURATION_UNKNOWN"])
-    tiles[3].tooltip = stats.averageDuration
-            and function(tooltip)
-                local muted = Theme.colors.muted
-                tooltip:AddDoubleLine(
-                    L["RUNS_AVG_DURATION"],
-                    ns.FormatDuration(stats.averageDuration),
-                    muted[1],
-                    muted[2],
-                    muted[3],
-                    1,
-                    1,
-                    1
-                )
-            end
-        or nil
-
+function Runs:RefreshTiles()
+    local stats, tiles = self.stats, self.tiles
     local best = stats.best
-    if best then
-        tiles[4].value:SetText(("%s · %s"):format(FormatRate(stats.bestRate), best.name or "?"))
-        tiles[4].tooltip = function(tooltip)
-            local muted = Theme.colors.muted
+    tiles[1].value:SetText(
+        best and ("%s · %s"):format(FormatRate(stats.bestRate), best.name or "?") or L["DURATION_UNKNOWN"]
+    )
+    tiles[1].tooltip = best
+        and function(tooltip)
             tooltip:AddLine(best.name or "?", 1, 1, 1)
-            tooltip:AddDoubleLine(L["RUNS_COL_RATE"], FormatRate(stats.bestRate), muted[1], muted[2], muted[3], 1, 1, 1)
-            tooltip:AddDoubleLine(
-                L["RUNS_COL_DURATION"],
-                ns.FormatDuration(ns.Runs:GetDuration(best)),
-                muted[1],
-                muted[2],
-                muted[3],
-                1,
-                1,
-                1
-            )
-            tooltip:AddDoubleLine(L["RUNS_COL_LEVEL"], best.level or "?", muted[1], muted[2], muted[3], 1, 1, 1)
+            Theme.AddPair(tooltip, L["RUNS_COL_RATE"], FormatRate(stats.bestRate))
+            Theme.AddPair(tooltip, L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(best)))
+            Theme.AddPair(tooltip, L["RUNS_COL_LEVEL"], best.level or "?")
         end
-    else
-        tiles[4].value:SetText(L["DURATION_UNKNOWN"])
-        tiles[4].tooltip = nil
-    end
-end
-
-function Runs:RefreshTable()
-    local entries = self.entries
-    self.scroll:SetCount(#entries)
-    local accent = Theme.Hex(Theme.colors.accent)
-
-    for i, row in ipairs(self.rows) do
-        local run = entries[self.scroll:IndexOf(i)]
-        row.run = run
-        if run then
-            local name = run.name or "?"
-            if not run.endedAt then
-                name = accent .. "> |r" .. name
-            end
-            row.cells[1]:SetText(name)
-            row.cells[2]:SetText(run.level or "?")
-            row.cells[3]:SetText(ns.FormatDuration(ns.Runs:GetDuration(run)))
-            row.cells[4]:SetText(ns.FormatInteger(run.xp))
-            row.cells[5]:SetText(FormatRate(ns.Runs:GetRate(run)))
-            row.cells[6]:SetText(ns.FormatShortDate(run.startedAt, true))
-            row:Show()
-        else
-            row:Hide()
+    tiles[2].value:SetText(FormatRate(stats.rate))
+    tiles[3].value:SetText(stats.averageXP and ns.FormatInteger(stats.averageXP) or L["DURATION_UNKNOWN"])
+    tiles[3].tooltip = stats.averageDuration
+        and function(tooltip)
+            Theme.AddPair(tooltip, L["RUNS_AVG_DURATION"], ns.FormatDuration(stats.averageDuration))
         end
-    end
-    self.empty:SetShown(#entries == 0)
+    tiles[4].value:SetText(ns.FormatInteger(stats.count))
 end
 
 function Runs:Refresh()
@@ -227,16 +143,26 @@ function Runs:Refresh()
     if not record then
         return
     end
-    self.entries = CollectRuns(record)
-    self:RefreshTiles(record)
-    self:RefreshTable()
+    self.stats = ns.Runs:GetStats(record)
+    self:RefreshTiles()
+    local inProgress = Theme.Hex(Theme.colors.accent) .. L["LEVELS_IN_PROGRESS"] .. "|r"
+    self.table:SetEntries(CollectRuns(record), function(run)
+        local rate = ns.Runs:GetRate(run)
+        return run.name or "?",
+            run.level or "?",
+            ns.FormatDuration(ns.Runs:GetDuration(run)),
+            ns.FormatInteger(run.xp),
+            FormatRate(rate),
+            rate and rate / (self.stats.bestRate or rate) or 0,
+            run.endedAt and ns.FormatShortDate(run.startedAt, true) or inProgress
+    end, "RUNS_EMPTY")
 end
 
 function Runs:OnTick()
     -- Keeps the duration and rate of the active run live.
     local record = ns.MainPanel:GetViewedRecord()
     if record and record.activeRun then
-        self:RefreshTable()
+        self.table:Redraw()
     end
 end
 
@@ -296,10 +222,10 @@ local function ShowAccountRecordTooltip(row)
     GameTooltip:AddLine(L["RECORD_KIND_" .. row.kind], 1, 1, 1)
     GameTooltip:AddLine(L["RECORD_KIND_" .. row.kind .. "_DESC"], muted[1], muted[2], muted[3], true)
     if entry.name then
-        GameTooltip:AddDoubleLine(L["RUNS_COL_NAME"], entry.name, muted[1], muted[2], muted[3], 1, 1, 1)
+        Theme.AddPair(GameTooltip, L["RUNS_COL_NAME"], entry.name)
     end
-    GameTooltip:AddDoubleLine(L["RECORDS_HOLDER"], HolderName(entry.key), muted[1], muted[2], muted[3], 1, 1, 1)
-    GameTooltip:AddDoubleLine(L["RUNS_COL_DATE"], ns.FormatDate(entry.at), muted[1], muted[2], muted[3], 1, 1, 1)
+    Theme.AddPair(GameTooltip, L["RECORDS_HOLDER"], HolderName(entry.key))
+    Theme.AddPair(GameTooltip, L["RUNS_COL_DATE"], ns.FormatDate(entry.at))
     GameTooltip:Show()
 end
 

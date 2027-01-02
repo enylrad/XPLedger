@@ -94,11 +94,6 @@ local function DiffColor(seconds)
     return Theme.colors.muted
 end
 
-local function AddPair(tooltip, label, value)
-    local muted = Theme.colors.muted
-    tooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
-end
-
 --- Adds the share of each source of a level, which the table only shows with colors.
 local function AddSourceLines(tooltip, sources)
     local total = 0
@@ -109,7 +104,7 @@ local function AddSourceLines(tooltip, sources)
         local xp = sources[source] or 0
         if xp > 0 then
             local swatch = Theme.Swatch(Theme.sourceColors[source], SWATCH_SIZE)
-            AddPair(tooltip, swatch .. " " .. L["SOURCE_" .. source], ns.FormatPercent(xp / total))
+            Theme.AddPair(tooltip, swatch .. " " .. L["SOURCE_" .. source], ns.FormatPercent(xp / total))
         end
     end
 end
@@ -121,12 +116,12 @@ local function AddCharacterLines(tooltip, record, level)
     end
     local muted = Theme.colors.muted
     tooltip:AddLine(ns.MainPanel.FormatCharacterName(record))
-    AddPair(tooltip, L["LEVEL_PLAYED"], ns.FormatDuration(ns.History:GetLevelPlayed(record, level)))
+    Theme.AddPair(tooltip, L["LEVEL_PLAYED"], ns.FormatDuration(ns.History:GetLevelPlayed(record, level)))
     if not entry.partial and entry.startedAt and entry.endedAt then
-        AddPair(tooltip, L["LEVEL_REAL"], ns.FormatDuration(entry.endedAt - entry.startedAt))
+        Theme.AddPair(tooltip, L["LEVEL_REAL"], ns.FormatDuration(entry.endedAt - entry.startedAt))
     end
     if (entry.xp or 0) > 0 then
-        AddPair(tooltip, L["LEVEL_XP"], ns.FormatInteger(entry.xp))
+        Theme.AddPair(tooltip, L["LEVEL_XP"], ns.FormatInteger(entry.xp))
     end
     AddSourceLines(tooltip, entry.sources or {})
     if (entry.kills or 0) > 0 or (entry.quests or 0) > 0 then
@@ -138,7 +133,7 @@ local function AddCharacterLines(tooltip, record, level)
         )
     end
     if (entry.rested or 0) > 0 then
-        AddPair(tooltip, L["TOOLTIP_RESTED"], ns.FormatInteger(entry.rested))
+        Theme.AddPair(tooltip, L["TOOLTIP_RESTED"], ns.FormatInteger(entry.rested))
     end
     if IsInProgress(entry) then
         tooltip:AddLine(L["LEVELS_IN_PROGRESS"], Theme.colors.accent[1], Theme.colors.accent[2], Theme.colors.accent[3])
@@ -382,10 +377,10 @@ function Levels:RefreshTiles(record, compare)
         local color = Theme.Hex(DiffColor(change))
         pace = ("%s %s%+d%%|r"):format(pace, color, ns.Round(change))
         tiles[2].tooltip = function(tooltip)
-            AddPair(tooltip, L["LEVEL_SHORT"]:format(last.level), ns.FormatDuration(last.played))
-            AddPair(tooltip, L["LEVELS_PREVIOUS_AVG"], ns.FormatDuration(previousAverage))
+            Theme.AddPair(tooltip, L["LEVEL_SHORT"]:format(last.level), ns.FormatDuration(last.played))
+            Theme.AddPair(tooltip, L["LEVELS_PREVIOUS_AVG"], ns.FormatDuration(previousAverage))
             local diff = FormatDiff(last.played - previousAverage)
-            AddPair(tooltip, L["LEVELS_COL_DIFF"], ("%s%s (%+d%%)|r"):format(color, diff, ns.Round(change)))
+            Theme.AddPair(tooltip, L["LEVELS_COL_DIFF"], ("%s%s (%+d%%)|r"):format(color, diff, ns.Round(change)))
         end
     end
     tiles[2].value:SetText(pace)

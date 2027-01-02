@@ -33,7 +33,7 @@ function SummaryTooltip:Fill(tooltip, hints)
         tooltip:AddLine(L["TOOLTIP_MAX_LEVEL"], muted[1], muted[2], muted[3])
     else
         local function Row(label, value)
-            tooltip:AddDoubleLine(label, value, muted[1], muted[2], muted[3], 1, 1, 1)
+            Theme.AddPair(tooltip, label, value)
         end
 
         Row(

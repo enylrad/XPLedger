@@ -58,9 +58,16 @@ local function Session(hoursAgo, xp)
     return { startedAt = startedAt, endedAt = startedAt + HOUR, active = HOUR, xp = xp, rate = xp }
 end
 
-local function Run(hoursAgo, name)
+local function Run(hoursAgo, name, xp)
     local startedAt = now - hoursAgo * HOUR
-    return { name = name, kind = "dungeon", level = 9, startedAt = startedAt, endedAt = startedAt + HOUR, xp = 900 }
+    return {
+        name = name,
+        kind = "dungeon",
+        level = 9,
+        startedAt = startedAt,
+        endedAt = startedAt + HOUR,
+        xp = xp or 900,
+    }
 end
 
 local function Level(hoursAgo, xp, played)
@@ -116,6 +123,18 @@ if not visit.isFirst then
                         rested = 150,
                         sources = { mob = 300, quest = 600, exploration = 100 },
                         contexts = { world = 1000 },
+                    },
+                },
+                runs = { Run(9, "Stockade", 1500), Run(6, "Gnomeregan", 6000), Run(3, "Uldaman", 3000) },
+                stats = {
+                    zones = {
+                        Westfall = { xp = 4000, kills = 20, quests = 10, active = 2 * HOUR },
+                        Durotar = { xp = 1000, kills = 30, quests = 2, active = HOUR },
+                    },
+                    mobs = { Boar = { kills = 30, xp = 600 }, Wolf = { kills = 15, xp = 900 } },
+                    quests = {
+                        { title = "The Lost Map", xp = 800, level = 20, at = now - HOUR },
+                        { title = "A Letter", xp = 200, level = 19, at = now - HOUR },
                     },
                 },
             },
@@ -382,6 +401,12 @@ if not visit.isFirst then
     ns.settings.panel.sourcesScope = "level"
     interface.step("the sources of a level")
     OpenView("ORIGIN", "SOURCES")
+    for _, view in ipairs({ "ZONES", "PREY", "RUNS" }) do
+        interface.step("another character, " .. view)
+        OpenView("ORIGIN", view)
+        interface.wait(1)
+    end
+    interface.step("the first character again")
     ns.MainPanel:SetViewedKey(game.key)
 end
 OpenView("STATS", "RECORDS")

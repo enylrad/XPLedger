@@ -64,26 +64,12 @@ local function ShowRowTooltip(row)
     GameTooltip:AddLine(ns.MainPanel.FormatCharacterName(record, true))
     local pool, fraction, fullIn, resting = ns.Rested:Estimate(record)
     if pool then
-        GameTooltip:AddDoubleLine(
+        Theme.AddPair(
+            GameTooltip,
             L["TOOLTIP_RESTED"],
-            ("%s (%s)"):format(ns.FormatInteger(pool), ns.FormatPercent(fraction)),
-            muted[1],
-            muted[2],
-            muted[3],
-            1,
-            1,
-            1
+            ("%s (%s)"):format(ns.FormatInteger(pool), ns.FormatPercent(fraction))
         )
-        GameTooltip:AddDoubleLine(
-            L["RESTED_FULL_IN"],
-            fullIn == 0 and L["RESTED_FULL"] or ns.FormatDuration(fullIn),
-            muted[1],
-            muted[2],
-            muted[3],
-            1,
-            1,
-            1
-        )
+        Theme.AddPair(GameTooltip, L["RESTED_FULL_IN"], fullIn == 0 and L["RESTED_FULL"] or ns.FormatDuration(fullIn))
         GameTooltip:AddLine(resting and L["RESTED_IN_INN"] or L["RESTED_OUTSIDE"], muted[1], muted[2], muted[3], true)
         if record ~= ns.char then
             GameTooltip:AddLine(L["RESTED_ESTIMATED"], muted[1], muted[2], muted[3], true)

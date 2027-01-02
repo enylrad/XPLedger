@@ -420,6 +420,7 @@ ns.Locales.esES = {
     STATS_ZONE_FASTEST = "Zona más rápida",
     STATS_ZONE_KILLS = "Zona con más muertes",
     STATS_ZONES = "Zonas",
+    STATS_CREATURES = "Criaturas",
     STATS_COL_ZONE = "Zona",
     STATS_COL_XP = "XP",
     STATS_COL_KILLS = "Muertes",
