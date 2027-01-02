@@ -17,6 +17,7 @@
       dive          under the water, with air left
       swim          swimming, with all the air or while it comes back
       ride          on a mount, on a flight path or flying
+      run           on foot, and faster than usual
       walk          moving
       dance         from the emote until the player moves
       sleep         away from keyboard
@@ -25,9 +26,10 @@
       idle
 
     Facts about the player, which UI/Pet keeps up to date: fishing, swimming,
-    diving, breathless, riding, moving, afk, resting and excited. `demo` is the state that /xpl pet demo shows
-    instead of any other. The ones that only change here: dead, ghost, inCombat,
-    lowHealth, dancing and reaction (the last one that started, see React).
+    diving, breathless, riding, running, moving, afk, resting and excited. `rush` is how much it runs, from 0 to 1,
+    and `demo` the state that /xpl pet demo shows instead of any other.
+    The ones that only change here: dead, ghost, inCombat, lowHealth, dancing and
+    reaction (the last one that started, see React).
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -40,6 +42,9 @@ local Compat = ns.Compat
 local OUTCOME_DELAY = 1 -- seconds: the experience of the last kill arrives after the fight
 local LOW_HEALTH = 0.3 -- panic below this health fraction
 local LITTLE_BREATH = 0.25 -- the part of the air that is left. How long it lasts depends on the game
+local FOOT_SPEED = 7 -- yards per second, with nothing that makes the player faster
+-- Times that speed: where it starts to run, more than what an enchantment or a race gives, and where it runs the most.
+local RUN_PACE, FULL_PACE = 1.2, 2
 -- A jump is followed until the player lands.
 local JUMP_WAIT = 0.5 -- seconds that the game has to tell that the key made the player jump
 local LONG_FALL = 0.4 -- seconds in the air without the key, more than the bumps of a path
@@ -117,12 +122,20 @@ function PetState:UpdateBreath()
     end
 end
 
+--- It runs with what makes the player faster: an aspect, a form, a sprint. It walks when the game hides the speed.
+function PetState:UpdatePace()
+    local pace = self.moving and (Compat.GetSpeed() or 0) / FOOT_SPEED or 0
+    self.running = pace > RUN_PACE
+    self.rush = math.max(0, math.min(1, (pace - RUN_PACE) / (FULL_PACE - RUN_PACE)))
+end
+
 --- Reads how the player goes, which no event tells in every game.
 function PetState:UpdateMovement()
     self:UpdateBreath()
     self.swimming = Compat.IsSwimming()
     self.riding = Compat.IsRiding()
     self.moving = Compat.IsMoving()
+    self:UpdatePace()
     if self.moving or self.riding or self.swimming then
         self.dancing = false
     end
@@ -165,6 +178,8 @@ function PetState:Resolve(ignoreReactions)
         return "swim"
     elseif self.riding then
         return "ride"
+    elseif self.running then
+        return "run"
     elseif self.moving then
         return "walk"
     elseif self.dancing then

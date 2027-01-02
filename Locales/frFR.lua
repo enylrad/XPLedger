@@ -637,6 +637,7 @@ ns.Locales.frFR = {
     PET_STATE_excited = "On y est presque !",
     PET_STATE_jump = "Saute",
     PET_STATE_walk = "En route",
+    PET_STATE_run = "En courant",
     PET_STATE_ride = "En selle",
     PET_STATE_boss = "Boss vaincu !",
     PET_STATE_gasp = "Plus d’air !",

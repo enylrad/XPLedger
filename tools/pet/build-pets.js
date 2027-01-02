@@ -5,7 +5,8 @@
       node tools/pet/build-pets.js [--rows=6-11] [--scale=5]
 
     Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
-    game can load) for the murloc, the Void hatchling and the kitten, and the sheets
+    game can load) for the murloc, the Void hatchling and the kitten, the run of the last one
+    (Media/Pet/KittenRun.tga, a single row), and the sheets
     of their rage forms (1024x512): Media/Pet/VoidRage.tga and Media/Pet/VoidBurst.tga
     of the second one, and Media/Pet/SandRage.tga of the third. Also some images to review the art:
     tools/pet/preview.png, every sheet of a species enlarged on a checkerboard,
@@ -133,6 +134,15 @@ function renderSheet(species) {
     return rgba;
 }
 
+function renderKittenRun() {
+    const rgba = Buffer.alloc(WIDTH * SIZE * 4);
+    kitten.drawRun().forEach((canvas, column) => {
+        const cell = { left: column * SIZE, top: 0, width: SIZE, height: SIZE };
+        drawCanvas(rgba, WIDTH, cell, canvas, kitten.PALETTE);
+    });
+    return rgba;
+}
+
 /** Renders the drawings of a large sheet, one after another. `draw(rgba, cell, frame)` puts one in its cell. */
 function renderLarge(art, draw) {
     const rgba = Buffer.alloc(LARGE_WIDTH * LARGE_HEIGHT * 4);
@@ -185,6 +195,7 @@ const IMAGES = [
     ...LARGE.map(({ file, art, draw }) => ({
         file, width: LARGE_WIDTH, height: LARGE_HEIGHT, render: () => renderLarge(art, draw),
     })),
+    { file: 'KittenRun', width: WIDTH, height: SIZE, render: renderKittenRun },
     { file: 'SandRage', width: LARGE_WIDTH, height: LARGE_HEIGHT, render: renderSand },
 ];
 

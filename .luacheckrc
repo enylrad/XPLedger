@@ -42,7 +42,7 @@ read_globals = {
     "GetNumTrainerServices", "GetQuestLogRewardXP", "GetQuestLogSelection", "GetQuestLogTitle", "GetRealZoneText",
     "GetRealmName", "GetRestrictedAccountData", "GetServerTime", "GetSpellInfo", "GetStatistic", "GetTime",
     "GetTrainerServiceCost", "GetTrainerServiceInfo", "GetTrainerServiceLevelReq", "GetTrainerServiceTypeFilter",
-    "GetXPExhaustion", "InCombatLockdown", "IsFalling", "IsFishingLoot", "IsFlying", "IsInInstance", "IsMounted",
+    "GetUnitSpeed", "GetXPExhaustion", "InCombatLockdown", "IsFalling", "IsFishingLoot", "IsFlying", "IsInInstance", "IsMounted",
     "IsPlayerMoving", "IsResting", "IsSpellKnown", "IsSubmerged", "IsSwimming",
     "IsTradeskillTrainer", "IsTrainerServiceLearnSpell", "IsXPUserDisabled", "JumpOrAscendStart", "MAX_PLAYER_LEVEL",
     "MinimalSliderWithSteppersMixin", "Mixin", "NO", "NUM_CHAT_WINDOWS", "PanelTemplates_DeselectTab",

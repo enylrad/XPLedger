@@ -287,6 +287,19 @@ const CONFETTI = [
     [[6, 8], [27, 13]], [[4, 10], [28, 15]], [[6, 13], [28, 17]], [[3, 16], [29, 6]],
 ];
 
+// A gallop: it gathers its legs under it, pushes with the ones of behind, flies stretched and lands on the ones of the
+// front. Its head is low and hardly moves: what goes up and down is the body.
+const GALLOP = [
+    { y: 0, hip: -1, chest: 1, legs: [325, 335, 225, 215], tail: [122, -6, -4] },
+    { y: 0, hip: 0, chest: 0, legs: [270, 285, 270, 255], tail: [128, -7, -6] },
+    { y: -1, hip: 1, chest: -1, legs: [225, 240, 320, 305], tail: [130, -7, -9] },
+    { y: -2, hip: 1, chest: -1, legs: [200, 210, 345, 335], tail: [132, -7, -12] },
+    { y: -2, hip: 0, chest: 0, legs: [195, 205, 340, 350], tail: [131, -7, -10] },
+    { y: -1, hip: -1, chest: 1, legs: [215, 205, 300, 315], tail: [127, -6, -6] },
+    { y: 0, hip: -2, chest: 1, legs: [250, 235, 265, 280], tail: [121, -6, -3] },
+    { y: 0, hip: -2, chest: 1, legs: [300, 290, 240, 250], tail: [118, -6, 0] },
+];
+
 const GESTURES = {
     idle: (kitten, i) => standing(kitten, IDLE[i]),
 
@@ -297,6 +310,15 @@ const GESTURES = {
             hy: i % 4 === 0 ? 1 : 0,
             tail: [102 + sway(i) * 7, 0, -12 + sway(i) * 8],
             head: { eyes: i === 6 ? 'half' : 'open' },
+        });
+    },
+
+    run(kitten, i) {
+        const { y, chest } = GALLOP[i];
+        standing(kitten, {
+            ...GALLOP[i],
+            hy: 3.5 - chest - y * 0.5,
+            head: { turn: 3, ears: 'back', eyes: 'focus', mouth: 'smirk' },
         });
     },
 
@@ -851,6 +873,9 @@ const SHEET_ORDER = [
 const CELLS_BEFORE_GLASS = 240;
 const CELLS_PAST_ICONS = 250;
 
+/** The drawings of its run, one after another. They have a sheet of their own, as there is no room left in the other. */
+const drawRun = () => Array.from({ length: DRAWINGS }, (_, i) => new Canvas().draw(draw('run', i)));
+
 /** The drawings of the sheet by their cell, some of them without one, and the cells of each gesture, from 0. */
 function layOut() {
     const drawings = [];
@@ -872,4 +897,4 @@ function layOut() {
     return { drawings, cells };
 }
 
-module.exports = { PALETTE, DRAWINGS, GESTURES: Object.keys(GESTURES), draw, layOut };
+module.exports = { PALETTE, DRAWINGS, GESTURES: Object.keys(GESTURES), draw, drawRun, layOut };

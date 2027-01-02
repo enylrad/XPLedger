@@ -40,6 +40,7 @@ local LEAP_TIME, LEAP_START, LEAP_END, LEAP_HEIGHT = 0.67, 0.12, 0.8, 6
 local FLOAT_HEIGHT, FLOAT_SPEED, FLOAT = 1.6, 2.2, 1.3
 local RIFT_SPEED, RIFT = 2.4, 1.4 -- on its mount
 local GLIDE_SPEED, GLIDE = 1.6, 1.2
+local RUSH_SPEED, RUSH, RUSH_HASTE = 4, 1.4, 2 -- it runs: how much faster it floats, too
 
 local function Hop(time, speed, height)
     return math.abs(math.sin(time * speed)) * height
@@ -121,6 +122,9 @@ local VOID_MOVES = setmetatable({
     rest = Float,
     walk = function(_, now)
         return math.sin(now * GLIDE_SPEED) * GLIDE, GetFloat(now), 0, 0
+    end,
+    run = function(_, now)
+        return math.sin(now * RUSH_SPEED) * RUSH, GetFloat(now * RUSH_HASTE), 0, 0
     end,
     ride = function(_, now)
         return 0, FLOAT_HEIGHT + math.sin(now * RIFT_SPEED) * RIFT, 0, 0

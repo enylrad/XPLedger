@@ -95,12 +95,13 @@ const EYES = {
     happy: ['....', '.KK.', 'K..K', '....', '....'],
     closed: ['....', '....', 'K..K', '.KK.', '....'],
     angry: ['K...', 'KKK.', 'IWPK', 'IPPI', '.II.'],
+    focus: ['....', 'KKKK', 'PWPP', 'PPPP', '.PP.'],
     sad: ['...K', '.PP.', 'PWPP', 'IPPI', '.II.'],
     x: ['....', 'K..K', '.KK.', '.KK.', 'K..K'],
     spiral: ['.KK.', 'KWWK', 'KWKK', 'KWWW', '.KK.'],
     dragon: ['.YY.', 'YYPY', 'YYPY', 'YYPY', '.YY.'],
 };
-const NOT_MIRRORED = ['open', 'wide', 'down', 'half', 'spiral'];
+const NOT_MIRRORED = ['open', 'wide', 'down', 'half', 'focus', 'spiral'];
 
 const MOUTHS = {
     smile: ['.u..u.', '..uu..'],
@@ -108,6 +109,7 @@ const MOUTHS = {
     sad: ['......', '..uu..', '.u..u.'],
     small: ['......', '..oo..', '..oo..'],
     open: ['.uuuu.', '.oooo.', '..qq..'],
+    smirk: ['....u.', '.uuu..'],
     lick: ['.uuuu.', '..qq..', '..qq..'],
     puff: ['..uu..'],
     none: [],

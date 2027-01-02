@@ -424,7 +424,9 @@ interface.wait(5)
 interface.step("the pet, on the way")
 game.player.moving = true
 interface.wait(1)
-game.player.mounted = true
+game.player.speed = 14
+interface.wait(1)
+game.player.mounted, game.player.speed = true, 7
 interface.wait(1)
 Jump(0.8)
 game.player.mounted, game.player.swimming = false, true
@@ -748,6 +750,11 @@ interface.withLuck(1, function() -- without a game with its ball, which sounds t
     Jump(0.8)
     Jump(0.8)
 end)
+interface.step("the kitten, running")
+game.player.moving, game.player.speed = true, 14
+interface.wait(1)
+game.player.moving, game.player.speed = false, 7
+interface.wait(1)
 interface.step("the kitten, without air")
 game.player.swimming, game.player.breath = true, { left = 10, whole = 60 }
 interface.wait(1)

@@ -26,7 +26,7 @@
       27 gasp, almost without air
       28 boss, beaten
       29 dive, with air left
-      30 unused
+      30 run
     Row 31 holds the 8x8 effect icons (ICONS, 4 per row of the cell).
     The Lua side (UI/Pet/Sprite.lua) must use the same row order.
 */
@@ -970,6 +970,7 @@ const RIDE_ROW = 26;
 const GASP_ROW = 27;
 const BOSS_ROW = 28;
 const DIVE_ROW = 29;
+const RUN_ROW = 30;
 
 const idle = { eyes: 'open', mouth: 'closed' };
 const variant = (base, changes) => Object.assign({}, base, changes);
@@ -1147,6 +1148,8 @@ const stepping = variant(walking, { squash: true });
 const riding = { mouth: 'smile', legs: 'sit', dy: -8 };
 const gasping = { mouth: 'frown' };
 const diving = { mouth: 'smile', dy: -2 };
+const running = { mouth: 'open' };
+const bounding = variant(running, { arms: ['back', 'back'], fins: 1, dy: -3 });
 const triumphant = { eyes: 'happy', mouth: 'open', weapon: true, arms: ['up', 'raise'] };
 
 // The rows after the drawings that only one of them has, by their number.
@@ -1181,6 +1184,13 @@ const MORE_ANIMATIONS = {
         variant(diving, { arms: ['out', 'out'], legs: 'kick2', dy: -3 }),
         variant(diving, { eyes: 'happy', arms: ['stroke', 'stroke'], legs: 'kick1', fins: -1, dy: -3 }),
         variant(diving, { eyes: 'look', legs: 'kick2' }),
+    ],
+    // With a bound on each stride.
+    [RUN_ROW]: [
+        variant(running, { legs: 'step1', arms: ['flail1', 'swingF'], dx: -1, shear: 0.1, fins: -1, squash: true }),
+        bounding,
+        variant(running, { legs: 'step2', arms: ['swingF', 'flail1'], dx: 1, shear: -0.1, fins: -1, squash: true }),
+        bounding,
     ],
 };
 
@@ -1269,7 +1279,7 @@ const ICONS = [
 
 module.exports = {
     SIZE, PAD, SIDES, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, GASP_ROW,
-    BOSS_ROW, DIVE_ROW, ICONS, SHADOW, compose, between, betweenOf, ROUND,
+    BOSS_ROW, DIVE_ROW, RUN_ROW, ICONS, SHADOW, compose, between, betweenOf, ROUND,
     // Shared with void-art.js.
     layersOf, cycle, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,
