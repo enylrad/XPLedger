@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet, moves
     Moves the whole drawing in the states that are more than their drawings:
-    the one of a boss hops and the one of a dance goes from side to side.
+    the one of a boss hops and the one of a dance goes from side to side. A
+    species whose drawings already do it has none of this.
     Distances are in sprite pixels.
 ------------------------------------------------------------------------------]]
 
@@ -17,7 +18,7 @@ local STEP_SPEED, STEP_HEIGHT = math.pi * 3, 1.6
 
 -- By state. Each one gets the seconds since the state began, and returns how far it goes to the right and up, and how
 -- much it is squashed and widened.
-ns.Pet.MOVES = {
+local SHARED_MOVES = {
     boss = function(since)
         local up = math.abs(math.sin(since * HOP_SPEED))
         if up < HOP_LOW then
@@ -28,4 +29,10 @@ ns.Pet.MOVES = {
     dance = function(since)
         return math.sin(since * SWAY_SPEED) * SWAY, math.abs(math.sin(since * STEP_SPEED)) * STEP_HEIGHT, 0, 0
     end,
+}
+
+-- By species.
+ns.Pet.MOVES = {
+    murloc = SHARED_MOVES,
+    void = SHARED_MOVES,
 }

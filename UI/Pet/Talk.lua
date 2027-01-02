@@ -57,9 +57,9 @@
     Write new lines in the pet's own voice; do not copy or adapt another
     pet's lines, and do not quote other games or franchises (inspiration in
     tone only). Then add its sprite (tools/pet/<species>-art.js and SPECIES
-    in tools/pet/build-pets.js), its entry in PetSprite.SHEETS
-    (UI\Pet\Sprite.lua) and in the choices of "pet.species"
-    (Core\Preferences.lua), and PET_NAME_<species> and PET_SPECIES_<species> in
+    in tools/pet/build-pets.js), its entries in PetSprite.SHEETS and
+    SPECIES_ANIMATIONS (UI\Pet\Sprite.lua), in Pet.MOVES (UI\Pet\Moves.lua)
+    and in the choices of "pet.species" (Core\Preferences.lua), and PET_NAME_<species> and PET_SPECIES_<species> in
     Locales\enUS.lua and esES.lua. An unfiltered voice is optional too: it
     is still the same personality, only crueler, and it mocks how the player
     plays (deaths, slowness, choices), never the person, their real traits
