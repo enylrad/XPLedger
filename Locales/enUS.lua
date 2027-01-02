@@ -234,6 +234,7 @@ ns.Locales.enUS = {
     RECORD_KIND_bestRun = "Best run",
     RECORD_KIND_bestRun_DESC = "Highest XP per hour of a dungeon, delve or scenario run of at least 5 minutes.",
     MILESTONE = "Level %d reached after %s played.",
+    OLD_HISTORY_ADDED = "Your XPLedger history is here now, together with what you have played since.",
     SESSION_CURRENT = "This session:",
     SESSION_LAST = "Last session:",
     SESSION_DURATION = "%s (%s active)",

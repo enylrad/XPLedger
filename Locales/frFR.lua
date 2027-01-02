@@ -233,6 +233,7 @@ ns.Locales.frFR = {
     RECORD_KIND_bestRun = "Meilleure instance",
     RECORD_KIND_bestRun_DESC = "Plus haute XP par heure d’un donjon, gouffre ou scénario d’au moins 5 minutes.",
     MILESTONE = "Niveau %d atteint après %s de jeu.",
+    OLD_HISTORY_ADDED = "Votre historique d’XPLedger est maintenant ici, avec ce que vous avez joué depuis.",
     SESSION_CURRENT = "Cette session :",
     SESSION_LAST = "Dernière session :",
     SESSION_DURATION = "%s (%s en activité)",

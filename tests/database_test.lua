@@ -373,3 +373,142 @@ test("the data of another addon with the old name is left alone", function()
     equal(ns.db.characters["Other-Testrealm"], nil)
     equal(_G.XPLedgerDB, { characters = { ["Other-Testrealm"] = { level = 12 } } })
 end)
+
+--------------------------------------------------------------------------------
+-- The old history, when it comes after the first login
+--------------------------------------------------------------------------------
+
+local LATE_GUID = "Player-1234-00000007"
+
+--- Logs in with the new name, without the old data: the folder that brings it was turned off. Then plays a little.
+local function PlayWithoutOldName()
+    game.player.guid, game.player.level = OLD_GUID, 41
+    local ns = suite.login(nil)
+    ns.char.totals.xp, ns.char.totals.kills = 700, 4
+    ns.char.levels[41] = { xp = 700, startedAt = 5000, partial = true }
+    ns.db.records.biggestGain = { value = 50, key = KEY, at = 2 }
+    game.logout()
+    return ns
+end
+
+local function OldData(changes)
+    local old = SavedCharacter({
+        firstSeen = 1000,
+        lastSeen = 2000,
+        levels = { [40] = { xp = 4000, startedAt = 1000, endedAt = 1900 }, [41] = { xp = 1000, startedAt = 1900 } },
+    })
+    old.schema = 1
+    for field, value in pairs(changes or {}) do
+        old[field] = value
+    end
+    return old
+end
+
+local function LoginAgainWith(old)
+    _G.XPLedgerDB = old
+    return suite.login(_G.LevelkinDB)
+end
+
+local function CountLines(text)
+    local count = 0
+    for _, line in ipairs(game.chat) do
+        count = count + (line:find(text, 1, true) and 1 or 0)
+    end
+    return count
+end
+
+test("an old history that comes later is added to what was played since", function()
+    PlayWithoutOldName()
+    local ns = LoginAgainWith(OldData())
+    equal({ ns.char.totals.xp, ns.char.totals.kills, ns.char.level }, { 5700, 304, 41 })
+    equal({ ns.char.levels[40].xp, ns.char.levels[41].xp, ns.char.levels[41].startedAt }, { 4000, 1700, 1900 })
+    equal({ ns.char.firstSeen, ns.char.guid, ns.char.realm }, { 1000, OLD_GUID, "Testrealm" })
+    equal(ns.db.records.biggestGain.value, 900)
+    equal(ns.Database:CountCharacters(), 1)
+    equal(CountLines("XPLedger"), 1, "lines that say it")
+    equal(_G.XPLedgerDB, OldData(), "the original")
+end)
+
+test("an old history is added once, and a character that is deleted after it does not come back", function()
+    PlayWithoutOldName()
+    local old = OldData()
+    old.characters[Key("Second")] = { guid = LATE_GUID, realm = "Testrealm", level = 12, firstSeen = 900 }
+    local ns = LoginAgainWith(old)
+    equal(ns.db.characters[Key("Second")].level, 12)
+    ns.Database:DeleteCharacter(Key("Second"))
+    game.logout()
+    ns = LoginAgainWith(old)
+    equal({ ns.char.totals.xp, ns.db.characters[Key("Second")] }, { 5700, nil })
+end)
+
+test("a history that was already copied is not added to itself, although nothing says that it was", function()
+    game.player.guid, game.player.level = OLD_GUID, 40
+    local ns = LoginAfterRename(OldData())
+    ns.char.totals.xp = 6000
+    _G.LevelkinDB.hasOldHistory = nil
+    game.logout()
+    ns = LoginAgainWith(OldData())
+    equal({ ns.char.totals.xp, ns.Database:CountCharacters() }, { 6000, 1 })
+    equal(CountLines("XPLedger"), 0, "lines that say it")
+end)
+
+test("what the player chose since then stays", function()
+    PlayWithoutOldName()
+    _G.LevelkinDB.settings.pet.species = "kitten"
+    local ns = LoginAgainWith(OldData({ settings = { pet = { species = "void" }, ranking = { enabled = true } } }))
+    equal({ ns.settings.pet.species, ns.settings.ranking.enabled }, { "kitten", false })
+end)
+
+test("an old character whose name another one has now is kept beside it", function()
+    PlayWithoutOldName()
+    local old = OldData()
+    old.characters[KEY].guid = LATE_GUID
+    local ns = LoginAgainWith(old)
+    equal({ ns.char.totals.xp, ns.db.characters[ARCHIVED_KEY].totals.xp }, { 700, 5000 })
+    equal(ns.db.records.biggestGain.key, ARCHIVED_KEY, "holder of the record")
+end)
+
+test("an old character that was renamed since then is one again", function()
+    game.player.name = "Renamed"
+    PlayWithoutOldName()
+    local ns = LoginAgainWith(OldData())
+    equal({ ns.charKey, ns.char.totals.xp, ns.db.characters[KEY] }, { Key("Renamed"), 5700, nil })
+    equal(ns.db.records.biggestGain.key, Key("Renamed"), "holder of the record")
+end)
+
+test("the two halves that an old character was saved in are added, and it is as it is now", function()
+    PlayWithoutOldName()
+    local old = OldData()
+    old.characters[KEY_WITHOUT_REALM] =
+        { guid = OLD_GUID, realm = "", level = 40, firstSeen = 1500, lastSeen = 2500, totals = { xp = 30 } }
+    local ns = LoginAgainWith(old)
+    equal({ ns.char.totals.xp, ns.char.level, ns.char.realm }, { 5730, 41, "Testrealm" })
+    equal({ ns.char.firstSeen, ns.Database:CountCharacters() }, { 1000, 1 })
+end)
+
+test("an old character is added when another one logs in, with the realm that it has now", function()
+    PlayWithoutOldName()
+    local old = OldData()
+    old.characters[KEY].realm = ""
+    old.characters[KEY_WITHOUT_REALM], old.characters[KEY] = old.characters[KEY], nil
+    old.realms = { ["1234"] = "Testrealm" }
+    game.player.guid, game.player.name, game.player.level = LATE_GUID, "Other", 3
+    local ns = LoginAgainWith(old)
+    local record = ns.db.characters[KEY]
+    equal({ record.totals.xp, record.realm, ns.Database:CountCharacters() }, { 5700, "Testrealm", 2 })
+end)
+
+test("damaged old data changes nothing of what there is", function()
+    PlayWithoutOldName()
+    local old = OldData({ records = { levels = 5 } })
+    local ns = LoginAgainWith(old)
+    equal(#game.takeErrors(), 1, "errors")
+    equal({ ns.char.totals.xp, ns.db.hasOldHistory }, { 700, nil })
+    equal(_G.LevelkinDB, ns.db, "what is saved")
+end)
+
+test("the data of another addon is never added", function()
+    PlayWithoutOldName()
+    local ns = LoginAgainWith({ characters = { ["Other-Testrealm"] = { level = 12 } } })
+    equal({ ns.db.characters["Other-Testrealm"], ns.Database:CountCharacters() }, { nil, 1 })
+end)

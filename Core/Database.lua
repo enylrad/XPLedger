@@ -12,6 +12,7 @@
           ranking    = { ... see Ranking ... },
           realms     = { [serverID] = "Realm" },  -- realm of each server ID seen
                                                   -- (for clients that hide it)
+          hasOldHistory = true,                   -- what XPLedger saved is here, see OldHistory
           log        = { "<line>" },      -- the debug log, see Trace
           dev        = { probe = {} },    -- only where the probe was used, see Dev\Probe.lua
           characters = {
@@ -261,21 +262,10 @@ end
 -- Lifecycle
 --------------------------------------------------------------------------------
 
---- What was saved when the addon was called XPLedger, or nil. The game gives it to the addon of the folder Legacy,
---- which loads before. Only what has a `schema` is ours: another addon uses the same name. It is a copy, so the
---- original stays as it was.
-local function CopyOfOldName()
-    local old = _G.XPLedgerDB
-    if type(old) ~= "table" or type(old.schema) ~= "number" then
-        return nil
-    end
-    return ns.DeepCopy(old)
-end
-
 function Database:OnInitialize()
     local db = _G.LevelkinDB
     if type(db) ~= "table" then
-        db = CopyOfOldName() or { schema = MIGRATIONS[#MIGRATIONS].version }
+        db = ns.OldHistory.Copy() or { schema = MIGRATIONS[#MIGRATIONS].version }
         _G.LevelkinDB = db
     end
 
@@ -320,8 +310,8 @@ local function BelongsToAnother(record, guid, realm)
         or (level ~= nil and level < (record.level or 0))
 end
 
---- Moves a record out of the way of a new character with the same name: "Name-Realm" becomes "Name (2)-Realm".
-local function Archive(key, realm)
+--- The first key that nobody has for another character with the same name: "Name (2)-Realm" for "Name-Realm".
+function Database.GetFreeKey(key, realm)
     local fullName = key:sub(1, -#realm - 2)
     local number = FIRST_ARCHIVE_NUMBER
     local archivedKey
@@ -329,7 +319,7 @@ local function Archive(key, realm)
         archivedKey = ("%s (%d)-%s"):format(fullName, number, realm)
         number = number + 1
     until ns.db.characters[archivedKey] == nil
-    Rekey(key, archivedKey)
+    return archivedKey
 end
 
 --------------------------------------------------------------------------------
@@ -347,6 +337,36 @@ end
 
 local function HasRealm(record)
     return type(record) == "table" and type(record.realm) == "string" and record.realm ~= ""
+end
+
+--- The name of a realm that the game never gave, nor any saved record.
+local function MakeUpRealm(server)
+    return "Server" .. server
+end
+
+--- Remembers the realm of a character for the others of its server, if none was known.
+function Database:LearnRealm(record)
+    local realms, server = ns.db.realms, HasRealm(record) and ServerOf(record.guid)
+    if server and not realms[server] and record.realm ~= MakeUpRealm(server) then
+        realms[server] = record.realm
+    end
+end
+
+--- Gives the characters with a made-up realm the one of their server, once it is known.
+function Database:NameRealms()
+    local characters, renamed = ns.db.characters, {}
+    for key, record in pairs(characters) do
+        local server = HasRealm(record) and ServerOf(record.guid)
+        local realm = server and ns.db.realms[server]
+        if realm and realm ~= record.realm and record.realm == MakeUpRealm(server) then
+            local newKey = key:sub(1, -#record.realm - 1) .. realm
+            renamed[key] = characters[newKey] == nil and newKey or nil
+        end
+    end
+    for key, newKey in pairs(renamed) do
+        local record = Rekey(key, newKey)
+        record.realm = ns.db.realms[ServerOf(record.guid)]
+    end
 end
 
 --- Realm of the logged character: the one the game gives (remembered for
@@ -372,7 +392,7 @@ function Database:ResolveRealm(realm, guid)
         end
     end
     if server then
-        return realms[server] or sameServer or ("Server" .. server)
+        return realms[server] or sameServer or MakeUpRealm(server)
     end
     return ""
 end
@@ -428,7 +448,7 @@ local function MergeLevel(older, newer)
 end
 
 --- Folds the character record `newer` (played later) into `older`.
-local function MergeRecords(older, newer)
+function Database.MergeRecords(older, newer)
     -- Levels.
     older.levels = type(older.levels) == "table" and older.levels or {}
     for level, entry in pairs(type(newer.levels) == "table" and newer.levels or {}) do
@@ -547,7 +567,7 @@ function Database:RepairRealmless()
             end
         end
         if target then
-            MergeRecords(characters[target], record)
+            Database.MergeRecords(characters[target], record)
             characters[key] = nil
             ns.Records:RenameCharacter(key, target)
         else
@@ -572,7 +592,7 @@ function Database:OnLogin()
     local key, name, realm, surname = ns.Compat.GetCharacterKey(resolved)
     local record = ns.db.characters[key]
     if type(record) == "table" and BelongsToAnother(record, guid, realm) then
-        Archive(key, realm)
+        Rekey(key, Database.GetFreeKey(key, realm))
         record = nil
     end
     if type(record) ~= "table" and guid then
