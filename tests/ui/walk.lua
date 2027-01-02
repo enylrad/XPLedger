@@ -229,6 +229,15 @@ local function Flee()
     interface.wait(5)
 end
 
+--- Kills a creature that gives no experience, as at the level cap.
+local function KillWithoutExperience()
+    game.fire("PLAYER_REGEN_DISABLED")
+    interface.wait(1)
+    game.fire("PARTY_KILL", "Player-1", "Creature-1")
+    game.fire("PLAYER_REGEN_ENABLED")
+    interface.wait(5)
+end
+
 --- Clicks the pet some times in a row, and leaves it until it is calm.
 local function PokePet(times)
     for _ = 1, times do
@@ -305,6 +314,7 @@ interface.wait(5)
 
 interface.step("the pet")
 Flee()
+KillWithoutExperience()
 game.fire("ACHIEVEMENT_EARNED")
 interface.wait(8)
 game.fire("UNIT_SPELLCAST_CHANNEL_START", "player", nil, FISHING)

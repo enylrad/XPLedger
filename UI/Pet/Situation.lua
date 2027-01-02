@@ -199,6 +199,10 @@ function Pet:RegisterEvents()
     ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
         self:OnCombatEnd()
     end)
+    -- At the level cap no experience tells of a kill. Retail may hide who died, so that is not read.
+    ns:RegisterEvent("PARTY_KILL", function()
+        self:ShowOutcome(PetState:AddKill())
+    end)
     for _, event in ipairs({ "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST" }) do
         ns:RegisterEvent(event, function()
             self:UpdateLife()

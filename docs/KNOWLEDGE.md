@@ -39,6 +39,12 @@ Each fact has a proof:
 | --- | --- | --- | --- | --- |
 | `PLAYER_LEVEL_UP` gives level, health, power, talents, slots of PvP talents, strength, agility, stamina, intellect and spirit, in that order | All | `Read` | Source, 2026-12-26 | How many values each client really sends. A beta of Retail left the spirit out |
 
+## Fights
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| `PARTY_KILL` tells of a creature that the player or the group kills, also without experience. Retail and Forever may hide who killed and who died, so only its arrival is used | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era` and `classic_anniversary`. The one of `classic_beta` does not document it | Whether it comes before the end of the fight, whether the kill of a pet counts, and how far the group can be |
+
 ## Messages between Battle.net friends
 
 | Fact | Flavor | Proof | How it was tried | Not covered |
