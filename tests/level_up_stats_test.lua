@@ -51,3 +51,14 @@ test("without the values of the client, the stats are compared with the ones bef
     LevelUp()
     equal(Summary(ns), { 11, nil, nil, nil, { [stamina] = 4 } })
 end)
+
+test("a finished level is compared with the one before, when both are known", function()
+    local ns = suite.login()
+    ns.char.levels[7] = { playedStart = 1000, playedEnd = 4600 }
+    ns.char.levels[8] = { playedStart = 4600, playedEnd = 7600 }
+    ns.char.levels[9] = { playedStart = 7600, playedEnd = 12600 }
+    equal({ ns.History:CompareLevel(7) }, { 3600 }, "the first one that is known")
+    equal({ ns.History:CompareLevel(8) }, { 3000, 600 }, "faster")
+    equal({ ns.History:CompareLevel(9) }, { 5000, -2000 }, "slower")
+    equal({ ns.History:CompareLevel(5) }, {}, "unknown")
+end)
