@@ -37,14 +37,19 @@ local Compat = ns.Compat
 local OUTCOME_DELAY = 1 -- seconds: the experience of the last kill arrives after the fight
 local LOW_HEALTH = 0.3 -- panic below this health fraction
 local LITTLE_BREATH = 20 -- seconds of air left, enough to come up
+-- A jump is followed until the player lands.
+local JUMP_WAIT = 0.5 -- seconds that the game has to tell that the key made the player jump
+local LONG_FALL = 0.4 -- seconds in the air without the key, more than the bumps of a path
+local JUMP_TIME = 0.8 -- seconds in the air, in a game that does not tell it
+local LANDING_TIME = 0.35
 local FIDGET_PRIORITY = 0 -- the one of the fidgets, below every other reaction
 
 PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/Rage.lua
 
 -- Temporary reactions. A reaction does not interrupt another one with a
--- higher priority. `effect` overrides the particles of the state, `lift` is
--- the height of a jump in sprite pixels. A fight ends the ones with
--- `endsInFight`.
+-- higher priority. `effect` overrides the particles of the state. A fight ends
+-- the ones with `endsInFight`. The jump lasts as long as the one of the player,
+-- see UpdateJump.
 local REACTIONS = {
     party = { state = "party", duration = 6, priority = 5 },
     revive = { state = "revive", duration = 3, priority = 4 },
@@ -63,7 +68,7 @@ local REACTIONS = {
     eat = { state = "eat", duration = 3, priority = 2 },
     poke = { state = "happy", duration = 1.2, priority = 1 },
     annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
-    jump = { state = "jump", duration = 0.6, priority = 1, lift = 7 },
+    jump = { state = "jump", duration = math.huge, priority = 1 },
     rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 6, effect = "rage" },
     sorry = { state = "sorry", duration = 3.6, priority = 2, endsInFight = true },
     -- Fidgets while idle.
@@ -157,7 +162,6 @@ function PetState:React(name)
         state = definition.state,
         effect = definition.effect,
         priority = definition.priority,
-        lift = definition.lift,
         endsInFight = definition.endsInFight,
         startedAt = now,
         untilTime = now + definition.duration,
@@ -167,6 +171,67 @@ end
 
 function PetState:StopReaction()
     self.reaction = nil
+end
+
+--------------------------------------------------------------------------------
+-- Jumps
+--------------------------------------------------------------------------------
+
+--- Returns true while the water or a mount carries the player.
+local function IsCarried()
+    return Compat.IsSwimming() or Compat.IsRiding()
+end
+
+--- The player pressed the key to jump, which does nothing in the air, stunned or in the water.
+function PetState:PressJump()
+    if not self.fallingSince then
+        self.jumpPressedAt = GetTime()
+    end
+end
+
+function PetState:IsInAir()
+    return self:IsReacting("jump") and not self.reaction.landedAt
+end
+
+--- Lands with the player, or just stops when it was not the ground.
+function PetState:Land(now)
+    if IsCarried() then
+        self.reaction = nil
+    else
+        self.reaction.landedAt, self.reaction.untilTime = now, now + LANDING_TIME
+    end
+end
+
+--- Follows the player through the air, every frame. Returns true when the state may have changed.
+function PetState:UpdateJump()
+    local now = GetTime()
+    local falling = Compat.IsFalling()
+    local hasPressed = self.jumpPressedAt ~= nil and now - self.jumpPressedAt <= JUMP_WAIT
+    if not hasPressed then
+        self.jumpPressedAt = nil
+    end
+    self.fallingSince = falling and (self.fallingSince or now) or nil
+
+    if self:IsInAir() then
+        local isOver = falling == false or falling == nil and now - self.reaction.startedAt >= JUMP_TIME
+        if isOver then
+            self:Land(now)
+            return self.reaction == nil
+        end
+        return false
+    end
+    local isInAir = falling or falling == nil and hasPressed
+    if not isInAir then
+        return false
+    end
+    -- Without the key, the fall does not cut anything short but a fidget.
+    local isFree = not self:IsReacting() or self.reaction.priority == FIDGET_PRIORITY
+    local isLong = self.fallingSince ~= nil and now - self.fallingSince >= LONG_FALL
+    if not (hasPressed or isFree and isLong) or IsCarried() then
+        return false
+    end
+    self.jumpPressedAt = nil
+    return self:React("jump")
 end
 
 --------------------------------------------------------------------------------

@@ -108,12 +108,111 @@ end)
 
 test("a reaction ends by itself", function()
     local state = NewPetState()
-    equal(state:React("jump"), true)
-    game.advance(0.5)
-    equal(state:IsReacting("jump"), true)
+    equal(state:React("poke"), true)
+    game.advance(1.1)
+    equal(state:IsReacting("poke"), true)
     equal(state:IsReacting("wave"), false)
     game.advance(0.1)
     equal(state:IsReacting(), false)
+    equal((state:Resolve()), "idle")
+end)
+
+--- Lets the time go by a frame at a time, as the game does.
+local function Follow(state, seconds)
+    for _ = 1, seconds * 20 do
+        game.advance(0.05)
+        state:UpdateJump()
+    end
+end
+
+test("it jumps when the game says that the player is in the air, and lands with them", function()
+    local state = NewPetState()
+    state:PressJump()
+    Follow(state, 0.1)
+    equal((state:Resolve()), "idle", "not yet in the air")
+    game.player.falling = true
+    Follow(state, 3)
+    equal((state:Resolve()), "jump", "as long as it takes")
+    equal(state:IsInAir(), true)
+    game.player.falling = false
+    Follow(state, 0.1)
+    equal(state:IsInAir(), false)
+    equal((state:Resolve()), "jump", "on its feet")
+    Follow(state, 0.5)
+    equal((state:Resolve()), "idle")
+end)
+
+test("the key does nothing when the player does not jump", function()
+    local state = NewPetState()
+    state:PressJump()
+    Follow(state, 1)
+    equal((state:Resolve()), "idle", "stunned")
+    game.player.falling = true
+    Follow(state, 0.2)
+    equal((state:Resolve()), "idle", "a bump, long after the key")
+    state:PressJump()
+    Follow(state, 0.1)
+    equal((state:Resolve()), "idle", "already in the air")
+end)
+
+test("it falls without the key when the fall is long", function()
+    local state = NewPetState()
+    state:React("idleJuggle")
+    game.player.falling = true
+    Follow(state, 0.3)
+    equal((state:Resolve()), "juggle")
+    Follow(state, 0.3)
+    equal((state:Resolve()), "jump")
+end)
+
+test("a fall waits for what the pet is doing", function()
+    local state = NewPetState()
+    state:React("poke")
+    game.player.falling = true
+    Follow(state, 1)
+    equal((state:Resolve()), "happy")
+    Follow(state, 0.5)
+    equal((state:Resolve()), "jump")
+end)
+
+test("it does not jump on a mount or in the water, and falls into it without landing", function()
+    for _, place in ipairs({ "mounted", "flying", "onTaxi", "swimming", "submerged" }) do
+        local state = NewPetState()
+        game.player[place], game.player.falling = true, true
+        state:PressJump()
+        Follow(state, 1)
+        equal(state:IsReacting(), false, place)
+        game.player[place] = false
+        Follow(state, 0.1)
+        equal(state:IsInAir(), true, place)
+        game.player[place], game.player.falling = true, false
+        Follow(state, 0.1)
+        equal(state:IsReacting(), false, place)
+        game.player[place] = false
+    end
+end)
+
+test("a death in the air ends the jump", function()
+    local state = NewPetState()
+    game.player.falling = true
+    Follow(state, 1)
+    game.player.dead = true
+    state:UpdateLife()
+    Follow(state, 1)
+    equal((state:Resolve()), "dead")
+end)
+
+test("a game that does not tell the fall jumps with the key for a while", function()
+    _G.IsFalling = nil
+    local state = NewPetState()
+    Follow(state, 1)
+    equal((state:Resolve()), "idle")
+    state:PressJump()
+    Follow(state, 0.7)
+    equal(state:IsInAir(), true)
+    Follow(state, 0.2)
+    equal(state:IsInAir(), false)
+    Follow(state, 0.4)
     equal((state:Resolve()), "idle")
 end)
 

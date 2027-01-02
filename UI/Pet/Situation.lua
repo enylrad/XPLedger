@@ -128,11 +128,8 @@ function Pet:Remember(action)
 end
 
 function Pet:OnJump()
-    if not self.frame:IsShown() or PetState.swimming or Compat.IsRiding() then
-        return
-    end
-    if not PetState:IsReacting("jump") then
-        self:React("jump")
+    if self.frame:IsShown() then
+        PetState:PressJump()
     end
 end
 

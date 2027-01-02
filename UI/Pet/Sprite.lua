@@ -141,7 +141,10 @@ end
 
 --- Creates an animated companion filling `parent`.
 function PetSprite.Create(parent)
-    local sprite = setmetatable({ parent = parent, elapsed = 0, step = 1, scale = 1, squash = 0, x = 0, y = 0 }, Sprite)
+    local sprite = setmetatable(
+        { parent = parent, elapsed = 0, step = 1, scale = 1, squash = 0, widening = 0, x = 0, y = 0 },
+        Sprite
+    )
     sprite.texture = PetSprite.CreateTexture(parent, "ARTWORK")
     sprite:SetOffset(0, 0)
     sprite:SetSpecies("murloc")
@@ -227,10 +230,11 @@ function Sprite:SetShown(shown)
     self.texture:SetShown(shown)
 end
 
---- Size of the drawing compared with its frame, and the part of its height that it loses and gains in width. It stays
---- on the ground.
-function Sprite:SetScale(scale, squash)
+--- Size of the drawing compared with its frame, and the part of its height that it loses and the one of its width
+--- that it gains, the same one by default. It stays on the ground.
+function Sprite:SetScale(scale, squash, widening)
     self.scale, self.squash = scale or 1, squash or 0
+    self.widening = widening or self.squash
     self:Anchor()
 end
 
@@ -243,6 +247,6 @@ function Sprite:Anchor()
     else
         local width, height = self.parent:GetSize()
         texture:SetPoint("BOTTOM", self.parent, "BOTTOM", x, y)
-        texture:SetSize(width * scale * (1 + squash), height * scale * (1 - squash))
+        texture:SetSize(width * scale * (1 + self.widening), height * scale * (1 - squash))
     end
 end

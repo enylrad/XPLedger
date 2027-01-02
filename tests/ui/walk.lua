@@ -202,6 +202,15 @@ local function LookAround()
     end
 end
 
+--- Jumps with the key, stays in the air for some seconds and lands.
+local function Jump(seconds)
+    JumpOrAscendStart()
+    game.player.falling = true
+    interface.wait(seconds)
+    game.player.falling = false
+    interface.wait(1)
+end
+
 local function Press(text)
     interface.click(assert(interface.find(text), "nothing to click says " .. text))
 end
@@ -350,13 +359,15 @@ game.player.moving = true
 interface.wait(1)
 game.player.mounted = true
 interface.wait(1)
-JumpOrAscendStart()
-interface.wait(1)
+Jump(0.8)
 game.player.mounted, game.player.swimming = false, true
 interface.wait(1)
 game.player.breath = { left = 10 }
 interface.wait(1)
 game.player.moving, game.player.swimming, game.player.breath = false, false, nil
+interface.step("the pet, in the air")
+Jump(0.8)
+Jump(3)
 interface.step("the pet, at its place")
 interface.wait(1)
 
@@ -370,7 +381,7 @@ interface.wait(1)
 game.fire("UNIT_SPELLCAST_CHANNEL_STOP", "player")
 DoEmote("DANCE")
 interface.wait(8)
-JumpOrAscendStart()
+Jump(0.8)
 interface.wait(PET_REST)
 PokePet(PET_PATIENCE)
 
