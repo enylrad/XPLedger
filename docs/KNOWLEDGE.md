@@ -58,9 +58,17 @@ Each fact has a proof:
 | Fact | Flavor | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- | --- |
 | A friend with the addon shows up in the ranking, so the messages arrive | Forever | `Once` | The owner and a friend, 2026-12-26 | Retail, and the notices of deaths and level ups |
-| `C_BattleNet.SendGameData` gives a result: 0 is sent, and 3, 8 and 11 mean not now | All | `Read` | Source, 2026-12-26 | When a real client puts a message off, and for how long |
-| `C_ChatInfo.InChatMessagingLockdown` says whether the messages are blocked | Retail and Forever | `Read` | Source | In an instance or an encounter |
-| The game may give the character of a friend with the surname or without it | Forever | `Guess` | Both are accepted | Which one it is |
+| `C_BattleNet.SendGameData` gives a result: 0 is sent, and 3, 8 and 11 mean not now | All | `Read` | Source, 2026-12-26. That 0 is sent was seen in Forever: see the next one | When a real client puts a message off, and for how long |
+| A message to the own game account is sent and comes back, with a number as its sender. One every five seconds is never put off | Forever | `Once` | `/xpl probe friends`, 2027-01-02, 1.60.1.71619, started in the world and without a fight, a character of level 40: for ten minutes 121 were sent, all with the result 0, and 120 came back before the count ended, just after the last one went out | The other flavors, an instance, and a message to a friend |
+| `C_ChatInfo.InChatMessagingLockdown` says whether the messages are blocked | Retail and Forever | `Read` | Source. In Forever it answered false for the ten minutes of the test above, while they went out | In an instance or an encounter |
+| `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted` does not tell whether these messages go out: it answers true while they do | Forever | `Once` | The same test | What it does stop |
+| The game gives the character of a friend with the surname, and no realm | Forever | `Once` | The same test, with one friend online | Whether it is always so. The name without the surname is still accepted |
+
+## What the client hides from addons
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| The client can hide values (`C_Secrets.HasSecretRestrictions` is true), but in the world and out of combat no restriction is on, and the name and the stats of the player are not secret | Forever | `Once` | `/xpl probe env`, 2027-01-02, 1.60.1.71619: the six of `C_RestrictedActions.GetAddOnRestrictionState` answered 0 | In combat, in an instance and with a boss. The other flavors |
 
 ## Art of the game
 
