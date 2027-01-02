@@ -26,11 +26,41 @@ Each one is a pull request of its own, or a few, opened when no other is.
      name, the address, the logo and the description. It is the same project, so that players get it as an update.
      Before it, see whether CurseForge redirects the old address. Then `tools/link-wow.ps1` links the game again.
 
+## Before the next release
+
+- **Everything since `master` is tried in the game.** `master` is still 0.5.2, and nearly all of the addon has changed
+  since. No list says what was tried and on which games. Nothing of it goes into `master` until this is done:
+  1. **Write the battery of tests**, from `git log --first-parent origin/master..origin/develop`, so that no change is
+     left out. Each test says what to do, what has to happen and on which games. It covers at least:
+     - what 0.5.2 saved, opened with the new version: nothing is lost, and it is still there after a `/reload` and a
+       logout. A copy of `WTF` is made first;
+     - a new player, from the welcome on, and a character at the level cap;
+     - how experience is counted: kills, quests, discoveries, rested, an instance, a death and a level up;
+     - the window with every tab and table, the bar, the shortcut, the tooltips, the notices and the summary of a level;
+     - every page of the options, and every command;
+     - each pet with its gestures, its rage form and its moments: on foot, mounted, in flight, swimming, falling, in a
+       fight and with a boss;
+     - the ranking with a friend, also with one who still has 0.5.2, and with sharing off;
+     - every language, for texts that are cut or missing;
+     - what it costs, with `/xpl log`, and no error with `/console scriptErrors 1`.
+  2. **The owner goes through it** in both styles, Blizzard and Minimal, in Retail, in Forever, and in one of the games
+     with the older API at least. What fails is fixed in a pull request of its own, and its test is done again.
+  3. **Try the package that would be published**, as [RELEASING.md](RELEASING.md) says, and do again the tests of
+     whatever changed since the battery.
+
 ## To be asked to the game
 
 Only the owner can answer, by trying it. The questions are in [KNOWLEDGE.md](KNOWLEDGE.md), and are not repeated here:
 the facts whose proof is `Guess` or `Read`, and what each one lists under "Not covered". The answer is noted there. The
-[probe](WORKFLOW.md#asking-the-game) asks some of them.
+[probe](WORKFLOW.md#asking-the-game) asks some of them, and it still has to be run:
+
+- **In Forever, `/xpl probe xp`**, again: the first time there was no gain of experience in its ten minutes. Kill, hand
+  in a quest and, if possible, level up.
+- **In Forever, `/xpl probe env` and `/xpl probe friends`** in an instance, in combat and with a boss. They were only
+  asked in the world and out of combat.
+- **In Retail, the three of them.** None was asked there.
+
+A `/reload` at the end saves the reports.
 
 ## To be studied
 
