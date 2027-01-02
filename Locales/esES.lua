@@ -157,6 +157,9 @@ ns.Locales.esES = {
     LEVEL_XP = "Experiencia registrada",
 
     -- Characters tab
+    CHAR_HIGHEST = "El más alto",
+    CHAR_PLAYED_ALL = "Tiempo jugado",
+    CHAR_RESTED_FULL = "Descanso al máximo",
     CHAR_COL_NAME = "Personaje",
     CHAR_COL_LEVEL = "Nivel",
     CHAR_COL_PLAYED = "Jugado",

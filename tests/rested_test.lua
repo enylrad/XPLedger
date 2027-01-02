@@ -78,3 +78,23 @@ test("a character at the level cap has no rested pool, also when its bar reads 0
     game.player.name, game.player.guid, game.player.level = "Other", "Player-1234-00000002", 10
     equal(suite.login(_G.XPLedgerDB).Rested:Estimate(capped), nil)
 end)
+
+test("the characters with a full pool are counted, without the ones at the cap or never measured", function()
+    local ns = suite.login()
+    local long = _G.time() - 60 * 86400
+    ns.db.characters["Full-Realm"] = { restedXP = 0, restedMax = 1000, restedAt = long, isResting = true }
+    ns.db.characters["Filling-Realm"] = { restedXP = 0, restedMax = 1000, restedAt = _G.time(), isResting = true }
+    ns.db.characters["Capped-Realm"] = { restedXP = 0, restedMax = 1000, restedAt = long, atMaxLevel = true }
+    ns.db.characters["Unknown-Realm"] = {}
+    equal(ns.Rested:CountFull(), 1)
+end)
+
+test("the time played of the account adds up the characters that told theirs", function()
+    local ns = suite.login()
+    ns.char.played = nil
+    equal(ns.History:GetAccountPlayed(), nil)
+    ns.db.characters["First-Realm"] = { played = 3600 }
+    ns.db.characters["Second-Realm"] = { played = 60 }
+    ns.db.characters["Unknown-Realm"] = {}
+    equal(ns.History:GetAccountPlayed(), 3660)
+end)

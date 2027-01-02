@@ -42,7 +42,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     the best one marked, best day, streaks) and *Records* (how far the level goal and the
     session goal are, and the account records: best session, best hour, biggest gain, best run and
     the fastest time of every level).
-  - *Characters*: every tracked character with level, played time, average time per
+  - *Characters*: how many you have, the highest, the time played with all of them and how many are
+    fully rested. Then every tracked character with level, played time, average time per
     level, estimated rested experience (it keeps growing while offline) and when it was
     last seen. Export a character's levels as CSV. While sharing is on, a second page, *Friends*,
     shows your characters and your friends', sorted by deaths, level, leveling speed (levels per
