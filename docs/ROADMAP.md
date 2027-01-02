@@ -11,14 +11,17 @@ Each one is a pull request of its own, or a few, opened when no other is.
 
 - **A debug log**, to find out later why the addon said what it said, **and what the addon costs** in processor and
   memory.
-- **A review of how the rest of the addon looks**, one part at a time: the tooltips of the main window, the notices and
-  the level-up summary. Each part has a preview that the owner approves before it is coded.
+- **A review of the tooltips of the main window**, the last part of the addon whose look is not reviewed yet. They have a
+  preview that the owner approves before it is coded.
 - **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).
 - **A welcome screen**, towards the end, for who opens the addon for the first time: whether they want a pet, and which
   one. Who wants none goes on without it. It takes the place of the question with yes and no that the game asks today,
   and has a preview that the owner approves before it is coded.
+- **One bar in place of two**, along with that screen: the small one under the pet is the one that stays, alone when
+  there is no pet. What the shortcut does passes to it: its tooltip, its click, and moving and locking it. It has a
+  preview first too.
 - **The name of the addon is thought again**, last of all. Another name must not lose what the players have saved under
   this one.
 

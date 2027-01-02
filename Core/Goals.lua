@@ -17,14 +17,16 @@ local Goals = ns:NewModule("Goals")
 -- Alerts
 --------------------------------------------------------------------------------
 
---- Writes an alert in the chat and tells the interface to show it (MESSAGES.ALERT),
+--- Writes an alert in the chat and tells the interface to show its notice (MESSAGES.ALERT),
 --- unless the alert kind is disabled in the options.
-function Goals:Alert(kind, message)
+--- A notice has an id ("goal", "session", "record" or "rested"), a title, a text if there is something else to say, and
+--- what the record was before (previous).
+function Goals:Alert(kind, message, notice)
     if kind and ns.settings.alerts[kind] == false then
         return
     end
     ns:Print(message)
-    ns:SendMessage(ns.MESSAGES.ALERT, message)
+    ns:SendMessage(ns.MESSAGES.ALERT, notice)
 end
 
 --------------------------------------------------------------------------------
@@ -153,16 +155,18 @@ function Goals:OnLevelUp(_, newLevel)
     local goal = ns.char.goal
     if type(goal) == "table" and goal.level and not goal.reachedAt and newLevel >= goal.level then
         goal.reachedAt = time()
-        local text = ns.L["ALERT_LEVEL_GOAL"]:format(goal.level)
+        local message, margin = ns.L["ALERT_LEVEL_GOAL"]:format(goal.level), nil
         if goal.deadline then
-            local margin = goal.deadline - goal.reachedAt
-            text = text
-                .. " "
-                .. (margin >= 0 and ns.L["ALERT_GOAL_EARLY"] or ns.L["ALERT_GOAL_LATE"]):format(
-                    ns.FormatDuration(math.abs(margin))
-                )
+            local left = goal.deadline - goal.reachedAt
+            margin =
+                ns.L[left >= 0 and "ALERT_GOAL_EARLY" or "ALERT_GOAL_LATE"]:format(ns.FormatDuration(math.abs(left)))
+            message = ("%s %s."):format(message, margin)
         end
-        self:Alert("goals", text)
+        self:Alert("goals", message, {
+            id = "goal",
+            title = ns.L["NOTICE_LEVEL_GOAL"]:format(goal.level),
+            text = margin,
+        })
     end
 end
 
@@ -171,17 +175,23 @@ function Goals:OnExperienceGained()
     local session = ns.Tracker:GetSession()
     if target > 0 and not session.goalReached and session.xp >= target then
         session.goalReached = true
-        self:Alert(
-            "goals",
-            ns.L["ALERT_SESSION_GOAL"]:format(ns.FormatInteger(target), ns.FormatDuration(time() - session.startedAt))
-        )
+        local xp, duration = ns.FormatInteger(target), ns.FormatDuration(time() - session.startedAt)
+        self:Alert("goals", ns.L["ALERT_SESSION_GOAL"]:format(xp, duration), {
+            id = "session",
+            title = ns.L["NOTICE_SESSION_GOAL"],
+            text = ns.L["NOTICE_XP_IN"]:format(xp, duration),
+        })
     end
 end
 
 function Goals:OnRestedChanged()
     local rested = ns.Compat.GetRestedExperience()
     if (self.lastRested or 0) > 0 and rested <= 0 and not ns.Compat.IsExperienceBlocked() then
-        self:Alert("rested", ns.L["ALERT_RESTED_DEPLETED"])
+        self:Alert("rested", ns.L["ALERT_RESTED_DEPLETED"], {
+            id = "rested",
+            title = ns.L["NOTICE_RESTED"],
+            text = ns.L["NOTICE_RESTED_TEXT"],
+        })
     end
     self.lastRested = rested
 end

@@ -64,12 +64,14 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   time to level, time played, kills, quests, runs and XP share by source.
 - **Goals and alerts**: a level goal with an optional deadline (projected from your recent
   pace) and an experience goal per session. Alerts when a goal is reached, a record is
-  beaten or the rested pool runs out, plus a milestone every 10 levels.
+  beaten or the rested pool runs out, in the chat and in a small box at the top of the screen,
+  which goes away on its own or with a click. Plus a message in the chat every 10 levels.
 - **Session summary**: the last session is summarized at login, and `/xpl session` compares
   the current one with the previous.
 - **Level up summary**
-  - *On screen* (WoW: Forever): what the new level gives you, with your portrait, the stats gained, the new
-    abilities and the recommended zones. It fades out on its own, waits while the mouse is over it and
+  - *On screen* (WoW: Forever): a wide band over your character with your portrait, how long the last level took
+    and if it was faster than the one before, the stats gained, the new abilities and the recommended zones,
+    side by side. It goes away on its own, waits while the mouse is over it and
     closes on click. Each part can be turned off. `/xpl levelup demo` shows it in any version of the game.
   - *In chat*: played and real time spent on the level and its main source.
 - **Pet** (optional, asked on the first login): a pixel art companion that levels up with
@@ -130,6 +132,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 | `/xpl export [runs]` | Copy your levels (or runs) as CSV |
 | `/xpl pet` | Show or hide the pet |
 | `/xpl pet reset` / `/xpl pet demo` | Move the pet back to its place, or play every animation |
+| `/xpl notices` | Show some notices, with sample data |
 | `/xpl levelup` / `/xpl levelup demo` | Preview the level up summary, with your level or with sample data |
 | `/xpl friends` | Diagnostics of the friends ranking: who shares, and what was sent, received and dropped |
 | `/xpl friends hello` / `/xpl friends test` | Look for your friends now, or send a message to yourself |

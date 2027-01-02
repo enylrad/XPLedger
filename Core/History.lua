@@ -382,6 +382,14 @@ function History:GetTopSource(entry)
     return nil
 end
 
+--- Returns the played seconds of a level that the logged character finished, and how many less they are than the ones
+--- of the level before (negative: it took longer). Each one is nil when it is not known.
+function History:CompareLevel(level)
+    local played = self:GetLevelPlayed(ns.char, level)
+    local before = self:GetLevelPlayed(ns.char, level - 1)
+    return played, played and before and before - played
+end
+
 function History:PrintLevelSummary(oldLevel, newLevel)
     local L = ns.L
     local record = ns.char.levels[oldLevel]

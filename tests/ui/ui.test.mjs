@@ -17,6 +17,13 @@ const PLINTH = 'XPLedgerPet/Frame1';
 const BUBBLE = 'XPLedgerPet/Frame2';
 const PET = 'XPLedgerPet/Texture1'; // its drawing
 
+/** What a notice is asked in one step of the walk: what it says, and where it is, shown or hidden. */
+function noticesIn(calls, step) {
+    return callsIn(calls, step).flatMap((call) => {
+        return /^UIParent\/(Button\d+(?:\/FontString\d+)?:(?:SetText .*|SetPoint TOP .*|Show|Hide))$/.exec(call)?.[1] ?? [];
+    });
+}
+
 /** What the page of the options says in one step of the walk, which opens it with a command: a line for each option. */
 function optionsIn(calls, step) {
     const opened = calls.slice(calls.indexOf(`## ${step}`));
@@ -70,7 +77,7 @@ function defaultOptions({ isSharing, hasPet }) {
         '# On level up',
         'Summary in the chat | yes',
         'Summary on screen | yes',
-        '- Portrait and name | yes',
+        '- Portrait | yes',
         '- Stats gained | yes',
         '- New abilities | yes',
         '- Recommended zones | yes',
@@ -129,7 +136,7 @@ test('a pet without a filter says the usual line for one it lacks, and the Engli
 for (const flavor of FLAVORS) {
     for (const visit of VISITS) {
         const { calls, errors } = await walk(flavor, visit);
-        const onScreen = (step) => callsIn(calls, step).filter((call) => call.startsWith('RaidNotice_AddMessage'));
+        const onScreen = (step) => noticesIn(calls, step).flatMap((call) => /:SetText (.*)/.exec(call)?.[1] ?? []);
 
         const isFlat = visit.includes('Classic') || visit.includes('Minimal'); // without the tabs of the game
 
@@ -332,18 +339,67 @@ for (const flavor of FLAVORS) {
 
             test('a goal that is reached shows on the screen, with its sound', () => {
                 const told = callsIn(calls, 'experience');
-                const alert = told.findIndex((call) => call.includes('RaidWarningFrame Session goal reached: 300 XP'));
+                const alert = told.findIndex((call) => call.endsWith(':SetText Session goal reached'));
                 assert.notEqual(alert, -1);
-                assert.equal(told[alert + 1], 'PlaySound RAID_WARNING');
+                assert.match(told[alert + 1], /:SetText 300 XP in \d+s$/);
+                assert.ok(told.slice(alert).includes('PlaySound RAID_WARNING'));
             });
 
             test('the pet tells about a friend, and the screen does when the pet is hidden', () => {
                 const withPet = callsIn(calls, 'friend, with the pet');
                 assert.ok(withPet.some((call) => /^XPLedgerPet.*:SetText .*Friend/.test(call)));
                 assert.deepEqual(onScreen('friend, with the pet'), []);
-                const [death, level] = onScreen('friend, without the pet');
-                assert.match(death, /Friend.*\|r just died \(5 deaths\)/);
-                assert.match(level, /Friend.*\|r reached level 22/);
+                const [death, deaths, level, own] = onScreen('friend, without the pet');
+                assert.match(death, /Friend(-Testrealm)?\|r just died$/); // Forever says the realm
+                assert.equal(deaths, 'Deaths: 5');
+                assert.match(level, /Friend(-Testrealm)?\|r reached level 22$/);
+                assert.match(own, /^You are level \d+$/);
+            });
+
+            test('three notices stand one under another, and a fourth waits for its place', () => {
+                const first = noticesIn(calls, '/xpl notices').filter((call) => call.includes('SetPoint'));
+                const heights = first.slice(0, 3).map((call) => call.replace(/^Button\d+:/, ''));
+                assert.deepEqual(heights, [-50, -110, -170].map((y) => `SetPoint TOP UIParent TOP 0 ${y}`));
+                assert.deepEqual(onScreen('a fourth notice, which waits'), []);
+                const clicked = noticesIn(calls, 'a click on the first notice');
+                const hidden = clicked.findIndex((call) => call.endsWith(':Hide'));
+                const fourth = clicked.findIndex((call) => call.endsWith(':SetText The fourth'));
+                assert.ok(hidden !== -1 && hidden < fourth, clicked.join('\n'));
+            });
+
+            test('a notice waits while the pointer is over it, and the rest go away on their own', () => {
+                const isHidden = (call) => call.endsWith(':Hide');
+                const notice = /^(Button\d+)\//.exec(
+                    noticesIn(calls, 'a click on the first notice').find((call) => call.endsWith(':SetText The fourth')),
+                )[1];
+                const gone = noticesIn(calls, 'the pointer on a notice').filter(isHidden);
+                assert.equal(gone.length, 2);
+                assert.ok(!gone.includes(`${notice}:Hide`));
+                assert.deepEqual(noticesIn(calls, 'the pointer, away').filter(isHidden), [`${notice}:Hide`]);
+            });
+
+            test('the summary of a level tells how long the last one took, and goes away on its own', () => {
+                const shown = callsIn(calls, 'the summary of a level');
+                const title = /^(.*)\/Frame\d+\/Frame\d+\/FontString1:SetText Level \d+!$/;
+                const banner = shown.flatMap((call) => title.exec(call)?.[1] ?? [])[0];
+                assert.ok(banner, 'it has a title');
+                assert.ok(shown.some((call) => /:SetText Level \d+ took you 1h 42m, .*12m less\|r than level/.test(call)));
+                assert.ok(shown.lastIndexOf(`${banner}:Hide`) < shown.lastIndexOf(`${banner}:Show`), 'it stays');
+                assert.ok(callsIn(calls, 'the summary, twelve seconds later').includes(`${banner}:Hide`));
+            });
+
+            test('the demo of a new character compares levels that exist', () => {
+                const shown = callsIn(calls, 'the summary of a new character');
+                assert.ok(shown.some((call) => /Level 2 took you 1h 42m, .*12m less\|r than level 1$/.test(call)));
+            });
+
+            test('while the summary is shown there is room for one notice, and the rest come after it', () => {
+                const over = onScreen('notices with the summary');
+                assert.equal(over[0], 'New record: best hour');
+                assert.equal(over.length, 2);
+                const after = onScreen('the summary, twelve seconds later');
+                assert.match(after[0], /^Goal reached: level \d+$/);
+                assert.match(after[2], /Brunna\|r reached level \d+$/);
             });
 
             // On the first login the pet is still going through its demo, which says the name of each state.

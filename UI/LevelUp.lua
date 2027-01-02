@@ -1,57 +1,63 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Level up summary
-    A banner in the middle of the screen shown on every level up (WoW Forever
-    only for now), drawn like the game's own announcements rather than as a
-    tooltip box:
+    A banner over the character shown on every level up (WoW Forever only for
+    now), drawn like the game's own announcements rather than as a box:
 
-        ───────────── gold line ─────────────
-                       Level 20!
-                  (glowing round portrait)
-                       Character
-                 ── Stats gained ──
-                 ── New abilities ──
-               ── Recommended zones ──
-        ───────────── gold line ─────────────
+                          (portrait)
+        ─────────────────  Level 20!  ─────────────────
+              Level 19 took you 1h 42m, 12m less than ...
+           Stats        New abilities     Recommended zones
+        ───────────────────────────────────────────────
 
     The background is a dark band that fades out to both sides, so the world
-    stays visible. It pops in, fades out on its own, waits while the mouse is
-    over it and closes on click. /xpl levelup shows it as a preview.
-
-    It does not follow the interface skin on purpose: it is an in-world
-    announcement, not a window.
+    stays visible. Its lines open from the middle and its parts appear one after
+    another. It goes away on its own, waits while the mouse is over it and closes
+    on click. /xpl levelup shows it as a preview.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local LevelUp = ns:NewModule("LevelUp")
-local Theme = ns.Theme
+local Easing, Motion, Theme = ns.Easing, ns.Motion, ns.Theme
 local L = ns.L
 
-local WIDTH = 560 -- band width; the text column is narrower
-local ROW_WIDTH = 240 -- name on the left edge, value on the right edge
-local ROW_HEIGHT = 18
-local ROW_ICON_HEIGHT = 24
-local OFFSET_Y = 120
-local SHOW_SECONDS = 12
-local FADE_IN = 0.35
-local FADE_OUT = 0.6
-local POP_SCALE = 1.6 -- the level number starts this big
-local PULSE_ALPHA = 0.45 -- lowest light of the halo
-local PULSE_SECONDS = 1.4
+local WIDTH = 780
+local LINE_WIDTH, LINE_HEIGHT = 720, 2
+local BAND_FADE = 125 -- what the band takes to get dark at each end
+local BAND_ALPHA, LINE_ALPHA = 0.78, 0.9
+local TOP = 112 -- from the top of the screen to the portrait: a notice fits over it
+local STATS_WIDTH, SPELLS_WIDTH, ZONES_WIDTH = 140, 220, 160
+local COLUMN_GAP = 30
+local ROW_HEIGHT, ICON_ROW_HEIGHT = 18, 24
 local MAX_SPELLS = 6
-local ICON_SIZE = 20
-local PORTRAIT_SIZE = 84
-local RING = 3 -- gold ring thickness around the portrait
-local GLOW_SIZE = 190
-local BAND_ALPHA = 0.75
+local ICON_SIZE, ICON_GAP = 20, 6
+local VALUE_GAP = 12 -- between a name that is cut and its value
 
-local GOLD = { 1, 0.82, 0 }
+-- From the top down.
+local PORTRAIT_SIZE, RING = 74, 3 -- the ring goes around it
+local PORTRAIT_RADIUS = PORTRAIT_SIZE / 2 + RING
+local PADDING_TOP, PADDING_BOTTOM = 14, 18 -- the one of the top, without the portrait
+local TITLE_HEIGHT, TIME_HEIGHT, HEADING_HEIGHT = 41, 18, 22
+local COLUMNS_GAP = 14
+
+-- Seconds.
+local SHOW_TIME = 12
+local LINE_TIME, BAND_TIME, POP_TIME, RISE_TIME = 0.34, 0.2, 0.24, 0.18
+local PORTRAIT_START, TITLE_START, TIME_START, COLUMNS_START = 0.08, 0.16, 0.3, 0.38
+local COLUMN_TURN = 0.07 -- between one column and the next
+local CLOSE_TIME = 0.17
+local PULSE_TIME = 1.4
+
+local PORTRAIT_SCALE, TITLE_SCALE = 0.7, 1.35 -- what they measure when they appear
+local RISE_STEP, CLOSE_STEP = 8, 6 -- pixels that a part goes up when it appears, and the banner down when it goes away
+local PULSE_ALPHA = 0.45 -- lowest light of the halo
+
+local WHITE = { 1, 1, 1 }
+local BLACK = { 0, 0, 0 }
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local HALO_ALPHAS = { 0.35, 0.18, 0.08 } -- innermost first
 local HALO_STEP = 6 -- extra radius per halo circle
 
-local COLOR_GAIN = "|cff1eff00"
-local COLOR_DIM = "|cff9d9d9d"
 local COLOR_OWN_ZONE = "|cff8fd16f"
 local COLOR_CONTESTED = "|cffffd100"
 
@@ -70,7 +76,7 @@ end
 -- the values line up whatever the length of the names.
 
 local function GainRow(amount, label)
-    return { left = label, right = ("%s+%d|r"):format(COLOR_GAIN, amount) }
+    return { left = label, right = ("%s+%d|r"):format(Theme.Hex(Theme.colors.better), amount) }
 end
 
 local function StatRows(result)
@@ -108,7 +114,7 @@ local function SpellRows(spells)
         -- Only real ranks ("Rank 2" in any language); other subtexts such
         -- as "Shapeshift" add nothing here.
         if spell.rank and spell.rank:find("%d") then
-            name = ("%s %s(%s)|r"):format(name, COLOR_DIM, spell.rank)
+            name = ("%s %s(%s)|r"):format(name, Theme.Hex(Theme.colors.muted), spell.rank)
         end
         rows[#rows + 1] = {
             icon = spell.icon or false,
@@ -117,7 +123,8 @@ local function SpellRows(spells)
         }
     end
     if #spells > MAX_SPELLS then
-        rows[#rows + 1] = { left = COLOR_DIM .. L["LEVELUP_MORE"]:format(#spells - MAX_SPELLS) .. "|r" }
+        rows[#rows + 1] =
+            { left = Theme.Hex(Theme.colors.muted) .. L["LEVELUP_MORE"]:format(#spells - MAX_SPELLS) .. "|r" }
     end
     return rows
 end
@@ -128,7 +135,7 @@ local function ZoneRows(zones)
         local color = zone.faction and COLOR_OWN_ZONE or COLOR_CONTESTED
         rows[#rows + 1] = {
             left = color .. zone.name .. "|r",
-            right = ("%s%d-%d|r"):format(COLOR_DIM, zone.min, zone.max),
+            right = ("%s%d-%d|r"):format(Theme.Hex(Theme.colors.muted), zone.min, zone.max),
         }
     end
     return rows
@@ -140,62 +147,57 @@ end
 
 --- Font string with the game font, an outline and a soft shadow, so it reads
 --- over any scenery.
-local function CreateFont(parent, size, color, layer)
-    local text = parent:CreateFontString(nil, layer or "OVERLAY")
+local function CreateFont(parent, size, color)
+    local text = parent:CreateFontString(nil, "OVERLAY")
     text:SetFont(Theme.FONT, size, "OUTLINE")
     text:SetShadowOffset(1, -1)
     text:SetShadowColor(0, 0, 0, 0.8)
     text:SetJustifyH("CENTER")
-    if color then
-        text:SetTextColor(color[1], color[2], color[3])
-    end
+    text:SetTextColor(color[1], color[2], color[3])
     return text
 end
 
---- Horizontal gradient of one color between two alphas (modern and legacy API).
+--- Horizontal gradient of one color between two alphas.
 local function SetFade(texture, color, alphaLeft, alphaRight)
-    texture:SetTexture(Theme.WHITE)
     local red, green, blue = color[1], color[2], color[3]
-    if CreateColor and texture.SetGradient then
-        local ok = pcall(
-            texture.SetGradient,
-            texture,
-            "HORIZONTAL",
-            CreateColor(red, green, blue, alphaLeft),
-            CreateColor(red, green, blue, alphaRight)
-        )
-        if ok then
-            return
-        end
-    end
-    if texture.SetGradientAlpha then
-        texture:SetGradientAlpha("HORIZONTAL", red, green, blue, alphaLeft, red, green, blue, alphaRight)
-    else
-        texture:SetVertexColor(red, green, blue, math.max(alphaLeft, alphaRight) / 2)
-    end
+    texture:SetTexture(Theme.WHITE)
+    texture:SetGradient(
+        "HORIZONTAL",
+        CreateColor(red, green, blue, alphaLeft),
+        CreateColor(red, green, blue, alphaRight)
+    )
 end
 
---- A line (or band) that is solid in the middle and fades out to both ends.
-local function CreateFadedStrip(parent, color, alpha, width, height, layer)
-    local left = parent:CreateTexture(nil, layer or "ARTWORK")
-    local right = parent:CreateTexture(nil, layer or "ARTWORK")
-    SetFade(left, color, 0, alpha)
-    SetFade(right, color, alpha, 0)
-    left:SetSize(width / 2, height)
-    right:SetSize(width / 2, height)
-    local strip = { left = left, right = right }
-    --- Takes the arguments of a region's SetPoint. The strip is always centered on the anchor, so the point is unused.
-    function strip:SetPoint(_, relativeTo, relativePoint, x, y)
-        left:ClearAllPoints()
-        right:ClearAllPoints()
-        left:SetPoint("RIGHT", relativeTo, relativePoint, x, y)
-        right:SetPoint("LEFT", relativeTo, relativePoint, x, y)
+--- The dark band behind everything, which fades out at both ends.
+local function CreateBand(parent)
+    local band = CreateFrame("Frame", nil, parent)
+    band:SetAllPoints()
+    local left, right = band:CreateTexture(nil, "BACKGROUND"), band:CreateTexture(nil, "BACKGROUND")
+    left:SetPoint("TOPLEFT")
+    left:SetPoint("BOTTOMLEFT")
+    left:SetWidth(BAND_FADE)
+    SetFade(left, BLACK, 0, BAND_ALPHA)
+    right:SetPoint("TOPRIGHT")
+    right:SetPoint("BOTTOMRIGHT")
+    right:SetWidth(BAND_FADE)
+    SetFade(right, BLACK, BAND_ALPHA, 0)
+    local middle = Theme:CreateTexture(band, { 0, 0, 0, BAND_ALPHA }, "BACKGROUND")
+    middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+    middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+    return band
+end
+
+--- Creates the two halves of a line that is solid in the middle and fades out to both ends, on an edge of the banner.
+local function AddLine(halves, parent, edge)
+    local left, right = parent:CreateTexture(nil, "ARTWORK"), parent:CreateTexture(nil, "ARTWORK")
+    SetFade(left, Theme.colors.accent, 0, LINE_ALPHA)
+    SetFade(right, Theme.colors.accent, LINE_ALPHA, 0)
+    left:SetPoint("RIGHT", parent, edge)
+    right:SetPoint("LEFT", parent, edge)
+    for _, half in ipairs({ left, right }) do
+        half:SetHeight(LINE_HEIGHT)
+        halves[#halves + 1] = half
     end
-    function strip:SetHeight(value)
-        left:SetHeight(value)
-        right:SetHeight(value)
-    end
-    return strip
 end
 
 local function AddCircleMask(parent, texture)
@@ -221,20 +223,15 @@ end
 -- Frame
 --------------------------------------------------------------------------------
 
---- Section: a gold heading between two short faded lines, then rows of two
---- aligned columns (created on demand and reused).
-local function CreateSection(parent, headingKey)
-    local section = { parent = parent, rows = {} }
-    section.heading = CreateFont(parent, 13, GOLD)
+--- Section: a column with a heading and rows, each one with a name on the left edge and its value on the right one. The
+--- rows are created on demand and reused.
+local function CreateSection(headingKey, width)
+    local section = CreateFrame("Frame", nil, frame.content)
+    section:SetSize(width, HEADING_HEIGHT)
+    section.width, section.rows = width, {}
+    section.heading = CreateFont(section, 13, Theme.colors.accent)
+    section.heading:SetPoint("TOP")
     Theme:SetLocalizedText(section.heading, headingKey)
-    section.leftLine = parent:CreateTexture(nil, "ARTWORK")
-    section.rightLine = parent:CreateTexture(nil, "ARTWORK")
-    SetFade(section.leftLine, GOLD, 0, 0.7)
-    SetFade(section.rightLine, GOLD, 0.7, 0)
-    section.leftLine:SetSize(70, 1)
-    section.rightLine:SetSize(70, 1)
-    section.leftLine:SetPoint("RIGHT", section.heading, "LEFT", -8, 0)
-    section.rightLine:SetPoint("LEFT", section.heading, "RIGHT", 8, 0)
     return section
 end
 
@@ -243,44 +240,31 @@ local function GetRow(section, index)
     if row then
         return row
     end
-    local parent = section.parent
     row = {}
-    row.icon = parent:CreateTexture(nil, "ARTWORK")
+    row.icon = section:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(ICON_SIZE, ICON_SIZE)
     row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    row.right = CreateFont(parent, 13, { 1, 1, 1 })
+    row.right = CreateFont(section, 13, WHITE)
     row.right:SetJustifyH("RIGHT")
-    row.left = CreateFont(parent, 13, { 1, 1, 1 })
+    row.left = CreateFont(section, 13, WHITE)
     row.left:SetJustifyH("LEFT")
     row.left:SetWordWrap(false)
     section.rows[index] = row
     return row
 end
 
-local function HideRow(row)
-    row.icon:Hide()
-    row.left:Hide()
-    row.right:Hide()
-end
-
---- Places a section below `y` and returns the next free y. Without rows the
---- section is hidden and takes no space: the banner never shows filler.
-local function LayoutSection(section, rows, y)
-    rows = rows or {}
-    local shown = #rows > 0
-    section.heading:SetShown(shown)
-    section.leftLine:SetShown(shown)
-    section.rightLine:SetShown(shown)
+--- Writes the rows of a section and returns its height, or 0 without rows: it is hidden and takes no space.
+local function FillSection(section, rows)
+    section:SetShown(#rows > 0)
     for i = #rows + 1, #section.rows do
-        HideRow(section.rows[i])
+        local row = section.rows[i]
+        row.icon:Hide()
+        row.left:Hide()
+        row.right:Hide()
     end
-    if not shown then
-        return y
+    if #rows == 0 then
+        return 0
     end
-
-    section.heading:ClearAllPoints()
-    section.heading:SetPoint("TOP", frame, "TOP", 0, y)
-    y = y - section.heading:GetStringHeight() - 6
 
     -- Rows with icons are taller; when one row has an icon slot, every row
     -- of the section keeps it so the names start in the same column.
@@ -290,48 +274,39 @@ local function LayoutSection(section, rows, y)
             withIcons = true
         end
     end
-    local height = withIcons and ROW_ICON_HEIGHT or ROW_HEIGHT
-    local left = -ROW_WIDTH / 2
+    local height = withIcons and ICON_ROW_HEIGHT or ROW_HEIGHT
+    local textLeft = withIcons and ICON_SIZE + ICON_GAP or 0
 
     for i, data in ipairs(rows) do
         local row = GetRow(section, i)
-        local middle = y - height / 2
-        local textLeft = left
-        if withIcons then
-            row.icon:ClearAllPoints()
-            row.icon:SetPoint("LEFT", frame, "TOP", left, middle)
-            row.icon:SetTexture(data.icon or nil)
-            row.icon:SetShown(data.icon and true or false)
-            textLeft = left + ICON_SIZE + 6
-        else
-            row.icon:Hide()
-        end
+        local middle = -HEADING_HEIGHT - (i - 0.5) * height
+        row.icon:SetPoint("LEFT", section, "TOPLEFT", 0, middle)
+        row.icon:SetTexture(data.icon or nil)
+        row.icon:SetShown(data.icon and true or false)
 
         row.right:SetText(data.right or "")
         row.right:SetShown(data.right ~= nil)
-        row.right:ClearAllPoints()
-        row.right:SetPoint("RIGHT", frame, "TOP", ROW_WIDTH / 2, middle)
+        row.right:SetPoint("RIGHT", section, "TOPRIGHT", 0, middle)
 
         -- A row is reused: with the width of its last text, a longer one would measure as cut.
         row.left:SetWidth(0)
         row.left:SetText(data.left)
         row.left:Show()
-        row.left:ClearAllPoints()
-        row.left:SetPoint("LEFT", frame, "TOP", textLeft, middle)
+        row.left:SetPoint("LEFT", section, "TOPLEFT", textLeft, middle)
         -- Long names are cut before they reach the value.
-        local room = ROW_WIDTH / 2 - textLeft - (data.right and row.right:GetStringWidth() + 12 or 0)
+        local room = section.width - textLeft - (data.right and row.right:GetStringWidth() + VALUE_GAP or 0)
         row.left:SetWidth(math.min(row.left:GetStringWidth() + 2, room))
-
-        y = y - height
     end
-    return y - 12
+    return HEADING_HEIGHT + #rows * height
 end
 
 local function CreatePortrait(parent)
     local holder = CreateFrame("Frame", nil, parent)
-    holder:SetSize(GLOW_SIZE, GLOW_SIZE)
+    holder:SetSize(PORTRAIT_RADIUS * 2, PORTRAIT_RADIUS * 2)
+    holder:SetPoint("CENTER", parent, "TOP") -- it breaks the line of the top
+    local accent = Theme.colors.accent
 
-    -- Soft golden halo: stacked translucent circles, larger ones fainter,
+    -- Soft halo: stacked translucent circles, larger ones fainter,
     -- gently pulsing. Built from the circle mask only, so it looks the same
     -- in every client.
     local halo = CreateFrame("Frame", nil, holder)
@@ -340,7 +315,7 @@ local function CreatePortrait(parent)
         local circle = CreateCircle(
             halo,
             PORTRAIT_SIZE + RING * 2 + i * HALO_STEP * 2,
-            { GOLD[1], GOLD[2], GOLD[3], alpha },
+            { accent[1], accent[2], accent[3], alpha },
             "BACKGROUND",
             -i
         )
@@ -351,10 +326,10 @@ local function CreatePortrait(parent)
     local dim = pulse:CreateAnimation("Alpha")
     dim:SetFromAlpha(1)
     dim:SetToAlpha(PULSE_ALPHA)
-    dim:SetDuration(PULSE_SECONDS)
+    dim:SetDuration(PULSE_TIME)
     dim:SetSmoothing("IN_OUT")
     pulse:SetLooping("BOUNCE")
-    holder.spin = pulse
+    holder.pulse = pulse
 
     -- Ring and portrait live in their own frame above the halo: the halo is
     -- additive light and must never be drawn over the face.
@@ -363,9 +338,9 @@ local function CreatePortrait(parent)
     halo:SetFrameLevel(holder:GetFrameLevel())
     face:SetFrameLevel(holder:GetFrameLevel() + 2)
 
-    local ring = CreateCircle(face, PORTRAIT_SIZE + RING * 2, { GOLD[1], GOLD[2], GOLD[3], 1 }, "ARTWORK", 0)
+    local ring = CreateCircle(face, PORTRAIT_SIZE + RING * 2, accent, "ARTWORK", 0)
     ring:SetPoint("CENTER")
-    local inner = CreateCircle(face, PORTRAIT_SIZE, { 0, 0, 0, 1 }, "ARTWORK", 1)
+    local inner = CreateCircle(face, PORTRAIT_SIZE, BLACK, "ARTWORK", 1)
     inner:SetPoint("CENTER")
 
     local portrait = face:CreateTexture(nil, "ARTWORK", nil, 2)
@@ -376,144 +351,182 @@ local function CreatePortrait(parent)
     return holder
 end
 
-local function BuildAnimations()
-    local show = frame:CreateAnimationGroup()
-    local fadeIn = show:CreateAnimation("Alpha")
-    fadeIn:SetFromAlpha(0)
-    fadeIn:SetToAlpha(1)
-    fadeIn:SetDuration(FADE_IN)
-    -- The level number lands with a small pop.
-    local titleShow = frame.title:CreateAnimationGroup()
-    local pop = titleShow:CreateAnimation("Scale")
-    if pop.SetScaleFrom then
-        pop:SetScaleFrom(POP_SCALE, POP_SCALE)
-        pop:SetScaleTo(1, 1)
-    elseif pop.SetFromScale then
-        pop:SetFromScale(POP_SCALE, POP_SCALE)
-        pop:SetToScale(1, 1)
-    end
-    pop:SetDuration(FADE_IN)
-    pop:SetSmoothing("OUT")
-    frame.showAnim, frame.titleAnim = show, titleShow
+--------------------------------------------------------------------------------
+-- The motion
+--------------------------------------------------------------------------------
 
-    local hide = frame:CreateAnimationGroup()
-    local fadeOut = hide:CreateAnimation("Alpha")
-    fadeOut:SetFromAlpha(1)
-    fadeOut:SetToAlpha(0)
-    fadeOut:SetDuration(FADE_OUT)
-    if hide.SetToFinalAlpha then
-        hide:SetToFinalAlpha(true) -- no flash back to full alpha before hiding
+--- Returns how much of the motion of a part is done, which starts `start` seconds after the banner.
+local function GetDone(start, time)
+    return Easing.Out((frame.age - start) / time)
+end
+
+--- Makes a part appear while it takes its size.
+local function Pop(part, start, scale)
+    local done = GetDone(start, POP_TIME)
+    part:SetAlpha(done)
+    part:SetScale(scale + (1 - scale) * done)
+end
+
+--- Makes a part appear while it goes up to its place, which is under `y`.
+local function Rise(part, start, x, y)
+    local done = GetDone(start, RISE_TIME)
+    part:SetAlpha(done)
+    part:SetPoint("TOP", frame, "TOP", x, y - RISE_STEP * (1 - done))
+end
+
+--- Puts every part where it is at this moment.
+local function MoveParts()
+    for _, half in ipairs(frame.lines) do
+        half:SetWidth(math.max(LINE_WIDTH / 2 * GetDone(0, LINE_TIME), 1))
     end
-    hide:SetScript("OnFinished", function()
-        frame:Hide()
-    end)
-    frame.hideAnim = hide
+    frame.band:SetAlpha(GetDone(0, BAND_TIME))
+    Pop(frame.portrait, PORTRAIT_START, PORTRAIT_SCALE)
+    Pop(frame.title, TITLE_START, TITLE_SCALE)
+    frame.title:SetPoint("CENTER", frame, "TOP", 0, frame.titleY / frame.title:GetScale())
+    Rise(frame.time, TIME_START, 0, frame.timeY)
+    local turn = 0
+    for _, section in ipairs(frame.sections) do
+        if section:IsShown() then
+            Rise(section, COLUMNS_START + turn * COLUMN_TURN, section.x, frame.columnsY)
+            turn = turn + 1
+        end
+    end
+    frame.isStill = frame.age >= COLUMNS_START + turn * COLUMN_TURN + RISE_TIME
+end
+
+--- Puts the banner `drop` pixels under its place. The portrait starts at the same height whatever its size.
+local function Place(drop)
+    frame:SetPoint("TOP", UIParent, "TOP", 0, -TOP / frame:GetScale() - PORTRAIT_RADIUS - drop)
 end
 
 local function OnUpdate(self, elapsed)
-    if self.hideAnim:IsPlaying() or self:IsMouseOver() then
-        return
+    self.left = self.left - elapsed
+    elapsed = math.min(elapsed, Motion.LONGEST_FRAME)
+    self.age = self.age + elapsed
+    if not self.isStill then
+        MoveParts()
     end
-    self.remaining = self.remaining - elapsed
-    if self.remaining <= 0 then
-        self.hideAnim:Play()
+    if self.closing then
+        self.closing = self.closing + elapsed
+        local gone = math.min(self.closing / CLOSE_TIME, 1)
+        self:SetAlpha(1 - gone)
+        Place(CLOSE_STEP * gone)
+        if gone == 1 then
+            self:Hide()
+        end
+    elseif self.left <= 0 and not self:IsMouseOver() then
+        self.closing = 0
     end
 end
 
+--------------------------------------------------------------------------------
+-- The banner
+--------------------------------------------------------------------------------
+
 local function CreateFrameOnce()
-    frame = CreateFrame("Frame", "XPLedgerLevelUpFrame", UIParent)
+    frame = CreateFrame("Frame", nil, UIParent)
     frame:SetWidth(WIDTH)
-    frame:SetPoint("TOP", UIParent, "CENTER", 0, 0)
     frame:SetFrameStrata("DIALOG")
-    frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:Hide()
 
-    -- Dark band behind everything, fading out to the sides.
-    frame.band = CreateFadedStrip(frame, { 0, 0, 0 }, BAND_ALPHA, WIDTH, 10, "BACKGROUND")
-    frame.topLine = CreateFadedStrip(frame, GOLD, 0.9, WIDTH - 40, 2, "BORDER")
-    frame.bottomLine = CreateFadedStrip(frame, GOLD, 0.9, WIDTH - 40, 2, "BORDER")
+    frame.band = CreateBand(frame)
+    frame.content = CreateFrame("Frame", nil, frame)
+    frame.content:SetAllPoints()
+    frame.content:SetFrameLevel(frame.band:GetFrameLevel() + 1)
+    frame.lines = {}
+    AddLine(frame.lines, frame.content, "TOP")
+    AddLine(frame.lines, frame.content, "BOTTOM")
 
-    frame.title = CreateFont(frame, 34, GOLD)
-    frame.portrait = CreatePortrait(frame)
-    frame.name = CreateFont(frame, 15)
+    frame.portrait = CreatePortrait(frame.content)
+    frame.title = CreateFrame("Frame", nil, frame.content)
+    frame.title:SetSize(WIDTH, TITLE_HEIGHT)
+    frame.titleText = CreateFont(frame.title, 34, Theme.colors.accent)
+    frame.titleText:SetPoint("CENTER")
+    frame.time = CreateFont(frame.content, 14, WHITE)
+    frame.stats = CreateSection("LEVELUP_STATS", STATS_WIDTH)
+    frame.spells = CreateSection("LEVELUP_SPELLS", SPELLS_WIDTH)
+    frame.zones = CreateSection("LEVELUP_ZONES", ZONES_WIDTH)
+    frame.sections = { frame.stats, frame.spells, frame.zones }
 
-    frame.stats = CreateSection(frame, "LEVELUP_STATS")
-    frame.spells = CreateSection(frame, "LEVELUP_SPELLS")
-    frame.zones = CreateSection(frame, "LEVELUP_ZONES")
-
-    frame.hint = CreateFont(frame, 10, { 0.6, 0.6, 0.6 })
-    Theme:SetLocalizedText(frame.hint, "LEVELUP_HINT")
-
-    BuildAnimations()
     frame:SetScript("OnMouseUp", function(self)
-        self.hideAnim:Stop()
-        self:Hide()
+        self.closing = self.closing or 0
     end)
     frame:SetScript("OnUpdate", OnUpdate)
     frame:SetScript("OnHide", function(self)
-        self.portrait.spin:Stop()
+        self.portrait.pulse:Stop()
     end)
 end
 
---- Lays out every element from the top down and sizes the frame to fit.
+--- Tells how long a level took, and if it was faster than the one before. Returns "" when it is not known.
+local function TimeText(level, played, saved)
+    if not played then
+        return ""
+    end
+    local text = L["LEVELUP_TIME"]:format(level, ns.FormatDuration(played))
+    if saved and saved ~= 0 then
+        local difference = ns.FormatDuration(math.abs(saved))
+        text = text
+            .. ", "
+            .. (
+                saved > 0 and L["LEVELUP_FASTER"]:format(Theme.Hex(Theme.colors.better), difference, level - 1)
+                or L["LEVELUP_SLOWER"]:format(difference, level - 1)
+            )
+    end
+    return text
+end
+
+--- Writes what the banner says and works out the place of each part, from the top down.
 local function Layout(level, result, demo)
-    local y = -18
-    frame.topLine:SetPoint("CENTER", frame, "TOP", 0, -2)
-
-    frame.title:SetText(L["LEVELUP_TITLE"]:format(level))
-    frame.title:ClearAllPoints()
-    frame.title:SetPoint("TOP", frame, "TOP", 0, y)
-    y = y - frame.title:GetStringHeight() - 14 -- room for the halo
-
     local parts = ns.settings.levelUpParts
     frame.portrait:SetShown(parts.portrait)
-    frame.name:SetShown(parts.portrait)
     if parts.portrait then
-        -- The halo is larger than the portrait: center the portrait, let the
-        -- halo spill over the title and the name.
         SetPortraitTexture(frame.portrait.portrait, "player")
-        frame.portrait:ClearAllPoints()
-        frame.portrait:SetPoint("CENTER", frame, "TOP", 0, y - PORTRAIT_SIZE / 2 - RING)
-        y = y - PORTRAIT_SIZE - RING * 2 - 6
-
-        local _, classFile = UnitClass("player")
-        local classColor = classFile and (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[classFile]
-        frame.name:SetText(UnitName("player"))
-        if classColor then
-            frame.name:SetTextColor(classColor.r, classColor.g, classColor.b)
-        end
-        frame.name:ClearAllPoints()
-        frame.name:SetPoint("TOP", frame, "TOP", 0, y)
-        y = y - frame.name:GetStringHeight()
     end
-    y = y - 18
+    local y = parts.portrait and -PORTRAIT_RADIUS or -PADDING_TOP
+    frame.titleText:SetText(L["LEVELUP_TITLE"]:format(level))
+    frame.titleY = y - TITLE_HEIGHT / 2
+    y = y - TITLE_HEIGHT
+
+    local played, saved
+    if demo then
+        played, saved = demo.played, demo.saved
+    else
+        played, saved = ns.History:CompareLevel(level - 1)
+    end
+    local timeText = TimeText(level - 1, played, saved)
+    frame.time:SetText(timeText)
+    frame.timeY = y
+    if timeText ~= "" then
+        y = y - TIME_HEIGHT
+    end
 
     -- A section turned off in the options is skipped like an empty one (its
     -- data is not even gathered).
-    local statRows = parts.stats and StatRows(result) or nil
-    local spellRows, zoneRows
-    if parts.spells then
-        spellRows = SpellRows(demo and demo.spells or ns.Spells:GetNewForLevel(level))
+    local rows = {
+        [frame.stats] = parts.stats and StatRows(result) or {},
+        [frame.spells] = parts.spells and SpellRows(demo and demo.spells or ns.Spells:GetNewForLevel(level)) or {},
+        [frame.zones] = parts.zones and ZoneRows(demo and demo.zones or ns.Zones:GetRecommended(level)) or {},
+    }
+    local width, height = -COLUMN_GAP, 0
+    for _, section in ipairs(frame.sections) do
+        height = math.max(height, FillSection(section, rows[section]))
+        if section:IsShown() then
+            width = width + COLUMN_GAP + section.width
+        end
     end
-    if parts.zones then
-        zoneRows = ZoneRows(demo and demo.zones or ns.Zones:GetRecommended(level))
+    local left = -width / 2
+    for _, section in ipairs(frame.sections) do
+        if section:IsShown() then
+            section.x = left + section.width / 2
+            left = left + section.width + COLUMN_GAP
+        end
     end
-    y = LayoutSection(frame.stats, statRows, y)
-    y = LayoutSection(frame.spells, spellRows, y)
-    y = LayoutSection(frame.zones, zoneRows, y)
-
-    frame.hint:ClearAllPoints()
-    frame.hint:SetPoint("TOP", frame, "TOP", 0, y + 4)
-    y = y - frame.hint:GetStringHeight() - 8
-
-    local height = -y
-    frame:SetHeight(height)
-    frame:ClearAllPoints()
-    frame:SetPoint("TOP", UIParent, "CENTER", 0, OFFSET_Y + height / 2)
-    frame.band:SetHeight(height)
-    frame.band:SetPoint("CENTER", frame, "CENTER", 0, 0)
-    frame.bottomLine:SetPoint("CENTER", frame, "BOTTOM", 0, 2)
+    frame.columnsY = y - COLUMNS_GAP
+    if height > 0 then
+        y = frame.columnsY - height
+    end
+    frame:SetHeight(PADDING_BOTTOM - y)
 end
 
 --------------------------------------------------------------------------------
@@ -526,18 +539,28 @@ function LevelUp:Show(level, result, demo)
     if not frame then
         CreateFrameOnce()
     end
-    frame:SetScale(ns.settings.levelUpScale)
     Layout(level, result or {}, demo)
-
-    frame.remaining = SHOW_SECONDS
-    frame.hideAnim:Stop()
+    frame.age, frame.left, frame.closing = 0, SHOW_TIME, nil
     frame:SetAlpha(1)
+    self:Resize()
+    MoveParts()
     frame:Show()
-    frame.showAnim:Play()
-    frame.titleAnim:Play()
     if ns.settings.levelUpParts.portrait then
-        frame.portrait.spin:Play()
+        frame.portrait.pulse:Play()
     end
+end
+
+--- Gives the summary the size that the player chose.
+function LevelUp:Resize()
+    if frame then
+        frame:SetScale(ns.settings.levelUpScale)
+        Place(0)
+    end
+end
+
+--- Returns true while the summary is on the screen.
+function LevelUp:IsShown()
+    return frame ~= nil and frame:IsShown()
 end
 
 --- Shows the summary for the current level (last real result if it matches).
@@ -565,6 +588,8 @@ local DEMO_SPELLS = {
     DRUID = { 5176, 8921, 774, 5487 },
 }
 local DEMO_COSTS = { 100, 350, 1200, 0 }
+local DEMO_MIN_LEVEL = 3 -- the demo compares the two levels before
+local DEMO_PLAYED, DEMO_SAVED = 102 * ns.MINUTE, 12 * ns.MINUTE
 local DEMO_ZONE_LEVEL = 20 -- used when the real level has no zones (level cap)
 
 local function DemoSpells()
@@ -604,12 +629,13 @@ end
 --- Shows the summary with sample stats, sample abilities of the player's
 --- class and the real zones for the level, to see every part of it.
 function LevelUp:Demo()
-    local level = UnitLevel("player")
+    local level = math.max(UnitLevel("player"), DEMO_MIN_LEVEL)
     local zones = ns.Zones:GetRecommended(level)
     if #zones == 0 then
         zones = ns.Zones:GetRecommended(DEMO_ZONE_LEVEL)
     end
-    self:Show(level, DemoStats(level), { spells = DemoSpells(), zones = zones })
+    local demo = { spells = DemoSpells(), zones = zones, played = DEMO_PLAYED, saved = DEMO_SAVED }
+    self:Show(level, DemoStats(level), demo)
 end
 
 --- True when the summary should appear on level up in this client.
