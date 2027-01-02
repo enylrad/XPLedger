@@ -37,14 +37,14 @@ local function Store()
     return records
 end
 
+local function IsBetter(current, value, lowerIsBetter)
+    return not current or (lowerIsBetter and value < current.value) or (not lowerIsBetter and value > current.value)
+end
+
 --- Saves `value` as the record of `kind` when it beats the current one.
 --- Lower is better when `lowerIsBetter` is set.
 local function Submit(container, kind, value, lowerIsBetter, extra)
-    local current = container[kind]
-    local better = not current
-        or (lowerIsBetter and value < current.value)
-        or (not lowerIsBetter and value > current.value)
-    if not better then
+    if not IsBetter(container[kind], value, lowerIsBetter) then
         return
     end
     local entry = { value = value, key = ns.charKey, at = time() }
@@ -180,6 +180,26 @@ function Records:GetHeldBy(characters)
         end
     end
     return held
+end
+
+--- Takes the records of a character that came from elsewhere, where they are better than the ones here.
+--- @param others table|nil in the shape of XPLedgerDB.records
+--- @param otherKey string what the character is called in it
+--- @param key string what it is called here
+function Records:Add(others, otherKey, key)
+    local records = Store()
+    local function Take(from, into, kind, lowerIsBetter)
+        local entry = from[kind]
+        if entry and entry.key == otherKey and IsBetter(into[kind], entry.value, lowerIsBetter) then
+            into[kind] = { value = entry.value, key = key, at = entry.at, name = entry.name }
+        end
+    end
+    for _, kind in ipairs(others and self.KINDS or {}) do
+        Take(others, records, kind)
+    end
+    for level in pairs(others and others.levels or {}) do
+        Take(others.levels, records.levels, level, true)
+    end
 end
 
 --------------------------------------------------------------------------------

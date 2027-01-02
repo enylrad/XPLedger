@@ -93,6 +93,15 @@ function Compat.PackData(value)
     return encoding.EncodeBase64(encoding.CompressString(encoding.SerializeCBOR(value)))
 end
 
+--- The opposite of PackData. Nil if the text is not one of those: the game raises an error for some, or gives nothing.
+function Compat.UnpackData(text)
+    local encoding = C_EncodingUtil
+    local isRead, value = pcall(function()
+        return encoding.DeserializeCBOR(encoding.DecompressString(encoding.DecodeBase64(text)))
+    end)
+    return isRead and value or nil
+end
+
 --- Returns true if this game draws the options of an addon with its own controls.
 function Compat.HasNativeOptions()
     return Settings ~= nil
