@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Launcher
-    Small movable shortcut that shows the level, the main figure (time to level
-    by default), a secondary line and a thin experience bar with the rested
-    overlay.
+    Small movable shortcut that shows the level in a box, the figure that the
+    player chose (the time to level by default) with what it is under it, two
+    others at the right, and the experience bar under everything.
 
       Left-click   toggle the main window
       Right-click  lock / unlock the position
@@ -15,6 +15,12 @@ local Launcher = ns:NewModule("Launcher")
 local Theme = ns.Theme
 
 local DEFAULT_POSITION = { "CENTER", "CENTER", 0, -220 }
+
+local WIDTH, HEIGHT = 204, 54
+local PADDING = 2 -- between the lines of the box and what is inside
+local LEVEL_SIZE, BAR_HEIGHT = 32, 8
+local TEXT_GAP = 8 -- at the right of the level, and between the two columns of texts
+local TOP_LINE, BOTTOM_LINE = 7, -8 -- the middle of each line of texts, from the one of the level
 
 --------------------------------------------------------------------------------
 -- Settings helpers
@@ -48,10 +54,8 @@ end
 --------------------------------------------------------------------------------
 
 function Launcher:Build()
-    local metrics = Theme.metrics.launcher
-    local inset = metrics.inset
-    local frame = Theme:CreatePanel(UIParent, "launcher", "Button", "XPLedgerLauncher")
-    frame:SetSize(metrics.width, metrics.height)
+    local frame, lineWidth = Theme:CreateBox(UIParent, "Button", "XPLedgerLauncher")
+    frame:SetSize(WIDTH, HEIGHT)
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -63,30 +67,35 @@ function Launcher:Build()
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     frame:RegisterForDrag("LeftButton")
 
-    -- Experience bar along the bottom edge (inside the skin's border).
+    local inset = lineWidth + PADDING
     frame.xpBar = Theme:CreateXPBar(frame)
-    frame.xpBar:SetPoint("BOTTOMLEFT", inset + 1, inset + 1)
-    frame.xpBar:SetPoint("BOTTOMRIGHT", -inset - 1, inset + 1)
-    frame.xpMotion = ns.ProgressMotion.New(frame.xpBar)
+    frame.xpBar:SetHeight(BAR_HEIGHT)
+    frame.xpBar:SetPoint("BOTTOMLEFT", inset, inset)
+    frame.xpBar:SetPoint("BOTTOMRIGHT", -inset, inset)
+    frame.xpMotion = ns.ProgressMotion.New(frame.xpBar, function()
+        self:ShowLevel()
+    end)
 
-    -- Level box on the left, above the bar.
-    local boxSize = metrics.height - inset * 2 - metrics.barHeight - 3
     local box = CreateFrame("Frame", nil, frame)
-    box:SetPoint("TOPLEFT", inset + 1, -inset - 1)
-    box:SetSize(boxSize, boxSize)
-    local boxBackground = Theme:CreateTexture(box, Theme.colors.levelBox, "BACKGROUND", 7)
-    boxBackground:SetAllPoints()
+    box:SetPoint("TOPLEFT", inset, -inset)
+    box:SetSize(LEVEL_SIZE, LEVEL_SIZE)
+    Theme:AddLevelBoxArt(box)
     frame.levelText = Theme:CreateText(box, "title", "CENTER")
     frame.levelText:SetPoint("CENTER")
 
-    -- Texts on the right.
+    -- The texts at the left end where the ones at the right start.
+    local right = WIDTH - inset * 2 - LEVEL_SIZE
+    frame.otherText = Theme:CreateText(frame, "accent", "RIGHT")
+    frame.otherText:SetPoint("RIGHT", box, "RIGHT", right, TOP_LINE)
     frame.primaryText = Theme:CreateText(frame, "normal")
-    frame.primaryText:SetPoint("TOPLEFT", box, "TOPRIGHT", 8, -4)
-    frame.primaryText:SetPoint("RIGHT", -inset - 6, 0)
+    frame.primaryText:SetPoint("LEFT", box, "RIGHT", TEXT_GAP, TOP_LINE)
+    frame.primaryText:SetPoint("RIGHT", frame.otherText, "LEFT", -TEXT_GAP, 0)
 
-    frame.secondaryText = Theme:CreateText(frame, "small")
-    frame.secondaryText:SetPoint("TOPLEFT", frame.primaryText, "BOTTOMLEFT", 0, -3)
-    frame.secondaryText:SetPoint("RIGHT", -inset - 6, 0)
+    frame.lastText = Theme:CreateText(frame, "small", "RIGHT")
+    frame.lastText:SetPoint("RIGHT", box, "RIGHT", right, BOTTOM_LINE)
+    frame.captionText = Theme:CreateText(frame, "small")
+    frame.captionText:SetPoint("LEFT", box, "RIGHT", TEXT_GAP, BOTTOM_LINE)
+    frame.captionText:SetPoint("RIGHT", frame.lastText, "LEFT", -TEXT_GAP, 0)
 
     frame.flash = Theme.CreateFlash(frame)
 
@@ -218,42 +227,49 @@ local function FormatRate(rate)
     return L["RATE_PER_HOUR"]:format(rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"])
 end
 
---- Returns the primary and secondary texts of a text mode (eta, percent,
---- rate or remaining). Also used by the pet.
+--- Returns the texts of a text mode (eta, percent, rate or remaining): the chosen figure, what it is, and two others.
+--- The pet only takes the first one.
 function Launcher.BuildTexts(estimate, mode)
     local L = ns.L
     if estimate.disabled then
-        return L["TOOLTIP_XP_DISABLED"], ""
+        return L["LAUNCHER_XP_DISABLED"], "", "", ""
     end
     if estimate.atMaxLevel or estimate.blocked then
-        return L["LAUNCHER_MAX_LEVEL"], ""
+        return L["LAUNCHER_MAX_LEVEL"], "", "", ""
     end
 
     local percent = ("%.1f%%"):format(estimate.progress * 100)
-    local rate = estimate.rate or estimate.sessionRate
-    local eta = estimate.eta and ns.FormatDuration(estimate.eta) or L["DURATION_UNKNOWN"]
-    if estimate.idle and estimate.eta then
-        eta = L["LAUNCHER_IDLE"]
-    end
+    local rate = FormatRate(estimate.rate or estimate.sessionRate)
+    local isIdle = estimate.idle and estimate.eta ~= nil
+    local eta = isIdle and L["LAUNCHER_IDLE"] or ns.FormatDuration(estimate.eta)
 
     if mode == "percent" then
-        return percent, eta .. "  ·  " .. FormatRate(rate)
+        return percent, L["LAUNCHER_OF_LEVEL"], eta, rate
     elseif mode == "rate" then
-        return FormatRate(rate), percent .. "  ·  " .. eta
+        return rate, L["LAUNCHER_RATE"], percent, eta
     elseif mode == "remaining" then
-        return L["SESSION_XP"]:format(ns.FormatNumber(estimate.remaining)), percent .. "  ·  " .. eta
+        return L["SESSION_XP"]:format(ns.FormatNumber(estimate.remaining)), L["LAUNCHER_TO_LEVEL"], percent, eta
     end
-    return eta, percent .. "  ·  " .. FormatRate(rate)
+    return eta, isIdle and L["LAUNCHER_PAUSED"] or L["LAUNCHER_TO_LEVEL"], percent, rate
 end
 
 --- Returns the values of an experience bar: progress, end of the rested
 --- overlay and end of the completed quests overlay. Also used by the pet.
-function Launcher.GetBarValues(estimate)
+--- A stopped bar, the one of who turned the experience off, only has its progress.
+function Launcher.GetBarValues(estimate, isStopped)
     local progress = ns.Clamp(estimate.progress, 0, 1)
+    if isStopped then
+        return progress, progress, progress
+    end
     local hasBar = estimate.maxXP > 0
     local restedEnd = hasBar and ns.Clamp((estimate.xp + estimate.rested) / estimate.maxXP, 0, 1) or 0
     local questEnd = hasBar and ns.Clamp((estimate.xp + (estimate.questReadyXP or 0)) / estimate.maxXP, 0, 1) or 0
     return progress, math.max(progress, restedEnd), math.max(progress, questEnd)
+end
+
+--- The number of a new level waits until the bar gets to the end of the last one.
+function Launcher:ShowLevel()
+    self.frame.levelText:SetText(self.levelNumber)
 end
 
 function Launcher:Update()
@@ -262,13 +278,22 @@ function Launcher:Update()
         return
     end
     local estimate = ns.Tracker:GetEstimate()
-    frame.levelText:SetText(estimate.level)
+    local isStopped = estimate.disabled and not estimate.atMaxLevel
+    local levelColor = isStopped and Theme.colors.muted or Theme.colors.accent
+    frame.levelText:SetTextColor(levelColor[1], levelColor[2], levelColor[3])
 
-    local primary, secondary = Launcher.BuildTexts(estimate, GetSettings().textMode)
+    local primary, caption, other, last = Launcher.BuildTexts(estimate, GetSettings().textMode)
     frame.primaryText:SetText(primary)
-    frame.secondaryText:SetText(secondary)
+    frame.captionText:SetText(caption)
+    frame.otherText:SetText(other)
+    frame.lastText:SetText(last)
 
-    frame.xpMotion:Set(Launcher.GetBarValues(estimate))
+    frame.xpBar:SetStopped(isStopped)
+    frame.xpMotion:Set(Launcher.GetBarValues(estimate, isStopped))
+    self.levelNumber = estimate.level
+    if not frame.xpMotion:IsFilling() then
+        self:ShowLevel()
+    end
 
     if frame.hovered and GameTooltip:IsOwned(frame) then
         GameTooltip:ClearLines()

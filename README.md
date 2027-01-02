@@ -18,9 +18,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
-- **Shortcut**: a small, minimalist bar showing your level, the time to level (or progress,
-  XP/hour or remaining XP), and a thin XP bar with the rested overlay and, in gold, the
-  experience of the completed quests waiting to be turned in.
+- **Shortcut**: a small box with your level, the time to level (or progress, XP/hour or
+  remaining XP), two more figures beside it, and an XP bar with the rested overlay and, in
+  gold, the experience of the completed quests waiting to be turned in.
   - Drag it anywhere. **Right-click** to lock or unlock its position.
   - **Left-click** opens the main window. Hover for a detailed summary: rate, time to
     level, kills / quests / runs left, quest log experience and when the rested pool is full.

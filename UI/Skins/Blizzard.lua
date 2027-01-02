@@ -55,9 +55,10 @@ local hasLeather = ns.Compat.HasAtlas(LEATHER)
 
 -- The lines around a box that is loose on the screen, from the outside in. With the leather, a board of wood between
 -- two dark lines. In the others it is the border of a tooltip, and this is how far its line gets.
+local WOOD = { 0.52, 0.38, 0.23 }
 local BOARD = {
     { color = { 0.11, 0.06, 0.02 }, width = 1 },
-    { color = { 0.52, 0.38, 0.23 }, width = 2 },
+    { color = WOOD, width = 2, isWood = true },
     { color = { 0, 0, 0 }, width = 1 },
 }
 local TOOLTIP_LINE = 3
@@ -83,10 +84,6 @@ if hasLeather then
     palette.tileBottom = { 0.05, 0.03, 0.02, 1 }
     palette.levelEdge = { 0.42, 0.30, 0.15, 1 }
 end
-
-Skin.metrics = {
-    launcher = { width = 184, height = 46, inset = 5, barHeight = 5 },
-}
 
 -- Font object of every text role. These exist in every client and carry each
 -- flavor's own typeface, size and color.
@@ -171,13 +168,16 @@ local function AddTileArt(frame, outset)
     AddGradientLayer(frame, palette.tileTop, palette.tileBottom, -1, outer + TILE_EDGES)
 end
 
-function Skin:CreateBox(parent)
+function Skin:CreateBox(parent, frameType, name)
     if not hasLeather then
-        return self:CreatePanel(parent, "launcher"), TOOLTIP_LINE
+        return self:CreatePanel(parent, "tile", frameType, name), TOOLTIP_LINE
     end
-    local frame, inset = CreateFrame("Frame", nil, parent), 0
+    local frame, inset = CreateFrame(frameType or "Frame", name, parent), 0
     for i, line in ipairs(BOARD) do
-        AddLayer(frame, line.color, i - #BOARD - 1, inset)
+        local layer = AddLayer(frame, line.color, i - #BOARD - 1, inset)
+        if line.isWood then
+            frame.wood = layer
+        end
         inset = inset + line.width
     end
     AddGradientLayer(frame, Skin.palette.tileTop, Skin.palette.tileBottom, 0, inset)
@@ -236,6 +236,11 @@ function Skin:CreatePanel(parent, variant, frameType, name)
 end
 
 function Skin:SetHighlight(panel, enabled)
+    if panel.wood then
+        local color = enabled and Skin.palette.accent or WOOD
+        panel.wood:SetVertexColor(color[1], color[2], color[3])
+        return
+    end
     local red, green, blue = 0.8, 0.8, 0.8
     if enabled then
         red, green, blue = 1, 0.82, 0
@@ -588,7 +593,6 @@ end
 function Skin:CreateXPBar(parent, isLarge)
     local palette = Skin.palette
     local bar = CreateFrame("StatusBar", nil, parent) -- rested overlay
-    bar:SetHeight(Theme.metrics.launcher.barHeight)
     bar:SetStatusBarTexture(STATUSBAR_TEXTURE)
     bar:SetStatusBarColor(palette.rested[1], palette.rested[2], palette.rested[3], 0.35)
     bar:SetMinMaxValues(0, 1)

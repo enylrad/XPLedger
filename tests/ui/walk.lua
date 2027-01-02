@@ -476,6 +476,10 @@ end
 player.rested = 300
 game.fire("QUEST_ACCEPTED")
 interface.wait(3)
+for _, mode in ipairs({ "percent", "rate", "remaining", "eta" }) do
+    interface.step("the shortcut: " .. mode)
+    ns.Preferences:Set("launcher.textMode", mode)
+end
 interface.step("almost the next level")
 questXP = 700
 game.fire("QUEST_ACCEPTED")
