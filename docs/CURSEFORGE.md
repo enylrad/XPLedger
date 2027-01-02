@@ -1,80 +1,87 @@
-# 📖 Levelkin
+# 🐾 Levelkin
 
-### ⏱️ How long until I level up? Levelkin knows. And it remembers every level you ever gained with it.
+### Leveling alone? Not anymore.
 
-Levelkin tracks how fast you earn experience, tells you the time left to level up and keeps the **leveling history of every character on your account**. It also comes with a **pixel art pet** that lives your adventures with you, and a **ranking to compete with your friends**. 🏆
+Levelkin gives you a **pixel art pet that levels up with you**. It fights when you fight, fishes when you fish, dances when you dance and throws a party every time you level up. Meanwhile, a small bar tells you **how long is left to the next level**, and a book keeps **every level of every character** you play. 🎉
 
 🎮 **One addon for every version:** Retail (Midnight) · WoW: Forever · Classic Era / Anniversary · Classic progression
 
-🌍 **English, Spanish, French, German, Brazilian Portuguese and Italian** · _En español, más abajo_ ⬇️
+🌍 **English, Spanish, French, German, Brazilian Portuguese and Italian.** The pets speak them too · _En español, más abajo_ ⬇️
+
+***
+
+## 🐾 Choose your company
+
+*   🐸 **Mrgl**, a murloc hatchling. Cheerful, loud, and in love with fish. It mostly says _mrgl_.
+*   👁️ **Nihil**, a little Void hatchling. A sweet pessimist: it cheers you on by reminding you that everything ends in the Void. There is also an **unfiltered Nihil** that mocks how you play, without mercy. Only if you dare to turn it on.
+*   🐱 **Purragon**, a kitten. It says no word. It purrs, meows, hisses, and likes to be stroked. A perfectly normal kitten. 🐉
+
+### They live your adventure with you
+
+*   ⚔️ They **fight** with you, **celebrate** every boss and turn into a **ghost** when you die.
+*   🏇 They **walk, run, ride, fly, swim and dive** when you do, and nap while you are away.
+*   🎣 They fish, eat the catch, rest with you at the inn and copy your `/dance`.
+*   💬 Mrgl and Nihil can **cheer you on**, with over 300 lines each about what you are doing.
+*   👆 Click them. Click them more. Do **not** annoy Nihil too much, and leave Purragon alone in its box. You were warned.
+*   💀 They count your deaths. Sorry.
+
+👉 See everything they do with `/xpl pet demo`
 
 ***
 
 ## 🚀 Get started
 
-1.  Install it and log in. It starts counting on its own, there is nothing to set up.
-2.  Say **yes** to the pet. Trust us. 🐾
-3.  Type `/xpl` to open the main window.
+1.  Install it and log in.
+2.  Choose your pet in the welcome window.
+3.  Play! It counts on its own, there is nothing to set up. `/xpl` opens the main window.
 
 ***
 
-## ✨ What you get
+## ✨ And while you play with your pet...
 
 ### ⏳ Your next level, always in sight
 
-A small bar with your level, the time left and your XP, with the rested part and, in **gold**, the quests ready to turn in.
+Your pet stands on a small bar with your level, the time left and your XP, with the rested part and, in **gold**, the quests ready to turn in.
 
 *   🖱️ **Hover** to see the kills, quests or runs you have left.
 *   📖 **Left-click** to open the main window.
 *   🔒 **Drag** it anywhere and **right-click** to lock it.
 
-### 🐾 A pet that levels up with you
+### 🎉 Every level is a party
 
-Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very pessimistic Void hatchling, or **Purragon**, a kitten.
-
-*   ⚔️ It **fights** when you fight, **celebrates** your wins and turns into a **ghost** when you die.
-*   🎣 It runs, swims, dives, fishes, naps while you are away and copies your `/dance`.
-*   💬 It can **cheer you on** with over 300 lines per pet. The murloc mostly says _mrgl_.
-*   🐱 **Purragon** says no word. It purrs, meows and hisses, and it likes to be stroked.
-*   😈 **Unfiltered Nihil** mocks how you play, without mercy. Only if you dare to turn it on.
-*   👆 Click it. Click it more. Do **not** annoy Nihil too much, and leave Purragon alone in its box. You were warned. 👁️
-*   💀 It counts your deaths. Sorry.
-
-### 👥 A ranking with your friends
-
-*   🏅 Compare **level, deaths, leveling speed and optimization** with your Battle.net friends who use Levelkin.
-*   📣 Find out when one of them **levels up**... or **dies**. 😏
-*   🔐 **Off by default.** Your progress is only sent to the friends who also share theirs.
-
-### 🎉 Level ups worth looking at
-
-*   🖼️ **On screen (WoW: Forever):** how long the last level took you, the stats you gained, your new abilities and where to go next.
-*   💬 **In chat:** the time the level took you and where most of its XP came from.
+*   🖼️ **On screen (WoW: Forever):** how long the level took you, the stats you gained, your new abilities and where to go next.
+*   💬 **In chat (every version):** the time the level took you and where most of its XP came from.
 
 👉 Try it in any version with `/xpl levelup demo`
 
-### 📊 Everything about your leveling
+### 📖 The story of your characters
 
-| Tab                  | What it tells you                                                                      |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| 🏠 **Overview**      | How far the next level is, the time to get there, your XP/hour and your session         |
-| 📈 **Levels**        | How long each level took, with a chart to compare two characters                       |
+| Tab                  | What it tells you                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| 🏠 **Overview**      | How far the next level is, the time to get there, your XP/hour and your session          |
+| 📈 **Levels**        | How long each level took, with a chart to compare two characters                        |
 | 🧩 **Origin**        | Where your XP comes from: sources, zones, creatures, quests, and every dungeon or delve |
-| 🔎 **Stats**         | 40+ statistics: best day, streaks, goals, and the records of your account              |
+| 🔎 **Stats**         | 40+ statistics: best day, streaks, goals, and the records of your account               |
 | 🧙 **Characters**    | All your characters, with their played time and rested XP, and the ranking with friends |
 
-### 🎯 Goals and alerts
+### 🎯 Goals
 
 *   🏁 Set a **level goal**, with a date if you like. Levelkin tells you how much to play per day to make it.
 *   ⚡ Set an **XP goal** for the session.
-*   🔔 Get an alert when you **reach a goal** or run out of rested XP.
+*   🔔 Get a notice when you **reach a goal** or run out of rested XP.
+
+### 👥 A ranking with your friends
+
+*   🏅 Compare **level, deaths, leveling speed and more** with your Battle.net friends who use Levelkin.
+*   📣 Find out when one of them **levels up**... or **dies**. Your pet will be happy to tell you. 😏
+*   🔐 **Off by default.** Your progress is only sent to the friends who also share theirs.
 
 ### 🎨 Made to fit in
 
 *   🏛️ **Blizzard style** looks like a part of the game, in every version. **Minimal** is flat and compact.
 *   🔌 Works with **Titan Panel, ElvUI, Bazooka** and other Data Broker displays.
-*   📤 Exports your levels and runs as **CSV**.
-*   😴 At max level it stops recording, and your history is still there.
+*   💾 **Your data is yours:** in _Options > Data_ you can export your characters, or only your options, as a text, and import it on another computer. You see what it brings before anything is saved.
+*   😴 At max level your pet stays with you, and your history is still there.
 
 ***
 
@@ -118,64 +125,67 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 
 Tell us in the comments or on [GitHub](https://github.com/enylrad/Levelkin/issues/new/choose). Your game version and the text of the error help a lot (turn errors on with `/console scriptErrors 1`).
 
-💚 Levelkin is free and open source. Enjoy the road to max level!
+💚 Levelkin is free and open source. Enjoy the road to max level, in good company!
 
 ***
 
-# 📖 Levelkin en español
+# 🐾 Levelkin en español
 
-### ⏱️ ¿Cuánto me falta para subir de nivel? Levelkin lo sabe. Y recuerda cada nivel que subes con él.
+### ¿Subes de nivel en solitario? Ya no.
 
-Levelkin mide lo rápido que ganas experiencia, te dice cuánto falta para subir y guarda el **historial de todos los personajes de tu cuenta**. Además trae una **mascota pixel art** que vive tus aventuras contigo y un **ranking para picarte con tus amigos**. 🏆
+Levelkin te da una **mascota pixel art que sube de nivel contigo**. Lucha cuando luchas, pesca cuando pescas, baila cuando bailas y monta una fiesta cada vez que subes. Mientras tanto, una barra pequeña te dice **cuánto falta para el siguiente nivel**, y un libro guarda **cada nivel de cada personaje** que juegas. 🎉
 
 🎮 **Un solo addon para todas las versiones:** Retail (Midnight) · WoW: Forever · Classic Era / Anniversary · Classic por expansiones
+
+🌍 **Español, inglés, francés, alemán, portugués de Brasil e italiano.** Las mascotas también los hablan.
+
+***
+
+## 🐾 Elige compañía
+
+*   🐸 **Mrgl**, una cría de múrloc. Alegre, escandaloso y loco por el pescado. Dice sobre todo _mrgl_.
+*   👁️ **Nihil**, una pequeña cría del Vacío. Un pesimista adorable: te anima recordándote que todo acaba en el Vacío. También hay un **Nihil sin filtro** que se burla de cómo juegas, sin piedad. Solo si te atreves a activarlo.
+*   🐱 **Michigón**, un gatito. No dice ni una palabra. Ronronea, maúlla, bufa, y le gusta que lo acaricies. Un gatito de lo más normal. 🐉
+
+### Viven tu aventura contigo
+
+*   ⚔️ **Luchan** contigo, **celebran** cada jefe y se vuelven un **fantasma** cuando mueres.
+*   🏇 **Andan, corren, montan, vuelan, nadan y bucean** cuando tú lo haces, y duermen mientras no estás.
+*   🎣 Pescan, se comen lo que pescan, descansan contigo en la posada y copian tu `/bailar`.
+*   💬 Mrgl y Nihil pueden **animarte**, con más de 300 frases cada uno sobre lo que estás haciendo.
+*   👆 Haz clic. Haz más clic. **No** molestes demasiado a Nihil, y a Michigón déjalo en paz en su caja. Avisado quedas.
+*   💀 Llevan la cuenta de tus muertes. Lo sentimos.
+
+👉 Mira todo lo que hacen con `/xpl pet demo`
 
 ***
 
 ## 🚀 Para empezar
 
-1.  Instálalo y entra al juego. Empieza a contar solo, no hay que configurar nada.
-2.  Di que **sí** a la mascota. Haznos caso. 🐾
-3.  Escribe `/xpl` para abrir la ventana principal.
+1.  Instálalo y entra al juego.
+2.  Elige tu mascota en la ventana de bienvenida.
+3.  ¡A jugar! Cuenta solo, no hay que configurar nada. `/xpl` abre la ventana principal.
 
 ***
 
-## ✨ Qué trae
+## ✨ Y mientras juegas con tu mascota...
 
 ### ⏳ Tu próximo nivel, siempre a la vista
 
-Una barra pequeña con tu nivel, el tiempo que falta y tu experiencia, con la parte de descanso y, en **dorado**, las misiones listas para entregar.
+Tu mascota vive sobre una barra pequeña con tu nivel, el tiempo que falta y tu experiencia, con la parte de descanso y, en **dorado**, las misiones listas para entregar.
 
 *   🖱️ **Pasa el ratón** para ver las muertes, misiones o instancias que te faltan.
 *   📖 **Clic izquierdo** para abrir la ventana principal.
 *   🔒 **Arrástrala** a donde quieras y **clic derecho** para bloquearla.
 
-### 🐾 Una mascota que sube de nivel contigo
+### 🎉 Cada nivel, una fiesta
 
-Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vacío pequeña y muy pesimista, o **Michigón**, un gatito.
-
-*   ⚔️ **Lucha** cuando luchas, **celebra** tus victorias y se vuelve un **fantasma** cuando mueres.
-*   🎣 Nada, pesca, duerme mientras no estás y copia tu `/bailar`.
-*   💬 Puede **animarte** con más de 200 frases por mascota. El múrloc dice sobre todo _mrgl_.
-*   🐱 **Michigón** no dice ni una palabra. Ronronea, maúlla y bufa, y le gusta que lo acaricies.
-*   😈 **Nihil sin filtro** se burla de cómo juegas, sin piedad. Solo si te atreves a activarlo.
-*   👆 Haz clic. Haz más clic. **No** molestes demasiado a Nihil, y a Michigón déjalo en paz en su caja. Avisado quedas. 👁️
-*   💀 Lleva la cuenta de tus muertes. Lo sentimos.
-
-### 👥 Un ranking con tus amigos
-
-*   🏅 Compara **nivel, muertes, velocidad y optimización** con tus amigos de Battle.net que usen Levelkin.
-*   📣 Entérate cuando uno **sube de nivel**... o cuando **muere**. 😏
-*   🔐 **Desactivado de serie.** Tu progreso solo se envía a los amigos que también comparten el suyo.
-
-### 🎉 Subidas de nivel que dan gusto
-
-*   🖼️ **En pantalla (WoW: Forever):** cuánto te llevó el último nivel, las estadísticas que ganas, tus habilidades nuevas y a qué zonas ir.
-*   💬 **En el chat:** cuánto te ha costado el nivel y de dónde salió la mayor parte de la experiencia.
+*   🖼️ **En pantalla (WoW: Forever):** cuánto te llevó el nivel, las estadísticas que ganas, tus habilidades nuevas y a qué zonas ir.
+*   💬 **En el chat (en todas las versiones):** cuánto te ha costado el nivel y de dónde salió la mayor parte de la experiencia.
 
 👉 Pruébalo en cualquier versión con `/xpl levelup demo`
 
-### 📊 Todo sobre tu subida
+### 📖 La historia de tus personajes
 
 | Pestaña              | Qué te cuenta                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------ |
@@ -185,18 +195,24 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 | 🔎 **Estadísticas**  | Más de 40: mejor día, rachas, objetivos y los récords de tu cuenta                         |
 | 🧙 **Personajes**    | Todos tus personajes, con su tiempo jugado y su descanso, y el ranking con tus amigos      |
 
-### 🎯 Objetivos y avisos
+### 🎯 Objetivos
 
 *   🏁 Ponte un **objetivo de nivel**, con fecha si quieres. Levelkin te dice cuánto jugar al día para llegar.
 *   ⚡ Ponte un **objetivo de XP** para la sesión.
 *   🔔 Recibe un aviso al **cumplir un objetivo** o quedarte sin descanso.
 
+### 👥 Un ranking con tus amigos
+
+*   🏅 Compara **nivel, muertes, velocidad y más** con tus amigos de Battle.net que usen Levelkin.
+*   📣 Entérate cuando uno **sube de nivel**... o cuando **muere**. Tu mascota te lo contará encantada. 😏
+*   🔐 **Desactivado de serie.** Tu progreso solo se envía a los amigos que también comparten el suyo.
+
 ### 🎨 Hecho para encajar
 
 *   🏛️ El estilo **Blizzard** parece parte del juego en todas las versiones. El **Minimal** es plano y compacto.
 *   🔌 Funciona con **Titan Panel, ElvUI, Bazooka** y otros que usan Data Broker.
-*   📤 Exporta tus niveles e instancias en **CSV**.
-*   😴 A nivel máximo deja de registrar, y tu historial sigue ahí.
+*   💾 **Tus datos son tuyos:** en _Opciones > Datos_ puedes exportar tus personajes, o solo tus opciones, como un texto, e importarlo en otro ordenador. Ves lo que trae antes de guardar nada.
+*   😴 A nivel máximo tu mascota se queda contigo, y tu historial sigue ahí.
 
 ***
 
@@ -240,4 +256,4 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 
 Cuéntanoslo en los comentarios o en [GitHub](https://github.com/enylrad/Levelkin/issues/new/choose). Ayuda mucho saber tu versión del juego y el texto del error (actívalos con `/console scriptErrors 1`).
 
-💚 Levelkin es gratis y de código abierto. ¡Disfruta del camino al nivel máximo!
+💚 Levelkin es gratis y de código abierto. ¡Disfruta del camino al nivel máximo, en buena compañía!
