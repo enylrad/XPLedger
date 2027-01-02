@@ -195,6 +195,18 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual(played.slice(-2), turns.slice(-2));
                 });
 
+                test('the specks of Void fly around the rage form, and none is left at the end', () => {
+                    const isShown = new Map();
+                    callsIn(calls, 'the pet').forEach((call) => {
+                        const [, texture, what] = /^(XPLedgerPet\/Texture\d+):(Show|Hide)$/.exec(call) ?? [];
+                        if (texture) {
+                            isShown.set(texture, what === 'Show');
+                        }
+                    });
+                    assert.ok(isShown.size > 200, `only ${isShown.size} textures`);
+                    assert.deepEqual([...isShown].filter(([, shown]) => shown), []);
+                });
+
                 test('the burst opens behind the rage form, and goes away before it does', () => {
                     const shown = callsIn(calls, 'the pet');
                     const sheet = shown.find((call) => call.includes('VoidBurst'));

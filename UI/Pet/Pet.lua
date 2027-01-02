@@ -113,6 +113,7 @@ end
 function Pet:OnUpdate(elapsed)
     self.sprite:Update(elapsed)
     self.effects:Update(elapsed)
+    self.specks:Update(elapsed)
     local now = GetTime()
 
     -- The rage form (see UpdateRage).
@@ -187,6 +188,7 @@ function Pet:UpdateVisibility()
             self:UpdateState()
         end
         self.effects:Clear()
+        self.specks:Clear()
         self.frame.speech:Hide()
     end
 end

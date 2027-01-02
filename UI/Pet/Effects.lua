@@ -2,7 +2,8 @@
     XPLedger - Pet effects
     Small particle system around the pet: confetti, sparkles, bubbles and
     the pixel art icons stored in the last row of the sprite sheets (hearts,
-    music notes, stars, "!" and "Z"), and the specks of Void of the rage form.
+    music notes, stars, "!" and "Z"). The rage form has its own, in
+    UI\Pet\VoidSpecks.lua.
 
     Positions and speeds are in sprite pixels from the bottom left corner of
     the pet, so the effects scale with it.
@@ -22,14 +23,6 @@ local ICON_SIZE = 8
 
 -- Icon index in the sheet (see ICONS in tools/pet/murloc-art.js).
 local ICONS = { heart = 0, note = 1, star = 2, exclaim = 3, zee = 4 }
-
--- The Void: black and deep violet specks (no flashes, nothing bright).
-local VOID_COLORS = { { 0.1, 0.04, 0.2 }, { 0.18, 0.09, 0.36 }, { 0.27, 0.15, 0.5 }, { 0.43, 0.34, 0.69 } }
--- Where the ball of Void sits while the pet transforms, in sprite pixels.
-local BALL_X, BALL_Y = 16, 8
-
--- Bursts of the transformation (see Effects:Burst): how many particles.
-local BURSTS = { implode = 22, bang = 34, pop = 12 }
 
 local CONFETTI_COLORS = {
     { 0.31, 0.76, 0.97 },
@@ -51,7 +44,6 @@ local EMITTERS = {
     love = { kind = "heart", rate = 3, burst = 2 },
     quest = { kind = "exclaim", rate = 0, burst = 1 },
     revive = { kind = "star", rate = 1.5, burst = 2 },
-    rage = { kind = "mote", rate = 12, burst = 0 },
 }
 
 local function Random(low, high)
@@ -107,17 +99,6 @@ function Effects:Acquire(kind)
     return texture
 end
 
---- Spawns one of the BURSTS: the Void sucked into the ball (implode), thrown
---- out of it (bang) or a small puff (pop).
-function Effects:Burst(kind)
-    if not self.frame:IsShown() then
-        return
-    end
-    for _ = 1, BURSTS[kind] or 0 do
-        self:Spawn(kind)
-    end
-end
-
 --- Spawns one particle of the given kind.
 function Effects:Spawn(kind)
     if #self.particles >= MAX_PARTICLES then
@@ -167,36 +148,6 @@ function Effects:Spawn(kind)
         particle.x, particle.y = 25, 28
         particle.vy = 3
         particle.life = 1.4
-    elseif kind == "mote" or kind == "implode" or kind == "bang" or kind == "pop" then
-        -- Specks of Void (WHITE texture, tinted black and deep violet).
-        local color = VOID_COLORS[math.random(1, #VOID_COLORS)]
-        region:SetVertexColor(color[1], color[2], color[3], 1)
-        particle.size = math.random(1, 2)
-        local angle = Random(0, 6.28)
-        if kind == "mote" then
-            -- Drifting up all around the horror (twice the pet's size).
-            particle.x, particle.y = Random(-12, 44), Random(2, 44)
-            particle.vy = Random(5, 12)
-            particle.wobble = 1.5
-            particle.life = Random(0.9, 1.5)
-        elseif kind == "implode" then
-            -- From a ring around the ball straight into it.
-            local distance = Random(14, 22)
-            particle.life = Random(0.45, 0.7)
-            particle.x, particle.y = BALL_X + math.cos(angle) * distance, BALL_Y + 8 + math.sin(angle) * distance
-            particle.vx = (BALL_X - particle.x) / particle.life
-            particle.vy = (BALL_Y - particle.y) / particle.life
-        else
-            -- Out of the ball in every direction, fast, then slowing down.
-            local speed = kind == "bang" and Random(40, 80) or Random(15, 30)
-            particle.x, particle.y = BALL_X, BALL_Y
-            particle.vx, particle.vy = math.cos(angle) * speed, math.sin(angle) * speed + 10
-            particle.drag = 3
-            particle.life = Random(0.5, 0.9)
-            if kind == "bang" then
-                particle.size = math.random(1, 3)
-            end
-        end
     elseif kind == "star" then
         -- Orbits above the head.
         particle.size = 5
@@ -263,10 +214,6 @@ function Effects:Update(elapsed)
             self:Release(particle)
         else
             particle.vy = particle.vy + (particle.gravity or 0) * elapsed
-            if particle.drag then
-                local keep = math.max(0, 1 - particle.drag * elapsed)
-                particle.vx, particle.vy = particle.vx * keep, particle.vy * keep
-            end
             particle.x = (particle.x or 0) + particle.vx * elapsed
             particle.y = (particle.y or 0) + particle.vy * elapsed
             self:Place(particle)

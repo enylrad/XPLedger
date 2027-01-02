@@ -35,9 +35,11 @@ function Pet:Build()
     self.sprite = PetSprite.Create(frame)
     self.burst = ns.PetGiant.Create(frame, ns.PetGiant.BURST)
     self.giant = ns.PetGiant.Create(frame, ns.PetGiant.FORM)
-    self.effects = ns.PetEffects.Create(frame, function()
+    local function GetPixel()
         return self:GetPixel()
-    end)
+    end
+    self.effects = ns.PetEffects.Create(frame, GetPixel)
+    self.specks = ns.PetVoidSpecks.Create(frame, GetPixel)
 
     self.plinth = ns.PetPlinth.Create(frame)
 
