@@ -42,6 +42,7 @@ ns.Locales.frFR = {
     LANGUAGE_enUS = "English",
     LANGUAGE_esES = "Español",
     LANGUAGE_frFR = "Français",
+    LANGUAGE_deDE = "Deutsch",
 
     -- Experience sources
     SOURCE_mob = "Monstres",
@@ -554,6 +555,12 @@ ns.Locales.frFR = {
     WELCOME_CHOSEN_void = "Le Vide écoute.",
     WELCOME_CHOSEN_void_harsh = "C’est moi que tu choisis. Ta première erreur de la journée.",
     WELCOME_CHOSEN_kitten = "Ronron...",
+    WELCOME_STYLE = "Dans quel style ?",
+    WELCOME_STYLE_blizzard = "Blizzard",
+    WELCOME_STYLE_ABOUT_blizzard = "Comme le jeu lui-même.",
+    WELCOME_STYLE_minimal = "Minimal",
+    WELCOME_STYLE_ABOUT_minimal = "Plat et discret.",
+    WELCOME_RELOAD = "L’interface se rechargera au départ, pour changer de style. Quelques secondes suffisent.",
     WELCOME_CHOOSE = "Choisissez",
     WELCOME_START = "Commencer avec %s",
     WELCOME_START_ALONE = "Commencer sans mascotte",

@@ -6,7 +6,7 @@ XPLedger tracks how fast you earn experience, tells you the time left to level u
 
 🎮 **One addon for every version:** Retail (Midnight) · WoW: Forever · Classic Era / Anniversary · Classic progression
 
-🌍 **English, Spanish and French** · _En español, más abajo_ ⬇️
+🌍 **English, Spanish, French and German** · _En español, más abajo_ ⬇️
 
 ***
 
@@ -86,7 +86,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 | <code>/xpl options</code>                                       | ⚙️ Open the options                                            |
 | <code>/xpl pet</code>                                           | 🐾 Show or hide the pet                                        |
 | <code>/xpl pet demo</code>                                      | 🎬 Play all its animations                                     |
-| <code>/xpl welcome</code>                                       | 👋 Meet the pets again and choose one                          |
+| <code>/xpl welcome</code>                                       | 👋 Meet the pets again, and choose one and the style           |
 | <code>/xpl goal &lt;level&gt; [days]</code>                     | 🎯 Set a level goal, with a deadline if you like               |
 | <code>/xpl goal session &lt;xp&gt;</code>                       | ⚡ Set an XP goal per session (<code>0</code> turns it off)     |
 | <code>/xpl goal</code> / <code>/xpl goal clear</code>           | 🏁 Show or remove the level goal                               |
@@ -208,7 +208,7 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 | <code>/xpl options</code>                                       | ⚙️ Abre las opciones                                                |
 | <code>/xpl pet</code>                                           | 🐾 Muestra u oculta la mascota                                      |
 | <code>/xpl pet demo</code>                                      | 🎬 Enseña todas sus animaciones                                     |
-| <code>/xpl welcome</code>                                       | 👋 Vuelve a ver las mascotas y elige una                            |
+| <code>/xpl welcome</code>                                       | 👋 Vuelve a ver las mascotas, y elige una y el estilo               |
 | <code>/xpl goal &lt;nivel&gt; [días]</code>                     | 🎯 Fija un objetivo de nivel, con fecha límite si quieres           |
 | <code>/xpl goal session &lt;xp&gt;</code>                       | ⚡ Fija un objetivo de XP por sesión (<code>0</code> lo desactiva)   |
 | <code>/xpl goal</code> / <code>/xpl goal clear</code>           | 🏁 Muestra o quita el objetivo de nivel                             |

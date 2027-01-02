@@ -24,6 +24,7 @@ local NAME_X, NAME_Y = 37, -4
 local BOX_X = 62
 
 local function CreatePreview(frame)
+    Theme:FixStyle()
     local name = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     name:SetPoint("TOPLEFT", NAME_X, NAME_Y)
     name:SetText(L["OPT_PET_PREVIEW"])

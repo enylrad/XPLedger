@@ -9,8 +9,12 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **German, Portuguese and Italian**, one after another. The pets speak them too. How a language is
+- **Portuguese and Italian**, one after the other. The pets speak them too. How a language is
   added is in the [README](../README.md#structure).
+- **A page of the options for the data.** It shows how much all that is saved takes, and lets the player export it and
+  import it. What is exported says which version of the game it comes from, and the import checks it and tells it before
+  it writes anything. Today only the levels and the runs of a character can be copied out, as a table, and nothing can
+  be brought in. What is imported is not trusted, and never replaces something saved without asking.
 - **The addon is renamed to Levelkin**, last of all. Another one on CurseForge, XP Ledger, has the same folder, the same
   `/xpl` and the same `XPLedgerDB`. In this order:
   1. **Keep what the players have saved**, tried in the game before anything else. The game ties the saved file to the
