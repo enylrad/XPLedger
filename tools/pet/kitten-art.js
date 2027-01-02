@@ -7,7 +7,8 @@
     with the parts of tools/pet/kitten-parts.js, in cells as large as the ones of the other pets.
 */
 
-const { PALETTE, Kitten } = require('./kitten-parts');
+const { ellipse, capsule, roundShade } = require('./murloc-art');
+const { PALETTE, Kitten, SHADED } = require('./kitten-parts');
 
 const DRAWINGS = 8; // of each gesture
 
@@ -44,6 +45,63 @@ function standing(kitten, pose) {
     }
 }
 
+/** Its back arched and its hairs on end, trembling. */
+function bristled(kitten, { shake, i = 0 }) {
+    standing(kitten, {
+        x: shake,
+        middle: [13.5, 19.6],
+        isSpiky: true,
+        puffed: 0.9,
+        legs: i % 4 < 2 ? [262, 278, 262, 278] : [278, 262, 278, 262],
+        tail: [96 + shake * 6, 0, -4],
+        hx: -1,
+        hy: 1,
+        head: { eyes: 'wide', ears: 'back', mouth: 'small' },
+    });
+}
+
+/** Sitting and looking at you. `left` and `right` are where its front legs point. */
+function sitting(kitten, { x = 16, tail = [20, 14, 14], left = 270, right = 270, head, hx = 0, hy = 0, neck = 4 }) {
+    const isDown = (degrees) => degrees === 270;
+    kitten.tail(x + 4.5, 28.4, ...tail);
+    kitten.seat(x, 25, { legs: [...(isDown(left) ? [-2] : []), ...(isDown(right) ? [1.5] : [])] });
+    kitten.collar(x + hx * 0.5, 21 + hy * 0.5, neck);
+    kitten.head(x + hx, 15 + hy, head);
+    [[-3.4, left], [3.4, right]].forEach(([ox, degrees]) => {
+        if (!isDown(degrees)) {
+            kitten.leg(x + ox, 24, degrees);
+        }
+    });
+}
+
+/** Sitting with its back to you, and its tail in front of it. */
+function sittingBehind(kitten, { tail, head, hx = 0 }) {
+    kitten.seat(16, 25, { behind: true });
+    kitten.head(16 + hx, 15, { ...head, behind: true });
+    kitten.tail(16, 28.6, ...tail);
+}
+
+/** Lying like a loaf of bread, with its front paws under it. */
+function loaf(kitten, { y, hy, tail, head }) {
+    kitten.layer((canvas) => {
+        ellipse(canvas, 16, 26 + y, 9, 4.6, roundShade('G', 'g', 'h'));
+        kitten.stripes(canvas, 22, 27, () => 23 + y);
+    });
+    kitten.layer((canvas) => [12, 17].forEach((x) => ellipse(canvas, x, 29.3 + y, 2.1, 1.3, 'B')), { lineAt: SHADED });
+    kitten.tail(25, 29 + y, ...tail);
+    kitten.collar(14, 23.5 + y + hy * 0.5);
+    kitten.head(14, 17.5 + y + hy, head);
+}
+
+/** The trace of three claws in the air. `pointOf(gap, step)` is where each pixel of one is. */
+function claws(kitten, from, to, pointOf) {
+    [0, 3, 6].forEach((gap) => {
+        for (let step = from; step < to; step++) {
+            kitten.light(pointOf(gap, step), gap === 3 ? 'W' : 'L');
+        }
+    });
+}
+
 //------------------------------------------------------------------------------
 // Gestures: what each one draws, from 0 to 7
 //------------------------------------------------------------------------------
@@ -78,6 +136,70 @@ const JUMP = [
     { tail: [110, 0, -10], head: { eyes: 'happy' } },
 ];
 
+// It licks a paw and washes its face with it.
+const LICKING = { left: 72, hy: 3, head: { eyes: 'closed', mouth: 'lick' } };
+const RUBBING = { left: 98, hy: 4, head: { eyes: 'closed', tilt: -0.1, ears: ['low', 'up'] } };
+const GROOM = [
+    { left: 80, hy: 2, head: { eyes: 'half' } },
+    LICKING,
+    { left: 76, hy: 2, head: { eyes: 'closed' } },
+    LICKING,
+    RUBBING,
+    { left: 84, hy: 5, hx: 1, head: { eyes: 'closed', tilt: -0.16, ears: ['low', 'up'] } },
+    RUBBING,
+    { left: 90, hy: 3, head: { eyes: 'happy', ears: ['twitch', 'up'] } },
+];
+
+// It crouches, and strikes with a front paw.
+const FURIOUS = { eyes: 'angry', ears: 'back', turn: 3 };
+const CROUCHED = { hip: -2, chest: 2, legs: [300, 290, 290, 300], hy: 2, head: { ...FURIOUS, mouth: 'flat' } };
+const FIGHT = [
+    { ...CROUCHED, x: -1 },
+    { ...CROUCHED, x: 0 },
+    { ...CROUCHED, x: -1 },
+    {
+        x: -2, hip: 1, chest: -1, legs: [235, 250, 330, 350], tail: [112, -4, -12],
+        head: { eyes: 'wide', turn: 3, mouth: 'small' },
+    },
+    {
+        x: -1, hip: 1, chest: -1, legs: [230, 245, 300, 280], tail: [124, -6, -16],
+        head: { ...FURIOUS, mouth: 'open' }, paw: { down: 6, degrees: 30, from: 0 },
+    },
+    {
+        x: -1, legs: [250, 260, 280, 280], tail: [116, -4, -14],
+        head: { ...FURIOUS, mouth: 'open' }, paw: { down: 8, degrees: -25, from: 3 },
+    },
+    { x: -2, legs: [270, 270, 280, 280], tail: [104, -2, -10], head: { ...FURIOUS, mouth: 'flat' } },
+    { ...CROUCHED, x: -2 },
+];
+
+// First the front, as all cats do: its chest low and its hips high.
+const STRETCHED = { hip: -3, chest: 4, legs: [275, 265, 355, 355] };
+const YAWN = [
+    { head: { eyes: 'half' } },
+    {
+        hip: -1, chest: 2, legs: [270, 270, 310, 320], tail: [110, 0, -12],
+        head: { eyes: 'half', mouth: 'small' },
+    },
+    {
+        hip: -2, chest: 4, legs: [275, 265, 345, 350], tail: [95, 0, -10],
+        head: { eyes: 'closed', mouth: 'small', ears: 'back' },
+    },
+    { ...STRETCHED, tail: [88, 4, -16], head: { eyes: 'closed', mouth: 'open', ears: 'back', nod: -1 } },
+    { ...STRETCHED, tail: [84, 8, -24], head: { eyes: 'closed', mouth: 'open', ears: 'back', nod: -2 } },
+    {
+        hip: -2, chest: 3, legs: [275, 265, 330, 335], hx: -1, tail: [100, 0, -10],
+        head: { eyes: 'closed', mouth: 'small', ears: 'low' },
+    },
+    { head: { eyes: 'closed', mouth: 'lick' }, hy: 1 },
+    { head: { eyes: 'half' }, tail: [112, -2, -10] },
+];
+
+const CONFETTI = [
+    [[4, 12], [28, 8]], [[5, 14], [27, 11]], [[5, 17], [28, 14]], [[3, 20], [26, 16]],
+    [[6, 8], [27, 13]], [[4, 10], [28, 15]], [[6, 13], [28, 17]], [[3, 16], [29, 6]],
+];
+
 const GESTURES = {
     idle: (kitten, i) => standing(kitten, IDLE[i]),
 
@@ -103,6 +225,243 @@ const GESTURES = {
             tail: [98 + sway(i) * 6, 2, -24],
             head: { eyes: 'happy', tilt: [0, 0.06, 0.14, 0.18, 0.18, 0.14, 0.06, 0][i], blush: true },
         });
+    },
+
+    wave(kitten, i) {
+        const isHigh = i > 1 && i < 6;
+        sitting(kitten, {
+            right: [80, 62, 42, 24, 24, 42, 62, 80][i],
+            hx: -1,
+            tail: [160, -14 + sway(i) * 4, -14],
+            head: { eyes: isHigh ? 'happy' : 'open', tilt: -0.08, mouth: isHigh ? 'open' : 'smile' },
+        });
+    },
+
+    groom: (kitten, i) => sitting(kitten, { tail: [20, 14, 10 + sway(i) * 8], ...GROOM[i] }),
+
+    sleep(kitten, i) {
+        const breath = [0, 0.3, 0.6, 0.9, 0.9, 0.6, 0.3, 0][i];
+        kitten.layer((canvas) => {
+            ellipse(canvas, 18, 25.2 - breath, 9.4, 4.8 + breath, roundShade('G', 'g', 'h'));
+            kitten.stripes(canvas, 15, 27, (x) => 21 - Math.round(breath) + Math.round(Math.abs(x - 18) / 5));
+        });
+        kitten.head(10, 23.4, { eyes: 'closed', ears: i === 5 ? ['twitch', 'up'] : 'up', turn: 1, tilt: 0.06 });
+        kitten.tail(26.5, 26.6, 235, -11, -2);
+    },
+
+    rest(kitten, i) {
+        kitten.layer((canvas) => {
+            ellipse(canvas, 16, 29, 13.4, 2.4, (nx, ny) => (ny > 0.3 ? 'r' : 'R'));
+            [2, 29].forEach((x) => {
+                canvas.set(x, 28, 'Y');
+                canvas.set(x, 29, 'y');
+            });
+        });
+        loaf(kitten, {
+            y: -3,
+            hy: [0, 0, 1, 1, 1, 1, 0, 0][i],
+            tail: [185, 0, [-4, -4, -6, -10, -16, -10, -6, -4][i]],
+            head: {
+                eyes: ['half', 'closed', 'closed', 'happy', 'happy', 'closed', 'half', 'open'][i],
+                ears: i === 4 ? ['up', 'twitch'] : 'up',
+            },
+        });
+    },
+
+    yawn: (kitten, i) => standing(kitten, YAWN[i]),
+
+    fight(kitten, i) {
+        const { paw, ...pose } = FIGHT[i];
+        standing(kitten, {
+            tail: [98 + (i % 2) * 12, -4, -10],
+            ...pose,
+            hold: paw && ((x, y) => {
+                kitten.leg(x + 4.5, y + paw.down, paw.degrees);
+                claws(kitten, paw.from, paw.from + 6, (gap, step) => {
+                    const clawX = x + 5 + gap * 0.5 + Math.sin(step * 0.45) * 2.6;
+                    const clawY = y - 6 + gap + step * 1.6;
+                    return [[clawX, clawY], [clawX, clawY + 1]];
+                });
+            }),
+        });
+    },
+
+    /** It goes round after its own tail. */
+    dance(kitten, i) {
+        const step = i % 4;
+        const y = i % 2 ? -1 : 0;
+        if (step === 0) {
+            standing(kitten, {
+                y, hx: -2, legs: [300, 285, 250, 285], tail: [110, -14, -30], head: { turn: -4, eyes: 'wide' },
+            });
+        } else if (step === 1) {
+            kitten.tail(19, 26, 60, 30, 30);
+            standing(kitten, {
+                x: 1, y, hx: -4, hy: 2, legs: [250, 290, 300, 250], tail: [140, -20, -28],
+                head: { turn: -4, eyes: 'happy', mouth: 'open' },
+            });
+        } else if (step === 2) {
+            sitting(kitten, { tail: [25, 26, 26], hx: 1, hy: 1, head: { turn: 4, eyes: 'down', tilt: 0.1 } });
+        } else {
+            sittingBehind(kitten, { tail: [350, 14, 20], hx: 1 });
+        }
+        if (i > 3) {
+            kitten.mirror();
+        }
+    },
+
+    /** Little paws after the confetti. */
+    party(kitten, i) {
+        const isHappy = i % 4 === 2;
+        sitting(kitten, {
+            left: [270, 130, 110, 140, 270, 270, 270, 270][i],
+            right: [270, 270, 270, 270, 270, 50, 70, 40][i],
+            hx: [0, -1, -1, -1, 0, 1, 1, 1][i],
+            hy: [1, -1, -1, -1, 0, 0, -1, -1][i],
+            tail: [20 + sway(i) * 24, 14, 14],
+            head: {
+                hat: true,
+                eyes: isHappy ? 'happy' : 'wide',
+                mouth: isHappy ? 'open' : 'smile',
+                turn: [0, -2, -2, -2, 0, 2, 2, 2][i],
+                nod: -1,
+            },
+        });
+        kitten.light(CONFETTI[i], ['C', 'Y', 'Q', 'F'][i % 4]);
+    },
+
+    /** It walks with its prey. */
+    victory(kitten, i) {
+        standing(kitten, {
+            legs: STRIDE[i],
+            y: i % 4 === 2 ? -1 : 0,
+            hx: -1,
+            hy: -1,
+            tail: [92 + sway(i) * 6, 0, -8 + sway(i) * 10],
+            head: { eyes: 'happy', turn: 3, nod: -1, mouth: 'none' },
+            hold(x, y) {
+                kitten.thing('mouse', x + 2, y + 7);
+                kitten.light([[x + 7, y + 9 + (i % 4 < 2 ? 1 : 0)], [x + 7, y + 10]], 'n');
+            },
+        });
+    },
+
+    /** Its hairs go down, and it washes as if nothing had happened. */
+    relief(kitten, i) {
+        if (i < 2) {
+            bristled(kitten, { shake: i });
+        } else if (i === 2) {
+            standing(kitten, {
+                hy: 1, tail: [120, -4, -10], head: { eyes: 'half', mouth: 'small', ears: ['up', 'twitch'] },
+            });
+        } else {
+            GESTURES.groom(kitten, [0, 1, 2, 3, 2][i - 3]);
+        }
+    },
+
+    panic: (kitten, i) => bristled(kitten, { shake: i % 2, i }),
+
+    /** Angry, not afraid: its back as high as it goes, its tail as a brush and its head low. Four drawings, twice. */
+    hiss(kitten, i) {
+        const shake = i % 2;
+        const isFirstHalf = i % 4 < 2;
+        standing(kitten, {
+            x: shake - 0.5,
+            middle: [12.5, isFirstHalf ? 15.6 : 15],
+            isSpiky: true,
+            puffed: 1.25,
+            legs: isFirstHalf ? [262, 280, 268, 284] : [266, 276, 272, 280],
+            tail: [93 + shake * 5, 0, 4 - shake * 6],
+            hx: -1,
+            hy: 4,
+            head: { ...FURIOUS, mouth: isFirstHalf ? 'open' : 'small' },
+        });
+    },
+
+    /** It staggers, and then lies on its side with its legs to you. At the end it opens an eye. */
+    dead(kitten, i) {
+        if (i < 2) {
+            standing(kitten, {
+                x: -i,
+                hx: i - 1,
+                hy: i * 2,
+                legs: i ? [310, 230, 310, 230] : [280, 260, 280, 260],
+                tail: [120, -4, -8],
+                head: { eyes: i ? 'x' : 'spiral', ears: 'low', mouth: 'sad', tilt: i ? 0.16 : 0.06 },
+            });
+            return;
+        }
+        const isPeeking = i === 7;
+        const breath = i === 4 || i === 5 ? 0.4 : 0;
+        kitten.tail(24.4, 26.4, 0, i === 6 ? 24 : 16, i === 6 ? 4 : 24);
+        kitten.layer((canvas) => {
+            capsule(canvas, 14, 25.6 - breath, 23, 25.9 - breath, 3.9 + breath * 0.4, 'G');
+            kitten.stripes(canvas, 16, 26, () => 22);
+        }, { isShaded: true, lineAt: SHADED });
+        kitten.leg(17, 26.6, 320);
+        kitten.leg(22.5, 27, isPeeking ? 0 : 320);
+        kitten.head(12, 22.5, {
+            eyes: isPeeking ? 'half' : 'x',
+            ears: isPeeking ? ['twitch', 'low'] : 'low',
+            mouth: isPeeking ? 'smile' : 'lick',
+            tilt: 0.12,
+        });
+    },
+
+    /** Its legs hang, and instead of the ones of behind it has a hem that ripples. */
+    ghost(kitten, i) {
+        const drift = Math.round(sway(i));
+        kitten.tail(21, 25, 25 + sway(i) * 18, 12, 16);
+        kitten.layer((canvas) => {
+            ellipse(canvas, 16, 24, 5.6, 5, roundShade('G', 'g', 'h'));
+            ellipse(canvas, 16, 23, 2.7, 3.4, 'B');
+            for (let x = 10; x < 22; x++) {
+                const bottom = 27 + Math.round(1.5 * Math.sin((x + i) * Math.PI / 2));
+                for (let y = 24; y <= bottom; y++) {
+                    if (canvas.get(x, y) === '.') {
+                        canvas.set(x, y, 'g');
+                    }
+                }
+            }
+        }, { lineAt: SHADED });
+        kitten.leg(12.6, 24, 250 + drift * 10);
+        kitten.leg(19.4, 24, 290 + drift * 10);
+        kitten.head(16, i > 3 ? 14 : 15, { eyes: i === 5 ? 'closed' : 'sad', ears: 'low', turn: drift });
+    },
+
+    /** Its head goes round. */
+    revive(kitten, i) {
+        const across = sway(i);
+        sitting(kitten, {
+            hx: Math.round(across),
+            hy: Math.round(sway(i + 2)) + 1,
+            neck: 2,
+            tail: [10 + across * 16, 12, 12],
+            head: { eyes: 'spiral', ears: ['low', 'up'], mouth: i % 4 < 2 ? 'lick' : 'sad', tilt: across * 0.14 },
+        });
+    },
+
+    /** With a leg of behind, and then it shakes its head. */
+    scratch(kitten, i) {
+        if (i > 5) {
+            const isLeft = i === 6;
+            sitting(kitten, {
+                hx: isLeft ? -1 : 1,
+                head: {
+                    eyes: 'happy',
+                    ears: isLeft ? ['twitch', 'low'] : ['low', 'twitch'],
+                    tilt: isLeft ? 0.12 : -0.12,
+                },
+            });
+            return;
+        }
+        kitten.tail(11, 28.4, 170, -10, -14);
+        kitten.seat(15, 25, { legs: [-2, 1.5] });
+        kitten.collar(16, 21.5);
+        kitten.head(16.5, 16.5 + (i % 2), {
+            eyes: 'happy', tilt: 0.2, ears: ['up', i % 2 ? 'low' : 'twitch'], mouth: i % 4 < 2 ? 'smile' : 'open',
+        });
+        kitten.leg(23, 26, [74, 96, 78, 100, 74, 96][i]);
     },
 };
 
