@@ -100,3 +100,17 @@ test("only the fifteen best rewarded quests are kept, the best one first", funct
     local quests = ns.char.stats.quests
     equal({ #quests, quests[1].id, quests[15].id }, { 15, 17, 3 })
 end)
+
+test("the share and the pace are of the experience since the statistics are kept", function()
+    local ns = LoginWithStats({
+        weekday = { [1] = { xp = 3000, active = 1800 }, [5] = { xp = 1000, active = 1800 } },
+    })
+    local data = ns.Stats:Collect(ns.charKey)
+    equal({ data.timedXP, data.timedRate, ns.Stats.GetShare(data, 1000) }, { 4000, 4000, 0.25 })
+end)
+
+test("there is no share and no pace without experience", function()
+    local ns = suite.login()
+    local data = ns.Stats:Collect(ns.charKey)
+    equal({ data.timedXP, data.timedRate, ns.Stats.GetShare(data, 0) }, { 0 })
+end)

@@ -459,9 +459,9 @@ function Stats:Derive(data)
     end
 
     -- When.
-    local timedXP, nightXP = 0, 0
+    local timedXP, timedActive, nightXP = 0, 0, 0
     for weekday, bucket in pairs(data.weekday) do
-        timedXP = timedXP + bucket.xp
+        timedXP, timedActive = timedXP + bucket.xp, timedActive + bucket.active
         if not data.bestWeekday or bucket.xp > data.bestWeekday.xp then
             data.bestWeekday = { weekday = weekday, xp = bucket.xp, active = bucket.active }
         end
@@ -474,6 +474,9 @@ function Stats:Derive(data)
             data.bestHour = { hour = hour, xp = bucket.xp, active = bucket.active }
         end
     end
+    -- Since these statistics are kept, which may be less than what the character has.
+    data.timedXP = timedXP
+    data.timedRate = timedActive >= MIN_SESSION_ACTIVE and timedXP / timedActive * ns.HOUR or nil
     data.nightShare = timedXP > 0 and nightXP / timedXP or nil
     for day, xp in pairs(data.days) do
         if not data.bestDay or xp > data.bestDay.xp then
@@ -508,6 +511,11 @@ function Stats:Derive(data)
         return first.xp > second.xp
     end)
     data.topQuest = data.questList[1]
+end
+
+--- Returns the part (0 to 1) that some experience is of all the one of these statistics, or nil if there is none.
+function Stats.GetShare(data, xp)
+    return data.timedXP > 0 and xp / data.timedXP or nil
 end
 
 --- Statistics of one character record.

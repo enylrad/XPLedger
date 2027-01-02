@@ -659,12 +659,18 @@ for (const flavor of FLAVORS) {
 
             test('a level tells where its experience came from, in both characters', comparing, () => {
                 const told = callsIn(calls, 'the details of a level').map(withoutMarks);
-                assert.ok(told.includes('GameTooltip:AddLine Level 9 1 1 1'));
-                assert.equal(told.filter((call) => call.startsWith('GameTooltip:AddDoubleLine Monsters 100%')).length, 2);
+                assert.ok(told.some((call) => call.startsWith('GameTooltip:AddDoubleLine Level 9 Tester')));
+                assert.equal(told.filter((call) => call.startsWith('GameTooltip:AddDoubleLine Monsters (9) 100%')).length, 2);
+                assert.equal(told.filter((call) => call.startsWith('GameTooltip_InsertFrame ')).length, 2, 'a bar for each one');
             });
 
             test('the details of a row tell what the row does not', comparing, () => {
                 const linesOf = (view) => callsIn(calls, `the details of a row, ${view}`).flatMap((call) => /^GameTooltip:Add(?:Double)?Line (.+?)(?: [\d.]+){3}(?: 1 1 1| true)?$/.exec(withoutMarks(call))?.[1].trim() || []);
+                assert.deepEqual(linesOf('ZONES'), ['Westfall 80% of your XP', 'Playing time 2h 0m', 'Your average per hour 2.0k']);
+                assert.deepEqual(linesOf('PREY'), ['Wolf 18% of your XP', 'XP per kill 60']);
+                const run = linesOf('RUNS');
+                assert.deepEqual(run.slice(0, 5), ['Uldaman Dungeon', 'Of your best run 50%', 'Pace per hour', 'Your best run 6.0k', 'Your average 3.5k']);
+                assert.deepEqual(run.slice(5, 6), ['What you did']);
                 assert.deepEqual(linesOf('CHARACTERS').slice(0, 3), ['Other-Testrealm Level 20', 'Rested', 'Stored 1,500 XP']);
                 assert.deepEqual(linesOf('FRIENDS').slice(0, 5), ['Friend-Testrealm Level 22', 'Level progress 50%', 'XP / hour 9.0k', 'Deaths 5', 'Click to compare']);
             });
