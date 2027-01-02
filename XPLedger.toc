@@ -69,8 +69,10 @@ UI\Launcher.lua
 UI\Pet\Sprite.lua
 UI\Pet\Giant.lua
 UI\Pet\Effects.lua
+UI\Pet\Specks.lua
 UI\Pet\VoidSpecks.lua
 UI\Pet\VoidStage.lua
+UI\Pet\VoidRage.lua
 UI\Pet\Plinth.lua
 UI\Pet\Talk.lua
 UI\Pet\Pet.lua

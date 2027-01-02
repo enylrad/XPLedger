@@ -69,7 +69,8 @@
     is still the same personality, only crueler, and it mocks how the player
     plays (deaths, slowness, choices), never the person, their real traits
     or any group of people; no swearing. A rage form is optional: its
-    drawings (see tools/pet/rage-art.js) and an entry in PetSprite.RAGE_FORMS.
+    drawings (see tools/pet/rage-art.js), an entry in PetSprite.RAGE_FORMS
+    and what it does (see UI/Pet/Rage.lua).
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...

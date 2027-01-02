@@ -801,7 +801,7 @@ const GESTURES = {
 function draw(gesture, i) {
     const kitten = new Kitten();
     GESTURES[gesture](kitten, i);
-    return kitten.figure;
+    return kitten.finish();
 }
 
 //------------------------------------------------------------------------------

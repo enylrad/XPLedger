@@ -212,7 +212,7 @@ const EASE = {
     over: (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, // goes a bit too far, and comes back
 };
 
-// When it gets to each pose, in seconds from the burst, and how. UI/Pet/Rage.lua shakes it at the same moments.
+// When it gets to each pose, in seconds from the burst, and how. UI/Pet/VoidRage.lua shakes it at the same moments.
 const SCORE = [
     [0, 'curled'], [0.12, 'curled', 'soft'], [0.5, 'proud', 'over'], [0.8, 'proud', 'soft'], [1.15, 'loom', 'soft'],
     [1.5, 'raised', 'out', 'cross'], [1.66, 'raised', 'soft', 'cross'], [1.76, 'struck', 'fast', 'cross'],

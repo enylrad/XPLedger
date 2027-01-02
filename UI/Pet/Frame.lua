@@ -33,14 +33,11 @@ function Pet:Build()
     frame:Hide()
 
     self.sprite = PetSprite.Create(frame)
-    self.burst = ns.PetGiant.Create(frame, ns.PetGiant.BURST)
-    self.giant = ns.PetGiant.Create(frame, ns.PetGiant.FORM)
     local function GetPixel()
         return self:GetPixel()
     end
     self.effects = ns.PetEffects.Create(frame, GetPixel)
-    self.specks = ns.PetVoidSpecks.Create(frame, GetPixel)
-    self.stage = ns.PetVoidStage.Create(frame, GetPixel)
+    self.rages = { void = ns.PetVoidRage.Create("void", frame, self.sprite, GetPixel) }
 
     self.plinth = ns.PetPlinth.Create(frame)
 
