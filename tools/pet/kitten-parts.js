@@ -5,16 +5,20 @@
     Its parts and how each one is put on a drawing: legs, tail, trunk, seat, collar and head. tools/pet/kitten-art.js
     makes its gestures with them. A part keeps its size in every gesture, and only where it points changes.
 
-    A leg and the tail have no black line where they are born, only a shade of the fur, so that they are one body.
+    Only the edge of the kitten is black. Where one part crosses another its line is a dark fur, and where a leg or the
+    tail is born there is none, only a shade, so that they are one body.
 */
 
-const { PAD, Canvas, ellipse, capsule, stamp, stampCentered, roundShade, PARTY_HAT } = require('./murloc-art');
+const {
+    PAD, SIDES: NEIGHBOURS, Canvas, ellipse, capsule, stamp, stampCentered, roundShade, PARTY_HAT,
+} = require('./murloc-art');
 
 // One character per color, '.' is transparent.
 const PALETTE = {
     K: [36, 26, 34, 255],    // outline
     G: [232, 148, 68, 255],  // fur
     g: [192, 106, 44, 255],  // fur shade
+    k: [116, 64, 34, 255],   // line of a part that crosses another
     h: [250, 184, 106, 255], // fur highlight
     m: [180, 92, 38, 255],   // stripes
     B: [255, 240, 216, 255], // socks, belly, muzzle and the tip of the tail
@@ -54,6 +58,8 @@ const TAIL = { steps: 11, step: 1.15, radius: 1.35, tip: 3, ring: 3 };
 const TRUNK_RADIUS = 3.9;
 const JOINT = 3.2; // how far from where a part is born its outline begins
 const JOINT_SHADE = 2.2; // and its shade
+const FUR = 'GghmBb'; // what its body is made of
+const BODY = `${FUR}kKRY`; // with its lines, its collar and its bell
 const STRIPE_GAP = 3; // columns between two stripes of the back
 
 const SKULL = [
@@ -140,6 +146,8 @@ function toward(degrees) {
 
 /** The line of a part that is born behind another: a shade of the fur. */
 const SHADED = () => 'g';
+/** The one of a part that crosses another. */
+const CROSSED = () => 'k';
 
 function topOf(canvas, x) {
     for (let y = -PAD; y < canvas.size; y++) {
@@ -192,14 +200,29 @@ function drawSkull(x, y, { ears, turn, behind }) {
     return skull;
 }
 
+/** The color of the line of a part of the kitten over what is there already. `finish` makes its edge black. */
+function lineOver(under, getLine) {
+    if (under === '.') {
+        return 'k';
+    }
+    if ('kK'.includes(under)) {
+        return under;
+    }
+    const line = getLine();
+    return line === 'k' && !FUR.includes(under) ? 'K' : line;
+}
+
 /** One drawing of the kitten. Each part goes over the ones before it. */
 class Kitten {
     constructor() {
         this.figure = new Canvas(PAD);
     }
 
-    /** Puts a part with its contour. `lineAt(x, y)` is the color of its line over the body, or null for none. */
-    layer(draw, { isShaded = false, lineAt = () => 'K' } = {}) {
+    /**
+     * Puts a part with its contour. `lineAt(x, y)` is the color of its line over the body, or null for none. What is not
+     * of the kitten, such as a fish, has no `lineAt`: its line is always black.
+     */
+    layer(draw, { isShaded = false, lineAt = null } = {}) {
         const canvas = new Canvas(PAD);
         draw(canvas);
         if (isShaded) {
@@ -209,8 +232,7 @@ class Kitten {
             if (color === '.') {
                 return;
             }
-            const isOverBody = !'.K'.includes(this.figure.get(x, y));
-            const shown = color === 'K' && isOverBody ? lineAt(x, y) : color;
+            const shown = color === 'K' && lineAt ? lineOver(this.figure.get(x, y), () => lineAt(x, y)) : color;
             if (shown) {
                 this.figure.set(x, y, shown);
             }
@@ -233,7 +255,7 @@ class Kitten {
             lineAt: (px, py) => {
                 const distance = Math.hypot(px + 0.5 - x, py + 0.5 - y);
                 if (distance >= JOINT) {
-                    return 'K';
+                    return 'k';
                 }
                 return distance > JOINT_SHADE && px + 0.5 > x ? 'g' : null;
             },
@@ -262,7 +284,7 @@ class Kitten {
                     canvas.set(Math.round(px + (i % 4 === 1 ? 3 : -3)), Math.round(py), isTip(i) ? 'B' : 'G');
                 }
             });
-        }, { isShaded: true, lineAt: (px, py) => (Math.hypot(px + 0.5 - x, py + 0.5 - y) < JOINT ? null : 'K') });
+        }, { isShaded: true, lineAt: (px, py) => (Math.hypot(px + 0.5 - x, py + 0.5 - y) < JOINT ? null : 'k') });
     }
 
     /** The trunk from the side, from the hips to the chest. An arched back goes through `middle`. */
@@ -295,6 +317,7 @@ class Kitten {
     seat(x, y, { behind = false, legs = [] } = {}) {
         this.layer((canvas) => SIDES.forEach((side) => ellipse(canvas, x + side * 4.4, 29.3, 2.3, 1.6, 'G')), {
             isShaded: true,
+            lineAt: CROSSED,
         });
         this.layer((canvas) => {
             ellipse(canvas, x, y, 5.4, 5, roundShade('G', 'g', 'h'));
@@ -322,7 +345,7 @@ class Kitten {
             for (let column = -half; column < half; column++) {
                 canvas.set(Math.round(x + column), Math.round(y), 'R');
             }
-        });
+        }, { lineAt: CROSSED });
         stamp(this.figure, ['YY', 'KY'], Math.round(x) - 1, Math.round(y) + 1);
     }
 
@@ -343,7 +366,7 @@ class Kitten {
                 skull.set(px, py + lean(px), color);
             }
         });
-        this.figure.draw(skull.outline());
+        this.layer((canvas) => canvas.draw(skull), { lineAt: CROSSED });
         if (behind) {
             return;
         }
@@ -353,7 +376,7 @@ class Kitten {
         // Nothing of the face goes out of the head, except the tongue.
         const put = (rows, left, top, isFree = false) => {
             eachCell(rows, left, top + lean(left + 2), (px, py, color) => {
-                if (isFree || !'.K'.includes(skull.get(px, py))) {
+                if (isFree || skull.get(px, py) !== '.') {
                     this.figure.set(px, py, color);
                 }
             });
@@ -390,12 +413,25 @@ class Kitten {
 
     /** A paw over the edge of something. */
     paw(x, y, rx = 1.9, ry = 1.5) {
-        this.layer((canvas) => ellipse(canvas, x, y, rx, ry, 'B'));
+        this.layer((canvas) => ellipse(canvas, x, y, rx, ry, 'B'), { lineAt: CROSSED });
     }
 
     /** Loose pixels, without a contour. */
     light(points, color) {
         points.forEach(([x, y]) => this.figure.set(Math.round(x), Math.round(y), color));
+    }
+
+    /** What is drawn, with the edge in black: the lines that touch something that is not its body. */
+    finish() {
+        const isInside = (x, y) => BODY.includes(this.figure.get(x, y));
+        const edge = [];
+        this.figure.each((x, y, color) => {
+            if (color === 'k' && !NEIGHBOURS.every(([ox, oy]) => isInside(x + ox, y + oy))) {
+                edge.push([x, y]);
+            }
+        });
+        this.light(edge, 'K');
+        return this.figure;
     }
 
     /** Moves all that is drawn up. */

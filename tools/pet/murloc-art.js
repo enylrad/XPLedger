@@ -1258,7 +1258,7 @@ const ICONS = [
 ];
 
 module.exports = {
-    SIZE, PAD, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, GASP_ROW,
+    SIZE, PAD, SIDES, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, GASP_ROW,
     BOSS_ROW, ICONS, SHADOW, compose, between, betweenOf, ROUND,
     // Shared with void-art.js.
     layersOf, cycle, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
