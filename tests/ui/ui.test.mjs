@@ -555,6 +555,28 @@ for (const flavor of FLAVORS) {
                 assert.equal(petSaysIn(calls, 'the kitten, with a level')[0], 'Meeeow!');
             });
 
+            test('the kitten ends up as a dragon of sand, and is itself again', () => {
+                const shown = callsIn(calls, 'the kitten, with too many clicks');
+                const said = petSaysIn(calls, 'the kitten, with too many clicks');
+                const sounds = ['FFFFF!', 'MRRROOOWWW!', '...mew?'];
+                assert.deepEqual(said.slice(said.indexOf(sounds[0])).slice(0, 3), sounds);
+                const hiss = shown.findIndex((call) => call.endsWith(`:SetText ${sounds[0]}`));
+                assert.equal(shown.slice(0, hiss).filter((call) => call === 'click XPLedgerPet').length, 16);
+                // Each of its drawings comes and goes, and then the kitten is there.
+                const large = shown.filter((call) => call.includes('SandRage')).map((call) => call.split(':')[0]);
+                assert.equal(new Set(large).size, 4, 'the ball, the dragon, the heap and the kitten of sand');
+                large.forEach((texture) => {
+                    assert.ok(shown.includes(`${texture}:Show`), `${texture} is not shown`);
+                    assert.ok(shown.lastIndexOf(`${texture}:Hide`) > shown.lastIndexOf(`${texture}:Show`), `${texture} stays`);
+                });
+                const [shaking, washing] = [27, 22]; // rows of its sheet
+                const rows = shown.slice(shown.lastIndexOf(`${PET}:SetShown true`))
+                    .filter((call) => call.startsWith(`${PET}:SetTexCoord`))
+                    .map((call) => Number(call.split(' ')[3]) * 32);
+                const gestures = rows.filter((row, i) => row !== rows[i - 1]);
+                assert.equal(gestures[gestures[0] === shaking ? 1 : 0], washing, gestures.join());
+            });
+
             test('the kitten sneezes, and shows its shadow while it sleeps, only with luck', () => {
                 const shown = petSaysIn(calls, 'the secrets of the kitten');
                 assert.ok(shown.includes('PFFFSSS!'));

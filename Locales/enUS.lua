@@ -598,6 +598,7 @@ ns.Locales.enUS = {
     PET_STATE_boss = "Boss down!",
     PET_STATE_gasp = "Out of air!",
     PET_STATE_rage = "Void horror",
+    PET_STATE_dragon = "Sand dragon",
     PET_STATE_sorry = "Sorry about that...",
     PET_STATE_level = "Got a star!",
     PET_STATE_groom = "Washing itself",

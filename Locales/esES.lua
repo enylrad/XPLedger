@@ -596,6 +596,7 @@ ns.Locales.esES = {
     PET_STATE_boss = "¡Jefe vencido!",
     PET_STATE_gasp = "¡Sin aire!",
     PET_STATE_rage = "Horror del Vacío",
+    PET_STATE_dragon = "Dragón de arena",
     PET_STATE_sorry = "Pidiendo perdón...",
     PET_STATE_level = "¡Cazó una estrella!",
     PET_STATE_groom = "Lavándose",

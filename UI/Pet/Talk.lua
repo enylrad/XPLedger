@@ -58,7 +58,8 @@
       - if it has a rage form, `transform` and `calm` (a few lines each):
         what it roars as it turns into a horror and how it comes back to
         itself, both in character.
-    A pet without words needs only `sounds`, in every locale file.
+    A pet without words needs only `sounds`, in every locale file: one for
+    each state, and the ones of its rage form (UI/Pet/SandRage.lua).
     Write new lines in the pet's own voice; do not copy or adapt another
     pet's lines, and do not quote other games or franchises (inspiration in
     tone only). Then add its sprite (tools/pet/<species>-art.js and SPECIES

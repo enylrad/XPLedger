@@ -84,9 +84,10 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     resting, dead, about to level up, at the level cap... Over 300 lines per pet, and none comes
     back until it has said the rest of its kind. Click it and it talks too; keep clicking and it gets
     annoyed in its own way (push Nihil too far and it turns into a Void horror for a few
-    seconds, and Purragon warns you with its paw, turns its back and ends up in its box). The
-    murloc talks mostly in murloc; Nihil is a sweet pessimist, with an optional unfiltered
-    voice that mocks how you play. Their language can differ from the addon's.
+    seconds; Purragon warns you with its paw, turns its back and hides in its box, and if you go on
+    it bursts into a dragon of sand). The murloc talks mostly in murloc; Nihil is a sweet pessimist,
+    with an optional unfiltered voice that mocks how you play. Their language can differ from the
+    addon's.
   - It keeps count of your deaths (the game's *Total deaths* statistic where the client has
     it) and tells you on each one (optional), with special lines
     on the 5th, 10th, 20th... and 100th death. With the friends ranking on, it also tells you

@@ -37,7 +37,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 *   💬 It can **cheer you on** with over 300 lines per pet. The murloc mostly says _mrgl_.
 *   🐱 **Purragon** says no word. It purrs, meows and hisses, and it likes to be stroked.
 *   😈 **Unfiltered Nihil** mocks how you play, without mercy. Only if you dare to turn it on.
-*   👆 Click it. Click it more. Do **not** annoy Nihil too much. You were warned. 👁️
+*   👆 Click it. Click it more. Do **not** annoy Nihil too much, and leave Purragon alone in its box. You were warned. 👁️
 *   💀 It counts your deaths. Sorry.
 
 ### 👥 A ranking with your friends
@@ -159,7 +159,7 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 *   💬 Puede **animarte** con más de 200 frases por mascota. El múrloc dice sobre todo _mrgl_.
 *   🐱 **Michigón** no dice ni una palabra. Ronronea, maúlla y bufa, y le gusta que lo acaricies.
 *   😈 **Nihil sin filtro** se burla de cómo juegas, sin piedad. Solo si te atreves a activarlo.
-*   👆 Haz clic. Haz más clic. **No** molestes demasiado a Nihil. Avisado quedas. 👁️
+*   👆 Haz clic. Haz más clic. **No** molestes demasiado a Nihil, y a Michigón déjalo en paz en su caja. Avisado quedas. 👁️
 *   💀 Lleva la cuenta de tus muertes. Lo sentimos.
 
 ### 👥 Un ranking con tus amigos
