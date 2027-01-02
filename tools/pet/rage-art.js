@@ -29,8 +29,6 @@ const PALETTE = Object.assign({}, voidling.PALETTE, {
     i: [31, 18, 68, 255],    // body, where it turns away
     g: [22, 12, 48, 255],    // body shade
     q: [176, 74, 168, 255],  // cheeks and violet stars
-    X: [44, 98, 168, 255],   // light of the Void, far
-    x: [26, 58, 116, 255],   // light of the Void, farther
     O: [252, 230, 168, 255], // gold highlight
     o: [222, 178, 96, 255],  // gold
     n: [150, 104, 58, 255],  // gold shade
@@ -398,4 +396,7 @@ const COLLAPSE = [
     () => composeBall(6, (nx, ny) => (Math.hypot(nx, ny) > 0.7 ? 'V' : 'P'), CRACKS[1]),
 ];
 
-module.exports = { WIDTH, HEIGHT, FRAMES, PALETTE, compose, COLLAPSE };
+// The crystals that turn around it, a cell of its usual sheet too. UI/Pet/VoidStage.lua has its size.
+const CRYSTAL = ['..K..', '.KEK.', 'KEeXK', 'KeXxK', 'KeXxK', '.KxK.', '..K..'];
+
+module.exports = { WIDTH, HEIGHT, FRAMES, PALETTE, compose, COLLAPSE, CRYSTAL };

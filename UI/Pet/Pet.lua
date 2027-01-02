@@ -124,7 +124,7 @@ function Pet:OnUpdate(elapsed)
     end
     local scale, shake, tall = 1, 0, 1
     if self.state == "rage" and reaction and reaction.name == "rage" then
-        scale, shake, tall = self:UpdateRage(reaction, now)
+        scale, shake, tall = self:UpdateRage(reaction, now, elapsed)
         self.raging = true
     elseif self.raging then
         self:EndRage()

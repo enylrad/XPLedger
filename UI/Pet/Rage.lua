@@ -32,25 +32,27 @@ local OVERSHOOT_SIZE = 1.14 -- and right after the burst
 
 -- What happens until each moment, in seconds from the burst. It follows its drawings: see SCORE in
 -- tools/pet/rage-art.js. `shake` is how much it shakes, in pixels. `stream` and `burst` are the specks that come all
--- the time and at the beginning (UI\Pet\VoidSpecks.lua).
+-- the time and at the beginning (UI\Pet\VoidSpecks.lua). `cracks` is true if the ground opens, and `reach` and `spin`
+-- are where the crystals go and how fast they turn (UI\Pet\VoidStage.lua), if it is not as usual.
 local CRUSH_SHAKE = 1.5
+local USUAL_REACH, USUAL_SPIN = 1, 1.6
 local SCENE = {
-    { untilTime = RAGE_BANG, shake = 3, burst = "bang" },
-    { untilTime = 0.5, shake = 0.8, stream = "mote" }, -- shows itself
+    { untilTime = RAGE_BANG, shake = 3, burst = "bang", reach = 0.3 },
+    { untilTime = 0.5, shake = 0.8, stream = "mote", burst = "show", reach = 1.15 }, -- shows itself
     { untilTime = 1.15, shake = 0, stream = "mote" },
     { untilTime = 1.66, shake = 0, burst = "gather" }, -- raises its arms
     { untilTime = 1.76, shake = 0 },
-    { untilTime = 2.05, shake = 2.2, stream = "mote" }, -- strikes the ground
-    { untilTime = 3.2, shake = 0.6, stream = "pull" }, -- pulls the Void in
-    { untilTime = 3.34, shake = 0.8, stream = "mote" },
+    { untilTime = 2.05, shake = 2.2, stream = "mote", burst = "strike", cracks = true }, -- strikes the ground
+    { untilTime = 3.2, shake = 0.6, stream = "pull", reach = 0.5, spin = 8 }, -- pulls the Void in
+    { untilTime = 3.34, shake = 0.8, stream = "mote", burst = "show", reach = 1.15 },
     { untilTime = 3.5, shake = 0, stream = "mote" },
     { untilTime = 3.82, shake = 0, burst = "gather" }, -- raises them again
     { untilTime = 3.91, shake = 0 },
-    { untilTime = 4.2, shake = 2.2, stream = "mote" }, -- strikes again
+    { untilTime = 4.2, shake = 2.2, stream = "mote", burst = "strike", cracks = true }, -- strikes again
     { untilTime = math.huge, shake = 0, stream = "mote" },
 }
-local CRUSHING = { stream = "crush", burst = "gulp" }
-local IMPLODING = { shake = 0, burst = "gulp" }
+local CRUSHING = { stream = "crush", burst = "gulp", reach = 0 }
+local IMPLODING = { shake = 0, burst = "gulp", reach = 0 }
 
 local CALM_DURATION = 3.5 -- seconds the line after the rage stays up
 
@@ -95,6 +97,7 @@ function Pet:Transform()
     if self:React("rage") then
         self.giant:Load(self:GetSpecies())
         self.burst:Load(self:GetSpecies())
+        self.stage:Load(self:GetSpecies())
         self:Say(ns.PetTalk:Event("transform"), PetState.RAGE_DURATION)
     end
 end
@@ -110,6 +113,7 @@ function Pet:StopRage()
     end
     self.raging = false
     self.specks:SetStream(nil)
+    self.stage:Reset()
     self.annoyStep, self.pokeStreak = 0, 0
     self.giant:Hide()
     self.burst:Hide()
@@ -169,7 +173,7 @@ end
 
 --- Plays the transformation; called every frame while it lasts. Returns the scale of the pet, how much it moves to a
 --- side and how tall it is, compared with its frame.
-function Pet:UpdateRage(reaction, now)
+function Pet:UpdateRage(reaction, now, elapsed)
     local left = reaction.untilTime - now
     local since = now - reaction.startedAt - RAGE_CRUSH -- from the burst
     local moment = GetMoment(since, left)
@@ -182,7 +186,11 @@ function Pet:UpdateRage(reaction, now)
         if moment.burst then
             self.specks:Burst(moment.burst)
         end
+        if moment.cracks then
+            self.stage:Crack()
+        end
     end
+    self.stage:Update(elapsed, moment.reach or USUAL_REACH, moment.spin or USUAL_SPIN)
     if since < 0 then
         local progress = 1 + since / RAGE_CRUSH
         local scale = Blend(1, BALL_SCALE, progress * progress)

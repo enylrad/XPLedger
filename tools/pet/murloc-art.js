@@ -18,7 +18,9 @@
       18 juggle   19 scratch  20 excited  21 jump
       22 collapse into the rage form, only for the species that have one (see
          COLLAPSE in rage-art.js)
-      23-30 unused
+      23 crystal that turns around the rage form (CRYSTAL in rage-art.js), in its
+         upper left corner
+      24-30 unused
     Row 31 holds the 8x8 effect icons (ICONS, 4 per row of the cell).
     The Lua side (UI/Pet/Sprite.lua) must use the same row order.
 */
