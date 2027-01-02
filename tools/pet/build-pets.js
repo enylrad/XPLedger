@@ -4,7 +4,7 @@
 
       node tools/pet/build-pets.js [--rows=6-11] [--scale=5]
 
-    Writes Media/Pet/<Species>.tga (128x1024, uncompressed 32-bit TGA that the
+    Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
     game can load) for the murloc and the Void hatchling, and tools/pet/preview.png,
     every sheet enlarged on a checkerboard to review the art.
 */
@@ -32,11 +32,11 @@ const SPECIES = [
     },
 ];
 
-const COLUMNS = 4;
+const COLUMNS = 8;
 const ROWS = 32;
 const WIDTH = SIZE * COLUMNS;
 const HEIGHT = SIZE * ROWS;
-// The rage form fills rows 22-25 and its collapse row 26 (see the sheet
+// The rage form has rows 22-25 and its collapse row 26 (see the sheet
 // layout in murloc-art.js).
 const RAGE_ROW = 22;
 const RAGE_ROWS = 4;
@@ -71,6 +71,9 @@ function putPixel(rgba, x, y, color, palette) {
 function renderSheet(species) {
     const rgba = Buffer.alloc(WIDTH * HEIGHT * 4);
     ANIMATIONS.forEach((frames, row) => {
+        if (frames.length > COLUMNS) {
+            throw new Error(`the ${frames.length} frames of row ${row} do not fit in it`);
+        }
         frames.forEach((pose, column) => {
             const canvas = species.compose(pose);
             for (let y = 0; y < SIZE; y++) {
@@ -220,14 +223,22 @@ function renderPreview(sheets) {
     return encodePNG(out, width, height);
 }
 
-fs.mkdirSync(mediaDir, { recursive: true });
-const sheets = SPECIES.map((species) => {
-    const rgba = renderSheet(species);
-    const file = path.join(mediaDir, `${species.file}.tga`);
-    fs.writeFileSync(file, encodeTGA(rgba, WIDTH, HEIGHT));
-    console.log('wrote', path.relative(root, file));
-    return rgba;
-});
-const previewFile = path.join(__dirname, 'preview.png');
-fs.writeFileSync(previewFile, renderPreview(sheets));
-console.log('wrote', path.relative(root, previewFile));
+function writeSheets() {
+    fs.mkdirSync(mediaDir, { recursive: true });
+    const sheets = SPECIES.map((species) => {
+        const rgba = renderSheet(species);
+        const file = path.join(mediaDir, `${species.file}.tga`);
+        fs.writeFileSync(file, encodeTGA(rgba, WIDTH, HEIGHT));
+        console.log('wrote', path.relative(root, file));
+        return rgba;
+    });
+    const previewFile = path.join(__dirname, 'preview.png');
+    fs.writeFileSync(previewFile, renderPreview(sheets));
+    console.log('wrote', path.relative(root, previewFile));
+}
+
+if (require.main === module) {
+    writeSheets();
+}
+
+module.exports = { SPECIES, WIDTH, HEIGHT, renderSheet, encodeTGA };

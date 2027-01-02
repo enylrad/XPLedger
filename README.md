@@ -189,6 +189,9 @@ code. Edit the drawing in `tools/pet/murloc-art.js` (the poses, shared by both) 
 node tools/pet/build-pets.js
 ```
 
+Commit the images with the drawing: `npm run check` fails if they are not the ones it makes, or if the addon
+shows a cell that is empty.
+
 What the pets say lives in `Locales/PetPhrases_<locale>.lua`.
 
 ### Checks

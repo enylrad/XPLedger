@@ -10,13 +10,13 @@
     The figure is drawn on a padded canvas, so it can be moved or sheared
     (staggering) before being cropped into its 32x32 cell.
 
-    Sheet layout (32x32 cells, 4 columns x 32 rows; the Void hatchling of void-art.js
+    Sheet layout (32x32 cells, 8 columns x 32 rows; the Void hatchling of void-art.js
     uses the same poses and rows):
        0 idle      1 happy     2 party     3 fight     4 swim      5 sleep
        6 victory   7 relief    8 dead      9 ghost    10 revive   11 panic
       12 rest     13 dance    14 wave     15 fish     16 eat      17 yawn
       18 juggle   19 scratch  20 excited  21 jump
-      22-25 rage form: 64x64 frames in 2x2 cells, two per pair of rows, only
+      22-25 rage form: 64x64 frames in 2x2 cells, four per pair of rows, only
             for the species that have one (see RAGE in void-art.js)
       26 collapse into the rage form (same species only, see COLLAPSE)
       27-30 unused
@@ -717,7 +717,7 @@ function compose(pose) {
 }
 
 //------------------------------------------------------------------------------
-// Animations (one sheet row each, 4 frames)
+// Animations (one sheet row each, up to 8 frames)
 //------------------------------------------------------------------------------
 
 const idle = { eyes: 'open', mouth: 'closed' };
