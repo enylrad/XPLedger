@@ -15,6 +15,7 @@ local FRIEND_ACCOUNT = 77
 local DEADMINES, FISHING = 36, 131474 -- the numbers of a dungeon and of a spell
 local NOTICE_WAIT = 40 -- seconds: longer than the wait between two notices of the same kind from one friend
 local PET_REST = 15 -- seconds without clicks that leave the pet calm, and its rage over
+local SECRET_WAIT = 32 -- seconds: longer than the wait between two fidgets
 local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
 local CALM_CLICKS = 3 -- the ones that any pet takes well
 local LONG_LIST = 12 -- more than any list shows at once, so that the wheel moves them all
@@ -653,7 +654,7 @@ for _, command in ipairs({ "levelup demo", "levelup", "pet demo", "friends", "go
     Type(command)
     LookAround()
 end
-interface.wait((#ns.Pet.STATES + 1) * PET_DEMO_STEP)
+interface.wait((#ns.Pet:GetStates() + 1) * PET_DEMO_STEP)
 Type("log")
 Type("debug")
 Type("log clear")
@@ -668,12 +669,30 @@ interface.wait(PET_REST)
 _G.XPLedgerPet:GetScript("OnEnter")(_G.XPLedgerPet)
 _G.XPLedgerPet:GetScript("OnLeave")(_G.XPLedgerPet)
 interface.step("the kitten, in the air")
-Jump(0.8)
-Jump(0.8)
+interface.withLuck(1, function() -- without a game with its ball, which sounds the same
+    Jump(0.8)
+    Jump(0.8)
+end)
 interface.step("the kitten, without air")
 game.player.swimming, game.player.breath = true, { left = 10, whole = 60 }
 interface.wait(1)
 game.player.swimming, game.player.breath = false, nil
+interface.step("the kitten, with too many clicks")
+PokePet(PET_PATIENCE)
+interface.step("the kitten, with a level")
+ns.Pet:OnLevelUp(level)
+interface.wait(PET_REST)
+interface.step("the secrets of the kitten")
+interface.withLuck(0, function()
+    interface.wait(SECRET_WAIT)
+    ns.PetState.afk = true
+    interface.wait(SECRET_WAIT)
+    ns.PetState.afk = false
+end)
+Type("secret")
+interface.step("the demo of the kitten")
+Type("pet demo")
+interface.wait((#ns.Pet:GetStates() + 1) * PET_DEMO_STEP)
 interface.step("a friend, with the kitten")
 HearFromFriend("L", 23, 5)
 interface.wait(NOTICE_WAIT)

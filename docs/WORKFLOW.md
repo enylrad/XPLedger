@@ -49,6 +49,11 @@ Nothing here can run the game, so no check replaces this. What the game answered
 - To try exactly what would be published, download the `XPLedger` artifact of the pull request's CI run and unpack it
   into `Interface\AddOns`, in place of the link.
 
+## Seeing what the pet hides
+
+The kitten shows two of its gestures only with luck, and neither the demo nor the options tell of them. `/xpl secret`,
+also of the developer, shows them at once: the sneeze while nothing happens, and the shadow while it sleeps (`/afk`).
+
 ## Asking the game
 
 What no document says for sure is asked to the game with the probe, `Dev/Probe.lua`. It is a tool of the developer: the

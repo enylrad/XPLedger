@@ -42,6 +42,8 @@ local EMITTERS = {
     gasp = { kind = "bubble", rate = 7, burst = 6 },
     sleep = { kind = "zee", rate = 0.7, burst = 1 },
     dance = { kind = "note", rate = 2, burst = 1 },
+    level = { kind = "sparkle", rate = 3, burst = 6 },
+    shadow = { kind = "zee", rate = 0.5, burst = 1 },
     love = { kind = "heart", rate = 3, burst = 2 },
     quest = { kind = "exclaim", rate = 0, burst = 1 },
     revive = { kind = "star", rate = 1.5, burst = 2 },

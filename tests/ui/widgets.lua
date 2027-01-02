@@ -602,9 +602,20 @@ function _G.ReloadUI()
 end
 
 local randomState = RANDOM_SEED
+local luck
+
+--- Calls `act` while every draw gives the same: `chance`, from 0 to 1, or the first of a list.
+function interface.withLuck(chance, act)
+    luck = chance
+    act()
+    luck = nil
+end
 
 --- The same numbers in every run.
 function _G.math.random(low, high)
+    if luck then
+        return low and (high and low or 1) or luck
+    end
     randomState = randomState * RANDOM_FACTOR % RANDOM_RANGE
     local fraction = randomState / RANDOM_RANGE
     if not low then

@@ -310,11 +310,12 @@ function PetTalk:Cheer()
 end
 
 --- Line number `step` of the annoyed lines (clicked over and over), in order
---- and starting over after the last one.
-function PetTalk:GetAnnoyedLine(step)
+--- and starting over after the last one. `reaction` is what the pet does, for
+--- a species without words.
+function PetTalk:GetAnnoyedLine(step, reaction)
     local lines = FindLines("events", "annoyed")
     if not lines then
-        return self:Event("poke") or self:GetClickSound("fight")
+        return self:Event("poke") or self:GetClickSound(reaction)
     end
     return lines[(step - 1) % #lines + 1]
 end

@@ -29,6 +29,9 @@ local SWIM_SPEED, SWIM = 2.4, 0.9
 local GASP_LOW, GASP_HEIGHT, GASP_SPEED, KITTEN_GASP_SPEED = 2, 1.5, 5, 2.5
 local GASP_SHAKE_SPEED, GASP_SHAKE = 23, 0.7
 
+-- How the kitten leaves its box, in the part of the jump in which its drawings are in the air.
+local LEAP_TIME, LEAP_START, LEAP_END, LEAP_HEIGHT = 0.67, 0.12, 0.8, 6
+
 -- Nihil does not stand on the ground.
 local FLOAT_HEIGHT, FLOAT_SPEED, FLOAT = 1.6, 2.2, 1.3
 local RIFT_SPEED, RIFT = 2.4, 1.4 -- on its mount
@@ -116,6 +119,11 @@ local VOID_MOVES = setmetatable({
 }, { __index = MURLOC_MOVES })
 
 local KITTEN_MOVES = {
+    hop = function(since)
+        local progress = (since / LEAP_TIME - LEAP_START) / (LEAP_END - LEAP_START)
+        local isInAir = progress > 0 and progress < 1
+        return 0, isInAir and math.sin(progress * math.pi) * LEAP_HEIGHT or 0, 0, 0
+    end,
     gasp = function(since)
         return 0, GASP_LOW + Hop(since, KITTEN_GASP_SPEED, GASP_HEIGHT), 0, 0
     end,

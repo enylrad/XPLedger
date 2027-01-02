@@ -10,6 +10,7 @@
                     (happy), boss beaten, end of a fight (victory or relief), quest turned
                     in, fish caught, emotes, clicks, jumps, idle fidgets (which
                     stop as soon as the state under them is not idle)
+                    and what only some species do
       gasp          almost without air under the water
       panic / fight in combat (panic with little health, where it is readable)
       fish          fishing
@@ -51,7 +52,10 @@ PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/
 -- higher priority. `effect` overrides the particles of the state. A fight ends
 -- the ones with `endsInFight`, and the ones with `endsDance` end the dance that
 -- was going on under them. The jump lasts as long as the one of the player,
--- see UpdateJump.
+-- see UpdateJump. The ones with `during` stop as soon as the state under them
+-- is another. `next` is the one that follows when nothing interrupts it. One
+-- that `stays` goes on, instead of starting again, when it is asked for twice.
+-- `isExact` is for the ones that cannot wait for the next check to end.
 local EMOTE_PRIORITY = 2 -- the one of the emotes below
 local REACTIONS = {
     party = { state = "party", duration = 6, priority = 6 },
@@ -71,14 +75,24 @@ local REACTIONS = {
     eat = { state = "eat", duration = 3, priority = 2 },
     poke = { state = "happy", duration = 1.2, priority = 1 },
     annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
-    jump = { state = "jump", duration = math.huge, priority = 1, endsDance = true },
-    rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 7, effect = "rage" },
+    jump = { state = "jump", duration = math.huge, priority = 1, endsDance = true, isExact = true },
+    rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 7, effect = "rage", isExact = true },
     sorry = { state = "sorry", duration = 3.6, priority = 2, endsInFight = true },
+    -- Only of the kitten: a level up, and what it does with too many clicks.
+    level = { state = "level", duration = 3.5, priority = 5 },
+    swat = { state = "swat", duration = 1.5, priority = 1 },
+    turn = { state = "turn", duration = 4, priority = 1, endsInFight = true },
+    box = { state = "box", duration = 6, priority = 1, endsInFight = true, stays = true, next = "hop", isExact = true },
+    hop = { state = "hop", duration = 0.67, priority = 1, endsInFight = true, next = "groom", isExact = true },
+    groom = { state = "groom", duration = 3, priority = 1, endsInFight = true },
     -- Fidgets while idle.
-    idleYawn = { state = "yawn", duration = 2.2, priority = FIDGET_PRIORITY },
-    idleJuggle = { state = "juggle", duration = 4, priority = FIDGET_PRIORITY },
-    idleScratch = { state = "scratch", duration = 2.4, priority = FIDGET_PRIORITY },
-    idleEat = { state = "eat", duration = 3, priority = FIDGET_PRIORITY },
+    idleYawn = { state = "yawn", duration = 2.2, priority = FIDGET_PRIORITY, during = "idle" },
+    idleJuggle = { state = "juggle", duration = 4, priority = FIDGET_PRIORITY, during = "idle" },
+    idleScratch = { state = "scratch", duration = 2.4, priority = FIDGET_PRIORITY, during = "idle" },
+    idleEat = { state = "eat", duration = 3, priority = FIDGET_PRIORITY, during = "idle" },
+    idleGroom = { state = "groom", duration = 3, priority = FIDGET_PRIORITY, during = "idle" },
+    idleSneeze = { state = "sneeze", duration = 3.5, priority = FIDGET_PRIORITY, during = "idle" },
+    sleepShadow = { state = "shadow", duration = 4, priority = FIDGET_PRIORITY, during = "sleep" },
 }
 
 --- Reads what no event tells at login.
@@ -126,11 +140,15 @@ function PetState:Resolve(ignoreReactions)
         local reaction = self.reaction
         if reaction then
             local isInterrupted = reaction.endsInFight and self.inCombat
-                or reaction.priority == FIDGET_PRIORITY and self:Resolve(true) ~= "idle"
+                or reaction.during and self:Resolve(true) ~= reaction.during
             if GetTime() < reaction.untilTime and not isInterrupted then
                 return reaction.state, reaction
             end
             self.reaction = nil
+            if reaction.next and not isInterrupted then
+                self:React(reaction.next)
+                return self:Resolve()
+            end
         end
     end
     if self.breathless then
@@ -167,7 +185,8 @@ function PetState:IsReacting(name)
     return reaction ~= nil and (not name or reaction.name == name) and GetTime() < reaction.untilTime
 end
 
---- Starts a temporary reaction (see REACTIONS). Returns true when it plays.
+--- Starts a temporary reaction (see REACTIONS). Returns true when it plays, and true again if it was already playing
+--- and only goes on for longer.
 function PetState:React(name)
     local definition = REACTIONS[name]
     if self:IsDown() and name ~= "revive" then
@@ -179,12 +198,19 @@ function PetState:React(name)
         self.dancing = false
     end
     local now = GetTime()
+    if definition.stays and self:IsReacting(name) then
+        self.reaction.untilTime = now + definition.duration
+        return true, true
+    end
     self.reaction = {
         name = name,
         state = definition.state,
         effect = definition.effect,
         priority = definition.priority,
         endsInFight = definition.endsInFight,
+        during = definition.during,
+        next = definition.next,
+        isExact = definition.isExact,
         startedAt = now,
         untilTime = now + definition.duration,
     }

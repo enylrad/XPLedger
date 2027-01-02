@@ -53,6 +53,7 @@ Core\Export.lua
 Core\Easing.lua
 Core\Curve.lua
 Core\PetState.lua
+Core\PetClicks.lua
 
 UI\Theme.lua
 UI\Skins\Minimal.lua
@@ -98,6 +99,7 @@ UI\Broker.lua
 
 #@do-not-package@
 Dev\Probe.lua
+Dev\Secrets.lua
 #@end-do-not-package@
 
 XPLedger.lua

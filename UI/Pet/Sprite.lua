@@ -140,6 +140,7 @@ local KITTEN_ANIMATIONS = {
     juggle = { row = 12, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
     jump = { row = 13, fps = 12, sequence = { 1, 2, 3, 4, 5, 6 }, loopFrom = 6 },
     land = { row = 13, fps = 12, sequence = { 7, 8 }, loopFrom = 2 }, -- the end of a jump
+    hop = { row = 13, fps = 12, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, loopFrom = 8 }, -- a whole one, out of its box
     walk = { row = 14, fps = 12, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
     ride = { row = 15, fps = 8, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
     gasp = { row = 16, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },

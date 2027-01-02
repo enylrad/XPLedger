@@ -17,6 +17,16 @@ local ACHIEVEMENT_SPEECH = 3.5 -- seconds in the bubble
 local EMOTE_ECHO = 0.3 -- seconds in which the same emote arrives twice
 
 local IDLE_FIDGETS = { "idleYawn", "idleJuggle", "idleScratch", "idleEat" }
+local OWN_FIDGETS = { -- by species, instead of those
+    kitten = { "idleYawn", "idleJuggle", "idleScratch", "idleEat", "idleGroom" },
+}
+
+-- What a species lets see of what it really is, by the state in which it does. Nothing tells of it, and it is seldom
+-- seen: this part of the times that a fidget comes.
+local SECRETS = {
+    kitten = { idle = "idleSneeze", sleep = "sleepShadow" },
+}
+local SECRET_CHANCE = 0.05
 
 local DANCE = "dance" -- not a reaction: it lasts until the player moves
 
@@ -155,16 +165,23 @@ end
 --- Plays a fidget now and then while nothing happens.
 function Pet:UpdateIdleFidgets()
     local now = GetTime()
-    if PetState:Resolve(true) ~= "idle" then
-        self.idleSince = nil
+    local species, state = self:GetSpecies(), PetState:Resolve(true)
+    local secret = SECRETS[species] and SECRETS[species][state]
+    if state ~= "idle" and not secret then
+        self.fidgetState = nil
         return
     end
-    if not self.idleSince then
-        self.idleSince = now
+    if self.fidgetState ~= state then
+        self.fidgetState = state
         self.nextFidget = now + IDLE_DELAY
     end
     if now >= self.nextFidget and not PetState:IsReacting() then
-        self:React(IDLE_FIDGETS[math.random(1, #IDLE_FIDGETS)])
+        local fidgets = OWN_FIDGETS[species] or IDLE_FIDGETS
+        if secret and math.random() < SECRET_CHANCE then
+            self:React(secret)
+        elseif state == "idle" then
+            self:React(fidgets[math.random(1, #fidgets)])
+        end
         self.nextFidget = now + Random(IDLE_MIN, IDLE_MAX)
     end
 end
@@ -189,7 +206,7 @@ end
 
 function Pet:OnLevelUp(newLevel)
     self:SetLevel(newLevel)
-    self:React("happy")
+    self:React(ns.PetSprite.HasAnimation(self:GetSpecies(), "level") and "level" or "happy")
     self:Say(ns.PetTalk:Event("level", newLevel), Pet.EVENT_SPEECH)
 end
 
