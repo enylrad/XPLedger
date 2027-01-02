@@ -253,6 +253,9 @@ ns.Locales.esES = {
     ALERT_GOAL_LATE = "%s después de la fecha límite.",
     ALERT_SESSION_GOAL = "Objetivo de sesión cumplido: %s XP en %s.",
     ALERT_RESTED_DEPLETED = "Se te ha acabado la experiencia de descanso.",
+    SOURCES_LEVEL_XP = "Experiencia del nivel",
+    SOURCES_RESTED = "Con descanso",
+    SOURCES_WITHOUT_XP = "Sin experiencia: %s",
     SOURCES_EMPTY = "Todavía no hay experiencia registrada.",
     SOURCES_COUNTS = "Muertes: %s  ·  Misiones: %s",
 

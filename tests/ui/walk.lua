@@ -100,7 +100,19 @@ if not visit.isFirst then
                 class = "MAGE",
                 level = 20,
                 lastSeen = now - HOUR,
-                levels = { [8] = Level(90, 800, 2 * HOUR), [9] = Level(80, 900, HOUR / 2) },
+                levels = {
+                    [8] = Level(90, 800, 2 * HOUR),
+                    [9] = Level(80, 900, HOUR / 2),
+                    [20] = {
+                        startedAt = now - 2 * HOUR,
+                        xp = 1000,
+                        kills = 5,
+                        quests = 6,
+                        rested = 150,
+                        sources = { mob = 300, quest = 600, exploration = 100 },
+                        contexts = { world = 1000 },
+                    },
+                },
             },
         },
         records = { levels = {} },
@@ -351,6 +363,11 @@ if not visit.isFirst then
     interface.pointAt("9")
     interface.pointAt(nil)
     interface.choose("Other (20)", L["LEVELS_COMPARE_NONE"])
+    ns.MainPanel:SetViewedKey("Other-Testrealm")
+    ns.settings.panel.sourcesScope = "level"
+    interface.step("the sources of a level")
+    OpenView("ORIGIN", "SOURCES")
+    ns.MainPanel:SetViewedKey(game.key)
 end
 OpenView("STATS", "RECORDS")
 interface.wait(1)

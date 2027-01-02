@@ -32,6 +32,7 @@ local CONTENT_WIDTH, CONTENT_HEIGHT = 700, 394
 local BASE_WIDTH = 612
 local REFRESH_THROTTLE = 0.5
 local BUTTONS_HEIGHT, BUTTONS_GAP = 22, 8 -- the row of buttons of a section with several views
+local TILES, TILE_GAP = 4, 8 -- in a row of a view
 local HEADER_WIDTH = 380 -- what is left beside those buttons
 local SELECTOR_WIDTH = 170
 local DEFAULT_Y = 40 -- a bit over the center of the screen
@@ -76,6 +77,18 @@ function MainPanel.Widen(columns, index, extra)
         end
     end
     return columns
+end
+
+--- Creates a row of tiles across the page of a view, `top` pixels under its top. `keys` has the label of each one.
+function MainPanel.CreateTiles(content, keys, top)
+    local tiles, width = {}, (CONTENT_WIDTH - TILE_GAP * (TILES - 1)) / TILES
+    for index, key in ipairs(keys) do
+        local tile = Theme:CreateStat(content, key)
+        tile:SetWidth(width)
+        tile:SetPoint("TOPLEFT", (index - 1) * (width + TILE_GAP), top or 0)
+        tiles[index] = tile
+    end
+    return tiles
 end
 
 --------------------------------------------------------------------------------

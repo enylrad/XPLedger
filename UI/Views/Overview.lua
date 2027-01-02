@@ -157,17 +157,6 @@ function Overview:BuildLevel(content)
     self.legend:SetPoint("RIGHT", self.remaining, "LEFT", -GAP, 0)
 end
 
-function Overview:BuildTiles(content)
-    local width = (CONTENT_WIDTH - GAP * 3) / 4
-    self.tiles = {}
-    for index, key in ipairs({ "STAT_ETA", "STAT_RATE", "STAT_SESSION_XP", "STAT_SESSION_TIME" }) do
-        local tile = Theme:CreateStat(content, key)
-        tile:SetWidth(width)
-        tile:SetPoint("TOPLEFT", (index - 1) * (width + GAP), TILES_TOP)
-        self.tiles[index] = tile
-    end
-end
-
 --- Creates "about 163 kills or 14 quests or 3 runs", each in a box. What is not known yet has none.
 function Overview:BuildWays(content)
     local line = CreateFrame("Frame", nil, content)
@@ -222,7 +211,8 @@ end
 
 function Overview:Build(content)
     self:BuildLevel(content)
-    self:BuildTiles(content)
+    local tiles = { "STAT_ETA", "STAT_RATE", "STAT_SESSION_XP", "STAT_SESSION_TIME" }
+    self.tiles = ns.MainPanel.CreateTiles(content, tiles, TILES_TOP)
     self:BuildWays(content)
     self:BuildGraphs(content)
 end

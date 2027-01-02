@@ -393,6 +393,14 @@ for (const flavor of FLAVORS) {
                 assert.equal(told.filter((call) => call.startsWith('GameTooltip:AddDoubleLine Monsters 100%')).length, 2);
             });
 
+            test('the sources of a level go from the one that gave the most, and the ones that gave nothing apart', comparing, () => {
+                const calledWith = (method) => callsIn(calls, 'the sources of a level').flatMap((call) => new RegExp(`^XPLedgerMainPanel.*:${method} (.+)`).exec(call)?.[1] ?? []);
+                const told = calledWith('SetText').join(', ');
+                assert.match(told, /XP on this level, 1,000, 5, 6, 150, /);
+                assert.match(told, /Quests, 60%, 600, Monsters, 30%, 300, Exploration, 10%, 100, No experience: Pet battles, Other, /);
+                assert.match(told, /Open world, 100%, 1,000, No experience: Dungeons, Raids, Battlegrounds, Scenarios & delves/);
+            });
+
             test('a command does the same by its other name, and an unknown one tells which there are', () => {
                 const told = (step) => callsIn(calls, step).filter((call) => call.startsWith('chat '));
                 const opened = (step) => callsIn(calls, step).filter((call) => call.startsWith('OpenToCategory'));
