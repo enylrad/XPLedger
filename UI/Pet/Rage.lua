@@ -86,6 +86,7 @@ end
 function Pet:Transform()
     if self:React("rage") then
         self.giant:Load(self:GetSpecies())
+        self.burst:Load(self:GetSpecies())
         self:Say(ns.PetTalk:Event("transform"), PetState.RAGE_DURATION)
     end
 end
@@ -102,6 +103,7 @@ function Pet:StopRage()
     self.raging = false
     self.annoyStep, self.pokeStreak = 0, 0
     self.giant:Hide()
+    self.burst:Hide()
     self.sprite:SetShown(true)
     self.sprite:SetScale(1)
     self.tall = 1
@@ -179,5 +181,10 @@ function Pet:UpdateRage(reaction, now)
     local size, shake = GetGiantSize(since, left), Shake(GetShake(since))
     self.sprite:SetShown(false)
     self.giant:Show(since, size, shake * self:GetPixel())
+    if since < PetGiant.BURST_LASTS then
+        self.burst:Show(since, 1, 0)
+    else
+        self.burst:Hide()
+    end
     return 1, shake, PetGiant.HEIGHT / PetSprite.SIZE * size
 end
