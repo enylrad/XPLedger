@@ -11,10 +11,10 @@ Supports **Retail (Midnight)**, **WoW: Forever**, **Classic Era / Anniversary** 
 ## Install
 
 Get it from [CurseForge](https://www.curseforge.com/wow/addons/xpledger) with any addon manager, or download the zip of the
-[latest release](https://github.com/enylrad/XPLedger/releases/latest) and unpack its `Levelkin` folder into
+[latest release](https://github.com/enylrad/Levelkin/releases/latest) and unpack its `Levelkin` folder into
 `Interface\AddOns` of your game. Then type `/levelkin`, or `/xpl`.
 
-Found a bug or have an idea? [Open an issue](https://github.com/enylrad/XPLedger/issues/new/choose). To work on the
+Found a bug or have an idea? [Open an issue](https://github.com/enylrad/Levelkin/issues/new/choose). To work on the
 addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features

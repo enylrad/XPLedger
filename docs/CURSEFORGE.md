@@ -116,7 +116,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 
 ## 🐞 Found a bug? Have an idea?
 
-Tell us in the comments or on [GitHub](https://github.com/enylrad/XPLedger/issues/new/choose). Your game version and the text of the error help a lot (turn errors on with `/console scriptErrors 1`).
+Tell us in the comments or on [GitHub](https://github.com/enylrad/Levelkin/issues/new/choose). Your game version and the text of the error help a lot (turn errors on with `/console scriptErrors 1`).
 
 💚 Levelkin is free and open source. Enjoy the road to max level!
 
@@ -238,6 +238,6 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 
 ## 🐞 ¿Has visto un fallo? ¿Tienes una idea?
 
-Cuéntanoslo en los comentarios o en [GitHub](https://github.com/enylrad/XPLedger/issues/new/choose). Ayuda mucho saber tu versión del juego y el texto del error (actívalos con `/console scriptErrors 1`).
+Cuéntanoslo en los comentarios o en [GitHub](https://github.com/enylrad/Levelkin/issues/new/choose). Ayuda mucho saber tu versión del juego y el texto del error (actívalos con `/console scriptErrors 1`).
 
 💚 Levelkin es gratis y de código abierto. ¡Disfruta del camino al nivel máximo!
