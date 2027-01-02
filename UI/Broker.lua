@@ -9,7 +9,7 @@ local _, ns = ...
 
 local Broker = ns:NewModule("Broker")
 
-local ICON = "Interface\\Icons\\INV_Misc_Book_09"
+local ICON = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Icon.tga"
 local REFRESH_SECONDS = 5 -- a calm pace: broker displays redraw on every change
 
 --- Builds the short text shown by broker displays.

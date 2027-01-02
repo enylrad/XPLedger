@@ -18,7 +18,7 @@
 ## Category-deDE: Quests
 ## Category-ptBR: Missões
 ## Category-itIT: Missioni
-## IconTexture: Interface\Icons\INV_Misc_Book_09
+## IconTexture: Interface\AddOns\XPLedger\Media\Icon.tga
 ## SavedVariables: XPLedgerDB
 ## AddonCompartmentFunc: XPLedger_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: XPLedger_OnAddonCompartmentEnter
