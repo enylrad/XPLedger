@@ -103,7 +103,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous
     when the level bar is almost full. Purragon also washes itself, and catches a star when you level up.
   - A welcome window lets you meet the three and choose one, or none, the first time you play
-    with the addon. The style of the interface is chosen there too, and you see it at once.
+    with the addon. The language it speaks and the style of the interface are chosen
+    there too, and you hear and see them at once.
     `/xpl welcome` opens it again.
   - It stands on the bar, and the two move and lock together. Unlike the bar it stays at the
     level cap (optional), and it also stays if you hide the bar.
