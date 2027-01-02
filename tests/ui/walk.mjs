@@ -23,7 +23,7 @@ export async function walk(flavor, visit, readAddon = readText) {
     const listed = readAddon(TOC_FILE)
         .split(/\r?\n/)
         .map((line) => line.trim().replaceAll('\\', '/'))
-        .filter((path) => path.endsWith('.lua') && !path.startsWith('#'));
+        .filter((path) => /\.(lua|xml)$/.test(path) && !/^(#|Libs\/)/.test(path));
     const lua = await Lua.create();
     try {
         lua.ctx.arguments = { readAddon, readTests: readText, files: [...LIBRARIES, ...listed].join('\n'), flavor, visit };

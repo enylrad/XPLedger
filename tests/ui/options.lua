@@ -7,9 +7,8 @@
 
 local interface, Record = ...
 
-local lines = {} -- of the page of the addon, in their order
+local lines = {} -- of the pages of the addon, in their order
 local settings = {} -- by the name that the addon gives to each one
-local canvasPages = {} -- the ones that the addon draws
 local isOpen = false
 
 --------------------------------------------------------------------------------
@@ -38,19 +37,41 @@ function Line:SetParentInitializer(parent, isOn)
     self.parent, self.isOn = assert(parent, "a line needs its parent"), isOn
 end
 
+--- Returns true if the line is drawn as a part of its parent, with less room.
+function Line:IsParentInitializerInLayout()
+    return self.parent ~= nil
+end
+
 function Line:IsEnabled()
     return not self.isOn or self.isOn()
 end
 
 local function AddControl(kind)
-    return function(_, setting, options, help)
+    return function(category, setting, options, help)
         if kind == "checkbox" then
             options, help = nil, options
         end
         assert((kind == "checkbox") == (setting.kind == "boolean"), "a box is for what is yes or no")
-        lines[#lines + 1] = NewLine(kind, { setting = setting, options = options, help = help })
+        lines[#lines + 1] = NewLine(kind, { page = category.name, setting = setting, options = options, help = help })
         return lines[#lines]
     end
+end
+
+--- Returns a page, and what gets the lines that are not of a setting.
+local function NewPage(name)
+    local category = {
+        name = name,
+        GetID = function()
+            return name
+        end,
+    }
+    local layout = {
+        AddInitializer = function(_, line)
+            line.page = name
+            lines[#lines + 1] = line
+        end,
+    }
+    return category, layout
 end
 
 function _G.CreateSettingsListSectionHeaderInitializer(name, help)
@@ -64,21 +85,15 @@ end
 
 _G.MinimalSliderWithSteppersMixin = { Event = { OnValueChanged = "OnValueChanged" }, Label = { Right = "Right" } }
 _G.Settings = {
-    RegisterVerticalLayoutCategory = function(name)
-        local category = {
-            GetID = function()
-                return name
-            end,
-        }
-        return category,
-            {
-                AddInitializer = function(_, line)
-                    lines[#lines + 1] = line
-                end,
-            }
+    RegisterVerticalLayoutCategory = NewPage,
+    RegisterVerticalLayoutSubcategory = function(category, name)
+        assert(category.GetID, "a page is under another one")
+        return NewPage(name)
     end,
-    RegisterCanvasLayoutSubcategory = function(_, page)
-        canvasPages[#canvasPages + 1] = page
+    CreatePanelInitializer = function(template, data)
+        assert(interface.templates[template], "no file of the addon has the template " .. template)
+        assert(type(data) == "table", "the game looks for the settings in it")
+        return NewLine("drawing", { name = template, template = template })
     end,
     RegisterAddOnCategory = function() end,
     RegisterProxySetting = function(_, variable, kind, name, default, get, set)
@@ -152,6 +167,8 @@ end
 local function DescribeValue(line)
     if line.kind == "button" then
         return "[" .. line.button .. "]"
+    elseif line.kind == "drawing" then
+        return "[drawing]"
     elseif line.kind == "checkbox" then
         return line.setting.get() and "yes" or "no"
     elseif line.kind == "slider" then
@@ -167,11 +184,18 @@ local function DescribeLine(line)
         return "# " .. name
     end
     return ("%s%s | %s%s"):format(
-        line.parent and "- " or "",
+        line:IsParentInitializerInLayout() and "- " or "",
         name,
         DescribeValue(line),
         line:IsEnabled() and "" or " (dimmed)"
     )
+end
+
+--- Gives its frame to a line that the addon draws. The game keeps the frame for the next time.
+local function Draw(line)
+    line.frame = line.frame or CreateFrame("Frame", nil, UIParent, line.template)
+    line:InitFrame(line.frame)
+    line.frame:Show()
 end
 
 function _G.Settings.OpenToCategory(name)
@@ -180,31 +204,38 @@ function _G.Settings.OpenToCategory(name)
     for _, line in ipairs(lines) do
         Record("option", DescribeLine(line))
         if line.help then
-            Record("help", line.help)
+            Record("help", type(line.help) == "function" and line.help() or line.help)
         end
-    end
-    for _, page in ipairs(canvasPages) do
-        page:Show()
+        if line.kind == "drawing" then
+            Draw(line)
+        end
     end
 end
 
---- Returns true if the addon has a page there.
-function interface.hasOptions()
-    return #lines > 0
+--- Returns true if the addon has this page there, or any when it is not said which.
+function interface.hasOptions(page)
+    for _, line in ipairs(lines) do
+        if not page or line.page == page then
+            return true
+        end
+    end
+    return false
 end
 
 --- Closes the options of the game.
 function interface.closeOptions()
     isOpen = false
-    for _, page in ipairs(canvasPages) do
-        page:Hide()
+    for _, line in ipairs(lines) do
+        if line.frame then
+            line.frame:Hide()
+        end
     end
 end
 
---- The line that has this text, or whose button says it.
-local function FindLine(text)
+--- The line that has this text, or whose button says it, in a page or in the first one that has it.
+local function FindLine(text, page)
     for _, line in ipairs(lines) do
-        if line:GetName() == text or line.button == text then
+        if (line:GetName() == text or line.button == text) and (not page or line.page == page) then
             return line
         end
     end
@@ -220,10 +251,8 @@ local function Change(setting, value)
     end
 end
 
---- Changes an option with its control: yes or no, a number, or the text of what is chosen in a list.
-function interface.setOption(text, wanted)
-    local line = FindLine(text)
-    assert(line:IsEnabled(), text .. " is dimmed")
+local function ChangeLine(line, wanted)
+    assert(line:IsEnabled(), line:GetName() .. " is dimmed")
     for _, choice in ipairs(line.kind == "dropdown" and line.options() or {}) do
         if choice.label == wanted then
             wanted = choice.value
@@ -232,29 +261,36 @@ function interface.setOption(text, wanted)
     Change(line.setting, wanted)
 end
 
---- Clicks a button, which works also in a line that is dimmed: in Classic Era the game does not stop it.
-function interface.pressOption(text)
-    FindLine(text).click()
+--- Changes an option with its control: yes or no, a number, or the text of what is chosen in a list.
+function interface.setOption(text, wanted, page)
+    ChangeLine(FindLine(text, page), wanted)
 end
 
---- Gives every option another value, from the last one to the first, so that none is dimmed before its turn.
+--- Clicks a button, which works also in a line that is dimmed: in Classic Era the game does not stop it.
+function interface.pressOption(text, page)
+    FindLine(text, page).click()
+end
+
+--- Gives every option another value, from the last one to the first, so that none is dimmed before its turn. One that
+--- was already dimmed stays as it is.
 function interface.changeAllOptions()
     for i = #lines, 1, -1 do
         local line, setting = lines[i], lines[i].setting
-        if line.kind == "checkbox" then
-            interface.setOption(setting.name, not setting.get())
+        if not line:IsEnabled() then
+            Record("dimmed", line:GetName())
+        elseif line.kind == "checkbox" then
+            ChangeLine(line, not setting.get())
         elseif line.kind == "slider" then
             local range = line.options
-            local isLowest = setting.get() == range.lowest
-            interface.setOption(setting.name, isLowest and range.highest or range.lowest)
+            ChangeLine(line, setting.get() == range.lowest and range.highest or range.lowest)
         elseif line.kind == "dropdown" then
             local position, choices = FindChoice(line)
-            interface.setOption(setting.name, choices[position % #choices + 1].label)
+            ChangeLine(line, choices[position % #choices + 1].label)
         end
     end
 end
 
---- Presses the button of the game for the defaults of the page.
+--- Presses the button of the game for the defaults of every page.
 function interface.resetOptions()
     for _, line in ipairs(lines) do
         if line.setting then
