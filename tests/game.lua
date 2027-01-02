@@ -52,6 +52,7 @@ local game = {
         resting = false,
         swimming = false,
         submerged = false,
+        stealthed = false,
         falling = false,
         breath = nil, -- the bar of air: { left, whole }, in seconds
         moving = false,
@@ -300,6 +301,7 @@ _G.IsSubmerged = PlayerField("submerged")
 _G.IsFalling = PlayerField("falling")
 _G.IsPlayerMoving = PlayerField("moving")
 _G.IsMounted = PlayerField("mounted")
+_G.IsStealthed = PlayerField("stealthed")
 
 --- How fast the player goes now, and the most on foot, flying and swimming.
 function _G.GetUnitSpeed()

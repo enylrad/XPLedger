@@ -123,6 +123,9 @@ local VOID_MOVES = setmetatable({
     walk = function(_, now)
         return math.sin(now * GLIDE_SPEED) * GLIDE, GetFloat(now), 0, 0
     end,
+    sneak = function(_, now)
+        return math.sin(now * GLIDE_SPEED) * GLIDE, 0, 0, 0
+    end,
     run = function(_, now)
         return math.sin(now * RUSH_SPEED) * RUSH, GetFloat(now * RUSH_HASTE), 0, 0
     end,

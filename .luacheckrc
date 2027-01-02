@@ -44,7 +44,7 @@ read_globals = {
     "GetRealmName", "GetRestrictedAccountData", "GetServerTime", "GetSpellInfo", "GetStatistic", "GetTime",
     "GetTrainerServiceCost", "GetTrainerServiceInfo", "GetTrainerServiceLevelReq", "GetTrainerServiceTypeFilter",
     "GetUnitSpeed", "GetXPExhaustion", "InCombatLockdown", "IsFalling", "IsFishingLoot", "IsFlying", "IsInInstance", "IsMounted",
-    "IsPlayerMoving", "IsResting", "IsSpellKnown", "IsSubmerged", "IsSwimming",
+    "IsPlayerMoving", "IsResting", "IsSpellKnown", "IsStealthed", "IsSubmerged", "IsSwimming",
     "IsTradeskillTrainer", "IsTrainerServiceLearnSpell", "IsXPUserDisabled", "JumpOrAscendStart", "MAX_PLAYER_LEVEL",
     "MinimalSliderWithSteppersMixin", "Mixin", "NO", "NUM_CHAT_WINDOWS", "PanelTemplates_DeselectTab",
     "PanelTemplates_SelectTab", "PanelTemplates_TabResize", "PlaySound", "RAID_CLASS_COLORS", "ReloadUI",

@@ -17,8 +17,9 @@
       loopFrom   step the sequence restarts from (default 1), so an animation
                  can play an intro once and then loop its last frames
       isAbrupt   true if it has nothing between its poses
-      sheet      a file of its own, with a single row, for what does not fit in
-                 the one of its species
+      sheet      a file of its own, for what does not fit in the one of its
+                 species, and `sheetRows` its rows
+      isSunk     true if it is in the ground, and casts no shadow on it
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -61,6 +62,8 @@ PetSprite.RAGE_FORMS = {
     void = { form = "VoidRage", burst = "VoidBurst" },
     kitten = { form = "SandRage" },
 }
+
+local EACH = { 1, 2, 3, 4, 5, 6, 7, 8 } -- the drawings of a row, one after another
 
 local SHARED_ANIMATIONS = {
     idle = { row = 0, fps = 3, sequence = { 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 4, 4, 2 } },
@@ -182,7 +185,9 @@ local KITTEN_ANIMATIONS = {
     shake = { row = 27, fps = 14, sequence = { 5, 6 } }, -- the end of `scratch`, to shake the sand off
     swat = { row = 29, fps = 9, sequence = { 3, 4, 3, 4, 5, 6, 7, 8, 8, 4, 3, 4, 3 } },
     dive = { row = 31, fps = 4.5, sequence = { 3, 4, 5, 6, 7, 8 } }, -- beside the icons
-    run = { row = 0, fps = 16, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, sheet = "KittenRun" },
+    run = { row = 0, fps = 16, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, sheet = "KittenRun", sheetRows = 1 },
+    sneak = { row = 0, fps = 9, sequence = EACH, sheet = "KittenHide", sheetRows = 2 },
+    hide = { row = 1, fps = 2, sequence = EACH, sheet = "KittenHide", sheetRows = 2 },
 }
 for _, animation in pairs(KITTEN_ANIMATIONS) do
     animation.isAbrupt = true
@@ -190,22 +195,49 @@ end
 
 -- By species. What it plays in another order or at another speed, and what only it does, goes before the shared ones.
 -- A species with other drawings in its rows does not take the shared ones, and shows its `idle` for what it lacks.
+-- Each one has its own way to hide with the player, on the way and still: see tools/pet/hide-art.js.
 local SPECIES_ANIMATIONS = {
-    murloc = SHARED_ANIMATIONS,
+    murloc = setmetatable({
+        sneak = { row = 0, fps = 8, sequence = EACH, isAbrupt = true, sheet = "MurlocHide", sheetRows = 2 },
+        hide = { row = 1, fps = 2, sequence = EACH, isAbrupt = true, sheet = "MurlocHide", sheetRows = 2 },
+    }, { __index = SHARED_ANIMATIONS }),
     void = setmetatable({
         scratch = { row = 19, fps = 9, sequence = { 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4 } },
         dive = { row = 29, fps = 3, sequence = { 1, 2, 3, 4 } },
         run = { row = 25, fps = 12, sequence = { 1, 2, 3, 4 } }, -- as it walks, and faster
+        sneak = {
+            row = 0,
+            fps = 7,
+            sequence = EACH,
+            isAbrupt = true,
+            isSunk = true,
+            sheet = "VoidHide",
+            sheetRows = 2,
+        },
+        hide = {
+            row = 1,
+            fps = 2,
+            sequence = EACH,
+            isAbrupt = true,
+            isSunk = true,
+            sheet = "VoidHide",
+            sheetRows = 2,
+        },
         -- Back from its rage form.
         sorry = { row = 24, fps = 7, sequence = { 1, 1, 1, 1, 2, 2, 2, 2, 3, 4 }, loopFrom = 9 },
     }, { __index = SHARED_ANIMATIONS }),
     kitten = KITTEN_ANIMATIONS,
 }
 
-for _, animations in pairs(SPECIES_ANIMATIONS) do
+local function PrepareAll(animations)
     for _, animation in pairs(animations) do
         Prepare(animation)
     end
+end
+
+PrepareAll(SHARED_ANIMATIONS)
+for _, animations in pairs(SPECIES_ANIMATIONS) do
+    PrepareAll(animations)
 end
 
 local function FindAnimation(species, name)
@@ -318,7 +350,7 @@ function Sprite:ShowFrame()
     end
     local cell = animation.row * PetSprite.COLUMNS + animation.steps[self.step] - 1
     local column, row = cell % PetSprite.COLUMNS, math.floor(cell / PetSprite.COLUMNS)
-    local rows = animation.sheet and 1 or PetSprite.ROWS
+    local rows = animation.sheetRows or PetSprite.ROWS
     self.texture:SetTexCoord(column / PetSprite.COLUMNS, (column + 1) / PetSprite.COLUMNS, row / rows, (row + 1) / rows)
 end
 
@@ -351,7 +383,8 @@ end
 
 --- The shadow stays on the ground, and it is smaller and weaker the higher the pet is.
 function Sprite:UpdateShadow()
-    local isCast = self.isShown and HAS_SHADOW[self.species] and not WITHOUT_SHADOW[self.animationName]
+    local hasGround = not WITHOUT_SHADOW[self.animationName] and not (self.animation and self.animation.isSunk)
+    local isCast = self.isShown and HAS_SHADOW[self.species] and hasGround
     self.shadow:SetShown(isCast or false)
     if not isCast then
         return

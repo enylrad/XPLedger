@@ -6,7 +6,8 @@
 
     Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
     game can load) for the murloc, the Void hatchling and the kitten, the run of the last one
-    (Media/Pet/KittenRun.tga, a single row), and the sheets
+    (Media/Pet/KittenRun.tga, a single row), how each one hides (Media/Pet/<Species>Hide.tga,
+    two rows), and the sheets
     of their rage forms (1024x512): Media/Pet/VoidRage.tga and Media/Pet/VoidBurst.tga
     of the second one, and Media/Pet/SandRage.tga of the third. Also some images to review the art:
     tools/pet/preview.png, every sheet of a species enlarged on a checkerboard,
@@ -20,6 +21,7 @@ const { encodeTGA } = require('../tga');
 const murloc = require('./murloc-art');
 const voidling = require('./void-art');
 const kitten = require('./kitten-art');
+const hide = require('./hide-art');
 const rage = require('./rage-art');
 const burst = require('./burst-art');
 const dragon = require('./dragon-art');
@@ -56,6 +58,7 @@ const ROWS = 32;
 const WIDTH = SIZE * COLUMNS;
 const HEIGHT = SIZE * ROWS;
 const ICON_ROW = ROWS - 1;
+const HIDE_ROWS = 2; // of the sheets of hide-art.js
 const COLLAPSE_ROW = 22; // see the sheet layout in murloc-art.js
 const CRYSTAL_ROW = 23;
 const GLASS_ROW = 30;
@@ -134,12 +137,12 @@ function renderSheet(species) {
     return rgba;
 }
 
-function renderKittenRun() {
-    const rgba = Buffer.alloc(WIDTH * SIZE * 4);
-    kitten.drawRun().forEach((canvas, column) => {
-        const cell = { left: column * SIZE, top: 0, width: SIZE, height: SIZE };
-        drawCanvas(rgba, WIDTH, cell, canvas, kitten.PALETTE);
-    });
+/** Renders a small sheet: what does not fit in the one of a species, one animation in each row. */
+function renderRows(rows, palette) {
+    const rgba = Buffer.alloc(WIDTH * SIZE * rows.length * 4);
+    rows.forEach((drawings, row) => drawings.forEach((canvas, column) => {
+        drawCanvas(rgba, WIDTH, { left: column * SIZE, top: row * SIZE, width: SIZE, height: SIZE }, canvas, palette);
+    }));
     return rgba;
 }
 
@@ -195,7 +198,13 @@ const IMAGES = [
     ...LARGE.map(({ file, art, draw }) => ({
         file, width: LARGE_WIDTH, height: LARGE_HEIGHT, render: () => renderLarge(art, draw),
     })),
-    { file: 'KittenRun', width: WIDTH, height: SIZE, render: renderKittenRun },
+    {
+        file: 'KittenRun', width: WIDTH, height: SIZE,
+        render: () => renderRows([kitten.drawGesture('run')], kitten.PALETTE),
+    },
+    ...hide.SHEETS.map(({ file, palette, drawRows }) => ({
+        file, width: WIDTH, height: HIDE_ROWS * SIZE, render: () => renderRows(drawRows(), palette),
+    })),
     { file: 'SandRage', width: LARGE_WIDTH, height: LARGE_HEIGHT, render: renderSand },
 ];
 

@@ -39,9 +39,11 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - It reacts to what you do: greets you when you log in, cheers on a level up, parties on an
     achievement, fights in combat (and panics at low health where the game shows it), celebrates a win or wipes its
     brow when you run away, is knocked out when you die and floats as a ghost until you are
-    back, walks when you move, runs when something makes you faster on foot and rides when you
-    ride or fly (the murloc on a turtle, Nihil on a rift of the Void, Purragon in a saddlebag), swims, dives while you have air, gasps when it runs out, fishes
-    and eats the catch, sleeps while you are away, rests with a mug in inns, jumps and lands when you do, celebrates
+    back, walks when you move, runs when something makes you faster on foot, hides when you are in
+    stealth (the murloc in a bush, Nihil in a rift, Purragon under a box) and rides when you
+    ride or fly (the murloc on a turtle, Nihil on a rift of the Void, Purragon in a saddlebag),
+    swims, dives while you have air, gasps when it runs out, fishes and eats the catch, sleeps while
+    you are away, rests with a mug in inns, jumps and lands when you do, celebrates
     the bosses you beat, dances with your `/dance` until you move and copies emotes like `/wave`
     or `/roar`.
   - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous

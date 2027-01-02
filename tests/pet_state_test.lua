@@ -30,6 +30,8 @@ test("the most important thing that happens to the player wins", function()
     equal((state:Resolve()), "walk")
     state.running = true
     equal((state:Resolve()), "run")
+    state.stealthed = true
+    equal((state:Resolve()), "sneak")
     state.riding = true
     equal((state:Resolve()), "ride")
     state.swimming = true
@@ -106,6 +108,62 @@ test("it walks when the game does not tell the speed", function()
     _G.issecretvalue, _G.GetUnitSpeed = nil, nil
     state:UpdateMovement()
     equal((state:Resolve()), "walk", "without the function")
+end)
+
+test("it hides with the player in stealth, and waits hidden when they stop", function()
+    local state = NewPetState()
+    local function Look(expected, what)
+        state:UpdateMovement()
+        equal((state:Resolve()), expected, what)
+    end
+    game.player.stealthed, game.player.moving = true, true
+    Look("sneak", "on the way")
+    game.player.speed = 14
+    Look("sneak", "faster than usual")
+    game.player.moving = false
+    Look("hide", "still")
+    state.afk, state.resting, state.excited = true, true, true
+    Look("hide", "away, in an inn")
+    state:StartCombat()
+    Look("fight", "in a fight")
+    state.inCombat = false
+    game.player.swimming = true
+    Look("swim", "in the water")
+    game.player.swimming, game.player.stealthed = false, false
+    Look("sleep", "out of stealth")
+end)
+
+test("it goes on hidden when the player jumps or dances in stealth", function()
+    local state = NewPetState()
+    game.player.stealthed = true
+    state:UpdateMovement()
+    game.player.falling = true
+    state:PressJump()
+    state:UpdateJump()
+    equal((state:Resolve()), "hide", "in the air")
+    game.player.falling = false
+    state:UpdateJump()
+    equal(state:Dance(), false)
+    equal((state:Resolve()), "hide", "dancing")
+end)
+
+test("the stealth ends a dance", function()
+    local state = NewPetState()
+    state:Dance()
+    equal((state:Resolve()), "dance")
+    game.player.stealthed = true
+    state:UpdateMovement()
+    game.player.stealthed = false
+    state:UpdateMovement()
+    equal((state:Resolve()), "idle")
+end)
+
+test("it does not hide when the game does not tell the stealth", function()
+    _G.IsStealthed = nil
+    local state = NewPetState()
+    game.player.moving = true
+    state:UpdateMovement()
+    equal((state:Resolve()), "walk")
 end)
 
 test("it swims on the water and under it", function()

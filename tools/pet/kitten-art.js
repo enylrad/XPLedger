@@ -322,6 +322,13 @@ const GESTURES = {
         });
     },
 
+    /** Under a box, with the player in stealth. */
+    sneak: (kitten, i) => things.wornBox(kitten, { rise: [2, 3, 3, 2, 2, 3, 3, 2][i], step: i / DRAWINGS, look: 1 }),
+
+    hide(kitten, i) {
+        things.wornBox(kitten, { look: [0, -2, -2, 0, 0, 2, 2, 0][i], isShut: i === 4, wag: sway(i) * 6 });
+    },
+
     jump: (kitten, i) => standing(kitten, JUMP[i]),
 
     /** It rubs itself against the edge of the screen and kneads the ground. */
@@ -873,8 +880,8 @@ const SHEET_ORDER = [
 const CELLS_BEFORE_GLASS = 240;
 const CELLS_PAST_ICONS = 250;
 
-/** The drawings of its run, one after another. They have a sheet of their own, as there is no room left in the other. */
-const drawRun = () => Array.from({ length: DRAWINGS }, (_, i) => new Canvas().draw(draw('run', i)));
+/** The drawings of a gesture, one after another. The ones out of SHEET_ORDER have a sheet of their own. */
+const drawGesture = (gesture) => Array.from({ length: DRAWINGS }, (_, i) => new Canvas().draw(draw(gesture, i)));
 
 /** The drawings of the sheet by their cell, some of them without one, and the cells of each gesture, from 0. */
 function layOut() {
@@ -897,4 +904,4 @@ function layOut() {
     return { drawings, cells };
 }
 
-module.exports = { PALETTE, DRAWINGS, GESTURES: Object.keys(GESTURES), draw, drawRun, layOut };
+module.exports = { PALETTE, DRAWINGS, GESTURES: Object.keys(GESTURES), draw, drawGesture, layOut };

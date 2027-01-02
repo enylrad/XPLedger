@@ -440,6 +440,14 @@ game.player.moving, game.player.swimming, game.player.breath = false, false, nil
 interface.step("the pet, in the air")
 Jump(0.8)
 Jump(3)
+interface.step("the pet, in stealth")
+game.player.stealthed, game.player.moving = true, true
+interface.wait(1)
+game.player.moving = false
+interface.wait(1)
+interface.step("the pet, out of stealth")
+game.player.stealthed = false
+interface.wait(1)
 interface.step("the pet, against a boss")
 EndEncounter(0)
 interface.step("the pet, with a boss beaten")
@@ -755,6 +763,11 @@ interface.step("the kitten, running")
 game.player.moving, game.player.speed = true, 14
 interface.wait(1)
 game.player.moving, game.player.speed = false, 7
+interface.wait(1)
+interface.step("the kitten, in stealth")
+game.player.stealthed = true
+interface.wait(1)
+game.player.stealthed = false
 interface.wait(1)
 interface.step("the kitten, without air")
 game.player.swimming, game.player.breath = true, { left = 10, whole = 60 }

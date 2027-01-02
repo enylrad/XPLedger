@@ -30,6 +30,8 @@ local STATES = {
     "revive",
     "walk",
     "run",
+    "sneak",
+    "hide",
     "ride",
     "swim",
     "dive",
@@ -51,6 +53,10 @@ local STATES = {
 local OWN_STATES = {
     kitten = { "level", "groom", "swat", "turn", "box" },
 }
+
+-- Where it is hidden. A cloud of smoke covers it when it goes in and when it comes out.
+local HIDDEN = { sneak = true, hide = true }
+local SMOKE = 16 -- particles
 
 local statesBySpecies = {}
 
@@ -92,6 +98,9 @@ function Pet:UpdateState(force)
     local effect = reaction and reaction.effect or state
     if state == self.state and effect == self.effect and not force then
         return
+    end
+    if HIDDEN[state] ~= HIDDEN[self.state] and self.frame:IsShown() then
+        self.effects:Burst("smoke", SMOKE)
     end
     self.state, self.effect, self.stateSince = state, effect, GetTime()
     self.sprite:SetAnimation(state, force)

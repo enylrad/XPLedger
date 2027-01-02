@@ -17,6 +17,11 @@ const BUBBLE = 'LevelkinPet/Frame2'; // where the pet says things
 const PET = 'LevelkinPet/Texture1'; // its drawing
 const SHADOW = 'LevelkinPet/Texture2'; // on the ground, under it
 
+/** The sheets that the pet takes its drawings from, one after another. */
+const sheetsIn = (calls) => calls
+    .filter((call) => call.startsWith(`${PET}:SetTexture `))
+    .map((call) => call.match(/(\w+) nil nil NEAREST$/)?.[1]);
+
 /** What a notice is asked in one step of the walk: what it says, and where it is, shown or hidden. */
 function noticesIn(calls, step) {
     return callsIn(calls, step).flatMap((call) => {
@@ -224,6 +229,21 @@ for (const flavor of FLAVORS) {
                     const isTrail = (call) => call.endsWith(':SetDrawLayer BACKGROUND');
                     assert.ok(callsIn(calls, 'the pet, on the way').filter(isTrail).length > 20);
                     assert.ok(!callsIn(calls, 'the pet, in the air').some(isTrail));
+                });
+
+                test('Nihil sinks into its rift in stealth, in a cloud of smoke and without a shadow', () => {
+                    const hidden = callsIn(calls, 'the pet, in stealth');
+                    const shown = callsIn(calls, 'the pet, out of stealth');
+                    assert.deepEqual(sheetsIn(hidden), ['VoidHide']);
+                    assert.deepEqual(sheetsIn(shown), ['Void']);
+                    const rows = hidden.slice(hidden.findIndex((call) => call.includes('VoidHide')))
+                        .filter((call) => call.startsWith(`${PET}:SetTexCoord`))
+                        .map((call) => Number(call.split(' ')[3]) * 2);
+                    assert.deepEqual(rows.filter((row, i) => row !== rows[i - 1]), [0, 1], 'on the way, and still');
+                    const smokeIn = (list) => list.filter((call) => call.endsWith(':SetVertexColor 0.85 0.81 0.68 1')).length;
+                    assert.deepEqual([smokeIn(hidden), smokeIn(shown)], [16, 16]);
+                    const shadowIn = (list) => list.filter((call) => call.startsWith(`${SHADOW}:SetShown`)).at(-1);
+                    assert.deepEqual([shadowIn(hidden), shadowIn(shown)], [`${SHADOW}:SetShown false`, `${SHADOW}:SetShown true`]);
                 });
 
                 test('the pet goes up with the player and comes down again, and its shadow stays on the ground', () => {
@@ -584,11 +604,12 @@ for (const flavor of FLAVORS) {
                 assert.match(onScreen('a friend, with the kitten')[0], /Friend/);
             });
 
+            test('the kitten goes under its box, and comes out of it', () => {
+                assert.deepEqual(sheetsIn(callsIn(calls, 'the kitten, in stealth')), ['KittenHide', 'Kitten']);
+            });
+
             test('the kitten runs with the drawings of its own sheet, and goes back to the other', () => {
-                const sheets = callsIn(calls, 'the kitten, running')
-                    .filter((call) => call.startsWith(`${PET}:SetTexture `))
-                    .map((call) => call.match(/(\w+) nil nil NEAREST$/)?.[1]);
-                assert.deepEqual(sheets, ['KittenRun', 'Kitten']);
+                assert.deepEqual(sheetsIn(callsIn(calls, 'the kitten, running')), ['KittenRun', 'Kitten']);
             });
 
             test('the kitten has had enough little by little, and then washes itself', () => {
