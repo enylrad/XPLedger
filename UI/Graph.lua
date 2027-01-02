@@ -3,9 +3,9 @@
     Lightweight chart drawn with plain textures and Line objects (available on
     every supported client). Supports:
 
-      line   one or more series of { x, y } points, joined by a smooth line
-             (see Core\Curve.lua); hovering snaps to the nearest point of
-             any series
+      line   one or more series of { x, y } points, drawn as a smooth line
+             with their trend (see Core\Curve.lua); hovering snaps to the
+             nearest point of any series, and tells what it was
       bars   groups of one or two stacked bars (the second one is used to
              compare against another character). labelWidth is the room
              that each label needs, if it is a long one
@@ -26,7 +26,8 @@ local Theme = ns.Theme
 local PADDING_LEFT, PADDING_RIGHT, PADDING_TOP, PADDING_BOTTOM = 44, 10, 8, 20
 local GRID_LINES = 4
 local MAX_LINE_POINTS = 240
-local LINE_TOLERANCE = 1 -- pixels: what a line may leave out of the points that do not change its shape
+local LINE_SOFTNESS = 12 -- pixels: a step narrower than this does not show, as the one of each day in two months
+local LINE_TOLERANCE = 0.25 -- pixels: what a line may leave out of the points that do not change its shape
 -- The image of a line fades out at both sides, and is solid in the half between them. So no edge of it looks jagged.
 local LINE_TEXTURE = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Line.tga"
 local LINE_THICKNESS = 3.5
@@ -274,10 +275,12 @@ local function IsSharp(before, point, after)
     return x * nextX + y * nextY < SHARP_TURN * lengths
 end
 
---- Draws a smooth line through scaled points. Only a climb that is almost upright still has corners, each with a square
---- that closes it.
+--- Draws the trend of some scaled points as a smooth line, and moves them to it: what the mouse finds is on the line.
+--- Only a climb that is almost upright still has corners, each with a square that closes it.
 function GraphMixin:DrawCurve(scaled, color)
-    local points = ns.Curve.Smooth(ns.Curve.Simplify(scaled, LINE_TOLERANCE))
+    local trend = ns.Curve.Soften(scaled, LINE_SOFTNESS)
+    ns.Curve.MoveTo(scaled, trend)
+    local points = ns.Curve.Smooth(ns.Curve.Simplify(trend, LINE_TOLERANCE))
     for i = 2, #points do
         local from, to = points[i - 1], points[i]
         local line = self:Line(color)
