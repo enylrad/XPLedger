@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Welcome
     The window that who opens the addon for the first time sees once: four cards
-    to choose which pet goes along, or none, and the style of the interface.
-    /xpl welcome opens it again.
+    to choose which pet goes along, or none, the language it speaks, and the
+    style of the interface. /xpl welcome opens it again.
 
     settings.pet.asked says that the player answered. To close it with Escape is
     an answer too: no pet, and the style that there was.
@@ -37,7 +37,8 @@ local NAME_GAP, KIND_GAP, LINE_GAP = 8, 3, 6
 local CHECK_GAP, CHECK_HEIGHT = 6, 26
 local BUBBLE_Y = -20 -- from the top of the picture, where the heads are
 local CHOSEN_LINE = 2 -- width of the line around what is chosen
-local ASK_GAP, LOOKS_GAP = 14, 6
+local ASK_GAP, ANSWER_GAP = 14, 6 -- over a question, and between it and what answers it
+local LANGUAGE_HEIGHT, LANGUAGE_PADDING, LANGUAGE_GAP = 24, 10, 5
 local LOOK_HEIGHT, LOOK_PADDING = 50, 10
 local LOOK_LINE = 2 -- between the name of a style and what it is
 local NOTE_GAP, BUTTON_GAP = 12, 12
@@ -167,6 +168,16 @@ local function CreateLook(parent, style)
     return look
 end
 
+--- Creates the button of a language, without its name.
+local function CreateLanguage(parent, locale)
+    local button = CreateChoice(parent, locale, function()
+        Welcome:ChooseLanguage(locale)
+    end)
+    button.name = Theme:CreateText(button, "normal", "CENTER")
+    button.name:SetPoint("CENTER")
+    return button
+end
+
 --- Creates the box of the voice without a filter. To tick it chooses the pet too, which answers with that voice.
 local function CreateUnfilteredCheck(card)
     local check = Theme:CreateCheckbox(card, "WELCOME_UNFILTERED", function()
@@ -193,7 +204,8 @@ end
 function Welcome.Act(card, animation, prefix)
     local isHarsh = card.choice == UNFILTERED and Welcome.isUnfiltered
     card.sprite:SetAnimation(animation, true)
-    card.speech:Say(ns.L[prefix .. card.choice .. (isHarsh and "_harsh" or "")])
+    local locale = ns.PetTalk:HasWords(card.choice) and Welcome.locale or "auto"
+    card.speech:Say(ns.GetTextIn(locale, prefix .. card.choice .. (isHarsh and "_harsh" or "")))
     card.timeLeft = ACT_TIME
 end
 
@@ -223,6 +235,20 @@ function Welcome:GetStartText()
     return ns.L["WELCOME_START"]:format(ns.L["WELCOME_NAME_" .. self.choice])
 end
 
+--- Returns the name of a language. Without one of its own the pet speaks the one of the addon, and who has not chosen
+--- that one either only knows the one of the game.
+local function GetLanguageName(locale)
+    if locale ~= "auto" then
+        return ns.L["LANGUAGE_" .. locale]
+    end
+    return ns.L[ns.settings.locale == "auto" and "WELCOME_LANGUAGE_GAME" or "WELCOME_LANGUAGE_ADDON"]
+end
+
+--- Returns true while the language means something: nobody is chosen yet, or it is a pet with words.
+function Welcome:CanSpeak()
+    return not self.choice or self.choice ~= NO_PET and ns.PetTalk:HasWords(self.choice)
+end
+
 --- Returns what is written over the button, and its color.
 function Welcome:GetNote()
     if self:NeedsReload() then
@@ -239,7 +265,7 @@ function Welcome:CreateWindow()
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:Hide()
-    local window = { frame = frame, cards = {}, looks = {} }
+    local window = { frame = frame, cards = {}, languages = {}, looks = {} }
 
     local title = Theme:CreateText(frame, "level", "CENTER")
     title:SetPoint("TOP", 0, TITLE_Y)
@@ -263,8 +289,22 @@ function Welcome:CreateWindow()
         card:SetPoint("TOPLEFT", PADDING + (i - 1) * (CARD_WIDTH + CARD_GAP), CARDS_Y)
     end
 
-    window.ask = Theme:CreateText(frame, "accent", "CENTER")
-    Theme:SetLocalizedText(window.ask, "WELCOME_STYLE")
+    window.askLanguage = Theme:CreateText(frame, "accent", "CENTER")
+    Theme:SetLocalizedText(window.askLanguage, "WELCOME_LANGUAGE")
+    window.languageRow = CreateFrame("Frame", nil, frame)
+    window.languageRow:SetHeight(LANGUAGE_HEIGHT)
+    for i, locale in ipairs(ns.Preferences:GetChoices("pet.locale")) do
+        local button = CreateLanguage(window.languageRow, locale)
+        if i == 1 then
+            button:SetPoint("LEFT")
+        else
+            button:SetPoint("LEFT", window.languages[i - 1], "RIGHT", LANGUAGE_GAP, 0)
+        end
+        window.languages[i] = button
+    end
+
+    window.askStyle = Theme:CreateText(frame, "accent", "CENTER")
+    Theme:SetLocalizedText(window.askStyle, "WELCOME_STYLE")
     for _, style in ipairs(ns.Preferences:GetChoices("style")) do
         looks[#looks + 1] = CreateLook(frame, style)
     end
@@ -314,6 +354,18 @@ function Welcome:UseWindow()
     end
 end
 
+--- Writes the names of the languages, and gives each button the width of its own.
+function Welcome:SizeLanguages()
+    local total = -LANGUAGE_GAP
+    for _, button in ipairs(self.window.languages) do
+        button.name:SetText(GetLanguageName(button.choice))
+        local width = button.name:GetStringWidth() + 2 * LANGUAGE_PADDING
+        button:SetSize(width, LANGUAGE_HEIGHT)
+        total = total + width + LANGUAGE_GAP
+    end
+    self.window.languageRow:SetWidth(total)
+end
+
 --- Gives the window the height that its texts need in this language and font.
 function Welcome:ApplySize()
     local window = self.window
@@ -335,8 +387,13 @@ function Welcome:ApplySize()
 
     local width = #window.cards * (CARD_WIDTH + CARD_GAP) - CARD_GAP
     local y = CARDS_Y - cardHeight - ASK_GAP
-    window.ask:SetPoint("TOP", 0, y)
-    y = y - window.ask:GetStringHeight() - LOOKS_GAP
+    self:SizeLanguages()
+    window.askLanguage:SetPoint("TOP", 0, y)
+    y = y - window.askLanguage:GetStringHeight() - ANSWER_GAP
+    window.languageRow:SetPoint("TOP", 0, y)
+    y = y - LANGUAGE_HEIGHT - ASK_GAP
+    window.askStyle:SetPoint("TOP", 0, y)
+    y = y - window.askStyle:GetStringHeight() - ANSWER_GAP
     local lookWidth = (width + CARD_GAP) / #window.looks - CARD_GAP
     for i, look in ipairs(window.looks) do
         look:SetPoint("TOPLEFT", PADDING + (i - 1) * (lookWidth + CARD_GAP), y)
@@ -365,6 +422,15 @@ function Welcome:Refresh()
     for _, card in ipairs(window.cards) do
         card.mark:SetShown(card.choice == self.choice)
     end
+    local canSpeak, colors = self:CanSpeak(), Theme.colors
+    window.languageRow:SetAlpha(canSpeak and 1 or DISABLED_ALPHA)
+    for _, button in ipairs(window.languages) do
+        local isChosen = button.choice == self.locale
+        local color = isChosen and colors.accent or colors.text
+        button:SetEnabled(canSpeak)
+        button.mark:SetShown(isChosen)
+        button.name:SetTextColor(color[1], color[2], color[3])
+    end
     for _, look in ipairs(window.looks) do
         look.mark:SetShown(look.choice == self.style)
     end
@@ -381,14 +447,27 @@ end
 -- What the player does
 --------------------------------------------------------------------------------
 
+--- Makes the chosen pet do something, if there is one.
+function Welcome:ActChosen(animation, prefix)
+    for _, card in ipairs(self.window.cards) do
+        if card.choice == self.choice and card.sprite then
+            Welcome.Act(card, animation, prefix)
+        end
+    end
+end
+
 function Welcome:Choose(choice)
     self.choice = choice
     self:Refresh()
-    for _, card in ipairs(self.window.cards) do
-        if card.choice == choice and card.sprite then
-            Welcome.Act(card, "happy", "WELCOME_CHOSEN_")
-        end
-    end
+    self:ActChosen("happy", "WELCOME_CHOSEN_")
+end
+
+--- The pet says hello in the language that it will speak. With none chosen yet it is the first one.
+function Welcome:ChooseLanguage(locale)
+    self.locale = locale
+    self.choice = self.choice or self.window.cards[1].choice
+    self:Refresh()
+    self:ActChosen("wave", "WELCOME_HELLO_")
 end
 
 --- Shows a style at once if it can be, or tells that there will be a reload.
@@ -416,6 +495,7 @@ function Welcome:Start()
         if choice == UNFILTERED then
             ns.Preferences:Set("pet.harsh", self.isUnfiltered)
         end
+        ns.Preferences:Set("pet.locale", self.locale)
         ns.Pet:SetSpecies(choice)
         ns.Pet:SetEnabled(true)
     end
@@ -437,6 +517,7 @@ function Welcome:Open()
         self.choice = pet.enabled and pet.species or NO_PET
     end
     self.isUnfiltered = pet.harsh
+    self.locale = pet.locale
     self.style = Theme.style
     self:UseWindow()
     self:ApplySize()

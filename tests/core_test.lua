@@ -93,6 +93,14 @@ test("texts follow the language of the game, and English where there is none", f
     equal(suite.load().activeLocale, "enUS")
 end)
 
+test("a text can be asked for in a language that is not the one of the addon", function()
+    local ns = suite.load()
+    ns:SetLocale("esES")
+    equal(ns.GetTextIn("enUS", "WELCOME_KIND_none"), "Just the bar")
+    equal(ns.GetTextIn("auto", "WELCOME_KIND_none"), "Solo la barra")
+    equal(ns.GetTextIn("xxXX", "WELCOME_KIND_none"), "Solo la barra", "a language that is not there")
+end)
+
 local MARCH_9_2026_AT_18_05 = 1773079500
 
 test("a date follows the order of the active language", function()
