@@ -399,4 +399,8 @@ const COLLAPSE = [
 // The crystals that turn around it, a cell of its usual sheet too. UI/Pet/VoidStage.lua has its size.
 const CRYSTAL = ['..K..', '.KEK.', 'KEeXK', 'KeXxK', 'KeXxK', '.KxK.', '..K..'];
 
-module.exports = { WIDTH, HEIGHT, FRAMES, PALETTE, compose, COLLAPSE, CRYSTAL };
+module.exports = {
+    WIDTH, HEIGHT, FRAMES, PALETTE, compose, COLLAPSE, CRYSTAL,
+    // Shared with the sand dragon.
+    clamp, blend, oval,
+};
