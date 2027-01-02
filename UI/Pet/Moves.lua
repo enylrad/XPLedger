@@ -2,7 +2,7 @@
     XPLedger - Pet, moves
     Moves the whole drawing in the states that are more than their drawings:
     the one of a boss hops and the one of a dance goes from side to side. A
-    species whose drawings already do it has none of this.
+    species whose drawings already do it has only the moves that they lack.
     Distances are in sprite pixels.
 ------------------------------------------------------------------------------]]
 
@@ -15,6 +15,9 @@ local HOP_LOW, HOP_SQUASH, HOP_WIDENING = 0.22, 0.06, 0.05
 -- One turn from side to side is twice the four drawings of the dance, with a step on each pair of them.
 local SWAY_SPEED, SWAY = math.pi * 1.5, 2.4
 local STEP_SPEED, STEP_HEIGHT = math.pi * 3, 1.6
+
+-- Out of air, the kitten never touches the ground.
+local FLOAT_LOW, FLOAT, FLOAT_SPEED = 2, 1.5, 2.5
 
 -- By state. Each one gets the seconds since the state began, and returns how far it goes to the right and up, and how
 -- much it is squashed and widened.
@@ -31,9 +34,15 @@ local SHARED_MOVES = {
     end,
 }
 
+local KITTEN_MOVES = {
+    gasp = function(since)
+        return 0, FLOAT_LOW + math.abs(math.sin(since * FLOAT_SPEED)) * FLOAT, 0, 0
+    end,
+}
+
 -- By species.
 ns.Pet.MOVES = {
     murloc = SHARED_MOVES,
     void = SHARED_MOVES,
-    kitten = {},
+    kitten = KITTEN_MOVES,
 }

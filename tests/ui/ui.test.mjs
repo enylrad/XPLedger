@@ -453,6 +453,7 @@ for (const flavor of FLAVORS) {
                 assert.ok(said.includes('Mrrow!'), 'for the achievement');
                 assert.equal(petSaysIn(calls, 'the kitten, in the air').filter((line) => line === 'Mrrp!').length, 1, 'two jumps');
                 assert.ok(done.some((call) => call.includes('Left-click: stroke it')));
+                assert.ok(petSaysIn(calls, 'the kitten, without air').includes('Mmmfff!!'));
                 assert.deepEqual(petSaysIn(calls, 'a friend, with the kitten').filter((line) => line.includes('Friend')), []);
                 assert.match(onScreen('a friend, with the kitten')[0], /Friend/);
             });

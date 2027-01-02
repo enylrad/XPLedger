@@ -670,6 +670,10 @@ _G.XPLedgerPet:GetScript("OnLeave")(_G.XPLedgerPet)
 interface.step("the kitten, in the air")
 Jump(0.8)
 Jump(0.8)
+interface.step("the kitten, without air")
+game.player.swimming, game.player.breath = true, { left = 10 }
+interface.wait(1)
+game.player.swimming, game.player.breath = false, nil
 interface.step("a friend, with the kitten")
 HearFromFriend("L", 23, 5)
 interface.wait(NOTICE_WAIT)
