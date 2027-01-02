@@ -201,14 +201,14 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual(played.slice(-2), turns.slice(-2));
                 });
 
-                test('the pet walks and rides with the player, and does not jump off its mount', () => {
+                test('the pet walks, rides, swims and gasps with the player, and does not jump off its mount', () => {
                     const rowsOf = (step) => callsIn(calls, step)
                         .filter((call) => call.startsWith(`${PET}:SetTexCoord`))
                         .map((call) => Number(call.split(' ')[3]) * 32);
-                    const [walk, ride, idle] = [25, 26, 0]; // rows of the sheet
+                    const [idle, walk, ride, swim, gasp] = [0, 25, 26, 4, 27]; // rows of the sheet
                     // It looks at the player some times each second, so it is idle for a moment.
                     const shown = rowsOf('the pet, on the way');
-                    assert.deepEqual(shown.filter((row, i) => row !== shown[i - 1]), [idle, walk, ride]);
+                    assert.deepEqual(shown.filter((row, i) => row !== shown[i - 1]), [idle, walk, ride, swim, gasp]);
                     assert.equal(rowsOf('the pet, at its place').at(-1), idle);
                 });
 

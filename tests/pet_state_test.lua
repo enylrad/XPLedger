@@ -30,12 +30,15 @@ test("the most important thing that happens to the player wins", function()
     equal((state:Resolve()), "walk")
     state.riding = true
     equal((state:Resolve()), "ride")
-    state.underwater = true
+    state.swimming = true
     equal((state:Resolve()), "swim")
     state.fishing = true
     equal((state:Resolve()), "fish")
     state:StartCombat()
     equal((state:Resolve()), "fight")
+    state.breathless = true
+    equal((state:Resolve()), "gasp")
+    state.breathless = false
     state:React("wave")
     equal((state:Resolve()), "wave")
     equal((state:Resolve(true)), "fight", "under the reaction")
@@ -63,8 +66,38 @@ test("it rides on whatever carries the player, and walks on foot", function()
     equal((state:Resolve()), "idle")
 end)
 
+test("it swims on the water and under it", function()
+    local state = NewPetState()
+    for _, place in ipairs({ "swimming", "submerged" }) do
+        game.player[place] = true
+        state:UpdateMovement()
+        equal((state:Resolve()), "swim", place)
+        game.player[place] = false
+    end
+    state:UpdateMovement()
+    equal((state:Resolve()), "idle")
+end)
+
+test("it only gasps while the last seconds of air run out", function()
+    local state = NewPetState()
+    game.player.submerged = true
+    for _, case in ipairs({
+        { nil, "swim", "without a bar" },
+        { { left = 60 }, "swim", "with plenty of air" },
+        { { left = 20 }, "gasp", "with little air" },
+        { { left = 0 }, "gasp", "without air" },
+        { { left = 5, scale = 10 }, "swim", "while the air comes back" },
+        { { left = 5, paused = 1 }, "swim", "while the bar stands still" },
+    }) do
+        game.player.breath = case[1]
+        state:UpdateMovement()
+        equal((state:Resolve()), case[2], case[3])
+    end
+end)
+
 test("a game that does not tell how the player goes leaves it idle", function()
     _G.IsPlayerMoving, _G.IsMounted, _G.IsFlying, _G.UnitOnTaxi = nil, nil, nil, nil
+    _G.IsSwimming, _G.IsSubmerged, _G.GetMirrorTimerInfo, _G.GetMirrorTimerProgress = nil, nil, nil, nil
     equal((NewPetState():Resolve()), "idle")
 end)
 

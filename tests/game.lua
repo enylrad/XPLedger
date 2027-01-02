@@ -49,7 +49,9 @@ local game = {
         maxXP = 1000,
         rested = 0,
         resting = false,
-        underwater = false,
+        swimming = false,
+        submerged = false,
+        breath = nil, -- the bar of air: { left, scale, paused }, in seconds. It goes down with a scale of -1
         moving = false,
         mounted = false,
         flying = false, -- on a mount or with wings of its own
@@ -246,11 +248,26 @@ _G.UnitAffectingCombat = PlayerField("inCombat")
 _G.UnitHealth = PlayerField("health")
 _G.GetNormalizedRealmName = PlayerField("realm")
 _G.IsResting = PlayerField("resting")
-_G.IsSubmerged = PlayerField("underwater")
+_G.IsSwimming = PlayerField("swimming")
+_G.IsSubmerged = PlayerField("submerged")
 _G.IsPlayerMoving = PlayerField("moving")
 _G.IsMounted = PlayerField("mounted")
 _G.IsFlying = PlayerField("flying")
 _G.UnitOnTaxi = PlayerField("onTaxi")
+
+--- The bars of the client, in milliseconds. A place without one answers UNKNOWN.
+function _G.GetMirrorTimerInfo(index)
+    local breath = game.player.breath
+    if index ~= 2 or not breath then
+        return "UNKNOWN", 0, 0, 0, 0, "", 0
+    end
+    return "BREATH", breath.left * 1000, 180000, breath.scale or -1, breath.paused or 0, "Breath", 0
+end
+
+function _G.GetMirrorTimerProgress(timer)
+    local breath = game.player.breath
+    return timer == "BREATH" and breath and breath.left * 1000 or nil
+end
 
 function _G.UnitName()
     return game.player.name, game.player.surname

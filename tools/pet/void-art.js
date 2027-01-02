@@ -532,6 +532,9 @@ const ANIMATIONS = [
 
 const gliding = { eyes: 'look', mouth: 'smile', shear: -0.1 };
 const riding = { mouth: 'smile', arms: ['out', 'out'], sits: true, dy: -5 };
+const gasping = { mouth: 'frown', noShadow: true };
+const gaspingLeft = { eyes: 'wide', arms: ['flail1', 'flail2'], sway: [-3, 2, -3] };
+const gaspingRight = { eyes: 'sad', arms: ['flail2', 'flail1'], sway: [3, -2, 3] };
 
 // Back from its rage form: what have I done, a hand on its head, and an embarrassed laugh.
 const SORRY = [
@@ -568,6 +571,13 @@ const MORE_ANIMATIONS = {
             mount: 2, sway: [-3, 0, 3], arms: ['up', 'up'], horns: [[-1, 0], [0, 0]], twinkle: true,
         })),
         variant(riding, { eyes: 'look', mount: 3, sway: [-2, -1, 2], horns: [[-2, 1], [-1, 1]], twinkle: true }),
+    ],
+    // It swells with the air that it has left.
+    [murloc.GASP_ROW]: [
+        variant(gasping, variant(gaspingLeft, { cheeks: true, puff: 0.6, dx: -1 })),
+        variant(gasping, variant(gaspingRight, { cheeks: true, puff: 1.4, dx: 1 })),
+        variant(gasping, variant(gaspingLeft, { mouth: 'o', flat: -1, horns: HORNS_UP })),
+        variant(gasping, variant(gaspingRight, { flat: 0.5, arms: ['rest', 'rest'], horns: [[-4.5, 3], [4.5, 3]] })),
     ],
 };
 

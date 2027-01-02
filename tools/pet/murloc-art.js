@@ -23,7 +23,8 @@
       24 sorry, after the rage form (SORRY in void-art.js)
       25 walk
       26 ride, on a turtle or on a rift of the Void
-      27-30 unused
+      27 gasp, almost without air
+      28-30 unused
     Row 31 holds the 8x8 effect icons (ICONS, 4 per row of the cell).
     The Lua side (UI/Pet/Sprite.lua) must use the same row order.
 */
@@ -561,6 +562,7 @@ const MURLOC = {
 //   rod, bend, bobber  angle of the fishing rod, how much it gives way, and height of the float
 //   juggle, tail, pool moment of the fish in the air, of the hem of the ghost and of the waves
 //   mount              moment of the step of what it rides
+//   cheeks             full of air
 //   hat, sweat, tear, stars, weapon, prop, noShadow
 //------------------------------------------------------------------------------
 
@@ -786,6 +788,9 @@ function drawFigure(shape, pose) {
         figure.set(Math.round(cx + 8), Math.round(cy + 1), 'a');
         figure.set(Math.round(cx + 8), Math.round(cy + 2), 'a');
     }
+    if (pose.cheeks) {
+        [-5, 5].forEach((ox) => ellipse(figure, cx + ox, cy + 3.6, 2.4, 1.8, 'h'));
+    }
     const mouth = mouthRows(pose.mouth || 'closed', shape.mouth, false);
     stamp(figure, mouth, Math.round(cx - mouth[0].length / 2) + (pose.side ? 2 : 0), cy + 3);
 
@@ -914,6 +919,7 @@ function compose(pose) {
 
 const WALK_ROW = 25;
 const RIDE_ROW = 26;
+const GASP_ROW = 27;
 const WALK_HOP = -1.2; // so that it is up in three of every four drawings
 
 const idle = { eyes: 'open', mouth: 'closed' };
@@ -1090,6 +1096,7 @@ const ANIMATIONS = [
 const walking = { mouth: 'smile' };
 const stepping = variant(walking, { squash: true, dy: WALK_HOP });
 const riding = { mouth: 'smile', legs: 'sit', dy: -8 };
+const gasping = { mouth: 'frown', noShadow: true };
 
 // The rows after the drawings that only one of them has, by their number.
 const MORE_ANIMATIONS = {
@@ -1104,6 +1111,12 @@ const MORE_ANIMATIONS = {
         variant(riding, { arms: ['lean', 'lean'], mount: 1, dy: -9, fins: 1 }),
         variant(riding, { eyes: 'happy', mouth: 'open', mount: 2 }),
         variant(riding, { arms: ['lean', 'lean'], mount: 3, dy: -9, fins: 1 }),
+    ],
+    [GASP_ROW]: [
+        variant(gasping, { eyes: 'wide', cheeks: true, arms: ['flail1', 'flail2'], dx: -1, legs: 'kick1' }),
+        variant(gasping, { eyes: 'sad', cheeks: true, arms: ['flail2', 'flail1'], dx: 1, legs: 'kick2' }),
+        variant(gasping, { eyes: 'wide', mouth: 'o', arms: ['flail1', 'flail2'], legs: 'kick1', fins: 1 }),
+        variant(gasping, { eyes: 'sad', arms: ['hush', 'hush'], legs: 'kick2' }),
     ],
 };
 
@@ -1187,7 +1200,8 @@ const ICONS = [
 ];
 
 module.exports = {
-    SIZE, PAD, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, ICONS, compose, between, betweenOf, ROUND,
+    SIZE, PAD, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, GASP_ROW,
+    ICONS, compose, between, betweenOf, ROUND,
     // Shared with void-art.js.
     layersOf, cycle, shadowOf, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,

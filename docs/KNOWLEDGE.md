@@ -52,6 +52,8 @@ Each fact has a proof:
 | `IsPlayerMoving` says whether the player moves, and nothing marks it as secret | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | Whether it is true when the player is carried, falls or is pushed |
 | `UnitOnTaxi("player")` says whether the player is on a flight path | All | `Read` | Source, 2027-01-02. It is documented in `live` and `forever`, and the button to leave a vehicle or `UIParent.lua` use it in the other four | |
 | `IsMounted` says whether the player is on a mount | Retail and Forever | `Read` | Source, 2027-01-02, in the branches `live` and `forever` | The other flavors: it is not documented there, and no use of it was found in the files that were read. A druid in travel or flight form |
+| `GetMirrorTimerInfo(index)` and `GetMirrorTimerProgress("BREATH")` say how much air is left, in milliseconds, and the scale of the bar is negative while it runs out | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta`. That the scale tells the way it goes is not in it | What they answer at 0, while the player drowns, and with a potion to breathe |
+| `IsSwimming` and `IsSubmerged` say whether the player swims, and is under the water | Retail and Forever | `Read` | Source, 2027-01-02, in the branches `live` and `forever` | The other flavors, where they are not documented. What each one answers on the water and under it, so the addon asks both |
 
 ## Messages between Battle.net friends
 

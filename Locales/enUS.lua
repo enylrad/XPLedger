@@ -552,6 +552,7 @@ ns.Locales.enUS = {
     PET_STATE_jump = "Jumping",
     PET_STATE_walk = "On the move",
     PET_STATE_ride = "Riding",
+    PET_STATE_gasp = "Out of air!",
     PET_STATE_rage = "Void horror",
     PET_STATE_sorry = "Sorry about that...",
     PET_HINT_CLICK = "Left-click: talk to it",

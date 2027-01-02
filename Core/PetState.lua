@@ -10,9 +10,10 @@
                     (happy), end of a fight (victory or relief), quest turned
                     in, fish caught, emotes, clicks, jumps, idle fidgets (which
                     stop as soon as the state under them is not idle)
+      gasp          almost without air under the water
       panic / fight in combat (panic with little health, where it is readable)
       fish          fishing
-      swim          swimming or underwater
+      swim          swimming, on the water or under it
       ride          on a mount, on a flight path or flying
       walk          moving
       sleep         away from keyboard
@@ -20,8 +21,8 @@
       excited       the level bar is almost full
       idle
 
-    Facts about the player, which UI/Pet keeps up to date: fishing, underwater,
-    riding, moving, afk, resting and excited. `demo` is the state that /xpl pet demo shows
+    Facts about the player, which UI/Pet keeps up to date: fishing, swimming,
+    breathless, riding, moving, afk, resting and excited. `demo` is the state that /xpl pet demo shows
     instead of any other. The ones that only change here: dead, ghost, inCombat,
     lowHealth and reaction (the last one that started, see React).
 ------------------------------------------------------------------------------]]
@@ -35,6 +36,7 @@ local Compat = ns.Compat
 
 local OUTCOME_DELAY = 1 -- seconds: the experience of the last kill arrives after the fight
 local LOW_HEALTH = 0.3 -- panic below this health fraction
+local LITTLE_BREATH = 20 -- seconds of air left, enough to come up
 local FIDGET_PRIORITY = 0 -- the one of the fidgets, below every other reaction
 
 PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/Rage.lua
@@ -81,7 +83,9 @@ end
 
 --- Reads how the player goes, which no event tells in every game.
 function PetState:UpdateMovement()
-    self.underwater = Compat.IsUnderwater()
+    local breath = Compat.GetBreathLeft()
+    self.breathless = breath ~= nil and breath <= LITTLE_BREATH
+    self.swimming = Compat.IsSwimming()
     self.riding = Compat.IsRiding()
     self.moving = Compat.IsMoving()
 end
@@ -107,11 +111,13 @@ function PetState:Resolve(ignoreReactions)
             self.reaction = nil
         end
     end
-    if self.inCombat or self.pendingOutcome then
+    if self.breathless then
+        return "gasp"
+    elseif self.inCombat or self.pendingOutcome then
         return self.lowHealth and "panic" or "fight"
     elseif self.fishing then
         return "fish"
-    elseif self.underwater then
+    elseif self.swimming then
         return "swim"
     elseif self.riding then
         return "ride"

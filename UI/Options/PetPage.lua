@@ -47,11 +47,6 @@ local function CreatePreview(frame)
         elapsed = 0
         sprite:SetSpecies(ns.Pet:GetSpecies())
         sprite:SetAnimation(state)
-        if state == "ghost" then
-            sprite:SetTint(unpack(ns.Pet.GHOST_TINT))
-        else
-            sprite:SetTint()
-        end
         caption:SetText(L["PET_STATE_" .. state])
     end
     frame:SetScript("OnUpdate", function(_, delta)

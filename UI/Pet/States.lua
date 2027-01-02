@@ -24,6 +24,7 @@ Pet.STATES = {
     "walk",
     "ride",
     "swim",
+    "gasp",
     "fish",
     "eat",
     "sleep",
@@ -37,8 +38,6 @@ Pet.STATES = {
     "jump",
 }
 
-Pet.GHOST_TINT = { 0.6, 0.85, 1, 0.55 }
-
 --- Applies the resolved state. `force` restarts the animation and replays
 --- the entry effects even when the state did not change.
 function Pet:UpdateState(force)
@@ -49,11 +48,6 @@ function Pet:UpdateState(force)
     end
     self.state, self.effect = state, effect
     self.sprite:SetAnimation(state, force)
-    if state == "ghost" then
-        self.sprite:SetTint(unpack(Pet.GHOST_TINT))
-    else
-        self.sprite:SetTint()
-    end
     self.effects:SetEmitter(effect)
 end
 

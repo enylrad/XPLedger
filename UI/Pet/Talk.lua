@@ -256,7 +256,7 @@ function PetTalk:GetContext()
         return latest
     elseif PetState.fishing then
         return "fishing"
-    elseif PetState.underwater then
+    elseif PetState.swimming then
         return "swimming"
     elseif ns.Compat.IsFlying() then
         return "flying"

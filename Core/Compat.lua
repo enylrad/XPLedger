@@ -91,14 +91,6 @@ function Compat.InCombat()
     return not ns.IsSecret(affecting) and affecting == true
 end
 
---- Returns true while the player is underwater, or at least swimming on
---- clients without IsSubmerged (secret-safe).
-function Compat.IsUnderwater()
-    local check = IsSubmerged or IsSwimming
-    local underwater = check and check()
-    return not ns.IsSecret(underwater) and (underwater == true or underwater == 1)
-end
-
 --- Returns true while the player is flying on a mount (secret-safe).
 function Compat.IsFlying()
     local flying = IsFlying and IsFlying()
@@ -114,6 +106,33 @@ end
 --- Returns true when an API answer is a plain true (secret-safe).
 local function IsTrue(value)
     return not ns.IsSecret(value) and (value == true or value == 1)
+end
+
+--- Returns true while the player swims, on the water or under it.
+function Compat.IsSwimming()
+    return IsTrue(IsSwimming and IsSwimming()) or IsTrue(IsSubmerged and IsSubmerged())
+end
+
+-- The bars that the game shows for the air, the tiredness far from land and others, in no order.
+local MIRROR_TIMERS = 3
+local BREATH_TIMER = "BREATH"
+local MILLISECONDS = 1000 -- in a second
+
+--- Seconds of air left while it runs out. It is nil out of the water, while the air comes back, and for who does not
+--- need it.
+function Compat.GetBreathLeft()
+    if not (GetMirrorTimerInfo and GetMirrorTimerProgress) then
+        return nil
+    end
+    for index = 1, MIRROR_TIMERS do
+        local timer, _, _, scale, paused = GetMirrorTimerInfo(index)
+        if ns.SafeString(timer) == BREATH_TIMER then
+            local isRunningOut = (ns.SafeNumber(scale) or 0) < 0 and (ns.SafeNumber(paused) or 0) == 0
+            local left = isRunningOut and ns.SafeNumber(GetMirrorTimerProgress(BREATH_TIMER))
+            return left and left / MILLISECONDS or nil
+        end
+    end
+    return nil
 end
 
 --- Returns true while the player moves, also without walking.
