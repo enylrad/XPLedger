@@ -499,11 +499,12 @@ local function CreateTextDialog()
 
     dialog.hint = Theme:CreateText(dialog, "muted")
     dialog.hint:SetPoint("BOTTOMLEFT", 14, 12)
-    Theme:SetLocalizedText(dialog.hint, "EXPORT_HINT")
+    dialog.hint:SetPoint("RIGHT", -14, 0)
+    dialog.hint:SetWordWrap(true)
 
     local scroll = CreateFrame("ScrollFrame", "XPLedgerTextDialogScroll", dialog, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 14, -36)
-    scroll:SetPoint("BOTTOMRIGHT", -32, 34)
+    scroll:SetPoint("BOTTOMRIGHT", -32, 48)
 
     local editBox = CreateFrame("EditBox", nil, scroll)
     editBox:SetMultiLine(true)
@@ -526,10 +527,12 @@ local function CreateTextDialog()
 end
 
 --- Shows a dialog with a read only text, selected so it can be copied.
-function Theme:ShowTextDialog(title, text)
+--- @param hint string|nil key of what is said under it. By default, that it goes in a spreadsheet
+function Theme:ShowTextDialog(title, text, hint)
     textDialog = textDialog or CreateTextDialog()
     textDialog.title:SetText(title)
     textDialog.text = text
+    Theme:SetLocalizedText(textDialog.hint, hint or "EXPORT_HINT")
     textDialog.editBox:SetText(text)
     textDialog:Show()
     textDialog.editBox:SetFocus()

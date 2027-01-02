@@ -68,6 +68,7 @@ Core\Zones.lua
 Core\Export.lua
 Core\Transfer\Shapes.lua
 Core\Transfer\Transfer.lua
+Core\Transfer\Size.lua
 Core\Easing.lua
 Core\Curve.lua
 Core\PetState.lua
@@ -118,6 +119,8 @@ UI\Options.lua
 UI\Options\MainPage.lua
 UI\Options\PetPreview.xml
 UI\Options\PetPage.lua
+UI\Options\DataSizes.xml
+UI\Options\DataPage.lua
 UI\Broker.lua
 
 #@do-not-package@

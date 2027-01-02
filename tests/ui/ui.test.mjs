@@ -84,10 +84,16 @@ function defaultOptions({ isSharing, hasPet }) {
         `- Tell me when a friend dies | yes${whenSharing}`,
         `- Tell me if a friend levels up | yes${whenSharing}`,
         `- Friends sharing: ${isSharing ? 1 : 0} | [Open Friends]${whenSharing}`,
-        '# Data',
-        'Keep a debug log | no',
-        'Reset this character | [Reset]',
         ...defaultPetOptions({ hasPet }),
+        '# What it takes',
+        'XPLedgerDataSizesTemplate | [drawing]',
+        '# Export',
+        'What to export | All characters and the options',
+        'Copy it as text | [Export]',
+        '# Delete',
+        'Reset this character | [Reset]',
+        '# Find a fault',
+        'Keep a debug log | no',
     ];
 }
 
@@ -308,7 +314,7 @@ for (const flavor of FLAVORS) {
 
             test('the options of what the pet says are for the ones with words', () => {
                 const lines = optionsIn(calls, 'the options, with a pet without words');
-                assert.deepEqual(lines.slice(lines.indexOf('# What it says') + 1), [
+                assert.deepEqual(lines.slice(lines.indexOf('# What it says') + 1, lines.indexOf('# What it takes')), [
                     'Language of its messages | Same as the addon (dimmed)',
                     'Unfiltered Nihil | no (dimmed)',
                     'Say how often you have died | yes (dimmed)',
@@ -924,6 +930,26 @@ for (const flavor of FLAVORS) {
                 const exported = callsIn(calls, '/xpl export');
                 assert.ok(exported.some((call) => /:SetText Levels of Tester.* \(CSV\)$/.test(call)));
                 assert.ok(exported.some((call) => call.includes(':SetText level,played_seconds')));
+            });
+
+            test('the page of the data says what each character takes, and the others together', () => {
+                const drawn = callsIn(calls.slice(calls.indexOf('## the options, as they were')), '/xpl options');
+                const sizes = drawn.filter((call) => /:SetText \d+ KB$/.test(call));
+                // A new account has one character: the total, that one and the rest.
+                assert.equal(sizes.length, visit === 'first login' ? 3 : 9);
+                assert.equal(
+                    drawn.some((call) => /:SetText \d+ more characters$/.test(call)),
+                    visit !== 'first login',
+                );
+            });
+
+            test('the data is exported as a text, with a warning only when it has names', () => {
+                const all = callsIn(calls, 'the data, exported').join('\n');
+                assert.match(all, /:SetText XPL1:(retail|forever):\d+:/);
+                assert.match(all, /:SetText Ctrl\+C to copy it\. It has the names/);
+                const settings = callsIn(calls, 'only the options, exported').join('\n');
+                assert.match(settings, /:SetText XPL1:/);
+                assert.match(settings, /:SetText Ctrl\+C to copy it\. It only has your options\./);
             });
 
             test('the summary of the last session has the colors of the style', { skip: visit === 'first login' }, () => {
