@@ -139,7 +139,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 | `/xpl friends` | Diagnostics of the friends ranking: who shares, and what was sent, received and dropped |
 | `/xpl friends hello` / `/xpl friends test` | Look for your friends now, or send a message to yourself |
 | `/xpl debug` | Turn the debug log on or off |
-| `/xpl log` / `/xpl log clear` | Show the last lines of the debug log, or empty it |
+| `/xpl log` / `/xpl log clear` | What the addon costs and the last lines of the debug log, or empty it |
 | `/xpl help` | List the commands |
 
 ## How it works
