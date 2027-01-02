@@ -546,6 +546,7 @@ ns.Locales.enUS = {
     PET_STATE_excited = "Almost there!",
     PET_STATE_jump = "Jumping",
     PET_STATE_rage = "Void horror",
+    PET_STATE_sorry = "Sorry about that...",
     PET_HINT_CLICK = "Left-click: talk to it",
     OPT_SECTION_PET = "Pet",
     OPT_PET_SUBTITLE = "A pixel art companion that levels up with you.",

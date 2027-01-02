@@ -544,6 +544,7 @@ ns.Locales.esES = {
     PET_STATE_excited = "¡Ya casi sube!",
     PET_STATE_jump = "Saltando",
     PET_STATE_rage = "Horror del Vacío",
+    PET_STATE_sorry = "Pidiendo perdón...",
     PET_HINT_CLICK = "Clic izquierdo: hablarle",
     OPT_SECTION_PET = "Mascota",
     OPT_PET_SUBTITLE = "Una mascota en pixel art que sube de nivel contigo.",
