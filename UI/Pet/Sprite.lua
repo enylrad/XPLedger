@@ -50,7 +50,9 @@ PetSprite.RAGE_FORMS = {
 
 -- Species whose sheet has the drawings halfway between two poses. The others
 -- go straight from a pose to the next one.
-PetSprite.SMOOTH = {}
+PetSprite.SMOOTH = {
+    murloc = true,
+}
 
 local ANIMATIONS = {
     idle = { row = 0, fps = 3, sequence = { 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 4, 4, 2 } },
@@ -70,7 +72,7 @@ local ANIMATIONS = {
     wave = { row = 14, fps = 6, sequence = { 1, 2, 3, 4 } },
     fish = { row = 15, fps = 2.5, sequence = { 1, 2, 2, 3, 2, 4, 2, 3, 3, 4 }, loopFrom = 2 },
     eat = { row = 16, fps = 3, sequence = { 1, 1, 2, 3, 4, 3, 4 }, loopFrom = 4 },
-    yawn = { row = 17, fps = 3, sequence = { 1, 2, 2, 1, 3, 4 }, loopFrom = 6 },
+    yawn = { row = 17, fps = 3, sequence = { 1, 2, 3, 3, 2, 4 }, loopFrom = 6 },
     juggle = { row = 18, fps = 6, sequence = { 1, 2, 3, 4 } },
     scratch = { row = 19, fps = 5, sequence = { 1, 2, 1, 2, 3, 1, 2, 4 } },
     excited = { row = 20, fps = 5, sequence = { 1, 2, 3, 1, 2, 3, 1, 4 } },

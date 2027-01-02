@@ -51,6 +51,10 @@ const PALETTE = {
     f: [72, 114, 152, 255],  // fish fins
     L: [236, 236, 236, 255], // fishing line
     c: [150, 214, 255, 255], // sweat
+    n: [244, 236, 212, 255], // bone
+    N: [198, 180, 138, 255], // bone shade
+    A: [58, 132, 200, 215],  // water
+    a: [176, 226, 255, 240], // water highlight, a tear
     z: [0, 0, 0, 70],        // ground shadow
 };
 
@@ -335,6 +339,14 @@ const EYES = {
         'KWWPPK',
         '.KKKK.',
     ],
+    sleepy: [
+        '......',
+        '.KKKK.',
+        'KggggK',
+        'KWWPPK',
+        'KWWPPK',
+        '.KKKK.',
+    ],
     x: [
         '......',
         '.K..K.',
@@ -385,31 +397,49 @@ const PARTY_HAT = [
 
 const PROPS = {
     mug: [
-        'WWW.',
-        'wwwS',
-        'wYwS',
-        'www.',
+        '.WWW..',
+        'WWWWW.',
+        'wYYwSS',
+        'wYYw.S',
+        'wYYwSS',
+        'wwww..',
     ],
     fish: [
-        'f.f',
-        '.f.',
-        'FFF',
-        'FPF',
-        'FFF',
-        '.F.',
+        'f...f',
+        '.fff.',
+        '..f..',
+        '.FFF.',
+        'FFFFF',
+        'FKFFc',
+        'FFFFc',
+        '.FFc.',
     ],
     fishBitten: [
-        '...',
-        '...',
-        '.FF',
-        'FPF',
-        'FFF',
-        '.F.',
+        '.....',
+        '.....',
+        '.....',
+        '...F.',
+        'F.FFF',
+        'FKFFc',
+        'FFFFc',
+        '.FFc.',
     ],
     fishSide: [
-        '.FFF.f',
-        'FPFFff',
-        '.FFF.f',
+        '.FFFF.f',
+        'FKFFFff',
+        'FFFFFff',
+        '.cccc.f',
+    ],
+    // The point of the spear, a carved bone tied with red cloth.
+    spear: [
+        '...n...',
+        '..nnN..',
+        '..nnN..',
+        '.nnnNN.',
+        '.n.N.N.',
+        '...N...',
+        '.R.w.R.',
+        '..RwR..',
     ],
     sweat: [
         '.c',
@@ -498,72 +528,137 @@ function mouthRows(type, width, teeth) {
 const MURLOC = {
     head: { cx: 16, cy: 18, rx: 8.2, ry: 6.6 },
     body: { cx: 16, cy: 25, rx: 5.6, ry: 4.4 },
-    belly: { cx: 16, cy: 26.2, rx: 3.4, ry: 2.8 },
-    feet: { y: 29, dx: 3, rx: 2.2, ry: 1.6 },
-    eyes: { x: 8, y: 14 },
-    mouth: { y: 21, width: 8, teeth: false },
-    crest: { rows: CRESTS.small, y: 9 },
-    ears: { rows: EARS.small, x: 5, y: 15 },
-    shoulder: { x: 11, y: 24.2 },
-    arm: { radius: 1.3, reach: 0.7 },
-    hat: { x: 17, y: 6 },
-    weapon: { length: 8, tip: 'w' },
+    belly: { cy: 26.2, rx: 3.4, ry: 2.8 },
+    feet: { y: 29, dx: 3, rx: 2.3, ry: 1.7 },
+    mouth: 8, // its width
+    shoulder: { dx: 5, dy: -0.8 },
+    arm: { radius: 1.35, length: 3.3 },
+    spear: 9, // from the hand to its point
+    rod: 12,
     shadow: 6,
 };
 
 //------------------------------------------------------------------------------
 // Poses
+//
+//   eyes, mouth        their drawing (EYES, mouthRows)
+//   arms, legs         where each one points (ARMS) and where the feet are (LEGS)
+//   dx, dy             moves the whole figure
+//   head               moves the head: [x, y]
+//   shear              leans
+//   squash, slump      sinks the head: a little, or as many pixels as it says
+//   fins               how much the fins of the head swing
+//   side               turned to the right
+//   rod, bend, bobber  angle of the fishing rod, how much it gives way, and height of the float
+//   juggle, tail, pool moment of the fish in the air, of the hem of the ghost and of the waves
+//   hat, sweat, tear, stars, weapon, prop, noShadow
 //------------------------------------------------------------------------------
 
-// Hand offsets from the shoulder for the LEFT arm (negative x = outwards);
-// the right arm mirrors x.
+// Where each arm points, from the shoulder of the LEFT one (negative x = outwards); the right arm mirrors x. An arm
+// has the same length in every pose, so only the direction counts.
 const ARMS = {
-    down: [-2, 4],
-    up: [-5.5, -6],
-    out: [-6, -1],
-    stroke: [-4, 3.5],
-    reach: [-4.5, -4],
-    rest: [3, 3.5],
-    fist: [-3, 1],
-    hold: [-3, 1],
-    thrust: [-4.5, -2],
-    raise: [-4, -6],
-    brow: [4.5, -9],
-    scratch: [3, -12],
-    scratch2: [1.5, -12.5],
-    wave1: [-6, -8],
-    wave2: [-3, -10],
-    mouth: [4.5, -3.5],
-    hip: [0.5, 1.5],
-    flail1: [-6, -4],
-    flail2: [-4, -9],
-    stretch: [-2.5, -11],
-    juggle1: [-4, -5],
-    juggle2: [-3, -2.5],
-    limp: [-5, 5.5],
+    down: [-1.4, 2.8],
+    up: [-4, -4.5],
+    out: [-5, -0.7],
+    stroke: [-2.8, 2.5],
+    reach: [-3.6, -2.8],
+    rest: [2.1, 2.5],
+    fist: [-2.1, 0.7],
+    hold: [-2.8, 0.7],
+    thrust: [-4.2, -1.6],
+    raise: [-3.6, -5],
+    brow: [-1.6, -4],
+    scratch: [-2, -4],
+    scratch2: [-3.6, -3],
+    wave1: [-5, -1.6],
+    wave2: [-2.4, -5],
+    mouth: [2.6, -2.2],
+    hush: [4, -0.6],
+    hip: [-2, 2],
+    flail1: [-5, 1],
+    flail2: [-3, -5],
+    juggle1: [-3.4, -4],
+    juggle2: [-4.4, -0.6],
+    limp: [-3.5, 2.6],
 };
 
 const LEGS = {
     stand: [[0, 0], [0, 0]],
     kick1: [[-0.5, -1.5], [0.3, 0]],
     kick2: [[-0.3, 0], [0.5, -1.5]],
-    sit: [[-1, 0.4], [1, 0.4]],
+    sit: [[-1.6, 0.4], [1.6, 0.4]],
 };
 
-/** Fish positions (relative to the top of the head) for a juggling frame. */
-function juggleFish(frame) {
-    const positions = [];
-    for (let i = 0; i < 3; i++) {
-        const angle = (frame * 30 + i * 120) * Math.PI / 180;
-        positions.push([Math.cos(angle) * 7, -1 - Math.sin(angle) * 3]);
+const WATER_LINE = 30; // where the float of the rod rests
+
+/** Direction of an arm, of length 1: a name of ARMS, or what `between` found halfway. */
+function aim(arm) {
+    const [x, y] = Array.isArray(arm) ? arm : ARMS[arm];
+    const length = Math.hypot(x, y);
+    // Halfway between two opposite directions there is none: it goes outwards.
+    return length < 0.2 ? [-1, 0] : [x / length, y / length];
+}
+
+const armsOf = (pose) => pose.arms || ['down', 'down'];
+const feetOf = (pose) => pose.feet || LEGS[pose.legs || 'stand'];
+
+/** Where three things in the air are, around a centre, at a moment of their turn (4 moments each). */
+function orbit(moment, rx, ry) {
+    return [0, 1, 2].map((i) => {
+        const angle = (moment * 30 + i * 120) * Math.PI / 180;
+        return [Math.cos(angle) * rx, -Math.sin(angle) * ry];
+    });
+}
+
+/** Both hands on the rod, which bends at its middle. */
+function drawFishing(figure, layer, pose, { shoulder, length, rod, drawArm }) {
+    const turn = (degrees) => [Math.cos(degrees * Math.PI / 180), -Math.sin(degrees * Math.PI / 180)];
+    const along = ([x, y], [dx, dy], distance) => [x + dx * distance, y + dy * distance];
+    const arm = turn(pose.rod * 0.45);
+    const lower = turn(pose.rod);
+    const front = along(shoulder, arm, length);
+    const back = along(front, lower, -4.5);
+    const middle = along(front, lower, rod / 2);
+    const tip = along(middle, turn(pose.rod - (pose.bend || 0)), rod / 2);
+    if (pose.bobber) {
+        const x = Math.round(tip[0]);
+        for (let ripple = x - 3; ripple <= x + 3; ripple++) {
+            figure.set(ripple, WATER_LINE, 'a');
+            figure.set(ripple, WATER_LINE + 1, 'A');
+        }
+        line(figure, x, tip[1], x, pose.bobber - 1, 'L');
+        layer((canvas) => stampCentered(canvas, PROPS.bobber, x, pose.bobber), false);
     }
-    return positions;
+    layer((canvas) => {
+        line(canvas, ...along(back, lower, -2), ...middle, 'w');
+        line(canvas, ...middle, ...tip, 'w');
+    }, false);
+    drawArm(along(back, arm, -length), back);
+    drawArm(shoulder, front);
+}
+
+/** Water around the figure, in front of it. */
+function drawPool(out, moment) {
+    for (let x = 1; x <= 30; x++) {
+        const nx = (x + 0.5 - 16) / 15;
+        const depth = Math.sqrt(1 - nx * nx) * 4.4;
+        const wave = (x + moment) % 8 < 4 ? 0 : 1;
+        const top = Math.round(27.4 - depth * 0.45) + wave;
+        const bottom = Math.round(27.4 + depth);
+        for (let y = top; y < SIZE; y++) {
+            const glint = y === top || (y === top + 3 && (x + moment) % 7 < 3);
+            out.set(x, y, y > bottom ? '.' : glint ? 'a' : 'A');
+        }
+    }
+    // Nothing of the figure is seen beside the water.
+    for (let y = 26; y < SIZE; y++) {
+        out.set(0, y, '.');
+        out.set(SIZE - 1, y, '.');
+    }
 }
 
 /** Draws the figure (without shadow) on a padded canvas. */
 function drawFigure(shape, pose) {
-    // The head sinks a pixel when breathing out, more when knocked out.
-    const lift = (pose.squash ? 1 : 0) + (pose.slump || 0);
     const figure = new Canvas(PAD);
     const layer = (draw, shade = true) => {
         const canvas = new Canvas(PAD);
@@ -573,24 +668,25 @@ function drawFigure(shape, pose) {
         }
         figure.draw(canvas.outline());
     };
-    const headTop = { x: shape.head.cx, y: shape.head.cy - shape.head.ry + lift };
+    const [headX, headY] = pose.head || [0, 0];
+    const cx = shape.head.cx + headX;
+    const cy = shape.head.cy + headY + Number(pose.squash || 0) + (pose.slump || 0);
+    const { body, belly } = shape;
 
     // Feet (a ghost has a wavy tail instead).
-    if (!pose.tail && pose.legs !== 'none') {
-        const legs = LEGS[pose.legs || 'stand'];
-        [-1, 1].forEach((side, i) => {
-            const [ox, oy] = legs[i];
-            layer((canvas) => ellipse(canvas, shape.body.cx + side * shape.feet.dx + ox, shape.feet.y + oy,
-                shape.feet.rx + (pose.legs === 'sit' ? 0.4 : 0), shape.feet.ry, 'G'));
+    if (pose.tail === undefined) {
+        feetOf(pose).forEach(([ox, oy], i) => {
+            const side = i ? 1 : -1;
+            layer((canvas) => ellipse(canvas, body.cx + side * shape.feet.dx + ox, shape.feet.y + oy,
+                shape.feet.rx, shape.feet.ry, 'G'));
         });
     }
 
     // Body with the belly.
     layer((canvas) => {
         const stretch = pose.tail !== undefined ? 1.5 : 0;
-        ellipse(canvas, shape.body.cx, shape.body.cy + stretch, shape.body.rx, shape.body.ry + stretch,
-            roundShade('G', 'g', 'h'));
-        ellipse(canvas, shape.belly.cx, shape.belly.cy, shape.belly.rx, shape.belly.ry, roundShade('B', 'b', 'B'));
+        ellipse(canvas, body.cx, body.cy + stretch, body.rx, body.ry + stretch, roundShade('G', 'g', 'h'));
+        ellipse(canvas, body.cx + (pose.side ? 1.6 : 0), belly.cy, belly.rx, belly.ry, roundShade('B', 'b', 'B'));
         if (pose.tail !== undefined) {
             // Scalloped hem, shifted every frame so it ripples.
             const box = canvas.bounds();
@@ -603,99 +699,113 @@ function drawFigure(shape, pose) {
     }, false);
 
     // Fins behind the head.
+    const swing = pose.fins || 0;
+    layer((canvas) => stamp(canvas, CRESTS.small, Math.round(cx - 4) + swing, cy - 9), false);
     layer((canvas) => {
-        const crest = shape.crest.rows;
-        stamp(canvas, crest, Math.round(shape.head.cx - crest[0].length / 2), shape.crest.y + lift);
-    }, false);
-    layer((canvas) => {
-        const ears = shape.ears.rows;
-        stamp(canvas, ears, shape.ears.x, shape.ears.y + lift);
-        stamp(canvas, ears, SIZE - shape.ears.x - ears[0].length, shape.ears.y + lift, true);
+        stamp(canvas, EARS.small, cx - 11, cy - 3 - swing);
+        if (!pose.side) {
+            stamp(canvas, EARS.small, cx + 7, cy - 3 + swing, true);
+        }
     }, false);
 
     // Head.
-    layer((canvas) => ellipse(canvas, shape.head.cx, shape.head.cy + lift, shape.head.rx, shape.head.ry,
-        roundShade('G', 'g', 'h')), false);
+    layer((canvas) => ellipse(canvas, cx, cy, shape.head.rx, shape.head.ry, roundShade('G', 'g', 'h')), false);
 
-    // Face.
+    // Face. Turned to a side, the eye that is further is narrower.
     const eyesName = pose.eyes || 'open';
     const eyes = EYES[eyesName];
-    stamp(figure, eyes, shape.eyes.x, shape.eyes.y + lift);
-    stamp(figure, eyes, SIZE - shape.eyes.x - eyes[0].length, shape.eyes.y + lift, !UNMIRRORED_EYES[eyesName]);
-    const mouth = mouthRows(pose.mouth || 'closed', shape.mouth.width, shape.mouth.teeth);
-    stamp(figure, mouth, Math.round(16 - mouth[0].length / 2), shape.mouth.y + lift);
-
-    // Headwear.
-    if (pose.hat) {
-        layer((canvas) => stamp(canvas, PARTY_HAT, shape.hat.x, shape.hat.y + lift), false);
+    if (pose.side) {
+        stamp(figure, eyes, cx - 4, cy - 4);
+        stamp(figure, eyes.map((cells) => cells.slice(0, 5)), cx + 3, cy - 4);
+    } else {
+        stamp(figure, eyes, cx - 8, cy - 4);
+        stamp(figure, eyes, cx + 2, cy - 4, !UNMIRRORED_EYES[eyesName]);
     }
+    if (pose.tear) {
+        figure.set(Math.round(cx + 8), Math.round(cy + 1), 'a');
+        figure.set(Math.round(cx + 8), Math.round(cy + 2), 'a');
+    }
+    const mouth = mouthRows(pose.mouth || 'closed', shape.mouth, false);
+    stamp(figure, mouth, Math.round(cx - mouth[0].length / 2) + (pose.side ? 2 : 0), cy + 3);
 
-    // Things around the head.
+    // Things on the head and around it.
+    if (pose.hat) {
+        layer((canvas) => stamp(canvas, PARTY_HAT, cx + 1, cy - 12), false);
+    }
     if (pose.sweat) {
-        layer((canvas) => stamp(canvas, PROPS.sweat,
-            shape.head.cx + shape.head.rx - 3, shape.head.cy - shape.head.ry * 0.6 + lift), false);
+        layer((canvas) => stamp(canvas, PROPS.sweat, cx + 7, cy - 7), false);
     }
     if (pose.stars !== undefined) {
         const spots = pose.stars ? [[-7, -1], [0, -4], [7, -1]] : [[-4, -3], [4, -3]];
         layer((canvas) => spots.forEach(([ox, oy]) => {
-            stampCentered(canvas, PROPS.star, headTop.x + ox, headTop.y + oy);
+            stampCentered(canvas, PROPS.star, cx + ox, cy - shape.head.ry + oy);
         }), false);
     }
     if (pose.juggle !== undefined) {
-        layer((canvas) => juggleFish(pose.juggle).forEach(([ox, oy], i) => {
-            stampCentered(canvas, PROPS.fishSide, headTop.x + ox, headTop.y + oy, i % 2 === 1);
+        layer((canvas) => orbit(pose.juggle, 8, 3.4).forEach(([ox, oy], i) => {
+            stampCentered(canvas, PROPS.fishSide, cx + ox, cy - 9 + oy, i % 2 === 1);
         }), false);
     }
 
     // Arms, and what the right hand holds.
-    const hand = (name, side) => {
-        const [ox, oy] = ARMS[name];
-        const sx = side < 0 ? shape.shoulder.x : SIZE - shape.shoulder.x;
-        return {
-            sx,
-            sy: shape.shoulder.y,
-            hx: sx - side * ox * shape.arm.reach,
-            hy: shape.shoulder.y + oy * shape.arm.reach,
-        };
-    };
-    const left = hand((pose.arms && pose.arms[0]) || 'down', -1);
-    const right = hand((pose.arms && pose.arms[1]) || 'down', 1);
-
+    const drawArm = (from, to) => layer((canvas) => capsule(canvas, ...from, ...to, shape.arm.radius, 'G'));
+    const shoulderY = body.cy + shape.shoulder.dy;
+    if (pose.rod !== undefined) {
+        drawFishing(figure, layer, pose, {
+            shoulder: [body.cx + 4.4, body.cy - 0.6], length: shape.arm.length, rod: shape.rod, drawArm,
+        });
+        return figure;
+    }
+    const [left, right] = armsOf(pose).map((arm, i) => {
+        const side = i ? 1 : -1;
+        const [x, y] = aim(arm);
+        const from = [body.cx + side * shape.shoulder.dx, shoulderY];
+        return { from, to: [from[0] - side * x * shape.arm.length, from[1] + y * shape.arm.length] };
+    });
+    const [handX, handY] = right.to;
     if (pose.weapon) {
-        const weapon = shape.weapon;
+        const point = PROPS.spear;
+        const topX = Math.round(handX + 2);
+        const topY = Math.round(handY - shape.spear);
         layer((canvas) => {
-            const topX = right.hx + 2;
-            const topY = right.hy - weapon.length + 4;
-            line(canvas, right.hx + 0.5, right.hy + 4, topX, topY, 'w');
-            if (weapon.tip === 'w') {
-                ellipse(canvas, topX + 0.5, topY - 0.5, 1.4, 1.4, 'w');
-            } else {
-                stamp(canvas, ['.' + weapon.tip + '.', weapon.tip + weapon.tip + weapon.tip, '.' + weapon.tip + '.'],
-                    Math.round(topX) - 1, Math.round(topY) - 3);
-            }
+            line(canvas, handX - 0.5, handY + 5, topX, topY, 'w');
+            stamp(canvas, point, topX - Math.floor(point[0].length / 2), topY - point.length + 1);
         }, false);
     }
-
-    if (pose.prop === 'rod') {
-        const tipX = right.hx + 5;
-        const tipY = right.hy - 12;
-        layer((canvas) => line(canvas, right.hx, right.hy + 3, tipX, tipY, 'w'), false);
-        if (pose.bobber) {
-            line(figure, tipX + 1, tipY + 1, tipX + 1, pose.bobber - 1, 'L');
-            layer((canvas) => stamp(canvas, PROPS.bobber, tipX + 1, pose.bobber), false);
-        }
-    } else if (pose.prop === 'mug') {
-        layer((canvas) => stamp(canvas, PROPS.mug, right.hx - 1, right.hy - 3), false);
-    } else if (pose.prop) {
+    [left, right].forEach((arm) => drawArm(arm.from, arm.to));
+    if (pose.prop) {
         const rows = PROPS[pose.prop];
-        layer((canvas) => stamp(canvas, rows, right.hx - 1, right.hy - rows.length + 1), false);
+        const grip = pose.prop === 'mug' ? 3 : 2; // rows of it under the hand
+        layer((canvas) => stamp(canvas, rows, handX - 1.5, handY - rows.length + grip), false);
     }
-
-    [left, right].forEach((arm) => {
-        layer((canvas) => capsule(canvas, arm.sx, arm.sy, arm.hx, arm.hy, shape.arm.radius, 'G'));
-    });
-
     return figure;
+}
+
+/** The pose halfway between two: what is measured is in the middle, and the face and the props are the first ones. */
+function between(from, to) {
+    const half = (first = 0, second = 0) => (Number(first) + Number(second)) / 2;
+    const halfPoint = (first, second) => first.map((value, i) => half(value, second[i]));
+    const pose = Object.assign({}, from);
+    ['dx', 'dy', 'shear', 'squash', 'slump', 'fins'].forEach((key) => {
+        pose[key] = half(from[key], to[key]);
+    });
+    pose.head = halfPoint(from.head || [0, 0], to.head || [0, 0]);
+    pose.arms = armsOf(from).map((arm, i) => halfPoint(aim(arm), aim(armsOf(to)[i])));
+    pose.feet = feetOf(from).map((foot, i) => halfPoint(foot, feetOf(to)[i]));
+    // What goes round comes back to its first moment after the last one.
+    Object.entries({ juggle: 4, tail: 4, pool: 8 }).forEach(([key, turn]) => {
+        if (from[key] !== undefined && to[key] !== undefined) {
+            pose[key] = half(from[key], to[key] < from[key] ? to[key] + turn : to[key]);
+        }
+    });
+    if (from.rod !== undefined && to.rod !== undefined) {
+        pose.rod = half(from.rod, to.rod);
+        pose.bend = half(from.bend, to.bend);
+    }
+    if (from.bobber && to.bobber) {
+        pose.bobber = Math.round(half(from.bobber, to.bobber));
+    }
+    return pose;
 }
 
 function compose(pose) {
@@ -710,9 +820,12 @@ function compose(pose) {
 
     // Ground shadow: stays on the ground while the murloc jumps.
     if (shadow > 0) {
-        ellipse(out, 16 + (pose.dx || 0), 30.8, shadow, 1.2, 'z');
+        ellipse(out, 16 + Math.round(pose.dx || 0), 30.8, shadow, 1.2, 'z');
     }
-    out.draw(figure, pose.dx || 0, pose.dy || 0);
+    out.draw(figure, Math.round(pose.dx || 0), Math.round(pose.dy || 0));
+    if (pose.pool !== undefined) {
+        drawPool(out, pose.pool);
+    }
     return out;
 }
 
@@ -727,7 +840,8 @@ const variant = (base, changes) => Object.assign({}, base, changes);
 const relief = { eyes: 'closed', mouth: 'o', arms: ['down', 'brow'], sweat: true };
 const panic = { eyes: 'wide', mouth: 'open', sweat: true };
 const rest = { eyes: 'open', mouth: 'smile', legs: 'sit', arms: ['rest', 'hold'], prop: 'mug' };
-const fishing = { eyes: 'open', mouth: 'closed', prop: 'rod', arms: ['fist', 'hold'], dx: -4 };
+const swimming = { mouth: 'smile', dy: 3, noShadow: true };
+const fishing = { mouth: 'smile', side: true, dx: -5 };
 const dizzy = { eyes: 'spiral', mouth: 'o' };
 const excited = { eyes: 'down', mouth: 'smile', arms: ['fist', 'fist'] };
 
@@ -760,12 +874,12 @@ const ANIMATIONS = [
         { eyes: 'angry', mouth: 'closed', weapon: true, arms: ['fist', 'hold'], dy: -1 },
         { eyes: 'angry', mouth: 'open', weapon: true, arms: ['up', 'raise'] },
     ],
-    // 4 swim: breaststroke and kicks, holding the breath
+    // 4 swim: paddling, half in the water
     [
-        { eyes: 'open', mouth: 'o', arms: ['out', 'out'], legs: 'kick1' },
-        { eyes: 'open', mouth: 'o', arms: ['stroke', 'stroke'], legs: 'kick2' },
-        { eyes: 'open', mouth: 'o', arms: ['reach', 'reach'], legs: 'kick1', dy: -1 },
-        { eyes: 'look', mouth: 'o', arms: ['out', 'out'], legs: 'kick2', dy: -1 },
+        variant(swimming, { arms: ['out', 'reach'], legs: 'kick1', pool: 0 }),
+        variant(swimming, { arms: ['reach', 'out'], legs: 'kick2', pool: 2, fins: 1 }),
+        variant(swimming, { mouth: 'open', arms: ['out', 'reach'], legs: 'kick1', pool: 4 }),
+        variant(swimming, { eyes: 'happy', arms: ['reach', 'out'], legs: 'kick2', pool: 6, fins: 1 }),
     ],
     // 5 sleep: sitting, slow breathing and snoring
     [
@@ -832,17 +946,17 @@ const ANIMATIONS = [
     ],
     // 14 wave: hello!
     [
-        { eyes: 'open', mouth: 'smile', arms: ['down', 'wave1'] },
-        { eyes: 'happy', mouth: 'smile', arms: ['down', 'wave2'] },
-        { eyes: 'open', mouth: 'open', arms: ['down', 'wave1'] },
-        { eyes: 'happy', mouth: 'open', arms: ['down', 'wave2'] },
+        { mouth: 'smile', arms: ['down', 'wave1'], shear: -0.05 },
+        { eyes: 'happy', mouth: 'smile', arms: ['down', 'wave2'], shear: 0.05, fins: 1 },
+        { mouth: 'open', arms: ['down', 'wave1'], shear: -0.05 },
+        { eyes: 'happy', mouth: 'open', arms: ['down', 'wave2'], shear: 0.05, fins: 1 },
     ],
-    // 15 fish: cast, then wait while the bobber bobs
+    // 15 fish: cast, wait while the float bobs, and a bite
     [
-        variant(fishing, { arms: ['down', 'raise'] }),
-        variant(fishing, { bobber: 26 }),
-        variant(fishing, { bobber: 26, eyes: 'look' }),
-        variant(fishing, { bobber: 27, squash: true }),
+        variant(fishing, { rod: 62, shear: -0.05 }),
+        variant(fishing, { mouth: 'closed', rod: 32, bobber: 28 }),
+        variant(fishing, { eyes: 'down', rod: 28, bobber: 29, squash: true }),
+        variant(fishing, { eyes: 'wide', mouth: 'open', rod: 50, bend: 75, bobber: 30, shear: -0.08, legs: 'kick1' }),
     ],
     // 16 eat: show the fish, bite, chew
     [
@@ -851,12 +965,12 @@ const ANIMATIONS = [
         { eyes: 'closed', mouth: 'chew', arms: ['fist', 'mouth'], prop: 'fishBitten' },
         { eyes: 'happy', mouth: 'chew', arms: ['rest', 'rest'], squash: true },
     ],
-    // 17 yawn: stretch with the mouth wide open
+    // 17 yawn: a hand comes to its mouth, and a tear
     [
-        { eyes: 'closed', mouth: 'yawn', arms: ['stretch', 'stretch'] },
-        { eyes: 'closed', mouth: 'yawn', arms: ['stretch', 'stretch'], dy: -1 },
-        { eyes: 'closed', mouth: 'yawn', squash: true },
-        { eyes: 'closed', mouth: 'closed', squash: true },
+        { eyes: 'sleepy', mouth: 'o', arms: ['down', 'hold'] },
+        { eyes: 'closed', mouth: 'yawn', arms: ['down', 'hush'], head: [0, -1], shear: -0.04, fins: 1 },
+        { eyes: 'closed', mouth: 'yawn', arms: ['stroke', 'hush'], head: [0, -2], shear: -0.07, fins: 1, tear: true },
+        { eyes: 'sleepy', mouth: 'closed', squash: true, tear: true },
     ],
     // 18 juggle: three fish around the head
     [
@@ -865,12 +979,12 @@ const ANIMATIONS = [
         { eyes: 'look', mouth: 'open', arms: ['juggle1', 'juggle2'], juggle: 2 },
         { eyes: 'open', mouth: 'smile', arms: ['juggle2', 'juggle1'], juggle: 3 },
     ],
-    // 19 scratch: scratch the head, look aside
+    // 19 scratch: the head leans to the hand, as the arm is short
     [
-        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'] },
-        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch2'] },
-        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'], squash: true },
-        { eyes: 'closed', mouth: 'smile', arms: ['down', 'scratch2'] },
+        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'], head: [1, 0], shear: 0.05 },
+        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch2'], head: [2, 0], shear: 0.06, fins: 1 },
+        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'], head: [1, 0] },
+        { eyes: 'closed', mouth: 'smile', arms: ['down', 'scratch2'], head: [1, 0], shear: 0.05 },
     ],
     // 20 excited: staring at the bar, fists clenched, hopping
     [
@@ -900,7 +1014,7 @@ const BETWEEN = {
     12: [[1, 2], [1, 3], [1, 4]], // rest
     15: [[1, 2], [2, 3], [2, 4], [3, 4]], // fish
     16: [[1, 2], [2, 3], [3, 4]], // eat
-    17: [[1, 2], [1, 3], [3, 4]], // yawn
+    17: [[1, 2], [2, 3], [2, 4]], // yawn
     19: [[1, 2], [2, 3], [1, 3], [2, 4]], // scratch
     20: [[1, 2], [2, 3], [1, 3], [1, 4]], // excited
     21: [[1, 2], [2, 3], [3, 4]], // jump
@@ -971,7 +1085,7 @@ const ICONS = [
 ];
 
 module.exports = {
-    SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose, betweenOf,
+    SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose, between, betweenOf,
     // Shared with void-art.js.
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,
     PROPS, PARTY_HAT,

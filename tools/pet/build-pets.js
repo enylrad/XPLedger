@@ -26,7 +26,10 @@ const { SIZE, ICONS, betweenOf } = murloc;
 // `between(from, to)` is optional too: the pose halfway between two. With it,
 // the species goes in SMOOTH, in UI/Pet/Sprite.lua.
 const SPECIES = [
-    { file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose, animations: murloc.ANIMATIONS },
+    {
+        file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose, animations: murloc.ANIMATIONS,
+        between: murloc.between,
+    },
     {
         file: 'Void', palette: voidling.PALETTE, compose: voidling.compose, animations: voidling.ANIMATIONS,
         rage: voidling.composeRage, rageFrames: voidling.RAGE, rageSize: voidling.RAGE_SIZE,
