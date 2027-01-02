@@ -9,8 +9,8 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **The options as a native page of the game**, with its own controls. First the main page, and then the one of the
-  pet. Each waits for its mockup to be approved.
+- **The page of the pet with the controls of the game**, as the main page of the options has them. Its mockup is
+  approved. With it goes what only that page still uses: its scroll, and the boxes and sliders of both skins.
 - **A debug log**, to find out later why the addon said what it said, **and what the addon costs** in processor and
   memory.
 - **A review of how every part of the addon looks**, from top to bottom and one part at a time: the shortcut, the main

@@ -16,13 +16,14 @@ takes it with `game.takeErrors()`. Two more run with them and only read the code
 message it names is in `ns.MESSAGES`. `tests/promises.test.mjs`: nothing in it writes to anybody, invites, searches or
 runs a macro, and only `Core/Compat.lua` names the functions that send the messages of the ranking.
 
-`npm run test:ui` goes through the whole addon in every style as a player would: `tests/ui/walk.lua` types, clicks what
-is on the screen by its text, and sends the events of the game. The interface of the game is `tests/ui/widgets.lua`: it
-draws nothing and writes down each call the addon makes to it. So it says that nothing fails and what is asked of the
-game, and never how it looks. A method of a widget that is not there is nil, as in the game, and the ones that come with
-a template are only in the frames that use it. When `UI/` starts using another method or a global of the game, it is
-added there after reading in the source of the client ([Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source))
-that it exists in every family. Something new that the player can do is added to the walk.
+`npm run test:ui` goes through the whole addon in every style as a player would: `tests/ui/walk.lua` types, clicks
+what is on the screen by its text, and sends the events of the game. The interface of the game is
+`tests/ui/widgets.lua`, and its options are `tests/ui/options.lua`: it draws nothing and writes down each call the
+addon makes to it. So it says that nothing fails and what is asked of the game, and never how it looks. A method of a
+widget that is not there is nil, as in the game, and the ones that come with a template are only in the frames that
+use it. When `UI/` starts using another method or a global of the game, it is added there after reading in the source
+of the client ([Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source)) that it exists in every family.
+Something new that the player can do is added to the walk.
 
 **A refactor of `UI/` is proved with `npm run compare:ui`**: the same walk through this version and through the commit
 of `develop` the branch comes from, or another one (`npm run compare:ui -- <commit>`), and every call that differs. A

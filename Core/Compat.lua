@@ -57,6 +57,15 @@ function Compat.GetAddOnMetadata(field)
     return getter and getter(ADDON_NAME, field)
 end
 
+--- Returns true if this game draws the options of an addon with its own controls.
+function Compat.HasNativeOptions()
+    return Settings ~= nil
+        and Settings.RegisterVerticalLayoutCategory ~= nil
+        and Settings.RegisterProxySetting ~= nil
+        and CreateSettingsListSectionHeaderInitializer ~= nil
+        and CreateSettingsButtonInitializer ~= nil
+end
+
 --- Returns true if this game has a piece of art. One that it does not have is drawn as nothing, without an error.
 function Compat.HasAtlas(name)
     local getInfo = C_Texture and C_Texture.GetAtlasInfo

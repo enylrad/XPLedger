@@ -16,6 +16,55 @@ function callsIn(calls, step) {
 const PLINTH = 'XPLedgerPet/Frame1';
 const BUBBLE = 'XPLedgerPet/Frame2';
 
+/** What the page of the options says in one step of the walk, which opens it with a command: a line for each option. */
+function optionsIn(calls, step) {
+    const opened = calls.slice(calls.indexOf(`## ${step}`));
+    return callsIn(opened, '/xpl options').flatMap((call) => /^option (.+)/.exec(call)?.[1] ?? []);
+}
+
+/** The page of the options as it is in a new character, but for what the player chose to share. */
+function defaultOptions({ isSharing }) {
+    const whenSharing = isSharing ? '' : ' (dimmed)';
+    return [
+        '# General · ?',
+        'Language | Automatic (game language)',
+        'Interface style | Blizzard (game style)',
+        'Rate window | 15 min',
+        'Idle threshold | 5 min',
+        'Read /played silently | yes',
+        '# Shortcut',
+        'Show shortcut | yes',
+        'Lock position | no',
+        'Save position per character | no',
+        'Main text | Time to level',
+        'Scale | 100%',
+        'Opacity | 100%',
+        'Reset position | [Reset]',
+        '# On level up',
+        'Summary in the chat | yes',
+        'Summary on screen | yes',
+        '- Portrait and name | yes',
+        '- Stats gained | yes',
+        '- New abilities | yes',
+        '- Recommended zones | yes',
+        '- Size | 100%',
+        '# Goals and alerts',
+        'Alert when rested runs out | yes',
+        'Alert when a goal is reached | yes',
+        'Alert when a record is beaten | yes',
+        'Print a milestone every 10 levels | yes',
+        'Sound with the alerts | yes',
+        'Sum up the last session | yes',
+        '# Friends ranking',
+        `Share my progress | ${isSharing ? 'yes' : 'no'}`,
+        `- Tell me when a friend dies | yes${whenSharing}`,
+        `- Tell me if a friend levels up | yes${whenSharing}`,
+        `- Friends sharing: ${isSharing ? 1 : 0} | [Open Friends]${whenSharing}`,
+        '# Data',
+        'Reset this character | [Reset]',
+    ];
+}
+
 /** What the pet said in one step of the walk. */
 function petSaysIn(calls, step) {
     return callsIn(calls, step).flatMap((call) => (call.startsWith(BUBBLE) ? (/:SetText (.+)/.exec(call)?.[1] ?? []) : []));
@@ -61,10 +110,55 @@ for (const flavor of FLAVORS) {
                 assert.equal(errors, '');
             });
 
-            test('the options and the window show what is in them', () => {
-                const says = (text) => calls.some((call) => call.endsWith(`:SetText ${text}`));
-                assert.ok(says('Share my progress with friends'));
-                assert.ok(says('Overview'));
+            test('the window shows what is in it', () => {
+                assert.ok(calls.some((call) => call.endsWith(':SetText Overview')));
+            });
+
+            test('the page of the options has each one with its value, and the defaults bring them back', () => {
+                const withoutCharacters = (lines) => lines.filter((line) => !line.startsWith('Characters tracked: '));
+                const before = optionsIn(calls, 'the options, as they were');
+                assert.equal(before.length, defaultOptions({ isSharing: true }).length + 1);
+                if (!visit.includes('Minimal')) {
+                    assert.deepEqual(withoutCharacters(before), defaultOptions({ isSharing: true }));
+                }
+                const after = optionsIn(calls, 'the options, by default');
+                assert.deepEqual(withoutCharacters(after), defaultOptions({ isSharing: false }));
+            });
+
+            test('every option changes, and the ones that depend on another are dimmed when it is off', () => {
+                const before = optionsIn(calls, 'the options, as they were');
+                const after = optionsIn(calls, 'the options, changed');
+                const same = after.filter((line, i) => line === before[i]);
+                assert.deepEqual(same.filter((line) => !line.startsWith('#') && !line.includes('| [')), []);
+                assert.ok(after.filter((line) => line.startsWith('- ')).every((line) => line.endsWith(' (dimmed)')));
+                const opened = callsIn(calls, 'a dimmed button').filter((call) => call.endsWith('MainPanel:Show'));
+                assert.deepEqual(opened, []);
+            });
+
+            test('the help of an option begins with the whole of a short name', () => {
+                const shown = callsIn(calls, '/xpl options');
+                const helpOf = (name) => shown[shown.findIndex((call) => call.startsWith(`option ${name} |`)) + 1];
+                const splash = helpOf('Summary on screen');
+                assert.ok(splash.startsWith('help Level up summary on screen.'));
+                assert.equal(splash.includes('WoW Forever'), flavor !== 'Forever');
+                assert.match(helpOf('Share my progress'), /^help Share my progress with friends\.\\n\\nTurning it on/);
+            });
+
+            test('the page on the screen follows what changes out of it, and is told of nothing else', () => {
+                const told = (list, step) => callsIn(list, step).filter((call) => call.startsWith('Settings.NotifyUpdate'));
+                const opened = calls.slice(calls.indexOf('## a change out of the options'));
+                assert.deepEqual(told(opened, '/xpl lock'), ['Settings.NotifyUpdate XPLedger_launcher.locked']);
+                assert.deepEqual(told(calls, 'the options, one by one'), []);
+                const counted = callsIn(calls, 'a friend, with the options open');
+                assert.ok(counted.includes('Settings.SetText Friends sharing: 1'));
+            });
+
+            test('a change of language offers to reload, until the page has the chosen one', () => {
+                const windows = (step) => callsIn(calls, step).filter((call) => /^(StaticPopup_|ReloadUI)/.test(call));
+                const [offered] = windows('the options, in another language');
+                assert.match(offered, /^StaticPopup_Show XPLEDGER_RELOAD XPLedger ya habla este idioma\./);
+                assert.deepEqual(windows('the options, in the language of before'), ['StaticPopup_Hide XPLEDGER_RELOAD']);
+                assert.ok(windows('the options, reloaded').includes('ReloadUI'));
             });
 
             test('the window has the leather of Forever only where the game has it', () => {
@@ -314,17 +408,15 @@ for (const flavor of FLAVORS) {
             const isOwnSlider = visit.includes('Classic') || visit.includes('Minimal');
             test('the wheel moves a slider to the end of its range, and saves it', { skip: !isOwnSlider }, () => {
                 const valuesOf = (label, list) => {
-                    // Two sliders say "Size": the last one is the pet's.
                     const holder = calls.findLast((call) => call.endsWith(`:SetText ${label}`)).split('FontString')[0];
                     const ownCalls = list.filter((call) => call.startsWith(holder));
                     return ownCalls.flatMap((call) => /:SetText (\d[\d.]*)/.exec(call)?.[1] ?? []).map(Number);
                 };
                 const moved = callsIn(calls, '/xpl options');
                 const reopened = calls.slice(calls.lastIndexOf('## /xpl options'));
-                assert.equal(Math.min(...valuesOf('Rate window', moved)), 5);
-                assert.equal(valuesOf('Rate window', moved).at(-1), 40);
-                assert.equal(valuesOf('Rate window', reopened)[0], 40);
+                assert.equal(Math.min(...valuesOf('Size', moved)), 1);
                 assert.equal(valuesOf('Size', moved).at(-1), 4);
+                assert.equal(valuesOf('Size', reopened)[0], 4);
             });
 
             test('a list of the options opens outside the page, where its clicks get to it', { skip: !isOwnSlider }, () => {
@@ -355,6 +447,16 @@ async function errorsWith(line) {
     });
     return errors;
 }
+
+test('a client without the options of the game has the commands, and says so', async () => {
+    const { calls, errors } = await walk(FLAVORS[0], VISITS[0], (path) => {
+        const withoutOptions = '\nfunction ns.Compat.HasNativeOptions() return false end';
+        return readText(path) + (path === 'Core/Compat.lua' ? withoutOptions : '');
+    });
+    assert.equal(errors, '');
+    assert.ok(callsIn(calls, '/xpl options').some((call) => call.includes('This version of the game has no page')));
+    assert.notEqual(callsIn(calls, '/xpl help').length, 0);
+});
 
 test('an error in the interface is noticed', async () => {
     assert.match(await errorsWith('error("on purpose")'), /on purpose/);

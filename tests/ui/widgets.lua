@@ -82,6 +82,7 @@ local function Record(what, ...)
     end
     interface.calls[#interface.calls + 1] = table.concat(parts, " ")
 end
+interface.record = Record
 
 --- Writes down where the walk is, to find a call by it.
 function interface.step(name)
@@ -556,37 +557,9 @@ if hasTemplates then
             return {}
         end,
     }
-    _G.MinimalSliderWithSteppersMixin = { Event = { OnValueChanged = "OnValueChanged" }, Label = { Right = "Right" } }
     _G.TOOLTIP_DEFAULT_COLOR = { r = 1, g = 1, b = 1 }
     RecordGlobals({ "PanelTemplates_SelectTab", "PanelTemplates_DeselectTab", "PanelTemplates_TabResize" })
     RecordGlobals({ "ButtonFrameTemplate_HidePortrait", "ButtonFrameTemplate_HideButtonBar" })
-end
-
-local pages = {}
-
---- The options of the game, which show every page of the addon one after another.
-_G.Settings = {
-    RegisterCanvasLayoutCategory = function(page, name)
-        pages[#pages + 1] = page
-        return { ID = name }
-    end,
-    RegisterCanvasLayoutSubcategory = function(_, page)
-        pages[#pages + 1] = page
-    end,
-    RegisterAddOnCategory = function() end,
-    OpenToCategory = function(name)
-        Record("OpenToCategory", name)
-        for _, page in ipairs(pages) do
-            page:Show()
-        end
-    end,
-}
-
---- Closes the options of the game.
-function interface.closeOptions()
-    for _, page in ipairs(pages) do
-        page:Hide()
-    end
 end
 
 local registryCallbacks = {}
@@ -605,8 +578,19 @@ end
 local popup
 
 function _G.StaticPopup_Show(name, text, _, data)
-    Record("StaticPopup_Show", name, text)
-    popup = { dialog = _G.StaticPopupDialogs[name], data = data }
+    Record("StaticPopup_Show", name, text or _G.StaticPopupDialogs[name].text)
+    popup = { name = name, dialog = _G.StaticPopupDialogs[name], data = data }
+end
+
+function _G.StaticPopup_Hide(name)
+    Record("StaticPopup_Hide", name)
+    if popup and popup.name == name then
+        popup = nil
+    end
+end
+
+function _G.ReloadUI()
+    Record("ReloadUI")
 end
 
 local randomState = RANDOM_SEED
