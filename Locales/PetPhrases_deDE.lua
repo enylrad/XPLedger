@@ -84,7 +84,7 @@ ns.PetPhrases.deDE = {
                 "Mrrgl... Tod Nummer %d... mrgl zählen.",
                 "Mrrrgl... %d! Mrgl brauchen mehr Flossen zum Zählen!",
                 "Mrgl... und das macht %d. Mrgl traurig.",
-                "Mrrgl! %d Tode! Mrgl basteln dir Helm!",
+                "Mrrgl! Schon %d Mal tot! Mrgl basteln dir Helm!",
                 "Au au au... %d, mrgl. Au.",
                 "Mrgl in Sand schreiben: %d. Mrgl wegwischen. Psst.",
                 "Mrrrgl... Nummer %d... mrgl trotzdem an dich glauben!",
@@ -113,7 +113,7 @@ ns.PetPhrases.deDE = {
                 "Mrrrgl... %s gestorben... schon %d Mal. Mrgl traurig für Freund.",
                 "Mrgl mrgl! %s am Boden! %d! Helfen gehen?",
                 "Mrglgl... %s machen Bodenschläfchen. Nummer %d.",
-                "Aaaughibbrgubugbugrguburgle! %s! %d Tode!",
+                "Aaaughibbrgubugbugrguburgle! %s! Schon %d Mal tot!",
                 "Mrgl bringen Nachricht: %s gestorben. Zusammen %d. Mrgl schicken Fisch.",
             },
             friendlevel = {
@@ -478,11 +478,11 @@ ns.PetPhrases.deDE = {
                 "Schon %d Mal in der Leere. Bald bekommst du einen Schlüssel.",
                 "Tod Nummer %d. Alles endet. Du übst nur ständig.",
                 "Und das macht %d. Die Dunkelheit erkennt dich langsam.",
-                "%d Tode. Jeder eine kleine Probe für das Ende aller Dinge.",
+                "Dein %d. Tod. Eine kleine Probe für das Ende aller Dinge.",
                 "Nummer %d. Ich führe Buch. Jemand muss sich ja erinnern.",
                 "%d. Eine kleine Zahl, neben all den erloschenen Sternen.",
                 "Tod %d. Keine Sorge, die Leere urteilt nicht. Nicht sehr.",
-                "%d Besuche auf der anderen Seite. Du hast jetzt eine Treuekarte.",
+                "Dein %d. Besuch auf der anderen Seite. Du hast jetzt eine Treuekarte.",
             },
             deathmilestone = {
                 [5] = "Fünf Tode. Eine kleine Handvoll Enden. Netter Anfang.",
@@ -931,12 +931,12 @@ ns.PetPhrases.deDE = {
             -- Deaths: the count on each one, a special line on the milestones
             -- and every hundred, and a friend of the ranking dying.
             deathcount = {
-                "%d Tode. Der Boden kennt dich jetzt beim Namen.",
+                "Dein %d. Tod. Der Boden kennt dich jetzt beim Namen.",
                 "Tod Nummer %d. Wird das ein Speedrun?",
                 "Und das macht %d. Ich wäre gern überrascht, aber das wäre gelogen.",
                 "%d. Sogar der Geistheiler hat genug von dir.",
                 "Tod %d. Du bist nach links gegangen, und rechts war richtig, oder?",
-                "%d Tode. Wenn das so weitergeht, verlangt der Friedhof Miete.",
+                "Schon %d Mal tot. Wenn das so weitergeht, verlangt der Friedhof Miete.",
                 "Nummer %d. Ein neuer Rekord. Kein guter.",
                 "%d. Mach so weiter, dann schaffst du die hundert vor der nächsten Stufe.",
             },
@@ -961,7 +961,7 @@ ns.PetPhrases.deDE = {
             frienddeath = {
                 "%s ist gestorben. %d Tode. Endlich jemand, der schlechter ist als du.",
                 "%s ist gerade gestorben. %d Mal. Liegt das in der Gruppe?",
-                "%s liegt am Boden. %d Tode. Jetzt verstehe ich eure Freundschaft.",
+                "%s liegt zum %d. Mal am Boden. Jetzt verstehe ich eure Freundschaft.",
                 "%s ist gestorben. %d. Lach nicht, du bist als Nächstes dran.",
                 "Eilmeldung: %s, Tod Nummer %d. Niemand ist überrascht.",
                 "%s ist umgefallen. %d. War wohl links statt rechts.",

@@ -476,14 +476,14 @@ ns.PetPhrases.esES = {
             -- Deaths: the count on each one, a special line on the milestones
             -- and every hundred, and a friend of the ranking dying.
             deathcount = {
-                "%d veces en el Vacío. Pronto te daremos llave.",
+                "Visita número %d al Vacío. Pronto te daremos llave.",
                 "Muerte número %d. Todo acaba. Tú solo practicas.",
-                "Y van %d. La oscuridad empieza a reconocerte.",
-                "%d muertes. Cada una, un pequeño ensayo del fin de todo.",
+                "Y con esta, %d. La oscuridad empieza a reconocerte.",
+                "Muertes hasta hoy: %d. Cada una, un pequeño ensayo del fin de todo.",
                 "La número %d. Yo llevo la cuenta. Alguien tiene que recordarlo.",
                 "%d. Un número pequeño, al lado de todas las estrellas que han muerto.",
                 "Muerte %d. Tranquilidad, el Vacío no juzga. Mucho.",
-                "%d visitas al otro lado. Ya tienes tarjeta de cliente.",
+                "Viaje número %d al otro lado. Ya tienes tarjeta de cliente.",
             },
             deathmilestone = {
                 [5] = "Cinco muertes. Un puñadito de finales. Buen comienzo.",
@@ -504,11 +504,11 @@ ns.PetPhrases.esES = {
                 "%d. Otro centenar de finales. Adelante, hacia la oscuridad.",
             },
             frienddeath = {
-                "%s acaba de visitar el Vacío. Ya van %d veces.",
+                "%s acaba de visitar el Vacío. Visita número %d.",
                 "En algún lugar, %s acaba de morir. Muerte número %d. Le guardo el sitio.",
-                "%s ha caído en la oscuridad. Ya van %d. Salúdale.",
+                "%s ha caído en la oscuridad. Caída número %d. Mándale un saludo.",
                 "Noticias del abismo: %s, muerte %d.",
-                "%s ha vuelto a la nada. %d veces. Que sea breve.",
+                "%s ha vuelto a la nada. Visita número %d. Que sea breve.",
                 "Se ha apagado una lucecita: %s. %d en total. Volverá a encenderse.",
             },
             friendlevel = {
@@ -932,12 +932,12 @@ ns.PetPhrases.esES = {
             -- Deaths: the count on each one, a special line on the milestones
             -- and every hundred, and a friend of the ranking dying.
             deathcount = {
-                "%d muertes. El suelo ya te conoce por tu nombre.",
+                "Muertes: %d. El suelo ya te conoce por tu nombre.",
                 "Muerte número %d. ¿Esto es un speedrun?",
-                "Y van %d. Diría que me sorprende, pero mentiría.",
+                "Y con esta, %d. Diría que me sorprende, pero mentiría.",
                 "%d. Hasta el ángel de la resurrección está harto de ti.",
                 "Muerte %d. Fuiste a la izquierda cuando tocaba la derecha, ¿verdad?",
-                "%d muertes. A este ritmo, el cementerio te va a cobrar alquiler.",
+                "Muertes hasta ahora: %d. A este ritmo, el cementerio te va a cobrar alquiler.",
                 "La número %d. Nuevo récord. No de los buenos.",
                 "%d. Sigue así y llegarás a cien antes del próximo nivel.",
             },
@@ -961,8 +961,8 @@ ns.PetPhrases.esES = {
             },
             frienddeath = {
                 "%s ha muerto. Van %d. Por fin alguien peor que tú.",
-                "%s acaba de morir. %d veces. ¿Es cosa del grupo?",
-                "%s al suelo. Van %d. Ahora entiendo por qué sois amigos.",
+                "%s acaba de morir. Con esta, %d. ¿Es contagioso?",
+                "%s al suelo. Muerte número %d. Ahora entiendo vuestra amistad.",
                 "%s ha muerto. %d. No te rías, que te toca a ti.",
                 "Última hora: %s, muerte número %d. A nadie le sorprende.",
                 "%s se ha caído. %d. Seguro que fue a la izquierda.",

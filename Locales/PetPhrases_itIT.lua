@@ -84,11 +84,11 @@ ns.PetPhrases.itIT = {
                 "Mrrgl... morte numero %d... mrgl contare.",
                 "Mrrrgl... %d! Mrgl volere più pinne per contare!",
                 "Mrgl... e con questa %d. Mrgl triste.",
-                "Mrrgl! %d morti! Mrgl fare elmo per te!",
+                "Mrrgl! Morte numero %d! Mrgl fare elmo per te!",
                 "Ahi ahi ahi... %d, mrgl. Ahi.",
                 "Mrgl scrivere su sabbia: %d. Mrgl cancellare. Sss.",
                 "Mrrrgl... numero %d... mrgl credere in te lo stesso!",
-                "Mrglgl... %d pisolini per terra. Terra comoda?",
+                "Mrglgl... pisolino numero %d per terra. Terra comoda?",
             },
             deathmilestone = {
                 [5] = "Mrgl! Cinque morti! Mrgl contare con una pinna!",
@@ -110,10 +110,10 @@ ns.PetPhrases.itIT = {
             },
             frienddeath = {
                 "Mrgl! %s cadere! Con questa, %d!",
-                "Mrrrgl... %s morire... già %d volte. Mrgl triste per amico.",
+                "Mrrrgl... %s morire... volta numero %d. Mrgl triste per amico.",
                 "Mrgl mrgl! %s per terra! %d! Andare a aiutare?",
                 "Mrglgl... %s fare pisolino per terra. Numero %d.",
-                "Aaaughibbrgubugbugrguburgle! %s! %d morti!",
+                "Aaaughibbrgubugbugrguburgle! %s! Morte numero %d!",
                 "Mrgl portare notizia: %s morire. In tutto %d. Mrgl mandare pesce.",
             },
             friendlevel = {
@@ -475,14 +475,14 @@ ns.PetPhrases.itIT = {
             -- Deaths: the count on each one, a special line on the milestones
             -- and every hundred, and a friend of the ranking dying.
             deathcount = {
-                "Sei a %d visite nel Vuoto. Tra poco ti danno la chiave.",
+                "Visita numero %d al Vuoto. Tra poco ti danno la chiave.",
                 "Morte numero %d. Tutto finisce. Tu continui solo a provare la scena.",
-                "E con questa fanno %d. Il buio comincia a riconoscerti.",
-                "%d morti. Ognuna, una piccola prova della fine di tutto.",
+                "E con questa siamo a %d. Il buio comincia a riconoscerti.",
+                "Prova generale numero %d della fine di tutto.",
                 "Numero %d. Io tengo il conto. Qualcuno deve pur ricordare.",
                 "%d. Un numero piccolo, accanto a tutte le stelle spente.",
                 "Morte %d. Tranquillità: il Vuoto non giudica. Non troppo.",
-                "%d visite all’altro lato. Ormai hai la tessera fedeltà.",
+                "Viaggio numero %d nell’aldilà. Ormai hai la tessera fedeltà.",
             },
             deathmilestone = {
                 [5] = "Cinque morti. Una piccola manciata di finali. Bell’inizio.",
@@ -503,11 +503,11 @@ ns.PetPhrases.itIT = {
                 "%d. Un altro centinaio di finali. Avanti, verso il buio.",
             },
             frienddeath = {
-                "%s ha appena fatto visita al Vuoto. Sono già %d volte.",
+                "%s ha appena fatto visita al Vuoto. È la numero %d.",
                 "Da qualche parte %s ha perso la vita. Morte numero %d. Tengo un posto.",
-                "%s ha raggiunto il buio. Sono già %d volte. Fai ciao con la mano.",
+                "%s ha raggiunto il buio. E siamo a %d. Fai ciao con la mano.",
                 "Notizie dall’abisso: %s, morte %d.",
-                "%s torna al nulla. %d volte. Spero per poco.",
+                "%s torna al nulla. Volta numero %d. Spero per poco.",
                 "Una piccola luce si è spenta: %s. Finora %d. Tornerà.",
             },
             friendlevel = {
@@ -931,12 +931,12 @@ ns.PetPhrases.itIT = {
             -- Deaths: the count on each one, a special line on the milestones
             -- and every hundred, and a friend of the ranking dying.
             deathcount = {
-                "%d morti. Il pavimento ormai ti chiama per nome.",
+                "Caduta numero %d. Il pavimento ormai ti chiama per nome.",
                 "Morte numero %d. Stai cercando di battere un record?",
                 "E con questa fanno %d. Fingerei stupore, ma sarebbe una bugia.",
                 "%d. Perfino lo Spirito Guaritore ne ha abbastanza di te.",
                 "Morte %d. Hai preso a sinistra ed era a destra, vero?",
-                "%d morti. Di questo passo il cimitero ti chiederà l’affitto.",
+                "Morti finora: %d. Di questo passo il cimitero ti chiederà l’affitto.",
                 "Numero %d. Un nuovo record. Non di quelli belli.",
                 "%d. Continua così e arrivi a cento prima del prossimo livello.",
             },
@@ -960,8 +960,8 @@ ns.PetPhrases.itIT = {
             },
             frienddeath = {
                 "%s ha perso la vita. %d morti. Finalmente qualcuno peggio di te.",
-                "%s ha appena lasciato questo mondo. %d volte. Sarà contagioso?",
-                "%s è al tappeto. %d morti. Ora capisco la vostra amicizia.",
+                "%s ha appena lasciato questo mondo. Volta numero %d. Sarà contagioso?",
+                "%s è al tappeto. Morte numero %d. Ora capisco la vostra amicizia.",
                 "%s ha perso la vita. %d. Non ridere, dopo tocca a te.",
                 "Ultim’ora: %s, morte numero %d. Nessuno si stupisce.",
                 "%s ha ceduto. %d. Avrà preso a sinistra.",

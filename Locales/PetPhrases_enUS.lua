@@ -84,11 +84,11 @@ ns.PetPhrases.enUS = {
                 "Mrrgl... death number %d... mrgl counting.",
                 "Mrrrgl... %d! Mrgl needs more fins to count!",
                 "Mrgl... and that makes %d. Mrgl sad.",
-                "Mrrgl! %d deaths! Mrgl make you helmet!",
+                "Mrrgl! Deaths: %d! Mrgl make you helmet!",
                 "Ow ow ow... %d, mrgl. Ow.",
                 "Mrgl write it in sand: %d. Mrgl wash it away. Shh.",
                 "Mrrrgl... number %d... mrgl still believe in you!",
-                "Mrglgl... %d naps on the floor. Floor comfy?",
+                "Mrglgl... floor nap number %d. Floor comfy?",
             },
             deathmilestone = {
                 [5] = "Mrgl! Five deaths! Mrgl count them on one fin!",
@@ -113,7 +113,7 @@ ns.PetPhrases.enUS = {
                 "Mrrrgl... %s died... %d times now. Mrgl sad for friend.",
                 "Mrgl mrgl! %s down! %d! Go help?",
                 "Mrglgl... %s floor nap. Number %d.",
-                "Aaaughibbrgubugbugrguburgle! %s! %d deaths!",
+                "Aaaughibbrgubugbugrguburgle! %s! Death number %d!",
                 "Mrgl bring news: %s died. Total %d. Mrgl send fish.",
             },
             friendlevel = {
@@ -475,14 +475,14 @@ ns.PetPhrases.enUS = {
             -- Deaths: the count on each one, a special line on the milestones
             -- and every hundred, and a friend of the ranking dying.
             deathcount = {
-                "%d times in the Void now. You'll get a key soon.",
+                "Visit number %d to the Void. You'll get a key soon.",
                 "Death number %d. Everything ends. You just keep practicing.",
                 "And that's %d. The darkness is starting to recognize you.",
-                "%d deaths. Each one a tiny rehearsal for the end of all things.",
+                "Deaths so far: %d. Each one a tiny rehearsal for the end of all things.",
                 "Number %d. I keep the count. Someone has to remember.",
                 "%d. A small number, next to all the stars that have died.",
                 "Death %d. Don't worry, the Void doesn't judge. Much.",
-                "%d visits to the other side. You have a loyalty card now.",
+                "Trip number %d to the other side. You have a loyalty card now.",
             },
             deathmilestone = {
                 [5] = "Five deaths. A small handful of endings. Nice start.",
@@ -503,11 +503,11 @@ ns.PetPhrases.enUS = {
                 "%d. A whole new hundred of endings. Onward, into the dark.",
             },
             frienddeath = {
-                "%s just visited the Void. That's %d times.",
+                "%s just visited the Void. Visit number %d.",
                 "Somewhere, %s just died. Death number %d. I'll save a seat.",
-                "%s fell into the dark. %d times now. Wave at them.",
+                "%s fell into the dark. Fall number %d. Wave at them.",
                 "News from the abyss: %s, death %d.",
-                "%s has rejoined the nothing. %d times. Briefly, I hope.",
+                "%s has rejoined the nothing. Visit number %d. Briefly, I hope.",
                 "A small light went out: %s. %d so far. It will come back.",
             },
             friendlevel = {
@@ -931,12 +931,12 @@ ns.PetPhrases.enUS = {
             -- Deaths: the count on each one, a special line on the milestones
             -- and every hundred, and a friend of the ranking dying.
             deathcount = {
-                "%d deaths. The floor knows you by name now.",
+                "Deaths: %d. The floor knows you by name now.",
                 "Death number %d. Is this a speedrun?",
                 "And that's %d. I'd say I'm surprised, but I'd be lying.",
                 "%d. Even the spirit healer is tired of you.",
                 "Death %d. You went left when it was right, didn't you?",
-                "%d deaths. At this rate, the graveyard will charge you rent.",
+                "Deaths so far: %d. At this rate, the graveyard will charge you rent.",
                 "Number %d. A new record. Not a good one.",
                 "%d. Keep going, you'll reach a hundred before your next level.",
             },
@@ -960,8 +960,8 @@ ns.PetPhrases.enUS = {
             },
             frienddeath = {
                 "%s died. %d deaths. Finally someone worse than you.",
-                "%s just died. %d times. Is it a group thing?",
-                "%s is down. %d deaths. Now I see why you two are friends.",
+                "%s just died. That makes %d. Is it contagious?",
+                "%s is down. Death number %d. Now I see why you two are friends.",
                 "%s died. %d. Don't laugh, you're next.",
                 "Breaking news: %s, death number %d. Nobody is surprised.",
                 "%s fell over. %d. Probably went left.",
