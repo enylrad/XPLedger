@@ -128,7 +128,8 @@ local KITTEN_ANIMATIONS = {
     fish = { row = 10, fps = 6, sequence = { 1, 2, 1, 1, 2, 2, 7, 3, 4, 5, 6, 7, 8, 8 } },
     eat = { row = 11, fps = 5, sequence = { 1, 1, 2, 3, 3, 4, 5, 5, 6, 7, 8, 7, 8, 8 }, loopFrom = 11 },
     juggle = { row = 12, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
-    jump = { row = 13, fps = 12, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, loopFrom = 8 },
+    jump = { row = 13, fps = 12, sequence = { 1, 2, 3, 4, 5, 6 }, loopFrom = 6 },
+    land = { row = 13, fps = 12, sequence = { 7, 8 }, loopFrom = 2 }, -- the end of a jump
     walk = { row = 14, fps = 12, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
     ride = { row = 15, fps = 8, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
     gasp = { row = 16, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
@@ -186,6 +187,11 @@ end
 local function FindAnimation(species, name)
     local animations = SPECIES_ANIMATIONS[species]
     return animations[name] or animations.idle
+end
+
+--- Returns true if a species has a gesture, which not all do.
+function PetSprite.HasAnimation(species, name)
+    return SPECIES_ANIMATIONS[species][name] ~= nil
 end
 
 local Sprite = {}

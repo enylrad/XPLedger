@@ -35,4 +35,5 @@ local SHARED_MOVES = {
 ns.Pet.MOVES = {
     murloc = SHARED_MOVES,
     void = SHARED_MOVES,
+    kitten = {},
 }

@@ -21,13 +21,17 @@
               the friend's name and new level) when one levels up (see
               Ranking)
       cheer   cheering lines grouped by what the player is doing (CONTEXTS)
+      sounds  for a species without words, which has none of the others: what
+              it does in each state of the pet, a single text. A state may
+              have none
 
     Lines of a list come in shuffled rounds: every line is said once before
     any of them comes back, and never the same one twice in a row.
 
     The murloc is an optimist that speaks mostly in murloc; Nihil, the Void
     hatchling, is sweet and cheerfully gloomy (the Void will swallow it all,
-    but first: your next level).
+    but first: your next level). The kitten says no word, only sounds of a
+    cat: the news that have a name or a number are told elsewhere.
 
     Cheers are optional (settings.pet.cheer): every cheerSeconds seconds, a
     bit earlier or later, the pet says a line that fits the moment.
@@ -54,6 +58,7 @@
       - if it has a rage form, `transform` and `calm` (a few lines each):
         what it roars as it turns into a horror and how it comes back to
         itself, both in character.
+    A pet without words needs only `sounds`, in every locale file.
     Write new lines in the pet's own voice; do not copy or adapt another
     pet's lines, and do not quote other games or franchises (inspiration in
     tone only). Then add its sprite (tools/pet/<species>-art.js and SPECIES
@@ -112,14 +117,19 @@ local function GetSettings()
     return ns.settings.pet
 end
 
+--- Returns false for a species that only makes sounds.
+function PetTalk:HasWords(species)
+    return ns.PetPhrases.enUS[species].events ~= nil
+end
+
 -- Suffix of a species' unfiltered voice in ns.PetPhrases (see the header).
 local HARSH_SUFFIX = "_harsh"
 
 --- Language the pet talks in: its own setting (settings.pet.locale), or the
---- addon's language when that is "auto".
+--- addon's language when that is "auto" or the pet has no words.
 function PetTalk:GetLocale()
     local code = GetSettings().locale
-    if not code or code == "auto" then
+    if not code or code == "auto" or not self:HasWords(ns.Pet:GetSpecies()) then
         return ns.activeLocale
     end
     return ns.PetPhrases[code] and code or ns.activeLocale
@@ -231,6 +241,16 @@ function PetTalk:DeathLine(count)
     return self:Event("deathcount", count) or self:Event("dead")
 end
 
+--- What the active species does in a state, if it is one without words.
+function PetTalk:GetSound(state)
+    return FindLines("sounds", state)
+end
+
+--- The same for a click, which shows `state` unless the player is dead.
+function PetTalk:GetClickSound(state)
+    return self:GetSound(PetState:IsDown() and PetState:Resolve() or state)
+end
+
 local function IsRecent(pet, action, now)
     local lastAt = pet.recent and pet.recent[action]
     return lastAt ~= nil and now - lastAt <= RECENT_WINDOW
@@ -294,7 +314,7 @@ end
 function PetTalk:GetAnnoyedLine(step)
     local lines = FindLines("events", "annoyed")
     if not lines then
-        return self:Event("poke")
+        return self:Event("poke") or self:GetClickSound("fight")
     end
     return lines[(step - 1) % #lines + 1]
 end
@@ -309,6 +329,10 @@ end
 --- What the pet says when clicked: usually a cheer for the moment, now and
 --- then just its usual sound. Returns the line and how long to show it.
 function PetTalk:GetPokeLine()
+    local sound = self:GetClickSound("happy")
+    if sound then
+        return sound, POKE_DURATION
+    end
     if math.random() < POKE_CHEER_CHANCE then
         return self:GetCheer(), CHEER_DURATION
     end

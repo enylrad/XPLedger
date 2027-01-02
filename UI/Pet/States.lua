@@ -9,6 +9,12 @@ local _, ns = ...
 local Pet = ns.Pet
 local PetState = ns.PetState
 
+-- A player fights, jumps and stops many times in a minute, and a pet without words would meow at each one. So a state
+-- waits to make its sound again, unless it is a reaction to something that happens less often.
+local SOUND_GAP = 60 -- seconds
+local FREQUENT_REACTIONS = { jump = true, victory = true, relief = true }
+local soundAt = {} -- when each state made its sound
+
 -- Every state, in the order of the demo and of the options preview.
 Pet.STATES = {
     "idle",
@@ -39,6 +45,21 @@ Pet.STATES = {
     "jump",
 }
 
+--- The sound of a state, for a species without words.
+function Pet:MakeSound(state, isReaction)
+    local sound = ns.PetTalk:GetSound(state)
+    -- The demo says the name of each state.
+    if not sound or PetState.demo or not self.frame:IsShown() then
+        return
+    end
+    local now = GetTime()
+    local isRare = isReaction and not FREQUENT_REACTIONS[state]
+    if isRare or now - (soundAt[state] or -SOUND_GAP) >= SOUND_GAP then
+        soundAt[state] = now
+        self:Say(sound)
+    end
+end
+
 --- Applies the resolved state. `force` restarts the animation and replays
 --- the entry effects even when the state did not change.
 function Pet:UpdateState(force)
@@ -50,6 +71,7 @@ function Pet:UpdateState(force)
     self.state, self.effect, self.stateSince = state, effect, GetTime()
     self.sprite:SetAnimation(state, force)
     self.effects:SetEmitter(effect)
+    self:MakeSound(state, reaction ~= nil)
 end
 
 --- Starts a temporary reaction of PetState. Returns true when it plays.

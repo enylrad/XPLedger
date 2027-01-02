@@ -699,6 +699,36 @@ ns.PetPhrases.enUS = {
             },
         },
     },
+    ----------------------------------------------------------------- Kitten
+    -- Sounds of a cat, and never a word.
+    kitten = {
+        sounds = {
+            idle = "Mrrp?",
+            happy = "Purrrr...",
+            party = "Mrrow!",
+            fight = "Fffff!",
+            victory = "Mmmrrow!",
+            boss = "Mrrow!",
+            relief = "Fff... mrr.",
+            panic = "FFFFF!",
+            dead = "Mew...",
+            ghost = "Meeew...",
+            revive = "Mrrr?",
+            ride = "Mrrp!",
+            swim = "Meeeow...",
+            gasp = "Mmmfff!!",
+            eat = "Nom nom",
+            sleep = "Purrr... purrr...",
+            rest = "Purrrr...",
+            dance = "Mrrp! Mrrp!",
+            wave = "Meow!",
+            yawn = "Meeeow...",
+            juggle = "Mrrp!",
+            scratch = "Brrr!",
+            excited = "Ek-ek-ek!",
+            jump = "Mrrp!",
+        },
+    },
     ----------------------------------------------- Void hatchling, unfiltered
     -- Nihil with no filter (settings.pet.harsh): the same gloomy Void
     -- hatchling, only merciless. It mocks how the player plays (deaths,
