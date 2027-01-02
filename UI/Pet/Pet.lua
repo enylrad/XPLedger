@@ -5,7 +5,7 @@
     company, reacts to what happens in game and, when asked, cheers the player on
     (see Talk).
 
-    Settings (settings.pet): enabled, asked, species ("murloc", "void" or
+    Settings (settings.pet): enabled, asked (see UI\Welcome.lua), species ("murloc", "void" or
     "kitten"), scale, showAtMaxLevel (unlike the bar, the pet stays at the level
     cap), and the ones of what it says (see Talk): cheer, cheerSeconds, locale,
     harsh and deathCount.
@@ -33,7 +33,6 @@ local PetSprite = ns.PetSprite
 local PetState = ns.PetState
 
 local POLL_INTERVAL = 0.25 -- seconds between checks of the player's situation
-local INTRO_DELAY = 3 -- seconds after login before asking about the pet
 local DEMO_STEP = 2 -- seconds per state in /xpl pet demo
 local GHOST_FLOAT = 1.5 -- pixels that a ghost goes up and down
 local GHOST_FLOAT_SPEED = 2.2
@@ -253,38 +252,6 @@ function Pet:SetupEditMode()
 end
 
 --------------------------------------------------------------------------------
--- First run question
---------------------------------------------------------------------------------
-
-StaticPopupDialogs["XPLEDGER_PET_INTRO"] = {
-    text = "%s",
-    button1 = YES,
-    button2 = NO,
-    OnAccept = function()
-        Pet:SetEnabled(true)
-    end,
-    OnCancel = function()
-        ns.settings.pet.asked = true
-        ns:Print(ns.L["PET_INTRO_DECLINED"])
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
-}
-
-function Pet:AskIfWanted()
-    if ns.settings.pet.asked then
-        return
-    end
-    C_Timer.After(INTRO_DELAY, function()
-        if not ns.settings.pet.asked then
-            StaticPopup_Show("XPLEDGER_PET_INTRO", ns.L["PET_INTRO"])
-        end
-    end)
-end
-
---------------------------------------------------------------------------------
 -- Demo: every state, for testing and showing off
 --------------------------------------------------------------------------------
 
@@ -322,5 +289,4 @@ function Pet:OnLogin()
     self:ApplySettings()
     self:SetupEditMode()
     self:RegisterEvents()
-    self:AskIfWanted()
 end

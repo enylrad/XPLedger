@@ -46,6 +46,7 @@ Nothing here can run the game, so no check replaces this. What the game answered
   Classic progression realms the older one: anything that touches `Core/Compat.lua` or `UI/` goes through at least one
   of each.
 - `/xpl pet demo` and `/xpl levelup demo` show the pet and the level-up notice without waiting for them.
+  `/xpl welcome` opens what a new player sees.
 - To try exactly what would be published, download the `XPLedger` artifact of the pull request's CI run and unpack it
   into `Interface\AddOns`, in place of the link.
 
