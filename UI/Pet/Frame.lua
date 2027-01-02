@@ -13,6 +13,7 @@ local Compat = ns.Compat
 local PetSprite = ns.PetSprite
 local PetState = ns.PetState
 
+local LEVEL = 10 -- above every part of the bar, so that the pet is in front of it
 local EXCITED_PROGRESS = 0.9 -- nervous when the level bar is this full
 local SPEECH_WIDTH = 190 -- longest line of the speech bubble before it wraps
 local SPEECH_DURATION = 2.5 -- seconds a line stays, unless the caller says another time
@@ -49,6 +50,7 @@ end
 function Pet:Build()
     local frame = CreateFrame("Button", "LevelkinPet", UIParent)
     frame:SetFrameStrata("MEDIUM")
+    frame:SetFrameLevel(LEVEL)
     frame:EnableMouse(true)
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     frame:Hide()

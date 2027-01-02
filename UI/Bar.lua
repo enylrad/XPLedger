@@ -29,6 +29,8 @@ local BAR_Y = (BAR_HEIGHT - LEVEL_SIZE) / 2 -- and the one of the experience bar
 local LEVEL_GAP = 6 -- between the level and what is at its right
 local TEXT_GAP = 8 -- between the two figures
 local TOOLTIP_GAP = 4
+-- How far the pet comes down over the edge of the box: as much as it can without reaching the figures.
+local RIDER_DEPTH = 5
 
 --------------------------------------------------------------------------------
 -- Settings helpers
@@ -223,13 +225,20 @@ function Bar:ApplySize()
     local scale = GetSettings().scale
     self.frame:SetScale(scale)
     self.anchor:SetSize(WIDTH * scale, self.frame:GetHeight() * scale)
-    self:KeepOnScreen()
+    self:PlaceRider()
 end
 
-function Bar:KeepOnScreen()
-    local rider = self.rider
-    local side = rider and math.max(0, (rider:GetWidth() - self.anchor:GetWidth()) / 2) or 0
-    self.anchor:SetClampRectInsets(-side, side, rider and rider:GetHeight() or 0, 0)
+--- Stands the pet on the bar, and keeps the two of them on the screen.
+function Bar:PlaceRider()
+    local rider, anchor = self.rider, self.anchor
+    if not rider then
+        anchor:SetClampRectInsets(0, 0, 0, 0)
+        return
+    end
+    local depth = ns.Round(RIDER_DEPTH * GetSettings().scale)
+    rider:SetPoint("BOTTOM", anchor, "TOP", 0, -depth)
+    local side = math.max(0, (rider:GetWidth() - anchor:GetWidth()) / 2)
+    anchor:SetClampRectInsets(-side, side, rider:GetHeight() - depth, 0)
 end
 
 --- Puts on the bar a frame that is on the screen, or nothing.
@@ -237,9 +246,8 @@ function Bar:SetRider(rider)
     self.rider = rider
     if rider then
         rider:ClearAllPoints()
-        rider:SetPoint("BOTTOM", self.anchor, "TOP")
     end
-    self:KeepOnScreen()
+    self:PlaceRider()
 end
 
 function Bar:ApplySettings()
