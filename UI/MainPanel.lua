@@ -248,6 +248,7 @@ function MainPanel:CreateViewButtons(frame, section)
 end
 
 function MainPanel:Build()
+    Theme:FixStyle()
     local frame = Theme:CreateWindow("XPLedgerMainPanel", CONTENT_WIDTH, CONTENT_HEIGHT, function()
         self:Close()
     end)

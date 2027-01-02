@@ -13,7 +13,7 @@ const LAST_LUA_FILE = `${ADDON_NAME}.lua`;
 /** The game cuts a longer TOC line. */
 const MAX_TOC_LINE_LENGTH = 1024;
 /** Languages the product speaks besides English. Each needs its own description and category in the TOC. */
-const TRANSLATED_LOCALES = ['esES', 'esMX', 'frFR'];
+const TRANSLATED_LOCALES = ['esES', 'esMX', 'frFR', 'deDE'];
 const TRANSLATED_TAGS = ['Notes', 'Category'];
 /** The tools of the developer. The packager leaves out the folder (.pkgmeta) and the lines between these marks. */
 const DEVELOPER_FOLDER = 'Dev';
