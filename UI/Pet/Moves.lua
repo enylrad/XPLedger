@@ -25,6 +25,10 @@ local LUNGE_SPEED, LUNGE = math.pi * 4, 2.4 -- with each blow
 local TREMBLE_SPEED, TREMBLE = 40, 0.8
 local SWIM_SPEED, SWIM = 2.4, 0.9
 
+-- Under the water it goes up and down, and slower from side to side.
+local DIVE_SPEED, DIVE, KITTEN_DIVE = 1.9, 1.4, 1
+local DRIFT_SPEED, DRIFT, KITTEN_DRIFT = 1.1, 1.2, 0.8
+
 -- Out of air it never touches the ground.
 local GASP_LOW, GASP_HEIGHT, GASP_SPEED, KITTEN_GASP_SPEED = 2, 1.5, 5, 2.5
 local GASP_SHAKE_SPEED, GASP_SHAKE = 23, 0.7
@@ -65,6 +69,13 @@ local function GetLunge(since)
     return math.max(0, math.sin(since * LUNGE_SPEED)) * LUNGE
 end
 
+--- A move that is carried by the water.
+local function CreateDrift(aside, high)
+    return function(_, now)
+        return math.sin(now * DRIFT_SPEED) * aside, math.sin(now * DIVE_SPEED) * high, 0, 0
+    end
+end
+
 local Cheer = CreateHops(CHEER_SPEED, CHEER_HEIGHT)
 
 -- By state. Each one gets the seconds since the state began and the time, for what goes on from one state to the next.
@@ -92,6 +103,7 @@ local MURLOC_MOVES = {
     swim = function(_, now)
         return 0, math.sin(now * SWIM_SPEED) * SWIM, 0, 0
     end,
+    dive = CreateDrift(DRIFT, DIVE),
     gasp = function(since)
         return math.sin(since * GASP_SHAKE_SPEED) * GASP_SHAKE, GASP_LOW + Hop(since, GASP_SPEED, GASP_HEIGHT), 0, 0
     end,
@@ -119,6 +131,7 @@ local VOID_MOVES = setmetatable({
 }, { __index = MURLOC_MOVES })
 
 local KITTEN_MOVES = {
+    dive = CreateDrift(KITTEN_DRIFT, KITTEN_DIVE),
     hop = function(since)
         local progress = (since / LEAP_TIME - LEAP_START) / (LEAP_END - LEAP_START)
         local isInAir = progress > 0 and progress < 1

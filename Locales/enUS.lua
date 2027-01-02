@@ -619,6 +619,7 @@ ns.Locales.enUS = {
     PET_STATE_party = "Partying!",
     PET_STATE_fight = "Fighting!",
     PET_STATE_swim = "Swimming",
+    PET_STATE_dive = "Diving",
     PET_STATE_sleep = "Sleeping",
     PET_STATE_victory = "Victory!",
     PET_STATE_relief = "Phew, that was close!",

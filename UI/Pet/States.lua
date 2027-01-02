@@ -31,6 +31,7 @@ local STATES = {
     "walk",
     "ride",
     "swim",
+    "dive",
     "gasp",
     "fish",
     "eat",

@@ -14,7 +14,8 @@
       gasp          almost without air under the water
       panic / fight in combat (panic with little health, where it is readable)
       fish          fishing
-      swim          swimming, on the water or under it
+      dive          under the water, with air left
+      swim          swimming, with all the air or while it comes back
       ride          on a mount, on a flight path or flying
       walk          moving
       dance         from the emote until the player moves
@@ -24,7 +25,7 @@
       idle
 
     Facts about the player, which UI/Pet keeps up to date: fishing, swimming,
-    breathless, riding, moving, afk, resting and excited. `demo` is the state that /xpl pet demo shows
+    diving, breathless, riding, moving, afk, resting and excited. `demo` is the state that /xpl pet demo shows
     instead of any other. The ones that only change here: dead, ghost, inCombat,
     lowHealth, dancing and reaction (the last one that started, see React).
 ------------------------------------------------------------------------------]]
@@ -102,15 +103,17 @@ function PetState:Start()
     self.resting = Compat.IsResting()
 end
 
---- It gasps while the last of the air runs out, and not while it comes back. At the end, or when the bar stands still,
---- nothing changes.
+--- It dives while the air runs out and gasps with the last of it, and does neither while it comes back. At the end, or
+--- when the bar stands still, nothing changes.
 function PetState:UpdateBreath()
     local breath, before = Compat.GetBreath(), self.breath
     self.breath = breath
     if not breath then
-        self.breathless = false
+        self.diving, self.breathless = false, false
     elseif breath ~= before then
-        self.breathless = breath <= LITTLE_BREATH and breath < (before or 1)
+        local isRunningOut = breath < (before or 1)
+        self.breathless = isRunningOut and breath <= LITTLE_BREATH
+        self.diving = isRunningOut and not self.breathless
     end
 end
 
@@ -156,6 +159,8 @@ function PetState:Resolve(ignoreReactions)
         return self.lowHealth and "panic" or "fight"
     elseif self.fishing then
         return "fish"
+    elseif self.diving then
+        return "dive"
     elseif self.swimming then
         return "swim"
     elseif self.riding then

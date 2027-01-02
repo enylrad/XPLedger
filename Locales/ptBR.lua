@@ -617,6 +617,7 @@ ns.Locales.ptBR = {
     PET_STATE_party = "Em festa!",
     PET_STATE_fight = "Lutando!",
     PET_STATE_swim = "Nadando",
+    PET_STATE_dive = "Mergulhando",
     PET_STATE_sleep = "Dormindo",
     PET_STATE_victory = "Vitória!",
     PET_STATE_relief = "Ufa, foi por pouco!",

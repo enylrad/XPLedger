@@ -562,6 +562,7 @@ const ANIMATIONS = [
 const gliding = { eyes: 'look', mouth: 'smile', shear: -0.1 };
 const riding = { mouth: 'smile', arms: ['out', 'out'], sits: true, dy: -5 };
 const gasping = { mouth: 'frown' };
+const diving = { mouth: 'smile', dy: -2 };
 const triumphant = { eyes: 'happy', mouth: 'open', arms: ['up', 'up'] };
 const gaspingLeft = { eyes: 'wide', arms: ['flail1', 'flail2'], sway: [-3, 2, -3] };
 const gaspingRight = { eyes: 'sad', arms: ['flail2', 'flail1'], sway: [3, -2, 3] };
@@ -617,6 +618,18 @@ const MORE_ANIMATIONS = {
             puff: 0.6, sway: [-5, 0, 5], horns: HORNS_UP, planets: 2, light: ['orb', 0, -14], twinkle: true,
         }),
         variant(triumphant, { mouth: 'smile', arms: ['reach', 'reach'], sway: [-2, 0, 2], planets: 3 }),
+    ],
+    // As a jellyfish: it opens, closes at once and goes up with the push.
+    [murloc.DIVE_ROW]: [
+        variant(diving, { arms: ['out', 'out'], flat: 1.8, sway: [-4.5, 0, 4.5], dy: -1 }),
+        variant(diving, {
+            mouth: 'o', arms: ['stroke', 'stroke'], flat: -1.4, sway: [3, 0, -3], horns: [[-1.5, 1.5], [1.5, 1.5]],
+            twinkle: true,
+        }),
+        variant(diving, {
+            eyes: 'happy', flat: -0.7, sway: [1.5, 0, -1.5], horns: [[-1, 1], [1, 1]], dy: -3, twinkle: true,
+        }),
+        variant(diving, { arms: ['lean', 'lean'], flat: 0.7, sway: [-2, 0, 2] }),
     ],
 };
 

@@ -617,6 +617,7 @@ ns.Locales.deDE = {
     PET_STATE_party = "Party!",
     PET_STATE_fight = "Im Kampf!",
     PET_STATE_swim = "Schwimmt",
+    PET_STATE_dive = "Taucht",
     PET_STATE_sleep = "Schläft",
     PET_STATE_victory = "Sieg!",
     PET_STATE_relief = "Puh, das war knapp!",

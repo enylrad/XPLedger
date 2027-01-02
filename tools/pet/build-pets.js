@@ -33,7 +33,7 @@ const { SIZE, ICONS, SHADOW } = murloc;
 // form: the drawings that lead to it, and `crystal` is what turns around it.
 // `between(from, to)` gives the pose halfway between two, and `betweenOf(row)`
 // the pairs that have one. A species whose drawings follow another order has
-// `drawings()` instead: all of them, one cell after another. `glasses()` are the
+// `drawings()` instead: all of them by their cell, without the ones of the hourglass and the icons. `glasses()` are the
 // drawings of GLASS_ROW, with a palette of their own.
 const SPECIES = [
     {
@@ -111,7 +111,7 @@ function renderSheet(species) {
         frames.forEach((pose, column) => drawCell(row, column, species.compose(pose)));
     };
     const drawings = species.drawings ? species.drawings() : [];
-    if (drawings.length > ICON_ROW * COLUMNS) {
+    if (drawings.length > ROWS * COLUMNS) {
         throw new Error(`the ${drawings.length} drawings of ${species.file} do not fit in its sheet`);
     }
     drawings.forEach((canvas, cell) => drawCell(Math.floor(cell / COLUMNS), cell % COLUMNS, canvas));

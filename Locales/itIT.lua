@@ -617,6 +617,7 @@ ns.Locales.itIT = {
     PET_STATE_party = "Festa!",
     PET_STATE_fight = "Combatte!",
     PET_STATE_swim = "Nuota",
+    PET_STATE_dive = "In immersione",
     PET_STATE_sleep = "Dorme",
     PET_STATE_victory = "Vittoria!",
     PET_STATE_relief = "Fiuu, per un pelo!",
