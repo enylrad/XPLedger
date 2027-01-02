@@ -3,15 +3,16 @@ import { test } from 'node:test';
 import { ADDON_NAME, TOC_FILE } from './lib.mjs';
 import { runCheckOn } from './made-up-repository.mjs';
 
-const TAGS = ['Interface: 120100', 'Title: A', 'Version: 1.0.0']
-    .concat(['Notes', 'Category'].flatMap((tag) => ['', '-esES', '-esMX', '-frFR', '-deDE', '-ptBR', '-itIT'].map((locale) => `${tag}${locale}: A`)))
+const TAGS = ['Interface: 120100', 'Version: 1.0.0', 'IconTexture: A']
+    .concat(['Title', 'Notes', 'Category'].flatMap((tag) => ['', '-esES', '-esMX', '-frFR', '-deDE', '-ptBR', '-itIT'].map((locale) => `${tag}${locale}: A`)))
     .map((tag) => `## ${tag}`);
+const LEGACY_TAGS = [...TAGS, `## Group: ${ADDON_NAME}`];
 const START = '#@do-not-package@';
 const END = '#@end-do-not-package@';
 const [CORE, PROBE, BOOTSTRAP] = ['Core\\Core.lua', 'Dev\\Probe.lua', `${ADDON_NAME}.lua`];
 
 /** What the check answers when the TOC lists these lines, in a repository that has the three files. */
-function checkToc(lines, ignored = '  - Dev', legacyTags = TAGS) {
+function checkToc(lines, ignored = '  - Dev', legacyTags = LEGACY_TAGS) {
     const files = {
         [TOC_FILE]: [...TAGS, ...lines, ''].join('\n'),
         '.pkgmeta': `ignore:\n${ignored}\n`,
@@ -54,12 +55,19 @@ test('a package that would have the folder Dev is refused', () => {
     assert.match(stderr, /\.pkgmeta does not ignore Dev/);
 });
 
-test('the folder of the old name is refused with another version, or without one of its languages', () => {
+test('the folder of the old name is refused if the list of addons would show it wrong', () => {
     const lines = [CORE, START, PROBE, END, BOOTSTRAP];
-    const older = checkToc(lines, undefined, TAGS.map((tag) => tag.replace('1.0.0', '0.5.2')));
-    assert.equal(older.status, 1);
-    assert.match(older.stderr, /Legacy\/XPLedger\.toc: "## Version:" is not the one of/);
-    const untranslated = checkToc(lines, undefined, TAGS.filter((tag) => !tag.includes('Notes-itIT')));
-    assert.equal(untranslated.status, 1);
-    assert.match(untranslated.stderr, /"## Notes-itIT:" is missing/);
+    const refusals = [
+        [LEGACY_TAGS.map((tag) => tag.replace('1.0.0', '0.5.2')), /"## Version:" is not the one of/],
+        [LEGACY_TAGS.map((tag) => tag.replace('IconTexture: A', 'IconTexture: B')), /"## IconTexture:" is not the one of/],
+        [LEGACY_TAGS.filter((tag) => !tag.includes('Category-frFR')), /"## Category-frFR:" is not the one of/],
+        [LEGACY_TAGS.filter((tag) => !tag.includes('Title-deDE')), /"## Title-deDE:" is missing/],
+        [LEGACY_TAGS.filter((tag) => !tag.includes('Notes-itIT')), /"## Notes-itIT:" is missing/],
+        [TAGS, /"## Group: Levelkin" is missing/],
+    ];
+    for (const [legacyTags, refusal] of refusals) {
+        const { status, stderr } = checkToc(lines, undefined, legacyTags);
+        assert.equal(status, 1);
+        assert.match(stderr, refusal);
+    }
 });
