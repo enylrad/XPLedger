@@ -316,7 +316,7 @@ for (const flavor of FLAVORS) {
             test('the options of what the pet says are for the ones with words', () => {
                 const lines = optionsIn(calls, 'the options, with a pet without words');
                 assert.deepEqual(lines.slice(lines.indexOf('# What it says') + 1, lines.indexOf('# What it takes')), [
-                    'Language of its messages | Same as the addon (dimmed)',
+                    'Language of its messages | Same as the addon', // its name is in it
                     'Unfiltered Nihil | no (dimmed)',
                     'Say how often you have died | yes (dimmed)',
                     'Cheer me on now and then | yes (dimmed)',
@@ -420,6 +420,14 @@ for (const flavor of FLAVORS) {
                 assert.ok(french.some((call) => call.endsWith(':SetText Ah. C’est toi. Le Vide attendait quelqu’un de compétent.')));
                 const game = callsIn(calls, 'the language of the game, for the pet');
                 assert.ok(game.some((call) => call.endsWith(':SetText Mrglgl! Hello! Mrgl!')));
+            });
+
+            test('the pets of the welcome are called as in the language that is chosen for them', { skip: visit !== 'first login' }, () => {
+                const saidIn = (step) => callsIn(calls, step).filter((call) => call.startsWith('XPLedgerWelcome')).map((call) => call.split(':SetText ')[1]);
+                assert.ok(saidIn('the language of the pet, chosen').includes('Ronragon'));
+                assert.ok(!saidIn('the language of the pet, chosen').includes('Sans mascotte'), 'no pet is not a name');
+                assert.ok(saidIn('the language of the kitten, chosen').includes('Start with Fusadrago'));
+                assert.ok(saidIn('the language of the game, for the pet').includes('Purragon'));
             });
 
             test('the language waits while nobody would speak it', { skip: visit !== 'first login' }, () => {
