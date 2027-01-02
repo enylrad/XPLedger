@@ -480,6 +480,19 @@ interface.rightClick(_G.LevelkinPet)
 interface.wait(1)
 interface.step("the pet, as it was")
 interface.rightClick(_G.LevelkinPet)
+interface.step("the pet, pointed at with the level cap")
+local capOfTheGame = game.maxLevel
+game.maxLevel = game.player.level
+_G.LevelkinPet:GetScript("OnEnter")(_G.LevelkinPet)
+_G.LevelkinPet:GetScript("OnLeave")(_G.LevelkinPet)
+interface.step("the pet, with a right click at the level cap")
+interface.rightClick(_G.LevelkinPet)
+interface.step("the pet, with another right click at the level cap")
+interface.rightClick(_G.LevelkinPet)
+interface.step("the bar, locked at the level cap")
+ns.Bar:SetLocked(true)
+ns.Bar:SetLocked(false)
+game.maxLevel = capOfTheGame
 interface.step("the bar, twice as large")
 ns.Preferences:Set("bar.scale", 2)
 ns.Preferences:Set("bar.scale", 1)
@@ -626,6 +639,13 @@ Kill(300)
 interface.step("the level cap")
 player.level = game.maxLevel
 interface.wait(3)
+interface.step("the data broker, for who logs in at the level cap")
+local title, feed = ns.title, ns.Broker.dataObject
+ns.title = "Another" -- a name can only be given once
+ns.Broker:OnLogin()
+local capFeed = _G.LibStub("LibDataBroker-1.1"):GetDataObjectByName(ns.title)
+interface.record("feed", capFeed and capFeed.text)
+ns.title, ns.Broker.dataObject = title, feed
 interface.step("the experience, turned off")
 player.level = level
 function _G.IsXPUserDisabled()

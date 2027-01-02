@@ -68,6 +68,7 @@ ns.Locales.enUS = {
     BAR_IDLE = "Idle",
     BAR_XP_DISABLED = "XP turned off",
     BAR_LOCKED = "Bar locked. Right-click it again to unlock it.",
+    BAR_LOCKED_MAX_LEVEL = "Position locked. Type /xpl unlock to unlock it.",
     BAR_UNLOCKED = "Bar unlocked. Drag it to move it.",
     BAR_HIDDEN = "Bar hidden. Type /xpl show to bring it back.",
     BAR_POSITION_RESET = "Bar position reset.",
@@ -97,6 +98,7 @@ ns.Locales.enUS = {
     TOOLTIP_HINTS_LOCKED = "Click: details · Right: unlock",
     TOOLTIP_HINT_LOCK = "Right-click: lock position",
     TOOLTIP_HINT_UNLOCK = "Right-click: unlock position",
+    TOOLTIP_HINT_HISTORY = "Right-click: open your history",
     TOOLTIP_HINT_DRAG = "Drag: move",
 
     -- Main window
@@ -234,6 +236,7 @@ ns.Locales.enUS = {
     RECORD_KIND_bestRun = "Best run",
     RECORD_KIND_bestRun_DESC = "Highest XP per hour of a dungeon, delve or scenario run of at least 5 minutes.",
     MILESTONE = "Level %d reached after %s played.",
+    LEVEL_CAP_REACHED = "Maximum level! Your history is still here: type /xpl to open it.",
     OLD_HISTORY_ADDED = "Your XPLedger history is here now, together with what you have played since.",
     SESSION_CURRENT = "This session:",
     SESSION_LAST = "Last session:",

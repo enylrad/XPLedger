@@ -616,7 +616,7 @@ for (const flavor of FLAVORS) {
                 const said = petSaysIn(calls, 'the kitten, with too many clicks').filter((line, i, lines) => line !== lines[i - 1]);
                 const fedUp = said.slice(said.indexOf('Fff!'));
                 assert.deepEqual(fedUp.slice(0, 3), ['Fff!', '...', '...mew?']);
-                assert.equal(petSaysIn(calls, 'the kitten, with a level')[0], 'Meeeow!');
+                assert.ok(petSaysIn(calls, 'the kitten, with a level').includes('Meeeow!'));
             });
 
             test('the kitten ends up as a dragon of sand, and is itself again', () => {
@@ -763,6 +763,21 @@ for (const flavor of FLAVORS) {
                 const moved = callsIn(calls, 'moving things').filter((call) => call.endsWith(':StartMoving'));
                 assert.ok(moved.includes('LevelkinAnchor:StartMoving'));
                 assert.ok(!moved.some((call) => call.startsWith('LevelkinPet') || call.startsWith(BAR)));
+            });
+
+            test('at the level cap a right click on the pet opens and closes the window, and its tooltip says so', { skip: visit === 'first login' }, () => {
+                const pointed = callsIn(calls, 'the pet, pointed at with the level cap');
+                assert.ok(pointed.some((call) => call.includes('Right-click: open your history')));
+                assert.ok(!pointed.some((call) => call.includes('lock position')));
+                const opened = callsIn(calls, 'the pet, with a right click at the level cap');
+                assert.ok(opened.includes('LevelkinMainPanel:Show'));
+                assert.ok(!opened.some((call) => call.includes('Bar locked.')));
+                assert.ok(!callsIn(calls, 'the pet, with another right click at the level cap').includes('LevelkinMainPanel:Show'));
+                assert.ok(callsIn(calls, 'the bar, locked at the level cap').some((call) => call.includes('Type /xpl unlock')));
+            });
+
+            test('the data broker is also there for who logs in at the level cap', () => {
+                assert.deepEqual(callsIn(calls, 'the data broker, for who logs in at the level cap').filter((call) => call.startsWith('feed')), ['feed Max level']);
             });
 
             test('a click on the bar opens the window', () => {

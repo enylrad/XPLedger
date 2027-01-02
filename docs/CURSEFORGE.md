@@ -81,7 +81,7 @@ Your pet stands on a small bar with your level, the time left and your XP, with 
 *   🏛️ **Blizzard style** looks like a part of the game, in every version. **Minimal** is flat and compact.
 *   🔌 Works with **Titan Panel, ElvUI, Bazooka** and other Data Broker displays.
 *   💾 **Your data is yours:** in _Options > Data_ you can export your characters, or only your options, as a text, and import it on another computer. You see what it brings before anything is saved.
-*   😴 At max level your pet stays with you, and your history is still there.
+*   😴 At max level your pet stays with you: **right-click** it to open your history.
 
 ***
 
@@ -212,7 +212,7 @@ Tu mascota vive sobre una barra pequeña con tu nivel, el tiempo que falta y tu 
 *   🏛️ El estilo **Blizzard** parece parte del juego en todas las versiones. El **Minimal** es plano y compacto.
 *   🔌 Funciona con **Titan Panel, ElvUI, Bazooka** y otros que usan Data Broker.
 *   💾 **Tus datos son tuyos:** en _Opciones > Datos_ puedes exportar tus personajes, o solo tus opciones, como un texto, e importarlo en otro ordenador. Ves lo que trae antes de guardar nada.
-*   😴 A nivel máximo tu mascota se queda contigo, y tu historial sigue ahí.
+*   😴 A nivel máximo tu mascota se queda contigo: haz **clic derecho** en ella para abrir tu historial.
 
 ***
 

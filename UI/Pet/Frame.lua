@@ -115,10 +115,12 @@ function Pet:SetupScripts(frame)
         if Theme.IsDragClick(selfFrame) then
             return
         end
-        if button == "RightButton" then
-            ns.Bar:SetLocked(not ns.Bar:IsLocked())
-        else
+        if button ~= "RightButton" then
             self:Poke()
+        elseif Compat.IsAtMaxLevel() then
+            ns.MainPanel:Toggle() -- there is no bar to open it from
+        else
+            ns.Bar:SetLocked(not ns.Bar:IsLocked())
         end
     end)
     frame:SetScript("OnEnter", function(selfFrame)
@@ -152,8 +154,11 @@ function Pet:FillTooltip(tooltip)
     local clickHint = ns.PetTalk:HasWords(self:GetSpecies()) and "PET_HINT_CLICK" or "PET_HINT_CLICK_STROKE"
     tooltip:AddLine(L[clickHint], muted[1], muted[2], muted[3])
     local isLocked = ns.Bar:IsLocked()
-    local lockHint = isLocked and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
-    tooltip:AddLine(lockHint, muted[1], muted[2], muted[3])
+    local rightHint = isLocked and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
+    if Compat.IsAtMaxLevel() then
+        rightHint = L["TOOLTIP_HINT_HISTORY"]
+    end
+    tooltip:AddLine(rightHint, muted[1], muted[2], muted[3])
     if not isLocked then
         tooltip:AddLine(L["TOOLTIP_HINT_DRAG"], muted[1], muted[2], muted[3])
     end

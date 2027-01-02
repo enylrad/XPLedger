@@ -123,3 +123,34 @@ test("the fastest levels start with the highest one", function()
     end
     equal(levels, { 11, 8 })
 end)
+
+--------------------------------------------------------------------------------
+-- The level cap
+--------------------------------------------------------------------------------
+
+local LEVEL_CAP = "Maximum level! Your history is still here: type /xpl to open it."
+
+--- How many times the chat tells the level cap, after leveling up to `level`.
+local function CountCapNotices(level, maxXP)
+    game.player.level, game.player.xp, game.player.maxXP = level, 0, maxXP
+    game.fire("PLAYER_LEVEL_UP", level)
+    game.fire("PLAYER_XP_UPDATE", "player")
+    game.advance(10)
+    local count = 0
+    for _, line in ipairs(game.chat) do
+        if line:find(LEVEL_CAP, 1, true) then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+test("who gets to the level cap is told once how to open the history, also without the milestones", function()
+    game.maxLevel, game.player.level = 12, 10
+    suite.login({ settings = { alerts = { milestones = false } } })
+    equal(CountCapNotices(11, 1000), 0, "a level before")
+    equal(CountCapNotices(12, 0), 1, "at the level cap, where the game has no more experience to gain")
+    suite.login(_G.LevelkinDB)
+    game.advance(10)
+    equal(CountCapNotices(12, 0), 1, "in the next login")
+end)
