@@ -9,15 +9,16 @@ import { Lua } from 'wasmoon-lua5.1';
 import { ADDON_NAME, readText, repositoryRoot } from '../checks/lib.mjs';
 
 const require = createRequire(import.meta.url);
-const { SPECIES, WIDTH, HEIGHT, renderSheet, encodeTGA } = require('./build-pets.js');
+const { SPECIES, IMAGES, encodeTGA } = require('./build-pets.js');
+const rage = require('./rage-art.js');
 
 const SPRITE_FILE = 'UI/Pet/Sprite.lua';
 const BYTES_PER_PIXEL = 4;
 const ALPHA = 3; // the last byte of a pixel
 
 /**
- * Every frame that the addon shows: { sheet, animation, row, between, left, right, top, bottom }. The edges are parts of
- * the sheet, and `between` names the pairs of poses with a drawing halfway, such as "1-2,2-3".
+ * Every frame that the addon shows: { sheet, animation, row, between, left, right, top, bottom }. The edges are parts
+ * of the sheet, and `between` names the pairs of poses with a drawing halfway, such as "1-2,2-3".
  */
 async function readFrames() {
     const lua = await Lua.create();
@@ -60,10 +61,10 @@ async function readFrames() {
     }
 }
 
-function isDrawn(rgba, { left, right, top, bottom }) {
-    for (let y = top * HEIGHT; y < bottom * HEIGHT; y++) {
-        for (let x = left * WIDTH; x < right * WIDTH; x++) {
-            if (rgba[(y * WIDTH + x) * BYTES_PER_PIXEL + ALPHA] > 0) {
+function isDrawn(rgba, { width, height }, { left, right, top, bottom }) {
+    for (let y = top * height; y < bottom * height; y++) {
+        for (let x = left * width; x < right * width; x++) {
+            if (rgba[(y * width + x) * BYTES_PER_PIXEL + ALPHA] > 0) {
                 return true;
             }
         }
@@ -73,29 +74,42 @@ function isDrawn(rgba, { left, right, top, bottom }) {
 
 const frames = await readFrames();
 
-for (const species of SPECIES) {
-    describe(species.file, () => {
-        const rgba = renderSheet(species);
+for (const image of IMAGES) {
+    describe(image.file, () => {
+        const rgba = image.render();
 
         test('the image is the one that the art draws', () => {
-            const image = readFileSync(join(repositoryRoot, 'Media', 'Pet', `${species.file}.tga`));
-            assert.ok(image.equals(encodeTGA(rgba, WIDTH, HEIGHT)), 'run node tools/pet/build-pets.js');
-        });
-
-        test('every frame that the addon shows is drawn', () => {
-            const own = frames.filter((frame) => frame.sheet === species.file);
-            assert.ok(own.length > 0, 'the addon shows nothing of this sheet');
-            const empty = own.filter((frame) => !isDrawn(rgba, frame));
-            assert.deepEqual(empty, []);
-        });
-
-        test('the drawings between two poses are the ones that each animation needs', () => {
-            const own = frames.filter((frame) => frame.sheet === species.file && frame.between);
-            assert.ok(own.length > 0, 'the addon shows no drawing between two poses');
-            for (const { animation, row, between } of own) {
-                const drawn = species.betweenOf(row).map((pair) => [...pair].sort().join('-')).join(',');
-                assert.equal(drawn, between, animation);
-            }
+            const saved = readFileSync(join(repositoryRoot, 'Media', 'Pet', `${image.file}.tga`));
+            assert.ok(saved.equals(encodeTGA(rgba, image.width, image.height)), 'run node tools/pet/build-pets.js');
         });
     });
 }
+
+for (const species of SPECIES) {
+    test(`every frame that the addon shows is drawn: ${species.file}`, () => {
+        const image = IMAGES.find(({ file }) => file === species.file);
+        const rgba = image.render();
+        const own = frames.filter((frame) => frame.sheet === species.file);
+        assert.ok(own.length > 0, 'the addon shows nothing of this sheet');
+        assert.deepEqual(own.filter((frame) => !isDrawn(rgba, image, frame)), []);
+    });
+
+    test(`the drawings between two poses are the ones that each animation needs: ${species.file}`, () => {
+        const own = frames.filter((frame) => frame.sheet === species.file && frame.between);
+        assert.ok(own.length > 0, 'the addon shows no drawing between two poses');
+        for (const { animation, row, between } of own) {
+            const drawn = species.betweenOf(row).map((pair) => [...pair].sort().join('-')).join(',');
+            assert.equal(drawn, between, animation);
+        }
+    });
+}
+
+test('every drawing of the rage form fits in its cell and in the sheet', () => {
+    const { width, height } = IMAGES.find((image) => image.file === 'VoidRage');
+    assert.ok(Math.ceil(rage.FRAMES / Math.floor(width / rage.WIDTH)) * rage.HEIGHT <= height);
+    for (let frame = 0; frame < rage.FRAMES; frame++) {
+        rage.compose(frame).each((x, y, color) => {
+            assert.ok(color === '.' || y < rage.HEIGHT, `drawing ${frame}, pixel ${x}, ${y}`);
+        });
+    }
+});

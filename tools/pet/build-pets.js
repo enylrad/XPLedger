@@ -5,8 +5,10 @@
       node tools/pet/build-pets.js [--rows=6-11] [--scale=5]
 
     Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
-    game can load) for the murloc and the Void hatchling, and tools/pet/preview.png,
-    every sheet enlarged on a checkerboard to review the art.
+    game can load) for the murloc and the Void hatchling, Media/Pet/VoidRage.tga
+    (1024x512) for the rage form of the second one, and two images to review the
+    art: tools/pet/preview.png, every sheet of a species enlarged on a
+    checkerboard, and tools/pet/preview-rage.png.
 */
 
 const fs = require('fs');
@@ -14,15 +16,14 @@ const path = require('path');
 const zlib = require('zlib');
 const murloc = require('./murloc-art');
 const voidling = require('./void-art');
+const rage = require('./rage-art');
 
 const { SIZE, ICONS } = murloc;
 
 // File name, palette and drawing of every species. The order matters only
 // for the preview. A new species is more than a drawing: it also needs its
 // own phrases, written for its personality, in every locale (see "Adding a
-// new pet" in UI/Pet/Talk.lua). `rage` is the optional bigger form the
-// species turns into when it is clicked too much: frames of rageSize pixels
-// drawn by rage(frame), plus the `collapse` frames that lead into it.
+// new pet" in UI/Pet/Talk.lua). `rage` is only for a species with a rage form.
 // `between(from, to)` gives the pose halfway between two, and `betweenOf(row)`
 // the pairs that have one.
 const SPECIES = [
@@ -47,6 +48,9 @@ const HEIGHT = SIZE * ROWS;
 const RAGE_ROW = 22;
 const RAGE_ROWS = 4;
 const COLLAPSE_ROW = 26;
+// The sheet of the large rage form.
+const RAGE_WIDTH = 1024;
+const RAGE_HEIGHT = 512;
 // Preview options: --rows=6-11 shows only those rows, --scale=5 the zoom.
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/^--/, '').split('=')));
 const [firstRow, lastRow] = (args.rows || `0-${COLLAPSE_ROW}`).split('-').map(Number);
@@ -58,74 +62,86 @@ const mediaDir = path.join(root, 'Media', 'Pet');
 const ICON_SIZE = 8;
 const ICON_ROW = ROWS - 1;
 
-function putPixel(rgba, x, y, color, palette) {
+/** Draws a canvas on an RGBA image (top-left origin) that is `sheetWidth` wide. */
+function drawCanvas(rgba, sheetWidth, { left, top, width, height }, canvas, palette) {
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            putPixel(rgba, sheetWidth, left + x, top + y, canvas.get(x, y), palette);
+        }
+    }
+}
+
+function putPixel(rgba, sheetWidth, x, y, color, palette) {
     if (color === '.') {
         return;
     }
-    const rgb = palette[color];
-    if (!rgb) {
+    if (!palette[color]) {
         throw new Error(`unknown color '${color}'`);
     }
-    const offset = (y * WIDTH + x) * 4;
-    rgba[offset] = rgb[0];
-    rgba[offset + 1] = rgb[1];
-    rgba[offset + 2] = rgb[2];
-    rgba[offset + 3] = rgb[3];
+    rgba.set(palette[color], (y * sheetWidth + x) * 4);
 }
 
 /** Renders one species into an RGBA buffer (top-left origin). */
 function renderSheet(species) {
     const rgba = Buffer.alloc(WIDTH * HEIGHT * 4);
+    const drawCell = (row, column, canvas) => {
+        const cell = { left: column * SIZE, top: row * SIZE, width: SIZE, height: SIZE };
+        drawCanvas(rgba, WIDTH, cell, canvas, species.palette);
+    };
     species.animations.forEach((poses, row) => {
         const halfway = species.betweenOf(row).map(([from, to]) => species.between(poses[from - 1], poses[to - 1]));
         const frames = poses.concat(halfway);
         if (frames.length > COLUMNS) {
             throw new Error(`the ${frames.length} frames of row ${row} do not fit in it`);
         }
-        frames.forEach((pose, column) => {
-            const canvas = species.compose(pose);
-            for (let y = 0; y < SIZE; y++) {
-                for (let x = 0; x < SIZE; x++) {
-                    putPixel(rgba, column * SIZE + x, row * SIZE + y, canvas.get(x, y), species.palette);
-                }
-            }
-        });
+        frames.forEach((pose, column) => drawCell(row, column, species.compose(pose)));
     });
     // Rage form: big frames, as many per row band as fit.
     if (species.rage) {
         const size = species.rageSize;
         const perBand = WIDTH / size;
         species.rageFrames.forEach((frame, index) => {
-            const canvas = species.rage(frame);
             const left = (index % perBand) * size;
             const top = RAGE_ROW * SIZE + Math.floor(index / perBand) * size;
             if (top + size > (RAGE_ROW + RAGE_ROWS) * SIZE) {
                 throw new Error('the rage form does not fit in its rows');
             }
-            for (let y = 0; y < size; y++) {
-                for (let x = 0; x < size; x++) {
-                    putPixel(rgba, left + x, top + y, canvas.get(x, y), species.palette);
-                }
-            }
+            drawCanvas(rgba, WIDTH, { left, top, width: size, height: size }, species.rage(frame), species.palette);
         });
-        species.collapseFrames.forEach((frame, column) => {
-            const canvas = species.collapse(frame);
-            for (let y = 0; y < SIZE; y++) {
-                for (let x = 0; x < SIZE; x++) {
-                    putPixel(rgba, column * SIZE + x, COLLAPSE_ROW * SIZE + y, canvas.get(x, y), species.palette);
-                }
-            }
-        });
+        species.collapseFrames.forEach((frame, column) => drawCell(COLLAPSE_ROW, column, species.collapse(frame)));
     }
     // Effect icons, the same on every sheet (always in the murloc colors).
     const perRow = SIZE / ICON_SIZE;
     ICONS.forEach((rows, index) => {
         const left = (index % perRow) * ICON_SIZE;
         const top = ICON_ROW * SIZE + Math.floor(index / perRow) * ICON_SIZE;
-        rows.forEach((row, y) => row.split('').forEach((color, x) => putPixel(rgba, left + x, top + y, color, murloc.PALETTE)));
+        rows.forEach((row, y) => row.split('').forEach((color, x) => {
+            putPixel(rgba, WIDTH, left + x, top + y, color, murloc.PALETTE);
+        }));
     });
     return rgba;
 }
+
+/** Renders the rage form, all its drawings one after another. */
+function renderRage() {
+    const rgba = Buffer.alloc(RAGE_WIDTH * RAGE_HEIGHT * 4);
+    const perRow = Math.floor(RAGE_WIDTH / rage.WIDTH);
+    for (let frame = 0; frame < rage.FRAMES; frame++) {
+        const left = (frame % perRow) * rage.WIDTH;
+        const top = Math.floor(frame / perRow) * rage.HEIGHT;
+        const cell = { left, top, width: rage.WIDTH, height: rage.HEIGHT };
+        drawCanvas(rgba, RAGE_WIDTH, cell, rage.compose(frame), rage.PALETTE);
+    }
+    return rgba;
+}
+
+// Every image of Media/Pet.
+const IMAGES = [
+    ...SPECIES.map((species) => ({
+        file: species.file, width: WIDTH, height: HEIGHT, render: () => renderSheet(species),
+    })),
+    { file: 'VoidRage', width: RAGE_WIDTH, height: RAGE_HEIGHT, render: renderRage },
+];
 
 /** Uncompressed true color TGA, bottom-left origin, 8 bits of alpha. */
 function encodeTGA(rgba, width, height) {
@@ -231,22 +247,22 @@ function renderPreview(sheets) {
     return encodePNG(out, width, height);
 }
 
-function writeSheets() {
-    fs.mkdirSync(mediaDir, { recursive: true });
-    const sheets = SPECIES.map((species) => {
-        const rgba = renderSheet(species);
-        const file = path.join(mediaDir, `${species.file}.tga`);
-        fs.writeFileSync(file, encodeTGA(rgba, WIDTH, HEIGHT));
+function writeImages() {
+    const write = (file, data) => {
+        fs.writeFileSync(file, data);
         console.log('wrote', path.relative(root, file));
-        return rgba;
+    };
+    fs.mkdirSync(mediaDir, { recursive: true });
+    const drawn = IMAGES.map((image) => image.render());
+    IMAGES.forEach(({ file, width, height }, i) => {
+        write(path.join(mediaDir, `${file}.tga`), encodeTGA(drawn[i], width, height));
     });
-    const previewFile = path.join(__dirname, 'preview.png');
-    fs.writeFileSync(previewFile, renderPreview(sheets));
-    console.log('wrote', path.relative(root, previewFile));
+    write(path.join(__dirname, 'preview.png'), renderPreview(drawn.slice(0, SPECIES.length)));
+    write(path.join(__dirname, 'preview-rage.png'), encodePNG(drawn[SPECIES.length], RAGE_WIDTH, RAGE_HEIGHT));
 }
 
 if (require.main === module) {
-    writeSheets();
+    writeImages();
 }
 
-module.exports = { SPECIES, WIDTH, HEIGHT, renderSheet, encodeTGA };
+module.exports = { SPECIES, IMAGES, encodeTGA };
