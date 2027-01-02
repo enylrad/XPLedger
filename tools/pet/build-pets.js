@@ -5,9 +5,9 @@
       node tools/pet/build-pets.js [--rows=6-11] [--scale=5]
 
     Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
-    game can load) for the murloc, the Void hatchling and the kitten, and the two
-    sheets of the rage form of the second one (1024x512): Media/Pet/VoidRage.tga and
-    Media/Pet/VoidBurst.tga. Also some images to review the art:
+    game can load) for the murloc, the Void hatchling and the kitten, and the sheets
+    of their rage forms (1024x512): Media/Pet/VoidRage.tga and Media/Pet/VoidBurst.tga
+    of the second one, and Media/Pet/SandRage.tga of the third. Also some images to review the art:
     tools/pet/preview.png, every sheet of a species enlarged on a checkerboard,
     and tools/pet/preview-<Sheet>.png for each of the others.
 */
@@ -21,6 +21,8 @@ const voidling = require('./void-art');
 const kitten = require('./kitten-art');
 const rage = require('./rage-art');
 const burst = require('./burst-art');
+const dragon = require('./dragon-art');
+const sand = require('./sand-art');
 
 const { SIZE, ICONS, SHADOW } = murloc;
 
@@ -31,7 +33,8 @@ const { SIZE, ICONS, SHADOW } = murloc;
 // form: the drawings that lead to it, and `crystal` is what turns around it.
 // `between(from, to)` gives the pose halfway between two, and `betweenOf(row)`
 // the pairs that have one. A species whose drawings follow another order has
-// `drawings()` instead: all of them, one cell after another.
+// `drawings()` instead: all of them, one cell after another. `glasses()` are the
+// drawings of GLASS_ROW, with a palette of their own.
 const SPECIES = [
     {
         file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose, animations: murloc.ANIMATIONS,
@@ -44,7 +47,7 @@ const SPECIES = [
         between: voidling.between, betweenOf: voidling.betweenOf,
         collapse: rage.COLLAPSE, crystal: rage.CRYSTAL,
     },
-    { file: 'Kitten', palette: kitten.PALETTE, drawings: () => kitten.layOut().drawings },
+    { file: 'Kitten', palette: kitten.PALETTE, drawings: () => kitten.layOut().drawings, glasses: sand.glasses },
 ];
 
 const COLUMNS = 8;
@@ -54,6 +57,7 @@ const HEIGHT = SIZE * ROWS;
 const ICON_ROW = ROWS - 1;
 const COLLAPSE_ROW = 22; // see the sheet layout in murloc-art.js
 const CRYSTAL_ROW = 23;
+const GLASS_ROW = 30;
 // The sheets with drawings larger than a cell. UI/Pet/Giant.lua has the same numbers.
 const LARGE_WIDTH = 1024;
 const LARGE_HEIGHT = 512;
@@ -67,11 +71,11 @@ const mediaDir = path.join(root, 'Media', 'Pet');
 
 const ICON_SIZE = 8;
 
-/** Draws a canvas on an RGBA image (top-left origin) that is `sheetWidth` wide. */
-function drawCanvas(rgba, sheetWidth, { left, top, width, height }, canvas, palette) {
+/** Draws a canvas, from its `column` and `row`, on an RGBA image (top-left origin) that is `sheetWidth` wide. */
+function drawCanvas(rgba, sheetWidth, { left, top, width, height, column = 0, row = 0 }, canvas, palette) {
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
-            putPixel(rgba, sheetWidth, left + x, top + y, canvas.get(x, y), palette);
+            putPixel(rgba, sheetWidth, left + x, top + y, canvas.get(column + x, row + y), palette);
         }
     }
 }
@@ -94,9 +98,9 @@ function renderSheet(species) {
             putPixel(rgba, WIDTH, left + x, top + y, color, palette);
         }));
     };
-    const drawCell = (row, column, canvas) => {
+    const drawCell = (row, column, canvas, palette = species.palette) => {
         const cell = { left: column * SIZE, top: row * SIZE, width: SIZE, height: SIZE };
-        drawCanvas(rgba, WIDTH, cell, canvas, species.palette);
+        drawCanvas(rgba, WIDTH, cell, canvas, palette);
     };
     const drawAnimation = (poses, row) => {
         const halfway = species.betweenOf(row).map(([from, to]) => species.between(poses[from - 1], poses[to - 1]));
@@ -114,6 +118,9 @@ function renderSheet(species) {
     (species.animations || []).forEach(drawAnimation);
     Object.entries(species.more || {}).forEach(([row, poses]) => drawAnimation(poses, Number(row)));
     (species.collapse || []).forEach((draw, column) => drawCell(COLLAPSE_ROW, column, draw()));
+    (species.glasses ? species.glasses() : []).forEach((canvas, column) => {
+        drawCell(GLASS_ROW, column, canvas, sand.PALETTE);
+    });
     drawRows(species.crystal || [], 0, CRYSTAL_ROW * SIZE, species.palette);
     drawRows(species.shadow || [], SIZE, ICON_ROW * SIZE, species.palette);
     // Effect icons, the same on every sheet (always in the murloc colors).
@@ -149,6 +156,22 @@ function drawBurst(rgba, { left, top, width, height }, frame) {
     }
 }
 
+/** The sheet of the sand dragon. What goes around it is in the cells that it leaves free. */
+function renderSand() {
+    const rgba = renderLarge(dragon, (image, cell, frame) => {
+        drawCanvas(image, LARGE_WIDTH, cell, dragon.compose(frame), dragon.PALETTE);
+    });
+    const perRow = Math.floor(LARGE_WIDTH / dragon.WIDTH);
+    const freeLeft = (dragon.FRAMES % perRow) * dragon.WIDTH;
+    const freeTop = Math.floor(dragon.FRAMES / perRow) * dragon.HEIGHT;
+    Object.values(sand.BLOCKS).forEach((block) => block.draw().forEach((canvas, i) => {
+        const left = freeLeft + block.left + (i % block.perRow) * block.width;
+        const top = freeTop + block.top + Math.floor(i / block.perRow) * block.height;
+        drawCanvas(rgba, LARGE_WIDTH, { ...block, left, top }, canvas, sand.PALETTE);
+    }));
+    return rgba;
+}
+
 const LARGE = [
     { file: 'VoidRage', art: rage, draw: drawRage },
     { file: 'VoidBurst', art: burst, draw: drawBurst },
@@ -162,6 +185,7 @@ const IMAGES = [
     ...LARGE.map(({ file, art, draw }) => ({
         file, width: LARGE_WIDTH, height: LARGE_HEIGHT, render: () => renderLarge(art, draw),
     })),
+    { file: 'SandRage', width: LARGE_WIDTH, height: LARGE_HEIGHT, render: renderSand },
 ];
 
 const CRC_TABLE = (() => {
