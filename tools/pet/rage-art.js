@@ -222,17 +222,22 @@ const SCORE = [
     [4.2, 'struck', 'soft', 'cross'], [4.55, 'loom', 'soft'],
 ];
 
-function poseAt(time) {
-    const found = SCORE.findIndex(([when]) => when > time);
-    const index = found < 0 ? SCORE.length - 1 : Math.max(1, found);
-    const [start, fromName] = SCORE[index - 1];
-    const [end, toName, ease, mood] = SCORE[index];
+/** The pose of a moment, between two of `poses`, and the `mood` that `score` gives it. */
+function poseIn(poses, score, time) {
+    const found = score.findIndex(([when]) => when > time);
+    const index = found < 0 ? score.length - 1 : Math.max(1, found);
+    const [start, fromName] = score[index - 1];
+    const [end, toName, ease, mood] = score[index];
     const along = EASE[ease](clamp((time - start) / (end - start)));
-    const from = POSES[fromName];
-    const to = POSES[toName];
+    const from = poses[fromName];
+    const to = poses[toName];
     const pose = Object.fromEntries(Object.keys(from).map((key) => [key, blend(from[key], to[key], along)]));
-    pose.isCross = mood === 'cross' || pose.lid > 0.8;
-    return pose;
+    return { ...pose, mood };
+}
+
+function poseAt(time) {
+    const pose = poseIn(POSES, SCORE, time);
+    return { ...pose, isCross: pose.mood === 'cross' || pose.lid > 0.8 };
 }
 
 /** A hole that opens to the Void: black, with its edge lit and something that turns far inside. */
@@ -402,5 +407,5 @@ const CRYSTAL = ['..K..', '.KEK.', 'KEeXK', 'KeXxK', 'KeXxK', '.KxK.', '..K..'];
 module.exports = {
     WIDTH, HEIGHT, FRAMES, PALETTE, compose, COLLAPSE, CRYSTAL,
     // Shared with the sand dragon.
-    clamp, blend, oval,
+    clamp, blend, oval, poseIn,
 };

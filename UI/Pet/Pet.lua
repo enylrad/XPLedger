@@ -67,9 +67,14 @@ function Pet:SetSpecies(species)
     end
     ns.Preferences:Set("pet.species", species)
     if self.frame and self.frame:IsShown() then
-        self:React("wave")
-        self:Say(ns.PetTalk:Event("hello"), Pet.EVENT_SPEECH)
+        self:Greet("wave")
     end
+end
+
+--- Says hello, with a gesture.
+function Pet:Greet(reaction)
+    self:React(reaction)
+    self:Say(ns.PetTalk:Event("hello"), Pet.EVENT_SPEECH)
 end
 
 --- Size of a sprite pixel in screen pixels.
@@ -223,8 +228,7 @@ function Pet:SetEnabled(enabled)
     ns.Preferences:Set("pet.enabled", enabled)
     self:UpdateVisibility()
     if enabled then
-        self:React("happy")
-        self:Say(ns.PetTalk:Event("hello"), Pet.EVENT_SPEECH)
+        self:Greet("happy")
     else
         ns:Print(ns.L["PET_HIDDEN"])
     end

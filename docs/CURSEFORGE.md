@@ -34,7 +34,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 
 *   ⚔️ It **fights** when you fight, **celebrates** your wins and turns into a **ghost** when you die.
 *   🎣 It swims, fishes, naps while you are away and copies your `/dance`.
-*   💬 It can **cheer you on** with over 200 lines per pet. The murloc mostly says _mrgl_.
+*   💬 It can **cheer you on** with over 300 lines per pet. The murloc mostly says _mrgl_.
 *   🐱 **Purragon** says no word. It purrs, meows and hisses, and it likes to be stroked.
 *   😈 **Unfiltered Nihil** mocks how you play, without mercy. Only if you dare to turn it on.
 *   👆 Click it. Click it more. Do **not** annoy Nihil too much. You were warned. 👁️

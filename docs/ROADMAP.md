@@ -9,10 +9,8 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **A review of the pets**, with a plan of its own: what each one looks like, does and says.
-- **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
-  twice. The pets speak them too, also Nihil without a filter: its lines are adapted, and not translated word by word,
-  so that they are as funny and as cruel in each one. How a language is added is in the [README](../README.md#structure).
+- **French, German, Portuguese and Italian**, one after another. The pets speak them too, apart from Nihil without its
+  filter, which stays in English and Spanish. How a language is added is in the [README](../README.md#structure).
 - **The name of the addon is thought again**, last of all. Another name must not lose what the players have saved under
   this one.
 

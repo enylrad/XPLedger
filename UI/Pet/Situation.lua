@@ -14,6 +14,7 @@ local Compat = ns.Compat
 local IDLE_DELAY = 20 -- seconds idle before the first fidget
 local IDLE_MIN, IDLE_MAX = 15, 30
 local ACHIEVEMENT_SPEECH = 3.5 -- seconds in the bubble
+local HELLO_DELAY = 3 -- seconds after entering the game, for the loading screen to go
 local EMOTE_ECHO = 0.3 -- seconds in which the same emote arrives twice
 
 local IDLE_FIDGETS = { "idleYawn", "idleJuggle", "idleScratch", "idleEat" }
@@ -186,8 +187,17 @@ function Pet:UpdateIdleFidgets()
     end
 end
 
-function Pet:Poll()
+--- Reads how the player goes, and tells them when they have to come up for air.
+function Pet:UpdateMovement()
+    local wasBreathless = PetState.breathless
     PetState:UpdateMovement()
+    if PetState.breathless and not wasBreathless then
+        self:Say(ns.PetTalk:Event("gasp"), Pet.EVENT_SPEECH)
+    end
+end
+
+function Pet:Poll()
+    self:UpdateMovement()
     self:UpdateLife()
     PetState:UpdateHealth()
     self:ShowOutcome(PetState:TakeOutcome())
@@ -210,7 +220,22 @@ function Pet:OnLevelUp(newLevel)
     self:Say(ns.PetTalk:Event("level", newLevel), Pet.EVENT_SPEECH)
 end
 
+--- Greets the player who comes into the game, and not the one who loads the interface again or changes of zone.
+function Pet:OnEnteringWorld(isLogin)
+    if not isLogin then
+        return
+    end
+    C_Timer.After(HELLO_DELAY, function()
+        if self.frame:IsShown() and not PetState:IsDown() then
+            self:Greet("wave")
+        end
+    end)
+end
+
 function Pet:RegisterEvents()
+    ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin)
+        self:OnEnteringWorld(isLogin)
+    end)
     ns:RegisterEvent("PLAYER_REGEN_DISABLED", function()
         self:OnCombatStart()
     end)
@@ -235,6 +260,7 @@ function Pet:RegisterEvents()
     ns:RegisterEvent("ENCOUNTER_END", function(_, _, _, _, _, success)
         if ns.SafeNumber(success) == 1 and PetState:BeatBoss() then
             self:UpdateState(true)
+            self:Say(ns.PetTalk:Event("boss"), Pet.EVENT_SPEECH)
         end
     end)
     ns:RegisterEvent("PLAYER_UPDATE_RESTING", function()
