@@ -5,6 +5,7 @@
     figure. What happens to a friend is told by the pet while it is shown.
 
     Several ones stand one under another, and the ones that do not fit wait.
+    While the summary of a level is shown there is room for one, over it.
     Each one goes away on its own, waits while the mouse is over it and closes
     on click. /xpl notices shows some of them, with made-up data.
 ------------------------------------------------------------------------------]]
@@ -17,6 +18,7 @@ local Easing, Motion, Theme = ns.Easing, ns.Motion, ns.Theme
 local WIDTH, HEIGHT, GAP = 290, 50, 10 -- it is wider when its texts need it
 local TOP = -60 -- over the errors and the warnings of the game
 local MAX_SHOWN, MAX_WAITING = 3, 10
+local MAX_OVER_SUMMARY = 1
 local PADDING = 4 -- between the lines of the box and the icon
 local ICON_SIZE, TEXT_GAP = 36, 9
 local ICON_CUT = 0.08 -- of each side of an icon of the game, which has a border of its own
@@ -180,16 +182,20 @@ local function Open(notice)
     box:Show()
 end
 
+local function HasRoom()
+    return #shown < (ns.LevelUp:IsShown() and MAX_OVER_SUMMARY or MAX_SHOWN)
+end
+
 function Notices:Update(elapsed)
     for place = #shown, 1, -1 do
         if Move(shown[place], place, elapsed) then
             table.remove(shown, place):Hide()
         end
     end
-    while waiting[1] and #shown < MAX_SHOWN do
+    while waiting[1] and HasRoom() do
         Open(table.remove(waiting, 1))
     end
-    if not shown[1] then
+    if not shown[1] and not waiting[1] then
         self.driver:Hide()
     end
 end
@@ -200,7 +206,7 @@ end
 
 --- Shows a notice, as Goals:Alert describes it, or keeps it until there is room.
 function Notices:Show(notice)
-    if #shown < MAX_SHOWN then
+    if HasRoom() then
         Open(notice)
     else
         if #waiting == MAX_WAITING then

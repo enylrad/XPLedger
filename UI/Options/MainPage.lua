@@ -29,10 +29,7 @@ end
 --- A summary on the screen changes its size right away, to see the result.
 local function ResizeSummary(scale)
     ns.Preferences:Set("levelUpScale", scale)
-    local summary = _G.XPLedgerLevelUpFrame
-    if summary and summary:IsShown() then
-        summary:SetScale(scale)
-    end
+    ns.LevelUp:Resize()
 end
 
 Options.MAIN_SECTIONS = {
