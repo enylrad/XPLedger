@@ -8,6 +8,8 @@ const BASE_LOCALE = 'enUS';
 /** The texts that are formats of `date()`. Each language orders a date its own way, with these parts. */
 const DATE_PREFIX = 'DATE_';
 const DATE_TOKENS = new Set(['%d', '%m', '%b', '%Y']);
+/** A voice of a pet that a language may lack. The pet then uses the one of the base locale (UI/Pet/Talk.lua). */
+const OPTIONAL_VOICE_SUFFIX = '_harsh';
 const report = createReport('locales');
 
 /** `ns.<tableName>.<code> = { ... }` in a file, as { code, table }. */
@@ -95,6 +97,9 @@ function checkDateFormats(locales) {
     }
 }
 
+/** The pet, or the voice of one, that a phrase belongs to. */
+const voiceOf = (name) => name.split('.')[0];
+
 /** Every language has the same texts as the base one, each taking the same values. */
 function compareWithBase(locales) {
     const base = locales.get(BASE_LOCALE);
@@ -106,8 +111,13 @@ function compareWithBase(locales) {
         if (code === BASE_LOCALE) {
             continue;
         }
+        const voices = new Set([...locale.texts.keys()].map(voiceOf));
         for (const [name, baseText] of base.texts) {
             const text = locale.texts.get(name);
+            const isVoiceLeftOut = voiceOf(name).endsWith(OPTIONAL_VOICE_SUFFIX) && !voices.has(voiceOf(name));
+            if (isVoiceLeftOut) {
+                continue;
+            }
             if (text === undefined) {
                 report.problem(`${locale.file}: ${name} is missing (it is in ${base.file}).`);
             } else if (!name.startsWith(DATE_PREFIX) && formatTokens(text) !== formatTokens(baseText)) {
