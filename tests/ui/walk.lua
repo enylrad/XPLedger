@@ -99,6 +99,7 @@ if not visit.isFirst then
                 class = "MAGE",
                 level = 10,
                 levels = { [8] = Level(30, 800), [9] = Level(20, 900) },
+                samples = { t = { now - 9 * HOUR, now - 7 * HOUR, now - 6 * HOUR }, v = { 9, 9.2, 9.9 } },
                 runs = {},
                 stats = { zones = {}, mobs = {} },
                 sessions = { Session(30, 1000), Session(20, 2000) },
@@ -399,6 +400,9 @@ for _, place in ipairs(VIEWS) do
 end
 if not visit.isFirst then
     ns.MainPanel:SetViewedKey(game.key)
+    OpenView("OVERVIEW")
+    interface.step("the progress of every day")
+    interface.choose(L["RANGE_SESSION"], L["RANGE_ALL"])
     OpenView("LEVELS")
     interface.step("against another character")
     interface.choose(L["LEVELS_COMPARE_NONE"], "Other (20)")

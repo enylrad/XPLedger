@@ -50,6 +50,7 @@ Core\Spells.lua
 Core\Zones.lua
 Core\Export.lua
 Core\Easing.lua
+Core\Curve.lua
 Core\PetState.lua
 
 UI\Theme.lua
