@@ -10,7 +10,7 @@
       fps        poses per second
       sequence   poses to show, in order. They are the first columns (from 1);
                  the next ones are the drawings halfway between two poses, in
-                 the order in which the sequence needs them, see SMOOTH
+                 the order in which the sequence needs them, see Prepare
       loopFrom   step the sequence restarts from (default 1), so an animation
                  can play an intro once and then loop its last frames
       cells      cells per side of every frame (default 1). The rage form uses
@@ -46,12 +46,6 @@ PetSprite.SHEETS = {
 -- too much.
 PetSprite.RAGE_FORMS = {
     void = true,
-}
-
--- Species whose sheet has the drawings halfway between two poses. The others
--- go straight from a pose to the next one.
-PetSprite.SMOOTH = {
-    murloc = true,
 }
 
 local ANIMATIONS = {
@@ -103,8 +97,25 @@ local function Prepare(animation)
     animation.stepDuration = 1 / (animation.fps * STEPS_PER_POSE)
 end
 
+-- What a species plays in another order or at another speed.
+local OWN_ANIMATIONS = {
+    void = {
+        scratch = { row = 19, fps = 9, sequence = { 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4 } },
+    },
+}
+
 for _, animation in pairs(ANIMATIONS) do
     Prepare(animation)
+end
+for _, animations in pairs(OWN_ANIMATIONS) do
+    for _, animation in pairs(animations) do
+        Prepare(animation)
+    end
+end
+
+local function FindAnimation(species, name)
+    local own = OWN_ANIMATIONS[species]
+    return own and own[name] or ANIMATIONS[name] or ANIMATIONS.idle
 end
 
 local Sprite = {}
@@ -144,7 +155,9 @@ function Sprite:SetSpecies(species)
     end
     self.species = species
     self.texture:SetTexture(PetSprite.GetTexture(species), nil, nil, "NEAREST")
-    self:ShowFrame()
+    if self.animationName then
+        self:SetAnimation(self.animationName, true)
+    end
 end
 
 --- Switches animation. `restart` replays it even when it is already showing.
@@ -153,7 +166,7 @@ function Sprite:SetAnimation(name, restart)
         return
     end
     self.animationName = name
-    self.animation = ANIMATIONS[name] or ANIMATIONS.idle
+    self.animation = FindAnimation(self.species, name)
     self.step, self.elapsed = 1, 0
     self:ShowFrame()
 end
@@ -165,9 +178,6 @@ function Sprite:ShowFrame()
     end
     local cells = animation.cells or 1
     local frame = animation.steps[self.step]
-    if not PetSprite.SMOOTH[self.species] then
-        frame = animation.sequence[math.ceil(self.step / STEPS_PER_POSE)]
-    end
     local perRow = PetSprite.COLUMNS / cells
     local column = ((frame - 1) % perRow) * cells
     local row = animation.row + math.floor((frame - 1) / perRow) * cells

@@ -4,13 +4,17 @@
 
     A round, deep violet little Void creature with starry specks inside, two
     tiny horns, big shiny eyes, wispy tendril arms and three tendrils instead
-    of legs. It plays the poses of the murloc (ANIMATIONS of murloc-art.js), but
-    for the ones in POSES, and fills the same sheet rows.
+    of legs. It has neither feet nor things of its own: what it does, it does with
+    its tentacles, its horns and its lights. It fills the same rows of the sheet
+    as the murloc (murloc-art.js).
 */
 
 const murloc = require('./murloc-art');
 
-const { SIZE, PAD, Canvas, ellipse, line, stamp, stampCentered, roundShade, mouthRows } = murloc;
+const {
+    SIZE, PAD, PROPS, Canvas, ellipse, stamp, stampCentered, roundShade, mouthRows,
+    aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
+} = murloc;
 
 // Colors on top of the murloc palette (same letters, so the shared stamps and
 // props work unchanged).
@@ -23,6 +27,9 @@ const PALETTE = Object.assign({}, murloc.PALETTE, {
     q: [226, 120, 200, 255], // cheeks
     M: [52, 14, 60, 255],    // mouth
     e: [126, 236, 255, 255], // starry specks (Void glow)
+    E: [214, 250, 255, 255], // heart of a light
+    l: [178, 150, 255, 255], // rim of light, so it is seen on a dark ground
+    y: [186, 166, 255, 255], // rod of light
     // Rage form only: the same Void, darker.
     V: [62, 36, 116, 255],   // body
     v: [40, 22, 80, 255],    // body shade
@@ -36,140 +43,45 @@ const VOID = {
     cy: 18,
     rx: 8.4,
     ry: 7.6,
-    horns: { dx: 4.2, dy: -5.5, tipDx: 6, tipY: -10.5, base: 2, tip: 1.1 },
-    eyes: { x: 10, dy: -4 },
-    mouth: { dy: 2, width: 6 },
-    cheeks: { x: 8, dy: 1 },
-    arm: { dx: 7, dy: 0.5, base: 2.4, tip: 1.5, reach: 0.7 },
-    tendrils: { xs: [-4, 0, 4], top: 5, bottom: 29.6, base: 2.5, tip: 1.4 },
-    weapon: { length: 9, tip: 'e' },
+    mouth: 6, // its width
+    arm: { length: 4.2, base: 2.4, tip: 1.5 },
+    rod: 9.2,
     shadow: 7,
 };
 
-// Hand offsets from the shoulder for the LEFT arm (negative x = outwards);
-// the right arm mirrors x.
-const ARMS = {
-    down: [-3, 2.5],
-    up: [-5.5, -6],
-    out: [-6, -1],
-    stroke: [-4, 3.5],
-    reach: [-4.5, -4],
-    rest: [-2.5, 4],
-    fist: [-3, 1],
-    hold: [-3, 1],
-    thrust: [-4.5, -2],
-    raise: [-4, -6],
-    brow: [4.5, -9],
-    scratch: [3, -12],
-    scratch2: [1.5, -12.5],
-    wave1: [-6, -8],
-    wave2: [-3, -10],
-    mouth: [4.5, -3.5],
-    hip: [0.5, 1.5],
-    flail1: [-6, -4],
-    flail2: [-4, -9],
-    stretch: [-2.5, -11],
-    juggle1: [-4, -5],
-    juggle2: [-3, -2.5],
-    limp: [-5, 5.5],
-};
-
-const PROPS = Object.assign({}, murloc.PROPS, {
-    mug: [
-        'WWW.',
-        'wwwS',
-        'wYwS',
-        'www.',
-    ],
-    fish: [
-        'f.f',
-        '.f.',
-        'FFF',
-        'FPF',
-        'FFF',
-        '.F.',
-    ],
-    fishBitten: [
-        '...',
-        '...',
-        '.FF',
-        'FPF',
-        'FFF',
-        '.F.',
-    ],
-    fishSide: [
-        '.FFF.f',
-        'FPFFff',
-        '.FFF.f',
-    ],
-});
-
-const fishing = { eyes: 'open', mouth: 'closed', prop: 'rod', arms: ['fist', 'hold'], dx: -4 };
-const variant = (base, changes) => Object.assign({}, base, changes);
-
-// Its own poses, by row of the sheet.
-const POSES = {
-    4: [
-        { eyes: 'open', mouth: 'o', arms: ['out', 'out'], legs: 'kick1' },
-        { eyes: 'open', mouth: 'o', arms: ['stroke', 'stroke'], legs: 'kick2' },
-        { eyes: 'open', mouth: 'o', arms: ['reach', 'reach'], legs: 'kick1', dy: -1 },
-        { eyes: 'look', mouth: 'o', arms: ['out', 'out'], legs: 'kick2', dy: -1 },
-    ],
-    14: [
-        { eyes: 'open', mouth: 'smile', arms: ['down', 'wave1'] },
-        { eyes: 'happy', mouth: 'smile', arms: ['down', 'wave2'] },
-        { eyes: 'open', mouth: 'open', arms: ['down', 'wave1'] },
-        { eyes: 'happy', mouth: 'open', arms: ['down', 'wave2'] },
-    ],
-    15: [
-        variant(fishing, { arms: ['down', 'raise'] }),
-        variant(fishing, { bobber: 26 }),
-        variant(fishing, { bobber: 26, eyes: 'look' }),
-        variant(fishing, { bobber: 27, squash: true }),
-    ],
-    17: [
-        { eyes: 'closed', mouth: 'yawn', arms: ['stretch', 'stretch'] },
-        { eyes: 'closed', mouth: 'yawn', arms: ['stretch', 'stretch'], dy: -1 },
-        { eyes: 'closed', mouth: 'yawn', squash: true },
-        { eyes: 'closed', mouth: 'closed', squash: true },
-    ],
-    19: [
-        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'] },
-        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch2'] },
-        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'], squash: true },
-        { eyes: 'closed', mouth: 'smile', arms: ['down', 'scratch2'] },
-    ],
-};
-const ANIMATIONS = murloc.ANIMATIONS.map((poses, row) => POSES[row] || poses);
-
-/** Fish positions (relative to the top of the head) for a juggling frame. */
-function juggleFish(frame) {
-    const positions = [];
-    for (let i = 0; i < 3; i++) {
-        const angle = (frame * 30 + i * 120) * Math.PI / 180;
-        positions.push([Math.cos(angle) * 7, -1 - Math.sin(angle) * 3]);
-    }
-    return positions;
-}
-
 // Big dark eyes with a shine (lit from the top left on both eyes).
 const EYES = {
-    open: ['.PP.', 'PWPP', 'PPPP', 'PPPP', '.PP.'],
+    open: ['.PP.', 'PWPP', 'PPPP', 'PPeP', '.PP.'],
     down: ['....', '.PP.', 'PWPP', 'PPPP', '.PP.'],
-    wide: ['.PP.', 'PWPP', 'PWPP', 'PPPP', 'PPPP', '.PP.'],
+    wide: ['.PP.', 'PWPP', 'PWPP', 'PPPP', 'PPeP', '.PP.'],
     happy: ['....', '.KK.', 'K..K', '....'],
     closed: ['....', '....', 'K..K', '.KK.'],
     angry: ['K...', '.PPP', 'PWPP', 'PPPP', '.PP.'],
-    sad: ['...K', '.PP.', 'PWPP', 'PPPP', '.PP.'],
+    sad: ['...K', '.PP.', 'PWPP', 'PPeP', '.PP.'],
+    sleepy: ['....', 'KKKK', 'PWPP', 'PPPP', '.PP.'],
     x: ['K..K', '.KK.', '.KK.', 'K..K'],
     spiral: ['.KK.', 'KWKK', 'KKWK', '.KK.'],
 };
 EYES.look = EYES.open;
 const UNMIRRORED_EYES = { open: true, look: true, down: true, wide: true, spiral: true };
-const EYE_SHIFT = { look: -1 };
 
-// Starry specks inside the body, relative to its centre.
+const LIGHTS = {
+    star: ['...E...', '..EWE..', 'EEWWWEe', '.EWWEe.', '.EEeEe.', '.e...e.'],
+    starSmall: ['..E..', 'EEWEe', '.EWe.', '.e.e.'],
+    light: ['..e..', '.eEe.', 'eEWEe', '.eEe.', '..e..'],
+    spark: ['.e.', 'eWe', '.e.'],
+    orb: ['..eee..', '.eEEEe.', 'eEWWWEe', 'eEWWWEe', 'eEWWWEe', '.eEEEe.', '..eee..'],
+};
+
+// Mouth wide open, to swallow a star.
+const GULP = ['..KKKK..', '.KMMMMK.', 'KMMMMMMK', 'KMMMMMMK', 'KMMMMMMK', 'KMMMMMMK', '.KMMMMK.', '..KKKK..'];
+
+// Starry specks inside the body, relative to its centre, and the ones of a pose with `twinkle`.
 const SPECKS = [[-5, 3], [5, 4], [6, -2], [1, -6]];
+const SPECKS_TWINKLE = [[-5, 3], [6, -2], [-2, -6], [3, 5]];
+
+// Around the tip of a horn while it scratches: one place for each moment of `itch`.
+const ITCH_SPARKS = [[[6, -11], [9, -11], [10, -9]], [[7, -11], [8, -12], [10, -8]]];
 
 /** A capsule whose radius shrinks from r1 at (x1, y1) to r2 at (x2, y2). */
 function taper(canvas, x1, y1, r1, x2, y2, r2, color) {
@@ -197,31 +109,20 @@ function voidMouth(type) {
     if (type === 'closed') {
         return ['K..K', '.KK.'];
     }
-    return mouthRows(type, VOID.mouth.width, false);
+    return type === 'gulp' ? GULP : mouthRows(type, VOID.mouth, false);
 }
 
-/** Sideways sway of each tendril tip for a pose. */
-function tendrilSway(pose) {
-    if (pose.tail !== undefined) {
-        const phase = [-1.5, 0, 1.5, 0][pose.tail % 4];
-        return [phase, -phase, phase];
+/** Sideways sway of the tip of each tendril in a pose. */
+function swayOf(pose) {
+    if (pose.sway || pose.tail === undefined) {
+        return pose.sway || [-1, 0, 1];
     }
-    switch (pose.legs) {
-        case 'kick1':
-            return [-1.5, 1, -1];
-        case 'kick2':
-            return [1, -1, 1.5];
-        case 'sit':
-            return [-3, 0, 3];
-        default:
-            return [-1, 0, 1];
-    }
+    const side = -1.5 * Math.cos(pose.tail * Math.PI / 2);
+    return [side, -side, side];
 }
 
+/** Draws the figure (without shadow) on a padded canvas. */
 function drawFigure(shape, pose) {
-    const lift = (pose.squash ? 1 : 0) + (pose.slump || 0);
-    const cx = shape.cx;
-    const cy = shape.cy + lift;
     const figure = new Canvas(PAD);
     const layer = (draw, shade = true) => {
         const canvas = new Canvas(PAD);
@@ -231,52 +132,57 @@ function drawFigure(shape, pose) {
         }
         figure.draw(canvas.outline());
     };
-    const headTop = { x: cx, y: cy - shape.ry };
+    const flat = pose.flat || 0;
+    const puff = pose.puff || 0;
+    const rx = shape.rx + puff + flat;
+    const ry = shape.ry + puff - flat;
+    const { cx } = shape;
+    const cy = shape.cy + (pose.slump || 0) + Number(pose.squash || 0) + Math.max(0, flat);
+    const turned = pose.side ? 2 : 0;
 
-    // Tendril arms. One that stays outside is part of the silhouette; one
-    // that crosses the body is thinner and gets its own contour.
-    const hand = (name, side) => {
-        const [ox, oy] = ARMS[name];
-        const sx = cx + side * shape.arm.dx;
-        const sy = cy + shape.arm.dy;
-        const hx = sx - side * ox * shape.arm.reach;
-        const hy = sy + oy * shape.arm.reach;
-        const crosses = side * (hx + 0.5 - cx) < shape.rx - 1.5;
-        return {
-            bx: cx + side * (shape.rx - 1.5), by: sy, hx, hy, crosses,
-            base: crosses ? 2 : shape.arm.base,
-        };
-    };
-    const left = hand((pose.arms && pose.arms[0]) || 'down', -1);
-    const right = hand((pose.arms && pose.arms[1]) || 'down', 1);
-    const drawArm = (canvas, arm) => taper(canvas, arm.bx, arm.by, arm.base,
-        arm.hx, arm.hy, Math.min(arm.base, shape.arm.tip), 'G');
+    // Tendril arms. One that stays outside is part of the silhouette; one that crosses the body is thinner and gets its
+    // own contour, in front.
+    const reach = pose.reach || 0;
+    const arms = armsOf(pose).map((name, i) => {
+        const side = i ? 1 : -1;
+        const lift = i ? reach : 0;
+        const [x, y] = aim(name);
+        const from = [cx + side * (rx - 1.5 + lift * 0.2), cy + 0.5 - lift];
+        const to = [from[0] - side * x * shape.arm.length, from[1] + y * shape.arm.length];
+        const crosses = lift > 0 || side * (to[0] + 0.5 - cx) < rx - 1.5;
+        const base = !crosses ? shape.arm.base : reach ? 1.6 : 2;
+        return { from, to, crosses, base };
+    });
+    const drawArm = (canvas, { from, to, base }) => taper(canvas, ...from, base, ...to, shape.arm.tip, 'G');
+
+    // Stars that go round it: half of their turn is behind.
+    const planets = pose.planets === undefined ? [] : orbit(pose.planets, 12, 3.6);
+    const drawPlanet = ([ox, oy]) => layer((canvas) => {
+        stampCentered(canvas, LIGHTS.starSmall, Math.max(3, Math.min(29, cx + ox)), cy + oy);
+    }, false);
+    planets.filter(([, oy]) => oy < 0).forEach(drawPlanet);
 
     // Body: round belly-head, horns, tendrils and the arms outside.
     layer((canvas) => {
-        [-1, 1].forEach((side) => {
-            const horns = shape.horns;
-            taper(canvas, cx + side * horns.dx, cy + horns.dy, horns.base,
-                cx + side * horns.tipDx, cy + horns.tipY, horns.tip, 'G');
+        [-1, 1].forEach((side, i) => {
+            const [hornX, hornY] = pose.horns ? pose.horns[i] : [0, 0];
+            const root = cy - ry + 2.1;
+            taper(canvas, cx + side * 4.2, root, 2, cx + side * 6.2 + hornX, root - 5.3 + hornY, 0.9, 'G');
         });
-        const sway = tendrilSway(pose);
-        const tendrils = shape.tendrils;
-        tendrils.xs.forEach((ox, i) => {
-            const bottom = pose.legs === 'sit' ? tendrils.bottom - 1 : tendrils.bottom;
-            const length = i === 1 ? 0 : 0.6; // the middle one hangs a bit lower
-            taper(canvas, cx + ox, cy + tendrils.top, tendrils.base,
-                cx + ox * 1.15 + sway[i], bottom - length, tendrils.tip, 'G');
+        const sway = swayOf(pose);
+        [-4, 0, 4].forEach((ox, i) => {
+            const shorter = i === 1 ? 0 : 0.6; // the middle one hangs a bit lower
+            const bottom = (pose.sits ? 28.2 : 29) - shorter - (pose.step ? pose.step[i] : 0);
+            taper(canvas, cx + ox, cy + Math.min(5, ry - 2.6), 2.5, cx + ox * 1.15 + sway[i], bottom, 1.1, 'G');
         });
-        [left, right].forEach((arm) => {
-            if (!arm.crosses) {
-                drawArm(canvas, arm);
-            }
-        });
-        ellipse(canvas, cx, cy, shape.rx, shape.ry, roundShade('G', 'g', 'h'));
+        if (pose.rod === undefined) {
+            arms.filter((arm) => !arm.crosses).forEach((arm) => drawArm(canvas, arm));
+        }
+        ellipse(canvas, cx, cy, rx, ry, roundShade('G', 'g', 'h'));
     });
 
     // Starry specks: the Void shining through.
-    SPECKS.forEach(([ox, oy]) => {
+    (pose.twinkle ? SPECKS_TWINKLE : SPECKS).forEach(([ox, oy]) => {
         const x = Math.round(cx + ox);
         const y = Math.round(cy + oy);
         if (figure.get(x, y) === 'G' || figure.get(x, y) === 'g') {
@@ -287,68 +193,89 @@ function drawFigure(shape, pose) {
     // Face.
     const eyesName = pose.eyes || 'open';
     const eyes = EYES[eyesName];
-    const eyesY = Math.round(cy + shape.eyes.dy);
-    const shift = EYE_SHIFT[eyesName] || 0;
-    stamp(figure, eyes, shape.eyes.x + shift, eyesY);
-    stamp(figure, eyes, SIZE - shape.eyes.x - eyes[0].length + shift, eyesY, !UNMIRRORED_EYES[eyesName]);
-    const cheekY = Math.round(cy + shape.cheeks.dy);
-    stamp(figure, ['qq'], shape.cheeks.x, cheekY);
-    stamp(figure, ['qq'], SIZE - shape.cheeks.x - 2, cheekY);
+    const eyesX = cx + turned - (eyesName === 'look' ? 1 : 0);
+    const eyesY = Math.round(cy - 4);
+    stamp(figure, eyes, eyesX - 6, eyesY);
+    stamp(figure, eyes, eyesX + 2, eyesY, !UNMIRRORED_EYES[eyesName]);
+    if (pose.tear) {
+        figure.set(cx + 6, eyesY + 4, 'a');
+        figure.set(cx + 6, eyesY + 5, 'a');
+    }
+    const cheek = pose.cheeks ? ['.qq', 'qqq', '.qq'] : ['qq'];
+    stamp(figure, cheek, cx - 8 + turned * 2, cy + 1);
+    if (!pose.side) {
+        stamp(figure, cheek, cx + 8 - cheek[0].length, cy + 1, true);
+    }
     const mouth = voidMouth(pose.mouth || 'closed');
-    stamp(figure, mouth, Math.round(16 - mouth[0].length / 2), Math.round(cy + shape.mouth.dy));
+    stamp(figure, mouth, Math.round(cx - mouth[0].length / 2) + turned, Math.round(cy + 2));
+    if (pose.swallowed) {
+        stampCentered(figure, LIGHTS.starSmall, cx, cy + pose.swallowed);
+    }
 
+    // Things on the head and around it.
     if (pose.hat) {
-        layer((canvas) => stamp(canvas, murloc.PARTY_HAT, 14, Math.round(headTop.y) - 5), false);
+        layer((canvas) => stamp(canvas, murloc.PARTY_HAT, cx - 2, cy - 13), false);
     }
     if (pose.sweat) {
-        layer((canvas) => stamp(canvas, PROPS.sweat, cx + shape.rx - 2, cy - shape.ry + 2), false);
+        layer((canvas) => stamp(canvas, PROPS.sweat, cx + 7, cy - 7), false);
     }
     if (pose.stars !== undefined) {
         const spots = pose.stars ? [[-7, -1], [0, -4], [7, -1]] : [[-4, -3], [4, -3]];
         layer((canvas) => spots.forEach(([ox, oy]) => {
-            stampCentered(canvas, PROPS.star, headTop.x + ox, headTop.y + oy);
-        }), false);
-    }
-    if (pose.juggle !== undefined) {
-        layer((canvas) => juggleFish(pose.juggle).forEach(([ox, oy], i) => {
-            stampCentered(canvas, PROPS.fishSide, headTop.x + ox, headTop.y + oy - 1, i % 2 === 1);
+            stampCentered(canvas, PROPS.star, cx + ox, cy - shape.ry + oy);
         }), false);
     }
 
-    // What the right hand holds: a little Void orb staff when fighting.
-    if (pose.weapon) {
-        const weapon = shape.weapon;
-        layer((canvas) => {
-            const topX = right.hx + 2;
-            const topY = right.hy - weapon.length + 4;
-            line(canvas, right.hx + 0.5, right.hy + 3, topX, topY, 'w');
-            stamp(canvas, ['.' + weapon.tip + '.', weapon.tip + weapon.tip + weapon.tip, '.' + weapon.tip + '.'],
-                Math.round(topX) - 1, Math.round(topY) - 3);
-        }, false);
+    // What is in front of the body.
+    if (pose.rod !== undefined) {
+        drawFishing(figure, layer, pose, {
+            shoulder: [cx + 4.4, cy + 3], length: shape.arm.length, rod: shape.rod,
+            colors: ['y', 'e'], lure: LIGHTS.light,
+            drawArm: (from, to) => layer((canvas) => drawArm(canvas, { from, to, base: 2 })),
+        });
+    } else {
+        arms.filter((arm) => arm.crosses).forEach((arm) => layer((canvas) => drawArm(canvas, arm)));
     }
-    if (pose.prop === 'rod') {
-        const tipX = right.hx + 5;
-        const rodTop = right.hy - 12;
-        layer((canvas) => line(canvas, right.hx, right.hy + 3, tipX, rodTop, 'w'), false);
-        if (pose.bobber) {
-            line(figure, tipX + 1, rodTop + 1, tipX + 1, pose.bobber - 1, 'L');
-            layer((canvas) => stamp(canvas, PROPS.bobber, tipX + 1, pose.bobber), false);
-        }
-    } else if (pose.prop === 'mug') {
-        layer((canvas) => stamp(canvas, PROPS.mug, right.hx - 1, right.hy - 3), false);
-    } else if (pose.prop) {
-        const rows = PROPS[pose.prop];
-        layer((canvas) => stamp(canvas, rows, right.hx - 1, right.hy - rows.length + 1), false);
+    planets.filter(([, oy]) => oy >= 0).forEach(drawPlanet);
+    if (pose.itch !== undefined) {
+        ITCH_SPARKS[pose.itch].forEach(([ox, oy]) => figure.set(Math.round(cx + ox), Math.round(cy + oy), 'E'));
     }
+    if (pose.light) {
+        const [name, ox, oy] = pose.light;
+        layer((canvas) => stampCentered(canvas, LIGHTS[name], cx + ox, cy + oy), false);
+    }
+    return figure;
+}
 
-    // Arms in front of the body.
-    [left, right].forEach((arm) => {
-        if (arm.crosses) {
-            layer((canvas) => drawArm(canvas, arm));
+/** Lights the contour where it looks up and to the left. */
+function addRim(figure) {
+    const before = new Canvas(figure.pad, figure.size).draw(figure);
+    const isEmpty = (x, y) => before.get(x, y) === '.';
+    before.each((x, y, color) => {
+        const isLit = isEmpty(x - 1, y) || isEmpty(x, y - 1);
+        if (color === 'K' && isLit && !isEmpty(x, y + 1) && !isEmpty(x + 1, y)) {
+            figure.set(x, y, 'l');
         }
     });
+}
 
-    return figure;
+/** The pose halfway between two, as the one of the murloc, with what only Nihil has. */
+function between(from, to) {
+    const pose = murloc.between(from, to);
+    pose.flat = half(from.flat, to.flat);
+    pose.puff = half(from.puff, to.puff);
+    pose.sway = halfPoint(swayOf(from), swayOf(to));
+    pose.sits = from.sits && to.sits;
+    const still = [[0, 0], [0, 0]];
+    pose.horns = (from.horns || still).map((horn, i) => halfPoint(horn, (to.horns || still)[i]));
+    if (from.step && to.step) {
+        pose.step = halfPoint(from.step, to.step);
+    }
+    if (from.light && to.light) {
+        const [name, ...place] = from.light;
+        pose.light = [name, ...halfPoint(place, to.light.slice(1))];
+    }
+    return pose;
 }
 
 function compose(pose) {
@@ -359,12 +286,230 @@ function compose(pose) {
     if (pose.shear) {
         figure = figure.sheared(pose.shear);
     }
+    addRim(figure);
     if (shadow > 0) {
-        ellipse(out, 16 + (pose.dx || 0), 30.8, shadow, 1.2, 'z');
+        ellipse(out, 16 + Math.round(pose.dx || 0), 30.8, shadow, 1.2, 'z');
     }
-    out.draw(figure, pose.dx || 0, pose.dy || 0);
+    out.draw(figure, Math.round(pose.dx || 0), Math.round(pose.dy || 0));
+    if (pose.pool !== undefined) {
+        drawPool(out, pose.pool);
+    }
     return out;
 }
+
+//------------------------------------------------------------------------------
+// Poses. Besides the ones of the murloc (murloc-art.js):
+//
+//   flat, puff     wider and lower (or taller, if negative), and swollen
+//   sway, step     where the tips of the tendrils go, and how much each one is lifted
+//   horns          how much the tip of each one moves: [x, y]
+//   sits           rests on its tendrils
+//   reach          how much the right arm goes up, to reach the horn
+//   itch           moment of the sparks of the horn that it scratches
+//   planets        moment of the stars that go round it
+//   light          a light of LIGHTS and where it is, from the centre
+//   swallowed      a small star in the belly: how low it is
+//   twinkle        other specks shine
+//------------------------------------------------------------------------------
+
+const HORNS_UP = [[0, -1], [0, -1]];
+const HORNS_BACK = [[-2, 2], [2, 2]];
+const HORNS_DROOP = [[-4.5, 8], [4.5, 8]];
+
+const variant = (base, changes) => Object.assign({}, base, changes);
+const cheer = { eyes: 'happy', mouth: 'open' };
+const joy = { eyes: 'happy', mouth: 'smile' };
+const partying = variant(cheer, { hat: true });
+const angry = { eyes: 'angry', horns: HORNS_BACK };
+const asleep = { eyes: 'closed', arms: ['rest', 'rest'], horns: HORNS_DROOP, sway: [-1.5, 0, 1.5], sits: true };
+const starry = variant(cheer, { horns: HORNS_UP });
+const starryLow = { arms: ['out', 'out'], sway: [-3, 0, 3], flat: 1 };
+const starryHigh = { arms: ['up', 'up'], sway: [1, 0, -1], flat: -0.8 };
+const fainted = { eyes: 'x', horns: HORNS_DROOP, sits: true };
+const ghost = { eyes: 'sad', mouth: 'frown', horns: HORNS_DROOP, noShadow: true };
+const dizzy = { eyes: 'spiral', mouth: 'o' };
+const panic = { eyes: 'wide', mouth: 'open', horns: HORNS_UP };
+const panicTall = { arms: ['flail2', 'flail1'], sway: [-4, 3, -4], flat: -1 };
+const panicWide = { arms: ['flail1', 'flail2'], sway: [4, -3, 4], flat: 1, twinkle: true };
+const resting = { eyes: 'closed', mouth: 'smile', arms: ['lean', 'lean'], sway: [1.5, 0, -1.5], flat: 0.5 };
+const swimming = { mouth: 'smile', dy: -3, noShadow: true };
+const fishing = { mouth: 'smile', side: true, dx: -5 };
+const juggling = { eyes: 'look', mouth: 'smile' };
+const scratching = { eyes: 'closed', mouth: 'smile', reach: 4 };
+const hornTouched = { arms: ['down', 'itch1'], itch: 0, horns: [[0, 0], [-2.5, 0]], shear: 0.05 };
+const hornBent = { arms: ['down', 'itch2'], itch: 1, horns: [[0, 0], [-5, 2]], shear: 0.08 };
+const eager = { eyes: 'wide', mouth: 'smile', arms: ['fist', 'fist'] };
+
+const ANIMATIONS = [
+    // 0 idle: its tendrils sway, blink, look around
+    [
+        { sway: [-1.5, 0, 1.5] },
+        { sway: [0, 1.5, 0], twinkle: true },
+        { eyes: 'closed', sway: [1.5, 0, -1.5] },
+        { eyes: 'look', mouth: 'smile', sway: [0, -1.5, 0], twinkle: true },
+    ],
+    // 1 happy: flattens and jumps
+    [
+        variant(joy, { flat: 1.5, sway: [-3, 0, 3] }),
+        variant(cheer, { flat: -1, arms: ['up', 'up'], sway: [1.5, 0, -1.5], horns: HORNS_UP, dy: -2 }),
+        variant(cheer, { puff: 0.5, arms: ['up', 'up'], sway: [-5, 0, 5], horns: HORNS_UP, dy: -1, twinkle: true }),
+        variant(joy, { arms: ['out', 'out'], sway: [-3, 0, 3] }),
+    ],
+    // 2 party: party hat, from one foot to the other
+    [
+        variant(partying, { arms: ['up', 'out'], step: [2.4, 0, 0], sway: [-1.5, 0, 1], shear: -0.05 }),
+        variant(partying, { arms: ['up', 'up'], step: [0, 0, 0], dy: -2, twinkle: true }),
+        variant(partying, { arms: ['out', 'up'], step: [0, 0, 2.4], sway: [-1, 0, 1.5], shear: 0.05 }),
+        variant(partying, { mouth: 'smile', arms: ['up', 'up'], step: [0, 0, 0], dy: -1, twinkle: true }),
+    ],
+    // 3 fight: a light grows between its hands, and it throws it
+    [
+        variant(angry, { arms: ['rest', 'rest'], light: ['spark', 0, 7] }),
+        variant(angry, { arms: ['rest', 'rest'], flat: 0.8, light: ['light', 0, 7], twinkle: true }),
+        variant(angry, { mouth: 'open', arms: ['fist', 'thrust'], shear: -0.06, light: ['orb', 12, 0] }),
+        variant(angry, { mouth: 'open', arms: ['up', 'up'], horns: HORNS_UP, flat: -1, sway: [-3, 0, 3] }),
+    ],
+    // 4 swim: floating on the water
+    [
+        variant(swimming, { eyes: 'down', arms: ['lean', 'lean'], sway: [-1.5, 0, 1.5], pool: 0 }),
+        variant(swimming, { eyes: 'down', arms: ['out', 'out'], sway: [-2.5, 1, 2.5], pool: 2 }),
+        variant(swimming, { eyes: 'look', arms: ['lean', 'lean'], sway: [-1.5, 0, 1.5], pool: 4, twinkle: true }),
+        variant(swimming, { eyes: 'happy', arms: ['out', 'out'], sway: [-0.5, -1, 0.5], pool: 6, twinkle: true }),
+    ],
+    // 5 sleep: spread on the ground, slow breathing
+    [
+        variant(asleep, { mouth: 'smile', flat: 1.6 }),
+        variant(asleep, { mouth: 'smile', flat: 2.2 }),
+        variant(asleep, { mouth: 'o', flat: 1.2, puff: 0.5, twinkle: true }),
+        variant(asleep, { mouth: 'o', flat: 1.8, twinkle: true }),
+    ],
+    // 6 victory: stars go round it
+    [
+        variant(starry, variant(starryLow, { planets: 0 })),
+        variant(starry, variant(starryHigh, { dy: -2, planets: 1 })),
+        variant(starry, variant(starryHigh, { dy: -1, planets: 2 })),
+        variant(starry, variant(starryLow, { mouth: 'smile', planets: 3 })),
+    ],
+    // 7 relief: swells, and lets the air go
+    [
+        { eyes: 'closed', cheeks: true, puff: 0.8, arms: ['out', 'out'] },
+        { eyes: 'closed', cheeks: true, puff: 1.5, arms: ['out', 'out'], twinkle: true },
+        { eyes: 'closed', mouth: 'o', flat: 2, horns: HORNS_DROOP, sway: [-4, 0, 4] },
+        { mouth: 'smile', flat: 1, sway: [-2, 0, 2] },
+    ],
+    // 8 dead: stagger, and it melts on the ground (the last two frames loop)
+    [
+        { eyes: 'wide', mouth: 'o', flat: -1, arms: ['up', 'up'], horns: HORNS_UP, shear: 0.1 },
+        variant(fainted, { mouth: 'open', flat: 1.5, slump: 1, arms: ['out', 'out'], sway: [-4, 0, 4], shear: -0.08 }),
+        variant(fainted, { mouth: 'tongue', flat: 3, slump: 2, arms: ['limp', 'limp'], sway: [-6, 0, 6] }),
+        variant(fainted, {
+            mouth: 'tongue', flat: 2.5, slump: 2, arms: ['limp', 'limp'], sway: [-6, 1, 6], twinkle: true,
+        }),
+    ],
+    // 9 ghost: sad, floating (tinted by the addon)
+    [
+        variant(ghost, { tail: 0 }),
+        variant(ghost, { tail: 1, arms: ['stroke', 'stroke'] }),
+        variant(ghost, { tail: 2, twinkle: true }),
+        variant(ghost, { eyes: 'closed', tail: 3, arms: ['stroke', 'stroke'], twinkle: true }),
+    ],
+    // 10 revive: dizzy, swaying, one horn up and the other down
+    [
+        variant(dizzy, { dx: -1, stars: 0, horns: [[-4.5, 8], [0, 0]], sway: [-2, -2, -2] }),
+        variant(dizzy, { stars: 1, horns: [[-4.5, 8], [0, 0]], sway: [0, 0, 0] }),
+        variant(dizzy, { dx: 1, stars: 0, horns: [[0, 0], [4.5, 8]], sway: [2, 2, 2] }),
+        variant(dizzy, { mouth: 'smile', stars: 1, horns: [[0, 0], [4.5, 8]], sway: [0, 0, 0] }),
+    ],
+    // 11 panic: flailing and shaking
+    [
+        variant(panic, variant(panicTall, { dx: -1, sweat: true })),
+        variant(panic, variant(panicWide, { dx: 1, sweat: true })),
+        variant(panic, panicTall),
+        variant(panic, variant(panicWide, { mouth: 'o' })),
+    ],
+    // 12 rest: a light floats over it
+    [
+        variant(resting, { light: ['light', 0, -11] }),
+        variant(resting, { flat: 1, light: ['light', 0, -13], twinkle: true }),
+        variant(resting, { eyes: 'happy', light: ['light', 2, -12] }),
+        variant(resting, { mouth: 'o', flat: 0.8, light: ['light', -2, -12] }),
+    ],
+    // 13 dance: leans to one side and to the other
+    [
+        variant(joy, { shear: 0.12, sway: [-4, -4, -4], arms: ['up', 'fist'], dx: -1 }),
+        variant(cheer, { flat: -1, sway: [0, 0, 0], arms: ['up', 'up'], horns: HORNS_UP, dy: -1, twinkle: true }),
+        variant(joy, { shear: -0.12, sway: [4, 4, 4], arms: ['fist', 'up'], dx: 1 }),
+        variant(cheer, { flat: 1.5, sway: [-4, 0, 4], arms: ['out', 'out'], twinkle: true }),
+    ],
+    // 14 wave: hello!
+    [
+        { mouth: 'smile', arms: ['down', 'wave1'] },
+        variant(joy, { arms: ['down', 'wave2'] }),
+        { mouth: 'open', arms: ['down', 'wave1'] },
+        variant(cheer, { arms: ['down', 'wave2'] }),
+    ],
+    // 15 fish: cast a light, wait while it bobs, and a bite
+    [
+        variant(fishing, { rod: 62, shear: -0.05 }),
+        variant(fishing, { rod: 32, bobber: 27, sway: [-1.5, 0, 1.5] }),
+        variant(fishing, { eyes: 'down', rod: 28, bobber: 28, sway: [0, 1.5, 0], twinkle: true }),
+        variant(fishing, {
+            eyes: 'wide', mouth: 'open', rod: 50, bend: 75, bobber: 29, shear: -0.08, horns: HORNS_UP, sway: [2, 2, 3],
+        }),
+    ],
+    // 16 eat: show a star, swallow it, chew, and it shines inside
+    [
+        variant(cheer, { arms: ['down', 'up'], light: ['star', 10, -6] }),
+        { eyes: 'closed', mouth: 'gulp', arms: ['out', 'out'], flat: -0.6, swallowed: 5 },
+        { eyes: 'closed', mouth: 'chew', cheeks: true, puff: 1.2, arms: ['rest', 'rest'], twinkle: true },
+        variant(joy, { arms: ['out', 'out'], flat: 0.8, swallowed: 6, twinkle: true }),
+    ],
+    // 17 yawn: a hand comes to its mouth, and a tear
+    [
+        { eyes: 'sleepy', mouth: 'o', arms: ['down', 'hold'] },
+        { eyes: 'closed', mouth: 'yawn', arms: ['down', 'hushLow'], flat: -0.7, shear: -0.04, horns: HORNS_BACK },
+        {
+            eyes: 'closed', mouth: 'yawn', arms: ['out', 'hushLow'], flat: -1.4, shear: -0.07, horns: HORNS_BACK,
+            sway: [-2, 0, 2], tear: true,
+        },
+        { eyes: 'sleepy', flat: 1, sway: [-2, 0, 2], horns: HORNS_DROOP, tear: true },
+    ],
+    // 18 juggle: stars go round it
+    [
+        variant(juggling, { arms: ['reach', 'out'], planets: 0 }),
+        variant(juggling, { arms: ['out', 'reach'], planets: 1 }),
+        variant(juggling, { eyes: 'happy', mouth: 'open', arms: ['reach', 'out'], planets: 2, twinkle: true }),
+        variant(juggling, { arms: ['out', 'reach'], planets: 3, twinkle: true }),
+    ],
+    // 19 scratch: a horn, which gives way
+    [
+        variant(scratching, hornTouched),
+        variant(scratching, hornBent),
+        variant(scratching, variant(hornTouched, { eyes: 'happy', mouth: 'o' })),
+        variant(scratching, variant(hornBent, { eyes: 'happy', mouth: 'open' })),
+    ],
+    // 20 excited: fists clenched, it stretches and shrinks
+    [
+        variant(eager, { sway: [1, 0, -1] }),
+        variant(eager, { mouth: 'open', flat: -1.5, horns: HORNS_UP, dy: -1, twinkle: true }),
+        variant(eager, { flat: 1.5, sway: [-2, 0, 2] }),
+        variant(cheer, { arms: ['up', 'up'], horns: HORNS_UP, sway: [-4, 0, 4], dy: -2, twinkle: true }),
+    ],
+    // 21 jump: crouch, take off, peak, land (the addon lifts the whole sprite, so there is no dy here)
+    [
+        { eyes: 'closed', flat: 2.2, sway: [-3, 0, 3] },
+        { mouth: 'o', flat: -1.5, sway: [2, 0, -2], horns: HORNS_DROOP, noShadow: true },
+        variant(joy, {
+            puff: 0.6, arms: ['up', 'up'], sway: [-5, 0, 5], horns: HORNS_UP, twinkle: true, noShadow: true,
+        }),
+        { flat: 2, arms: ['out', 'out'], sway: [-4, 0, 4] },
+    ],
+];
+
+const SCRATCH_ROW = 19;
+
+/** The pairs of poses with a drawing between them. It scratches in an order of its own. */
+const betweenOf = (row) => (row === SCRATCH_ROW ? murloc.ROUND : murloc.betweenOf(row));
 
 //------------------------------------------------------------------------------
 // Rage form: what Nihil turns into for a few seconds when it is clicked once
@@ -546,4 +691,7 @@ function composeCollapse(frame) {
     return out;
 }
 
-module.exports = { PALETTE, ANIMATIONS, compose, RAGE, RAGE_SIZE, composeRage, COLLAPSE, composeCollapse };
+module.exports = {
+    PALETTE, ANIMATIONS, compose, between, betweenOf,
+    RAGE, RAGE_SIZE, composeRage, COLLAPSE, composeCollapse,
+};
