@@ -636,6 +636,7 @@ ns.Locales.ptBR = {
     PET_STATE_excited = "Falta pouco!",
     PET_STATE_jump = "Pulando",
     PET_STATE_walk = "A caminho",
+    PET_STATE_run = "Correndo",
     PET_STATE_ride = "Cavalgando",
     PET_STATE_boss = "Chefe vencido!",
     PET_STATE_gasp = "Sem ar!",

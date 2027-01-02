@@ -638,6 +638,7 @@ ns.Locales.enUS = {
     PET_STATE_excited = "Almost there!",
     PET_STATE_jump = "Jumping",
     PET_STATE_walk = "On the move",
+    PET_STATE_run = "Running",
     PET_STATE_ride = "Riding",
     PET_STATE_boss = "Boss down!",
     PET_STATE_gasp = "Out of air!",

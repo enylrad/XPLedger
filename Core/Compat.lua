@@ -192,6 +192,13 @@ function Compat.IsMoving()
     return IsTrue(IsPlayerMoving and IsPlayerMoving())
 end
 
+--- How fast the player goes now, in yards per second. It is nil when the game does not tell: Retail and Forever hide it
+--- while they hide the statistics.
+function Compat.GetSpeed()
+    local speed = GetUnitSpeed and GetUnitSpeed("player")
+    return ns.SafeNumber(speed)
+end
+
 --- Returns true while something carries the player: a mount, a flight path or wings of its own.
 function Compat.IsRiding()
     return IsTrue(IsMounted and IsMounted()) or IsTrue(UnitOnTaxi and UnitOnTaxi("player")) or Compat.IsFlying()

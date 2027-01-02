@@ -29,6 +29,7 @@ local STATES = {
     "ghost",
     "revive",
     "walk",
+    "run",
     "ride",
     "swim",
     "dive",
@@ -94,7 +95,7 @@ function Pet:UpdateState(force)
     end
     self.state, self.effect, self.stateSince = state, effect, GetTime()
     self.sprite:SetAnimation(state, force)
-    self.effects:SetEmitter(effect)
+    self.effects:SetEmitter(effect, self:GetSpecies())
     self:MakeSound(state, reaction ~= nil)
 end
 

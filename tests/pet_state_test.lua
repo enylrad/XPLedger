@@ -28,6 +28,8 @@ test("the most important thing that happens to the player wins", function()
     equal((state:Resolve()), "sleep")
     state.moving = true
     equal((state:Resolve()), "walk")
+    state.running = true
+    equal((state:Resolve()), "run")
     state.riding = true
     equal((state:Resolve()), "ride")
     state.swimming = true
@@ -66,6 +68,44 @@ test("it rides on whatever carries the player, and walks on foot", function()
     game.player.moving = false
     state:UpdateMovement()
     equal((state:Resolve()), "idle")
+end)
+
+test("it runs when something makes the player faster on foot, and the more the faster", function()
+    local state = NewPetState()
+    game.player.moving = true
+    for _, case in ipairs({
+        { 2.5, "walk", 0, "walking on purpose" },
+        { 7, "walk", 0, "on foot" },
+        { 8, "walk", 0, "with a little help" },
+        { 9.1, "run", 0.125, "as a cheetah" },
+        { 11.2, "run", 0.5, "as fast as a mount" },
+        { 14, "run", 1, "twice as fast" },
+        { 30, "run", 1, "faster than anything" },
+    }) do
+        game.player.speed = case[1]
+        state:UpdateMovement()
+        equal((state:Resolve()), case[2], case[4])
+        equal(math.floor(state.rush * 1000 + 0.5) / 1000, case[3], case[4])
+    end
+    game.player.mounted = true
+    state:UpdateMovement()
+    equal((state:Resolve()), "ride")
+    game.player.mounted, game.player.moving = false, false
+    state:UpdateMovement()
+    equal((state:Resolve()), "idle")
+end)
+
+test("it walks when the game does not tell the speed", function()
+    game.player.moving, game.player.speed = true, 14
+    _G.issecretvalue = function(value)
+        return value == game.player.speed
+    end
+    local state = NewPetState()
+    state:UpdateMovement()
+    equal((state:Resolve()), "walk", "hidden")
+    _G.issecretvalue, _G.GetUnitSpeed = nil, nil
+    state:UpdateMovement()
+    equal((state:Resolve()), "walk", "without the function")
 end)
 
 test("it swims on the water and under it", function()

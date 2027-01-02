@@ -636,6 +636,7 @@ ns.Locales.deDE = {
     PET_STATE_excited = "Gleich geschafft!",
     PET_STATE_jump = "Springt",
     PET_STATE_walk = "Unterwegs",
+    PET_STATE_run = "Rennt",
     PET_STATE_ride = "Reitet",
     PET_STATE_boss = "Boss besiegt!",
     PET_STATE_gasp = "Keine Luft mehr!",

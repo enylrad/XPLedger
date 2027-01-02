@@ -34,7 +34,8 @@ local CONFETTI_COLORS = {
 }
 
 -- Particles spawned while an effect is active: `burst` when it starts, then
--- `rate` per second.
+-- `rate` per second, and up to `rushRate` more the faster the player runs.
+-- `with` is another kind that goes along with each one.
 local EMITTERS = {
     party = { kind = "confetti", rate = 14, burst = 24 },
     happy = { kind = "sparkle", rate = 5, burst = 6 },
@@ -42,6 +43,7 @@ local EMITTERS = {
     boss = { kind = "confetti", rate = 14, burst = 30 },
     dive = { kind = "bubble", rate = 1.8, burst = 2 },
     gasp = { kind = "bubble", rate = 7, burst = 6 },
+    run = { kind = "step", rate = 7 },
     sleep = { kind = "zee", rate = 1, burst = 1 },
     dance = { kind = "note", rate = 2, burst = 1 },
     level = { kind = "sparkle", rate = 3, burst = 6 },
@@ -50,6 +52,26 @@ local EMITTERS = {
     quest = { kind = "exclaim", rate = 0, burst = 1 },
     revive = { kind = "star", rate = 1.5, burst = 2 },
 }
+
+-- The ones of a single species, instead of those.
+local OWN_EMITTERS = {
+    void = { run = { kind = "trail", rate = 26, rushRate = 40 } },
+    kitten = { run = { kind = "kick", rate = 8, with = "wind" } },
+}
+
+-- The trail of Nihil: bits of the Void that it leaves behind, longer the faster it goes.
+local TRAIL_COLORS = { { 0.36, 0.2, 0.66 }, { 0.48, 0.31, 0.82 }, { 0.65, 0.48, 0.94 } }
+local TRAIL_SPARK, SPARK_CHANCE = { 0.5, 0.91, 1 }, 1 / 7
+local TRAIL_LIFE, RUSH_LIFE = 0.5, 0.35
+local TRAIL_SPEED, RUSH_SPEED = 34, 26
+
+local DUST_COLOR = { 0.85, 0.81, 0.68 }
+local FEET, STEP_SPEED, STEP_LIFE = 8, 14, 0.45 -- from the middle to the side
+local MIDDLE = PetSprite.SIZE / 2
+
+-- How much of its life a particle takes to go out: the rest of it, times this.
+local FADE = 2
+local FADES = { confetti = 3, trail = 0.9, step = 1, kick = 1, wind = 0.9 }
 
 local function Random(low, high)
     return low + math.random() * (high - low)
@@ -61,12 +83,21 @@ Effects.__index = Effects
 --- Creates the particle system of a pet frame. `getPixel` returns the size
 --- of a sprite pixel in screen pixels.
 function PetEffects.Create(frame, getPixel)
-    return setmetatable({ frame = frame, getPixel = getPixel, particles = {}, pool = {}, credit = 0 }, Effects)
+    return setmetatable(
+        { frame = frame, getPixel = getPixel, particles = {}, pool = {}, credit = 0, rush = 0 },
+        Effects
+    )
+end
+
+--- How much the player runs, from 0 to 1.
+function Effects:SetRush(rush)
+    self.rush = rush
 end
 
 --- Starts the effect of a state or reaction (nil stops spawning).
-function Effects:SetEmitter(name)
-    self.emitter = name and EMITTERS[name]
+function Effects:SetEmitter(name, species)
+    local own = OWN_EMITTERS[species]
+    self.emitter = name and (own and own[name] or EMITTERS[name])
     self.credit = 0
     if self.emitter and self.frame:IsShown() then
         for _ = 1, self.emitter.burst or 0 do
@@ -101,6 +132,8 @@ function Effects:Acquire(kind)
         texture:SetBlendMode("BLEND")
     end
     texture:SetVertexColor(1, 1, 1, 1)
+    -- The trail comes out from behind the pet.
+    texture:SetDrawLayer(kind == "trail" and "BACKGROUND" or "OVERLAY")
     return texture
 end
 
@@ -140,6 +173,30 @@ function Effects:Spawn(kind)
         particle.vx, particle.vy = Random(-14, 14), Random(3, 8)
         particle.gravity = -18
         particle.life = Random(0.3, 0.5)
+    elseif kind == "step" or kind == "kick" then
+        -- What its feet raise: at both sides when it runs towards us, and behind when it runs to the right.
+        local side = kind == "step" and math.random() < 0.5 and 1 or -1
+        region:SetVertexColor(DUST_COLOR[1], DUST_COLOR[2], DUST_COLOR[3], 1)
+        particle.size = 2
+        particle.growth = -1 / STEP_LIFE
+        particle.x, particle.y = MIDDLE + side * (FEET + Random(0, 3)), Random(1, 3)
+        particle.vx, particle.vy = side * STEP_SPEED, 7
+        particle.life = STEP_LIFE
+    elseif kind == "wind" then
+        region:SetVertexColor(1, 0.96, 0.88, 1)
+        particle.size, particle.thickness = Random(4, 6), 0.5
+        particle.x, particle.y = 5, Random(6, 26)
+        particle.vx = -40
+        particle.life = 0.3
+    elseif kind == "trail" then
+        local color = math.random() < SPARK_CHANCE and TRAIL_SPARK or TRAIL_COLORS[math.random(1, #TRAIL_COLORS)]
+        region:SetVertexColor(color[1], color[2], color[3], 1)
+        particle.life = TRAIL_LIFE + RUSH_LIFE * self.rush
+        particle.size = Random(2, 4)
+        particle.growth = (1 - particle.size) / particle.life
+        particle.x, particle.y = MIDDLE + Random(3, 10), Random(5, 21)
+        particle.vx = TRAIL_SPEED + RUSH_SPEED * self.rush
+        particle.wobble, particle.wobbleSpeed = 0.6, 9
     elseif kind == "zee" then
         -- One after another on the same way: up to three at once, each larger than the one under it.
         particle.size = 4
@@ -196,9 +253,9 @@ function Effects:Place(particle)
     region:ClearAllPoints()
     region:SetPoint("CENTER", self.frame, "BOTTOMLEFT", x * pixel, y * pixel)
     local size = (particle.size + (particle.growth or 0) * particle.age) * pixel
-    region:SetSize(size, size)
+    region:SetSize(size, particle.thickness and particle.thickness * pixel or size)
     local remaining = 1 - particle.age / particle.life
-    region:SetAlpha(math.min(1, remaining * (particle.kind == "confetti" and 3 or 2)))
+    region:SetAlpha(math.min(1, remaining * (FADES[particle.kind] or FADE)))
 end
 
 function Effects:Release(particle)
@@ -216,10 +273,13 @@ end
 function Effects:Update(elapsed)
     local emitter = self.emitter
     if emitter and emitter.rate > 0 then
-        self.credit = self.credit + elapsed * emitter.rate
+        self.credit = self.credit + elapsed * (emitter.rate + (emitter.rushRate or 0) * self.rush)
         while self.credit >= 1 do
             self.credit = self.credit - 1
             self:Spawn(emitter.kind)
+            if emitter.with then
+                self:Spawn(emitter.with)
+            end
         end
     end
     -- Runs every frame while the pet is shown: the list is compacted in

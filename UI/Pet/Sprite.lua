@@ -17,6 +17,8 @@
       loopFrom   step the sequence restarts from (default 1), so an animation
                  can play an intro once and then loop its last frames
       isAbrupt   true if it has nothing between its poses
+      sheet      a file of its own, with a single row, for what does not fit in
+                 the one of its species
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -88,6 +90,7 @@ local SHARED_ANIMATIONS = {
     gasp = { row = 27, fps = 8, sequence = { 1, 2, 3, 4 } },
     boss = { row = 28, fps = 6, sequence = { 1, 2, 3, 2, 3, 4 } },
     dive = { row = 29, fps = 3.5, sequence = { 1, 2, 3, 4 } },
+    run = { row = 30, fps = 10, sequence = { 1, 2, 3, 4 } },
     -- Crushed into a ball of Void, on the way into the rage form.
     rage = { row = 22, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
 }
@@ -179,6 +182,7 @@ local KITTEN_ANIMATIONS = {
     shake = { row = 27, fps = 14, sequence = { 5, 6 } }, -- the end of `scratch`, to shake the sand off
     swat = { row = 29, fps = 9, sequence = { 3, 4, 3, 4, 5, 6, 7, 8, 8, 4, 3, 4, 3 } },
     dive = { row = 31, fps = 4.5, sequence = { 3, 4, 5, 6, 7, 8 } }, -- beside the icons
+    run = { row = 0, fps = 16, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, sheet = "KittenRun" },
 }
 for _, animation in pairs(KITTEN_ANIMATIONS) do
     animation.isAbrupt = true
@@ -191,6 +195,7 @@ local SPECIES_ANIMATIONS = {
     void = setmetatable({
         scratch = { row = 19, fps = 9, sequence = { 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4 } },
         dive = { row = 29, fps = 3, sequence = { 1, 2, 3, 4 } },
+        run = { row = 25, fps = 12, sequence = { 1, 2, 3, 4 } }, -- as it walks, and faster
         -- Back from its rage form.
         sorry = { row = 24, fps = 7, sequence = { 1, 1, 1, 1, 2, 2, 2, 2, 3, 4 }, loopFrom = 9 },
     }, { __index = SHARED_ANIMATIONS }),
@@ -264,6 +269,13 @@ function PetSprite.GetRageTexture(species, sheet)
     return TEXTURE_DIR .. PetSprite.RAGE_FORMS[species][sheet]
 end
 
+function Sprite:LoadSheet(path)
+    if self.sheet ~= path then
+        self.sheet = path
+        self.texture:SetTexture(path, nil, nil, "NEAREST")
+    end
+end
+
 function Sprite:SetSpecies(species)
     if not PetSprite.SHEETS[species] then
         species = "murloc"
@@ -272,7 +284,7 @@ function Sprite:SetSpecies(species)
         return
     end
     self.species = species
-    self.texture:SetTexture(PetSprite.GetTexture(species), nil, nil, "NEAREST")
+    self:LoadSheet(PetSprite.GetTexture(species))
     if HAS_SHADOW[species] then
         self.shadow:SetTexture(PetSprite.GetTexture(species), nil, nil, "NEAREST")
         self.shadow:SetTexCoord(PetSprite.GetShadowEdges())
@@ -289,6 +301,8 @@ function Sprite:SetAnimation(name, restart)
     end
     self.animationName = name
     self.animation = FindAnimation(self.species, name)
+    local own = self.animation.sheet
+    self:LoadSheet(own and TEXTURE_DIR .. own or PetSprite.GetTexture(self.species))
     self.step, self.elapsed = 1, 0
     local red, green, blue, alpha = unpack(TINTS[name] or NO_TINT)
     self.texture:SetVertexColor(red, green, blue)
@@ -304,12 +318,8 @@ function Sprite:ShowFrame()
     end
     local cell = animation.row * PetSprite.COLUMNS + animation.steps[self.step] - 1
     local column, row = cell % PetSprite.COLUMNS, math.floor(cell / PetSprite.COLUMNS)
-    self.texture:SetTexCoord(
-        column / PetSprite.COLUMNS,
-        (column + 1) / PetSprite.COLUMNS,
-        row / PetSprite.ROWS,
-        (row + 1) / PetSprite.ROWS
-    )
+    local rows = animation.sheet and 1 or PetSprite.ROWS
+    self.texture:SetTexCoord(column / PetSprite.COLUMNS, (column + 1) / PetSprite.COLUMNS, row / rows, (row + 1) / rows)
 end
 
 function Sprite:Update(elapsed)

@@ -209,7 +209,7 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual(played.slice(-2), turns.slice(-2));
                 });
 
-                test('the pet walks, rides, swims, dives and gasps with the player, and does not jump off its mount', () => {
+                test('the pet walks, runs, rides, swims, dives and gasps with the player, and does not jump off its mount', () => {
                     const rowsOf = (step) => callsIn(calls, step)
                         .filter((call) => call.startsWith(`${PET}:SetTexCoord`))
                         .map((call) => Number(call.split(' ')[3]) * 32);
@@ -218,6 +218,12 @@ for (const flavor of FLAVORS) {
                     const shown = rowsOf('the pet, on the way');
                     assert.deepEqual(shown.filter((row, i) => row !== shown[i - 1]), [idle, walk, ride, swim, dive, gasp]);
                     assert.equal(rowsOf('the pet, at its place').at(-1), idle);
+                });
+
+                test('Nihil leaves a trail of the Void behind it only when it runs', () => {
+                    const isTrail = (call) => call.endsWith(':SetDrawLayer BACKGROUND');
+                    assert.ok(callsIn(calls, 'the pet, on the way').filter(isTrail).length > 20);
+                    assert.ok(!callsIn(calls, 'the pet, in the air').some(isTrail));
                 });
 
                 test('the pet goes up with the player and comes down again, and its shadow stays on the ground', () => {
@@ -576,6 +582,13 @@ for (const flavor of FLAVORS) {
                 assert.ok(petSaysIn(calls, 'the kitten, without air').includes('Mmmfff!!'));
                 assert.deepEqual(petSaysIn(calls, 'a friend, with the kitten').filter((line) => line.includes('Friend')), []);
                 assert.match(onScreen('a friend, with the kitten')[0], /Friend/);
+            });
+
+            test('the kitten runs with the drawings of its own sheet, and goes back to the other', () => {
+                const sheets = callsIn(calls, 'the kitten, running')
+                    .filter((call) => call.startsWith(`${PET}:SetTexture `))
+                    .map((call) => call.match(/(\w+) nil nil NEAREST$/)?.[1]);
+                assert.deepEqual(sheets, ['KittenRun', 'Kitten']);
             });
 
             test('the kitten has had enough little by little, and then washes itself', () => {

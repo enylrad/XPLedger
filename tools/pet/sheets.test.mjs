@@ -62,7 +62,8 @@ async function readFrames() {
                         for _ = 1, #sprite.animation.steps do
                             local animation = sprite.animation
                             local between = table.concat(animation.between, ",")
-                            lines[#lines + 1] = table.concat({ sheet, name, animation.row, between, shown }, " ")
+                            local file = animation.sheet or sheet
+                            lines[#lines + 1] = table.concat({ file, name, animation.row, between, shown }, " ")
                             sprite:Update(sprite.animation.stepDuration)
                         end
                     end

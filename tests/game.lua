@@ -55,6 +55,7 @@ local game = {
         falling = false,
         breath = nil, -- the bar of air: { left, whole }, in seconds
         moving = false,
+        speed = 7, -- while it moves, in yards per second. On foot it is 7
         mounted = false,
         flying = false, -- on a mount or with wings of its own
         onTaxi = false, -- on a flight path
@@ -299,6 +300,13 @@ _G.IsSubmerged = PlayerField("submerged")
 _G.IsFalling = PlayerField("falling")
 _G.IsPlayerMoving = PlayerField("moving")
 _G.IsMounted = PlayerField("mounted")
+
+--- How fast the player goes now, and the most on foot, flying and swimming.
+function _G.GetUnitSpeed()
+    local player = game.player
+    return player.moving and player.speed or 0, player.speed, player.speed, player.speed
+end
+
 _G.IsFlying = PlayerField("flying")
 _G.UnitOnTaxi = PlayerField("onTaxi")
 
