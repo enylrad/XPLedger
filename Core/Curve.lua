@@ -50,6 +50,67 @@ function Curve.Simplify(points, tolerance)
     return kept
 end
 
+--- Returns the height of a line at `x`, and the point to go on looking from for an `x` further on.
+local function HeightAt(points, x, index)
+    while index < #points - 1 and points[index + 1].x < x do
+        index = index + 1
+    end
+    local from, to = points[index], points[index + 1]
+    if not to or to.x <= from.x then
+        return (to or from).y, index
+    end
+    return from.y + (to.y - from.y) * ns.Clamp((x - from.x) / (to.x - from.x), 0, 1), index
+end
+
+--- Returns a line with the trend of the one given: each height is the mean of the ones up to `radius` pixels away, and
+--- the closest count more. So the steps that are narrower than it are gone: playing and resting by turns is a climb,
+--- and not a staircase. It starts and ends where the line does, and what only grows is never seen to fall.
+function Curve.Soften(points, radius)
+    local first, last = points[1], points[#points]
+    local width = #points > 1 and last.x - first.x or 0
+    if width <= 0 then
+        return points
+    end
+
+    local count = math.ceil(width / STEP)
+    local step = width / count
+    local heights, index = { [0] = first.y }, 1
+    for i = 1, count - 1 do
+        heights[i], index = HeightAt(points, first.x + i * step, index)
+    end
+    heights[count] = last.y
+
+    -- Past an end the line goes on as it came, turned around that end: this is what keeps the end in its place.
+    local function GetHeight(i)
+        if i < 0 then
+            return 2 * first.y - heights[math.min(count, -i)]
+        elseif i > count then
+            return 2 * last.y - heights[math.max(0, 2 * count - i)]
+        end
+        return heights[i]
+    end
+
+    local reach = math.max(1, ns.Round(radius / step))
+    local result = {}
+    for i = 0, count do
+        local sum, weights = 0, 0
+        for offset = -reach, reach do
+            local weight = 1 + math.cos(math.pi * offset / (reach + 1))
+            sum, weights = sum + weight * GetHeight(i + offset), weights + weight
+        end
+        result[i + 1] = { x = first.x + i * step, y = sum / weights }
+    end
+    return result
+end
+
+--- Moves each point up or down to a line. Both go from left to right.
+function Curve.MoveTo(points, line)
+    local index = 1
+    for _, point in ipairs(points) do
+        point.y, index = HeightAt(line, point.x, index)
+    end
+end
+
 --- Returns how fast a coordinate changes at a point, from how fast it does before and after it. It is 0 where the line
 --- turns back or stops, so that the curve never goes past its points.
 local function Slope(before, after)

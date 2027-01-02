@@ -76,3 +76,52 @@ test("the points that do not change the shape of a line are left out", function(
     equal(Curve.Simplify(points, 1), Points({ 0, 0 }, { 20, 0 }, { 50, 30 }))
     equal(Curve.Simplify(Points({ 3, 3 }), 1), Points({ 3, 3 }))
 end)
+
+--- Returns a climb of ten days: up while playing, and flat for the rest of the day.
+local function Staircase()
+    local pairs = {}
+    for day = 0, 9 do
+        pairs[#pairs + 1] = { day * 10, day * 8 }
+        pairs[#pairs + 1] = { day * 10 + 2, day * 8 + 8 }
+    end
+    pairs[#pairs + 1] = { 100, 80 }
+    return Points(unpack(pairs))
+end
+
+test("the steps of the days are gone from a softened line", function()
+    local Curve = suite.load().Curve
+    local stairs = Staircase()
+    local soft = Curve.Soften(stairs, 12)
+    equal(SharpestTurn(Curve.Smooth(stairs)) > 20, true)
+    equal(SharpestTurn(soft) < 10, true)
+    CheckItOnlyGrows(soft)
+end)
+
+test("a softened line starts and ends where its points do", function()
+    local Curve = suite.load().Curve
+    local soft = Curve.Soften(Staircase(), 12)
+    equal(math.abs(soft[1].x) + math.abs(soft[1].y) < 0.001, true)
+    equal(math.abs(soft[#soft].x - 100) + math.abs(soft[#soft].y - 80) < 0.001, true)
+end)
+
+test("a softened line stays flat in a long time without experience", function()
+    local Curve = suite.load().Curve
+    for _, point in ipairs(Curve.Soften(Points({ 0, 0 }, { 20, 50 }, { 200, 50 }, { 210, 60 }), 12)) do
+        if point.x >= 35 and point.x <= 185 then
+            equal(math.abs(point.y - 50) < 0.001, true, "y at " .. point.x)
+        end
+    end
+end)
+
+test("a line without any width is left as it is", function()
+    local Curve = suite.load().Curve
+    equal(Curve.Soften(Points({ 7, 7 }), 12), Points({ 7, 7 }))
+    equal(Curve.Soften(Points({ 7, 7 }, { 7, 9 }), 12), Points({ 7, 7 }, { 7, 9 }))
+end)
+
+test("points are moved up or down to a line", function()
+    local Curve = suite.load().Curve
+    local points = Points({ 0, 9 }, { 5, 0 }, { 15, 0 }, { 20, 0 })
+    Curve.MoveTo(points, Points({ 0, 0 }, { 10, 10 }, { 20, 30 }))
+    equal(points, Points({ 0, 0 }, { 5, 5 }, { 15, 20 }, { 20, 30 }))
+end)
