@@ -955,5 +955,5 @@ module.exports = {
     SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose,
     // Shared with void-art.js.
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,
-    PROPS, PARTY_HAT, ARMS, LEGS, juggleFish,
+    PROPS, PARTY_HAT,
 };

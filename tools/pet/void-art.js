@@ -4,8 +4,8 @@
 
     A round, deep violet little Void creature with starry specks inside, two
     tiny horns, big shiny eyes, wispy tendril arms and three tendrils instead
-    of legs. It plays the very same poses as the murloc (ANIMATIONS of
-    murloc-art.js) and fills the same sheet rows.
+    of legs. It plays the poses of the murloc (ANIMATIONS of murloc-art.js), but
+    for the ones in POSES, and fills the same sheet rows.
 */
 
 const murloc = require('./murloc-art');
@@ -46,11 +46,111 @@ const VOID = {
     shadow: 7,
 };
 
-// A Void hatchling's arms float a bit further out than a murloc's.
-const ARMS = Object.assign({}, murloc.ARMS, {
+// Hand offsets from the shoulder for the LEFT arm (negative x = outwards);
+// the right arm mirrors x.
+const ARMS = {
     down: [-3, 2.5],
+    up: [-5.5, -6],
+    out: [-6, -1],
+    stroke: [-4, 3.5],
+    reach: [-4.5, -4],
     rest: [-2.5, 4],
+    fist: [-3, 1],
+    hold: [-3, 1],
+    thrust: [-4.5, -2],
+    raise: [-4, -6],
+    brow: [4.5, -9],
+    scratch: [3, -12],
+    scratch2: [1.5, -12.5],
+    wave1: [-6, -8],
+    wave2: [-3, -10],
+    mouth: [4.5, -3.5],
+    hip: [0.5, 1.5],
+    flail1: [-6, -4],
+    flail2: [-4, -9],
+    stretch: [-2.5, -11],
+    juggle1: [-4, -5],
+    juggle2: [-3, -2.5],
+    limp: [-5, 5.5],
+};
+
+const PROPS = Object.assign({}, murloc.PROPS, {
+    mug: [
+        'WWW.',
+        'wwwS',
+        'wYwS',
+        'www.',
+    ],
+    fish: [
+        'f.f',
+        '.f.',
+        'FFF',
+        'FPF',
+        'FFF',
+        '.F.',
+    ],
+    fishBitten: [
+        '...',
+        '...',
+        '.FF',
+        'FPF',
+        'FFF',
+        '.F.',
+    ],
+    fishSide: [
+        '.FFF.f',
+        'FPFFff',
+        '.FFF.f',
+    ],
 });
+
+const fishing = { eyes: 'open', mouth: 'closed', prop: 'rod', arms: ['fist', 'hold'], dx: -4 };
+const variant = (base, changes) => Object.assign({}, base, changes);
+
+// Its own poses, by row of the sheet.
+const POSES = {
+    4: [
+        { eyes: 'open', mouth: 'o', arms: ['out', 'out'], legs: 'kick1' },
+        { eyes: 'open', mouth: 'o', arms: ['stroke', 'stroke'], legs: 'kick2' },
+        { eyes: 'open', mouth: 'o', arms: ['reach', 'reach'], legs: 'kick1', dy: -1 },
+        { eyes: 'look', mouth: 'o', arms: ['out', 'out'], legs: 'kick2', dy: -1 },
+    ],
+    14: [
+        { eyes: 'open', mouth: 'smile', arms: ['down', 'wave1'] },
+        { eyes: 'happy', mouth: 'smile', arms: ['down', 'wave2'] },
+        { eyes: 'open', mouth: 'open', arms: ['down', 'wave1'] },
+        { eyes: 'happy', mouth: 'open', arms: ['down', 'wave2'] },
+    ],
+    15: [
+        variant(fishing, { arms: ['down', 'raise'] }),
+        variant(fishing, { bobber: 26 }),
+        variant(fishing, { bobber: 26, eyes: 'look' }),
+        variant(fishing, { bobber: 27, squash: true }),
+    ],
+    17: [
+        { eyes: 'closed', mouth: 'yawn', arms: ['stretch', 'stretch'] },
+        { eyes: 'closed', mouth: 'yawn', arms: ['stretch', 'stretch'], dy: -1 },
+        { eyes: 'closed', mouth: 'yawn', squash: true },
+        { eyes: 'closed', mouth: 'closed', squash: true },
+    ],
+    19: [
+        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'] },
+        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch2'] },
+        { eyes: 'look', mouth: 'closed', arms: ['down', 'scratch'], squash: true },
+        { eyes: 'closed', mouth: 'smile', arms: ['down', 'scratch2'] },
+    ],
+};
+const ANIMATIONS = murloc.ANIMATIONS.map((poses, row) => POSES[row] || poses);
+
+/** Fish positions (relative to the top of the head) for a juggling frame. */
+function juggleFish(frame) {
+    const positions = [];
+    for (let i = 0; i < 3; i++) {
+        const angle = (frame * 30 + i * 120) * Math.PI / 180;
+        positions.push([Math.cos(angle) * 7, -1 - Math.sin(angle) * 3]);
+    }
+    return positions;
+}
 
 // Big dark eyes with a shine (lit from the top left on both eyes).
 const EYES = {
@@ -201,17 +301,17 @@ function drawFigure(shape, pose) {
         layer((canvas) => stamp(canvas, murloc.PARTY_HAT, 14, Math.round(headTop.y) - 5), false);
     }
     if (pose.sweat) {
-        layer((canvas) => stamp(canvas, murloc.PROPS.sweat, cx + shape.rx - 2, cy - shape.ry + 2), false);
+        layer((canvas) => stamp(canvas, PROPS.sweat, cx + shape.rx - 2, cy - shape.ry + 2), false);
     }
     if (pose.stars !== undefined) {
         const spots = pose.stars ? [[-7, -1], [0, -4], [7, -1]] : [[-4, -3], [4, -3]];
         layer((canvas) => spots.forEach(([ox, oy]) => {
-            stampCentered(canvas, murloc.PROPS.star, headTop.x + ox, headTop.y + oy);
+            stampCentered(canvas, PROPS.star, headTop.x + ox, headTop.y + oy);
         }), false);
     }
     if (pose.juggle !== undefined) {
-        layer((canvas) => murloc.juggleFish(pose.juggle).forEach(([ox, oy], i) => {
-            stampCentered(canvas, murloc.PROPS.fishSide, headTop.x + ox, headTop.y + oy - 1, i % 2 === 1);
+        layer((canvas) => juggleFish(pose.juggle).forEach(([ox, oy], i) => {
+            stampCentered(canvas, PROPS.fishSide, headTop.x + ox, headTop.y + oy - 1, i % 2 === 1);
         }), false);
     }
 
@@ -232,12 +332,12 @@ function drawFigure(shape, pose) {
         layer((canvas) => line(canvas, right.hx, right.hy + 3, tipX, rodTop, 'w'), false);
         if (pose.bobber) {
             line(figure, tipX + 1, rodTop + 1, tipX + 1, pose.bobber - 1, 'L');
-            layer((canvas) => stamp(canvas, murloc.PROPS.bobber, tipX + 1, pose.bobber), false);
+            layer((canvas) => stamp(canvas, PROPS.bobber, tipX + 1, pose.bobber), false);
         }
     } else if (pose.prop === 'mug') {
-        layer((canvas) => stamp(canvas, murloc.PROPS.mug, right.hx - 1, right.hy - 3), false);
+        layer((canvas) => stamp(canvas, PROPS.mug, right.hx - 1, right.hy - 3), false);
     } else if (pose.prop) {
-        const rows = murloc.PROPS[pose.prop];
+        const rows = PROPS[pose.prop];
         layer((canvas) => stamp(canvas, rows, right.hx - 1, right.hy - rows.length + 1), false);
     }
 
@@ -446,4 +546,4 @@ function composeCollapse(frame) {
     return out;
 }
 
-module.exports = { PALETTE, compose, RAGE, RAGE_SIZE, composeRage, COLLAPSE, composeCollapse };
+module.exports = { PALETTE, ANIMATIONS, compose, RAGE, RAGE_SIZE, composeRage, COLLAPSE, composeCollapse };
