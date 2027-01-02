@@ -261,10 +261,21 @@ end
 -- Lifecycle
 --------------------------------------------------------------------------------
 
+--- What was saved when the addon was called XPLedger, or nil. The game gives it to the addon of the folder Legacy,
+--- which loads before. Only what has a `schema` is ours: another addon uses the same name. It is a copy, so the
+--- original stays as it was.
+local function CopyOfOldName()
+    local old = _G.XPLedgerDB
+    if type(old) ~= "table" or type(old.schema) ~= "number" then
+        return nil
+    end
+    return ns.DeepCopy(old)
+end
+
 function Database:OnInitialize()
     local db = _G.LevelkinDB
     if type(db) ~= "table" then
-        db = { schema = MIGRATIONS[#MIGRATIONS].version }
+        db = CopyOfOldName() or { schema = MIGRATIONS[#MIGRATIONS].version }
         _G.LevelkinDB = db
     end
 

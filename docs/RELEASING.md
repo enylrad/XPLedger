@@ -11,7 +11,8 @@ notes of 0.6.0 tell everything again, because who never had a beta reads only th
 
 ## Each version
 
-1. **Version**, on a `release/<version>` branch from `develop`. In `Levelkin.toc`, raise `## Version:`: the middle
+1. **Version**, on a `release/<version>` branch from `develop`. In `Levelkin.toc` and in
+   `Legacy/XPLedger.toc`, raise `## Version:`: the middle
    number (`0.5.1` → `0.6.0`) for something new, the last one (`0.5.1` → `0.5.2`) for fixes only. It is what players see
    in the options.
 2. **Notes.** Add the version at the top of `CHANGELOG.md`, twice: `## [version] - date` in English and

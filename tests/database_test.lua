@@ -339,3 +339,37 @@ test("data of a later version, after going back to this one, loads and keeps its
     local ns = suite.login(saved)
     equal({ ns.db.schema, ns.char.totals.xp }, { SCHEMA + 1, 5000 })
 end)
+
+--- What a player of the old name had saved, and the addon after the first login with the new one.
+local function LoginAfterRename(old)
+    _G.XPLedgerDB = old
+    return suite.login(nil)
+end
+
+test("what was saved with the old name is copied, and the original stays as it was", function()
+    game.player.guid, game.player.level = OLD_GUID, 40
+    local old = SavedCharacter()
+    old.schema = 1
+    local ns = LoginAfterRename(old)
+    equal({ ns.char.guid, ns.char.totals.xp }, { OLD_GUID, 5000 })
+    equal(ns.db.records.biggestGain.value, 900)
+    local original = SavedCharacter()
+    original.schema = 1
+    equal(_G.XPLedgerDB, original, "the original")
+end)
+
+test("it is copied once: what came after is not replaced", function()
+    game.player.guid, game.player.level = OLD_GUID, 40
+    local old = SavedCharacter()
+    old.schema = 1
+    LoginAfterRename(old)
+    _G.LevelkinDB.characters[KEY].totals.xp = 7000
+    local ns = suite.login(_G.LevelkinDB)
+    equal(ns.char.totals.xp, 7000)
+end)
+
+test("the data of another addon with the old name is left alone", function()
+    local ns = LoginAfterRename({ characters = { ["Other-Testrealm"] = { level = 12 } } })
+    equal(ns.db.characters["Other-Testrealm"], nil)
+    equal(_G.XPLedgerDB, { characters = { ["Other-Testrealm"] = { level = 12 } } })
+end)

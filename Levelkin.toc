@@ -20,6 +20,7 @@
 ## Category-itIT: Missioni
 ## IconTexture: Interface\AddOns\Levelkin\Media\Icon.tga
 ## SavedVariables: LevelkinDB
+## OptionalDeps: XPLedger
 ## AddonCompartmentFunc: Levelkin_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Levelkin_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Levelkin_OnAddonCompartmentLeave

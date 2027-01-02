@@ -9,18 +9,16 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **The addon is renamed to Levelkin**, last of all. Another one on CurseForge, XP Ledger, has the same folder, the same
-  `/xpl` and the same `XPLedgerDB`. In this order:
-  1. **Keep what the players have saved**, tried in the game before anything else. The game ties the saved file to the
-     folder, so a new folder starts empty. The package would carry for some versions a second small addon, in the folder
-     `XPLedger`, that only loads `XPLedgerDB`, and Levelkin would copy it once, without touching the original. It takes
-     only data with a `schema`, which the one of XP Ledger does not have.
-  2. **The name in the repository**, in a pull request with nothing else: the folder and the TOC, the texts in every
-     language, the frames, the tests, the tools and the documents. `/xpl` stays beside `/levelkin`. The prefix of the
-     messages of the ranking stays as it is, or friends with different versions would not see each other.
-  3. **When that version is published**: the name of the repository on GitHub and the links to it, and on CurseForge the
-     name, the address, the logo and the description. It is the same project, so that players get it as an update.
-     Before it, see whether CurseForge redirects the old address. Then `tools/link-wow.ps1` links the game again.
+- **The addon is called Levelkin**, and was XPLedger until 0.5.2. Another one on CurseForge, XP Ledger, has the same
+  folder, the same `/xpl` and the same `XPLedgerDB`. What is left:
+  1. **Try in the game that nothing saved is lost**, with a copy of `WTF` made first: the characters, the pet and the
+     options are there after the first login with the new name, and after leaving the game and coming back.
+  2. **Publish a beta first.** It is the only way to see what the apps of the players do with a folder that changes its
+     name. What is tried first is the package over an installed 0.5.2.
+  3. **When that version is published**, on CurseForge the name, the address, the logo and the description, and the link
+     of the README. It is the same project, so that players get it as an update. Before it, see whether CurseForge
+     redirects the old address.
+  4. **Take out the folder `Legacy`** some versions later. While it is there, the two addons still clash.
 
 ## Before the next release
 

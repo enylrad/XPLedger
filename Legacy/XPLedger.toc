@@ -1,0 +1,14 @@
+## Interface: 120100, 120105, 120007, 16001, 11509, 11508, 20506, 20505, 38002, 40402, 50504, 50503
+## Title: |cff4fc3f7Level|rkin |cff9d9d9d(XPLedger)|r
+## Notes: What Levelkin saved when it was called XPLedger. Keep it on until Levelkin has opened once: it copies your history.
+## Notes-esES: Lo que Levelkin guardó cuando se llamaba XPLedger. Déjalo activado hasta abrir Levelkin una vez: copia tu historial.
+## Notes-esMX: Lo que Levelkin guardó cuando se llamaba XPLedger. Déjalo activado hasta abrir Levelkin una vez: copia tu historial.
+## Notes-frFR: Ce que Levelkin a enregistré quand il s’appelait XPLedger. Laissez-le activé jusqu’à la première ouverture de Levelkin : il copie votre historique.
+## Notes-deDE: Was Levelkin gespeichert hat, als es noch XPLedger hieß. Lass es aktiviert, bis Levelkin einmal geladen wurde: Es kopiert deinen Verlauf.
+## Notes-ptBR: O que o Levelkin guardou quando se chamava XPLedger. Deixe ativado até abrir o Levelkin uma vez: ele copia seu histórico.
+## Notes-itIT: Ciò che Levelkin ha salvato quando si chiamava XPLedger. Lascialo attivo finché non apri Levelkin una volta: copia la tua cronologia.
+## Author: enylrad
+## Version: 0.5.2
+## SavedVariables: XPLedgerDB
+
+# No file to load: the game ties what an addon saved to its folder, and this is the folder of the old name.
