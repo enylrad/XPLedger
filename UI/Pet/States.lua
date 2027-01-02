@@ -16,6 +16,7 @@ Pet.STATES = {
     "party",
     "fight",
     "victory",
+    "boss",
     "relief",
     "panic",
     "dead",
@@ -46,7 +47,7 @@ function Pet:UpdateState(force)
     if state == self.state and effect == self.effect and not force then
         return
     end
-    self.state, self.effect = state, effect
+    self.state, self.effect, self.stateSince = state, effect, GetTime()
     self.sprite:SetAnimation(state, force)
     self.effects:SetEmitter(effect)
 end

@@ -55,7 +55,7 @@ const LARGE_WIDTH = 1024;
 const LARGE_HEIGHT = 512;
 // Preview options: --rows=6-11 shows only those rows, --scale=5 the zoom.
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/^--/, '').split('=')));
-const [firstRow, lastRow] = (args.rows || `0-${murloc.GASP_ROW}`).split('-').map(Number);
+const [firstRow, lastRow] = (args.rows || `0-${murloc.BOSS_ROW}`).split('-').map(Number);
 const PREVIEW_SCALE = Number(args.scale) || 3;
 
 const root = path.resolve(__dirname, '..', '..');

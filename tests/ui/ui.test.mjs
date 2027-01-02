@@ -223,6 +223,12 @@ for (const flavor of FLAVORS) {
                     assert.equal(heights.at(-1), 0, 'it ends on the ground');
                 });
 
+                test('the pet celebrates a boss only when it is beaten', () => {
+                    const isBoss = (call) => call.startsWith(`${PET}:SetTexCoord`) && Number(call.split(' ')[3]) * 32 === 28;
+                    assert.ok(!callsIn(calls, 'the pet, against a boss').some(isBoss));
+                    assert.ok(callsIn(calls, 'the pet, with a boss beaten').some(isBoss));
+                });
+
                 test('Nihil says sorry with a gesture of its own when it comes back from its rage form', () => {
                     const shown = callsIn(calls, 'the pet');
                     const top = 24 / 32; // the row of the gesture in the sheet

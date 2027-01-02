@@ -93,8 +93,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     brow when you run away, is knocked out when you die and floats as a ghost until you are
     back, walks when you move and rides when you ride or fly (the murloc on a turtle, Nihil on a
     rift of the Void), swims, gasps when you run out of air, fishes and eats the catch, sleeps
-    while you are away, rests with a mug in inns, jumps and lands when you do and copies emotes like
-    `/dance`, `/wave` or `/roar`.
+    while you are away, rests with a mug in inns, jumps and lands when you do, celebrates
+    the bosses you beat, dances with your `/dance` until you move and copies emotes like `/wave`
+    or `/roar`.
   - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous
     when the level bar is almost full.
   - It stands on a plinth that shows your experience: the level, a bar and a text (time to

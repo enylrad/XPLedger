@@ -533,6 +533,7 @@ const ANIMATIONS = [
 const gliding = { eyes: 'look', mouth: 'smile', shear: -0.1 };
 const riding = { mouth: 'smile', arms: ['out', 'out'], sits: true, dy: -5 };
 const gasping = { mouth: 'frown', noShadow: true };
+const triumphant = { eyes: 'happy', mouth: 'open', arms: ['up', 'up'], noShadow: true };
 const gaspingLeft = { eyes: 'wide', arms: ['flail1', 'flail2'], sway: [-3, 2, -3] };
 const gaspingRight = { eyes: 'sad', arms: ['flail2', 'flail1'], sway: [3, -2, 3] };
 
@@ -578,6 +579,15 @@ const MORE_ANIMATIONS = {
         variant(gasping, variant(gaspingRight, { cheeks: true, puff: 1.4, dx: 1 })),
         variant(gasping, variant(gaspingLeft, { mouth: 'o', flat: -1, horns: HORNS_UP })),
         variant(gasping, variant(gaspingRight, { flat: 0.5, arms: ['rest', 'rest'], horns: [[-4.5, 3], [4.5, 3]] })),
+    ],
+    // A star grows over its head, and the others go round it.
+    [murloc.BOSS_ROW]: [
+        variant(triumphant, { flat: 1.5, arms: ['out', 'out'], sway: [-3, 0, 3], planets: 0 }),
+        variant(triumphant, { flat: -1, sway: [1, 0, -1], horns: HORNS_UP, planets: 1, light: ['orb', 0, -13] }),
+        variant(triumphant, {
+            puff: 0.6, sway: [-5, 0, 5], horns: HORNS_UP, planets: 2, light: ['orb', 0, -14], twinkle: true,
+        }),
+        variant(triumphant, { mouth: 'smile', arms: ['reach', 'reach'], sway: [-2, 0, 2], planets: 3 }),
     ],
 };
 

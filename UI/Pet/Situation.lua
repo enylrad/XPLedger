@@ -18,9 +18,11 @@ local EMOTE_ECHO = 0.3 -- seconds in which the same emote arrives twice
 
 local IDLE_FIDGETS = { "idleYawn", "idleJuggle", "idleScratch", "idleEat" }
 
+local DANCE = "dance" -- not a reaction: it lasts until the player moves
+
 -- Emote tokens (the same in every language) and the reaction they trigger.
 local EMOTES = {
-    DANCE = "dance",
+    DANCE = DANCE,
     WAVE = "wave",
     HELLO = "wave",
     BYE = "wave",
@@ -142,10 +144,12 @@ function Pet:OnEmote(token)
         return
     end
     self.lastEmoteAt = now
-    if reaction == "dance" then
+    if reaction ~= DANCE then
+        self:React(reaction)
+    elseif PetState:Dance() then
         self:Remember("dancing")
+        self:UpdateState(true)
     end
-    self:React(reaction)
 end
 
 --- Plays a fidget now and then while nothing happens.
@@ -211,6 +215,11 @@ function Pet:RegisterEvents()
             self:UpdateState()
         end
     end)
+    ns:RegisterEvent("ENCOUNTER_END", function(_, _, _, _, _, success)
+        if ns.SafeNumber(success) == 1 and PetState:BeatBoss() then
+            self:UpdateState(true)
+        end
+    end)
     ns:RegisterEvent("PLAYER_UPDATE_RESTING", function()
         PetState.resting = Compat.IsResting()
         self:UpdateState()
@@ -222,13 +231,13 @@ function Pet:RegisterEvents()
     end)
     ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", function(_, unit, _, spellID)
         if unit == "player" and IsFishingSpell(spellID) then
-            PetState.fishing = true
+            PetState:SetFishing(true)
             self:UpdateState()
         end
     end)
     ns:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP", function(_, unit)
         if unit == "player" and PetState.fishing then
-            PetState.fishing = false
+            PetState:SetFishing(false)
             self:UpdateState()
         end
     end)
