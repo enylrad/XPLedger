@@ -6,8 +6,8 @@
       WindowMotion   the window appears and goes away
       PageMotion     a page that opens appears, and its bars grow one after another
 
-    The lists are in UI\ListMotion.lua, and the tabs and the experience bar in
-    UI\MarkMotion.lua.
+    The lists are in UI\ListMotion.lua, the tabs and the experience bar in
+    UI\MarkMotion.lua, and the buttons of the welcome in UI\ChoiceMotion.lua.
 
     Nothing here runs when nothing moves: each one has a frame whose OnUpdate
     stops because the frame is hidden.
@@ -25,6 +25,22 @@ local Motion = {
     DARK = 0.02, -- a light weaker than this is out
 }
 ns.Motion = Motion
+
+--- Returns where a region is in a window of its same scale: its left, its top, its width and its height. Nothing until
+--- both have their place.
+function Motion.Measure(window, region)
+    local left, top = window:GetLeft(), window:GetTop()
+    if left and region:GetLeft() then
+        return region:GetLeft() - left, region:GetTop() - top, region:GetWidth(), region:GetHeight()
+    end
+end
+
+--- Takes the place and the size that a mark keeps (`x`, `y`, `width`, `height`) a part of the way to others.
+function Motion.Travel(mark, part, x, y, width, height)
+    mark.x, mark.y = mark.x + (x - mark.x) * part, mark.y + (y - mark.y) * part
+    mark.width = mark.width + (width - mark.width) * part
+    mark.height = mark.height + (height - mark.height) * part
+end
 
 -- Seconds.
 local OPEN_TIME, CLOSE_TIME = 0.15, 0.17

@@ -402,6 +402,21 @@ for (const flavor of FLAVORS) {
                 assert.ok(told.indexOf(`${bubble}:Hide`) > hello);
             });
 
+            test('the button that is pointed at grows a little, and comes back', { skip: visit !== 'first login' }, () => {
+                const scales = callsIn(calls, 'the card of a pet, pointed at').flatMap((call) => /^XPLedgerWelcome\/Button\d+:SetScale (.+)/.exec(call)?.[1] ?? []).map(Number);
+                assert.ok(scales.some((scale) => scale > 1 && scale < 1.03), 'it grows little by little');
+                assert.equal(Math.max(...scales), 1.035);
+                assert.equal(scales.at(-1), 1);
+            });
+
+            test('the mark of the welcome goes from one pet to the other, and stays there', { skip: visit !== 'first login' }, () => {
+                const moved = callsIn(calls, 'one pet, and then another').filter((call) => /^XPLedgerWelcome\/Frame\d+:Set(AllPoints|Point CENTER XPLedgerWelcome TOPLEFT)/.test(call));
+                const way = moved.flatMap((call) => / TOPLEFT ([\d.]+)/.exec(call)?.[1] ?? []).map(Number);
+                assert.ok(way.length > 3, 'it takes some frames');
+                assert.deepEqual(way, [...way].sort((one, other) => one - other));
+                assert.match(moved.at(-1), /:SetAllPoints XPLedgerWelcome\/Button\d+$/);
+            });
+
             test('Nihil is chosen with the voice that the player ticks', { skip: visit !== 'first login' }, () => {
                 const ticked = callsIn(calls, 'the voice without a filter, ticked');
                 assert.ok(ticked.some((call) => call.endsWith(':SetText You chose me. Your first mistake today.')));

@@ -359,10 +359,18 @@ local function GetScreenCenter()
 end
 methods.GetCenter = GetScreenCenter
 
-local function GetOrigin()
+function methods.GetLeft(self)
+    return states[self].left or 0
+end
+
+--- Says where the left side of a widget is, for what moves between two of them.
+function interface.putAt(widget, left)
+    states[widget].left = left
+end
+
+function methods.GetBottom()
     return 0
 end
-methods.GetLeft, methods.GetBottom = GetOrigin, GetOrigin
 methods.GetRight, methods.GetTop = methods.GetWidth, methods.GetHeight
 methods.GetEffectiveScale = methods.GetScale
 

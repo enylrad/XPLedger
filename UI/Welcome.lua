@@ -18,6 +18,7 @@ local Welcome = ns:NewModule("Welcome")
 Welcome.windows = {} -- by style
 local Theme = ns.Theme
 local PetSprite = ns.PetSprite
+local SetButtonSize = ns.ChoiceMotion.SetButtonSize
 
 local NO_PET = "none" -- the choice of the last card
 local UNFILTERED = "void" -- the pet with a voice without a filter
@@ -37,6 +38,7 @@ local NAME_GAP, KIND_GAP, LINE_GAP = 8, 3, 6
 local CHECK_GAP, CHECK_HEIGHT = 6, 26
 local BUBBLE_Y = -20 -- from the top of the picture, where the heads are
 local CHOSEN_LINE = 2 -- width of the line around what is chosen
+local MARK_LEVEL = 1 -- frame levels of that line over the cards
 local ASK_GAP, ANSWER_GAP = 14, 6 -- over a question, and between it and what answers it
 local LANGUAGE_HEIGHT, LANGUAGE_PADDING, LANGUAGE_GAP = 24, 10, 5
 local LOOK_HEIGHT, LOOK_PADDING = 50, 10
@@ -52,10 +54,9 @@ local SAMPLE = { level = 21, seconds = 6480, progress = 0.36 }
 -- Cards
 --------------------------------------------------------------------------------
 
---- Creates what a card shows while it is the chosen one.
-local function CreateChosenMark(card)
-    local mark = CreateFrame("Frame", nil, card)
-    mark:SetAllPoints()
+--- Creates the motion of some choices that will be inside `parent`, with the mark of the one that is chosen.
+local function CreateChoiceMotion(parent)
+    local mark = CreateFrame("Frame", nil, parent)
     Theme:CreateTexture(mark, Theme.colors.selection, "BACKGROUND"):SetAllPoints()
     for _, side in ipairs({
         { "TOPLEFT", "TOPRIGHT", "SetHeight" },
@@ -69,8 +70,7 @@ local function CreateChosenMark(card)
         line:SetPoint(to)
         line[resize](line, CHOSEN_LINE)
     end
-    mark:Hide()
-    return mark
+    return ns.ChoiceMotion.New(parent, mark)
 end
 
 local function CreateWrappedText(card, role, above, gap)
@@ -81,28 +81,22 @@ local function CreateWrappedText(card, role, above, gap)
     return text
 end
 
---- Creates something to choose, empty, with its light and its mark.
-local function CreateChoice(parent, choice, onClick)
-    local card = Theme:CreateCard(parent, "Button")
+--- Creates something to choose, empty, with its light.
+local function CreateChoice(motion, choice, onClick)
+    local card = Theme:CreateCard(motion.parent, "Button")
     card.choice = choice
     card.light = CreateFrame("Frame", nil, card)
     card.light:SetAllPoints()
     Theme:AddRowLight(card.light)
-    card.light:Hide()
-    card.mark = CreateChosenMark(card)
-    card:SetScript("OnEnter", function()
-        card.light:Show()
-    end)
-    card:SetScript("OnLeave", function()
-        card.light:Hide()
-    end)
     card:SetScript("OnClick", onClick)
+    motion:Add(card)
+    motion.mark:SetFrameLevel(card:GetFrameLevel() + MARK_LEVEL)
     return card
 end
 
 --- Creates a card without its picture.
-local function CreateCard(parent, choice)
-    local card = CreateChoice(parent, choice, function()
+local function CreateCard(motion, choice)
+    local card = CreateChoice(motion, choice, function()
         Welcome:Choose(choice)
     end)
     card.picture = CreateFrame("Frame", nil, card)
@@ -119,8 +113,8 @@ local function CreateCard(parent, choice)
     return card
 end
 
-local function CreatePetCard(parent, species)
-    local card = CreateCard(parent, species)
+local function CreatePetCard(motion, species)
+    local card = CreateCard(motion, species)
     card.sprite = PetSprite.Create(card.picture)
     card.sprite:SetSpecies(species)
     card.speech = ns.Pet.CreateSpeech(card)
@@ -140,16 +134,16 @@ local function CreateSampleBar(parent)
     return bar
 end
 
-local function CreateBarCard(parent)
-    local card = CreateCard(parent, NO_PET)
+local function CreateBarCard(motion)
+    local card = CreateCard(motion, NO_PET)
     card.bar = CreateSampleBar(card.picture)
     card.bar:SetPoint("CENTER")
     return card
 end
 
 --- Creates what chooses a style, with the bar as it is in that one.
-local function CreateLook(parent, style)
-    local look = CreateChoice(parent, style, function()
+local function CreateLook(motion, style)
+    local look = CreateChoice(motion, style, function()
         Welcome:ChooseStyle(style)
     end)
     look.bar = Theme:DrawIn(style, function()
@@ -168,8 +162,8 @@ local function CreateLook(parent, style)
 end
 
 --- Creates the button of a language, without its name.
-local function CreateLanguage(parent, locale)
-    local button = CreateChoice(parent, locale, function()
+local function CreateLanguage(motion, locale)
+    local button = CreateChoice(motion, locale, function()
         Welcome:ChooseLanguage(locale)
     end)
     button.name = Theme:CreateText(button, "normal", "CENTER")
@@ -178,7 +172,7 @@ local function CreateLanguage(parent, locale)
 end
 
 --- Creates the box of the voice without a filter. To tick it chooses the pet too, which answers with that voice.
-local function CreateUnfilteredCheck(card)
+local function CreateUnfilteredCheck(motion, card)
     local check = Theme:CreateCheckbox(card, "WELCOME_UNFILTERED", function()
         return Welcome.isUnfiltered
     end, function(isUnfiltered)
@@ -186,14 +180,14 @@ local function CreateUnfilteredCheck(card)
         Welcome:Choose(UNFILTERED)
     end)
     check:HookScript("OnEnter", function()
-        card.light:Show()
+        motion:Point(card, true)
         GameTooltip:SetOwner(check, "ANCHOR_RIGHT")
         GameTooltip:SetText(ns.L["OPT_PET_HARSH"], 1, 1, 1)
         GameTooltip:AddLine(ns.L["OPT_PET_HARSH_DESC"], nil, nil, nil, true)
         GameTooltip:Show()
     end)
     check:HookScript("OnLeave", function()
-        card.light:Hide()
+        motion:Point(card, false)
         Theme.HideTooltip()
     end)
     return check
@@ -281,36 +275,39 @@ function Welcome:CreateWindow()
     Theme:SetLocalizedText(lead, "WELCOME_LEAD")
 
     local cards, looks = window.cards, window.looks
+    local cardMotion = CreateChoiceMotion(frame)
     for _, species in ipairs(ns.Preferences:GetChoices("pet.species")) do
-        cards[#cards + 1] = CreatePetCard(frame, species)
+        cards[#cards + 1] = CreatePetCard(cardMotion, species)
         if species == UNFILTERED then
             window.unfiltered = cards[#cards]
-            window.check = CreateUnfilteredCheck(window.unfiltered)
+            window.check = CreateUnfilteredCheck(cardMotion, window.unfiltered)
         end
     end
-    cards[#cards + 1] = CreateBarCard(frame)
+    cards[#cards + 1] = CreateBarCard(cardMotion)
     for i, card in ipairs(cards) do
-        card:SetPoint("TOPLEFT", PADDING + (i - 1) * (CARD_WIDTH + CARD_GAP), CARDS_Y)
+        card.slot:SetPoint("TOPLEFT", PADDING + (i - 1) * (CARD_WIDTH + CARD_GAP), CARDS_Y)
     end
 
     window.askLanguage = Theme:CreateText(frame, "accent", "CENTER")
     Theme:SetLocalizedText(window.askLanguage, "WELCOME_LANGUAGE")
     window.languageRow = CreateFrame("Frame", nil, frame)
     window.languageRow:SetHeight(LANGUAGE_HEIGHT)
+    local languageMotion = CreateChoiceMotion(window.languageRow)
     for i, locale in ipairs(ns.Preferences:GetChoices("pet.locale")) do
-        local button = CreateLanguage(window.languageRow, locale)
+        local button = CreateLanguage(languageMotion, locale)
         if i == 1 then
-            button:SetPoint("LEFT")
+            button.slot:SetPoint("LEFT")
         else
-            button:SetPoint("LEFT", window.languages[i - 1], "RIGHT", LANGUAGE_GAP, 0)
+            button.slot:SetPoint("LEFT", window.languages[i - 1].slot, "RIGHT", LANGUAGE_GAP, 0)
         end
         window.languages[i] = button
     end
 
     window.askStyle = Theme:CreateText(frame, "accent", "CENTER")
     Theme:SetLocalizedText(window.askStyle, "WELCOME_STYLE")
+    local lookMotion = CreateChoiceMotion(frame)
     for _, style in ipairs(ns.Preferences:GetChoices("style")) do
-        looks[#looks + 1] = CreateLook(frame, style)
+        looks[#looks + 1] = CreateLook(lookMotion, style)
     end
     window.note = Theme:CreateText(frame, "muted", "CENTER")
     window.start = Theme:CreateButton(
@@ -324,6 +321,10 @@ function Welcome:CreateWindow()
             self:Start()
         end
     )
+    local startMotion = ns.ChoiceMotion.New(frame)
+    startMotion:Add(window.start)
+    SetButtonSize(window.start, BUTTON_WIDTH, BUTTON_HEIGHT)
+    window.motions = { cards = cardMotion, languages = languageMotion, looks = lookMotion, start = startMotion }
 
     frame:SetScript("OnUpdate", function(_, elapsed)
         for _, card in ipairs(cards) do
@@ -364,7 +365,7 @@ function Welcome:SizeLanguages()
     for _, button in ipairs(self.window.languages) do
         button.name:SetText(GetLanguageName(button.choice))
         local width = button.name:GetStringWidth() + 2 * LANGUAGE_PADDING
-        button:SetSize(width, LANGUAGE_HEIGHT)
+        SetButtonSize(button, width, LANGUAGE_HEIGHT)
         total = total + width + LANGUAGE_GAP
     end
     self.window.languageRow:SetWidth(total)
@@ -387,7 +388,7 @@ function Welcome:ApplySize()
     check:SetPoint("TOP", line, "BOTTOM", -check.label:GetStringWidth() / 2, -CHECK_GAP)
     local cardHeight = -PICTURE_Y + PICTURE_SIZE + NAME_GAP + KIND_GAP + LINE_GAP + tallest + CARD_PADDING
     for _, card in ipairs(window.cards) do
-        card:SetSize(CARD_WIDTH, cardHeight)
+        SetButtonSize(card, CARD_WIDTH, cardHeight)
     end
 
     local width = #window.cards * (CARD_WIDTH + CARD_GAP) - CARD_GAP
@@ -401,14 +402,14 @@ function Welcome:ApplySize()
     y = y - window.askStyle:GetStringHeight() - ANSWER_GAP
     local lookWidth = (width + CARD_GAP) / #window.looks - CARD_GAP
     for i, look in ipairs(window.looks) do
-        look:SetPoint("TOPLEFT", PADDING + (i - 1) * (lookWidth + CARD_GAP), y)
-        look:SetSize(lookWidth, LOOK_HEIGHT)
+        look.slot:SetPoint("TOPLEFT", PADDING + (i - 1) * (lookWidth + CARD_GAP), y)
+        SetButtonSize(look, lookWidth, LOOK_HEIGHT)
     end
     y = y - LOOK_HEIGHT - NOTE_GAP
     window.note:SetPoint("TOP", 0, y)
     window.note:SetText((self:GetNote()))
     y = y - window.note:GetStringHeight() - BUTTON_GAP
-    window.start:SetPoint("TOP", 0, y)
+    window.start.slot:SetPoint("TOP", 0, y)
     window.frame:SetSize(width + 2 * PADDING, -y + BUTTON_HEIGHT + PADDING)
 end
 
@@ -421,23 +422,32 @@ function Welcome:ShowSamples()
     end
 end
 
+--- Takes each mark to what is chosen, with the style given. They go there little by little.
+function Welcome:MoveMarks(style)
+    local motions = self.window.motions
+    motions.cards:Choose(self.choice)
+    motions.languages:Choose(self.locale)
+    motions.looks:Choose(style)
+end
+
+--- Leaves the buttons and the marks still, in their places.
+function Welcome:StopButtons()
+    for _, motion in pairs(self.window.motions) do
+        motion:Finish()
+    end
+end
+
 --- Shows what is chosen, and what will happen with it.
 function Welcome:Refresh()
     local window = self.window
-    for _, card in ipairs(window.cards) do
-        card.mark:SetShown(card.choice == self.choice)
-    end
+    self:MoveMarks(self.style)
     local hasLanguage, colors = self:HasLanguage(), Theme.colors
     window.languageRow:SetAlpha(hasLanguage and 1 or DISABLED_ALPHA)
     for _, button in ipairs(window.languages) do
         local isChosen = button.choice == self.locale
         local color = isChosen and colors.accent or colors.text
         button:SetEnabled(hasLanguage)
-        button.mark:SetShown(isChosen)
         button.name:SetTextColor(color[1], color[2], color[3])
-    end
-    for _, look in ipairs(window.looks) do
-        look.mark:SetShown(look.choice == self.style)
     end
     window.check:Refresh()
     local note, color = self:GetNote()
@@ -478,9 +488,13 @@ end
 
 --- Shows a style at once if it can be, or tells that there will be a reload.
 function Welcome:ChooseStyle(style)
+    local last = self.style
     self.style = style
     if Theme:ChangeStyle(style) then
+        -- The window of this style goes on from what was seen in the other one.
         self:UseWindow()
+        self:MoveMarks(last)
+        self:StopButtons()
     end
     self:Refresh()
 end
@@ -528,6 +542,7 @@ function Welcome:Open()
     self:UseWindow()
     self:ApplySize()
     self:Refresh()
+    self:StopButtons()
     self.window.motion:Open()
     self.escape = self.escape
         or ns.WindowMotion.CreateEscape("XPLedgerWelcomeEscape", function()

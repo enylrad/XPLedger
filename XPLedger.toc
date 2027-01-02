@@ -81,6 +81,7 @@ UI\Motion.lua
 UI\ListMotion.lua
 UI\Table.lua
 UI\MarkMotion.lua
+UI\ChoiceMotion.lua
 UI\Notices.lua
 UI\TooltipParts.lua
 UI\Tooltip.lua
