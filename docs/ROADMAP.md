@@ -19,6 +19,9 @@ Each one is a pull request of its own, or a few, opened when no other is.
 - **A welcome screen**, towards the end, for who opens the addon for the first time: whether they want a pet, and which
   one. Who wants none goes on without it. It takes the place of the question with yes and no that the game asks today,
   and has a preview that the owner approves before it is coded.
+- **One bar in place of two**, along with that screen: the small one under the pet is the one that stays, alone when
+  there is no pet. What the shortcut does passes to it: its tooltip, its click, and moving and locking it. It has a
+  preview first too.
 - **The name of the addon is thought again**, last of all. Another name must not lose what the players have saved under
   this one.
 
