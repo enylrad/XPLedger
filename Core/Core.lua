@@ -171,7 +171,7 @@ ns.MESSAGES = setmetatable({
     SETTINGS_CHANGED = "XPL_SETTINGS_CHANGED",
     LOCALE_CHANGED = "XPL_LOCALE_CHANGED", -- code of the language
     STYLE_CHANGED = "XPL_STYLE_CHANGED", -- what is on the screen has to be drawn again
-    DATA_RESET = "XPL_DATA_RESET", -- key of the character that was erased
+    DATA_RESET = "XPL_DATA_RESET", -- key of the character that was erased, or replaced by another copy of it
 }, {
     __index = function(_, name)
         error("unknown message: " .. tostring(name), 2)

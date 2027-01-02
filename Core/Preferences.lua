@@ -166,6 +166,21 @@ function Preferences:Copy()
     return copy
 end
 
+--- Saves the values of a copy that the preferences take, and tells it once.
+function Preferences:Replace(copy)
+    for _, preference in pairs(PREFERENCES) do
+        local section = copy
+        if preference.section then
+            section = type(copy[preference.section]) == "table" and copy[preference.section] or {}
+        end
+        local value = section[preference.key]
+        if not preference.isConsent and IsValid(preference, value) then
+            GetSavedTable(preference)[preference.key] = value
+        end
+    end
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+end
+
 --------------------------------------------------------------------------------
 -- Lifecycle
 --------------------------------------------------------------------------------

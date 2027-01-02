@@ -244,7 +244,8 @@ local MIGRATIONS = {
     },
 }
 
-local function Migrate(db)
+--- Brings saved data of any earlier version to the shape of this one.
+function Database.Migrate(db)
     if type(db.schema) ~= "number" then
         db.schema = FIRST_SCHEMA
     end
@@ -267,7 +268,7 @@ function Database:OnInitialize()
         _G.XPLedgerDB = db
     end
 
-    Migrate(db)
+    Database.Migrate(db)
 
     db.settings = ns.ApplyDefaults(type(db.settings) == "table" and db.settings or {}, DEFAULT_STATE)
     db.characters = type(db.characters) == "table" and db.characters or {}
@@ -607,6 +608,15 @@ end
 -- Character records
 --------------------------------------------------------------------------------
 
+--- The order of the characters in every list: the highest level first, and then by name.
+function Database.IsBefore(first, second)
+    local firstLevel, secondLevel = first.record.level or 0, second.record.level or 0
+    if firstLevel ~= secondLevel then
+        return firstLevel > secondLevel
+    end
+    return first.key < second.key
+end
+
 --- Returns all characters as an array of { key, record } sorted by level
 --- (highest first) and then by name.
 function Database:GetCharacterList()
@@ -614,14 +624,31 @@ function Database:GetCharacterList()
     for key, record in pairs(ns.db.characters) do
         list[#list + 1] = { key = key, record = record }
     end
-    table.sort(list, function(first, second)
-        local firstLevel, secondLevel = first.record.level or 0, second.record.level or 0
-        if firstLevel ~= secondLevel then
-            return firstLevel > secondLevel
-        end
-        return first.key < second.key
-    end)
+    table.sort(list, Database.IsBefore)
     return list
+end
+
+--- The key of a character that comes from elsewhere if it is here too, maybe with another name, or nil.
+function Database:FindCharacter(key, record)
+    return record.guid and FindByGUID(record.guid, record.realm) or (ns.db.characters[key] and key) or nil
+end
+
+--- Saves a character that comes from elsewhere, in place of the one that was there. Of who is playing only the history
+--- is taken: the game tells the rest.
+function Database:PutCharacter(key, record)
+    local mine = ns.db.characters[key]
+    if key == ns.charKey then
+        for field in pairs(CHARACTER_DEFAULTS) do
+            mine[field] = record[field]
+        end
+        mine.goal = record.goal
+        mine.deathCount = math.max(mine.deathCount or 0, record.deathCount or 0)
+    else
+        record.barPosition = mine and mine.barPosition
+        ns.db.characters[key] = record
+    end
+    ns.ApplyDefaults(ns.db.characters[key], CHARACTER_DEFAULTS)
+    ns:SendMessage(ns.MESSAGES.DATA_RESET, key)
 end
 
 --- Returns the number of tracked characters.
