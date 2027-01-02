@@ -505,6 +505,12 @@ for (const flavor of FLAVORS) {
                 assert.ok(firstTexts.some((texts) => texts.includes('30m faster')));
             });
 
+            test('the progress is a line of many short segments, with the soft image', comparing, () => {
+                const told = callsIn(calls, 'the progress of every day');
+                assert.ok(told.filter((call) => call.includes(':SetStartPoint ')).length > 20);
+                assert.ok(calls.some((call) => /:SetTexture .*Media\\Line\.tga/.test(call)));
+            });
+
             test('a level that ended is not in progress, also if nobody knows what it took', comparing, () => {
                 const told = callsIn(calls, 'against another character');
                 const rowsInProgress = told.filter((call) => /^XPLedgerMainPanel.*:SetText In progress$/.test(call));

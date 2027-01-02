@@ -9,7 +9,8 @@ import { Lua } from 'wasmoon-lua5.1';
 import { ADDON_NAME, readText, repositoryRoot } from '../checks/lib.mjs';
 
 const require = createRequire(import.meta.url);
-const { SPECIES, LARGE, IMAGES, encodeTGA } = require('./build-pets.js');
+const { SPECIES, LARGE, IMAGES } = require('./build-pets.js');
+const { encodeTGA } = require('../tga.js');
 const rage = require('./rage-art.js');
 
 const SPRITE_FILE = 'UI/Pet/Sprite.lua';
