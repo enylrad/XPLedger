@@ -58,8 +58,10 @@ end
 
 --- Projection of the level goal of a character record, or nil without goal.
 --- Fields: level, deadline, reachedAt, levelsLeft, playedLeft (seconds, at the
---- recent pace), timeLeft (until the deadline) and hoursPerDay (played hours
---- needed every day).
+--- recent pace), timeLeft (until the deadline), hoursPerDay (played hours
+--- needed every day), share (0 to 1, of the way since the goal was set) and
+--- arrivesAt (when it will be reached if the days go on like the ones since
+--- then, known after the first one).
 function Goals:GetProjection(record)
     local goal = record.goal
     if type(goal) ~= "table" or not goal.level then
@@ -77,7 +79,16 @@ function Goals:GetProjection(record)
             level, fraction = current, xp / maxXP
         end
     end
-    projection.levelsLeft = math.max(0, goal.level - level - fraction)
+    local progress = math.max(level + fraction, ns.History:GetProgressAt(record) or 0)
+    projection.levelsLeft = math.max(0, goal.level - progress)
+    local start = goal.setAt and ns.History:GetProgressAt(record, goal.setAt)
+    if start and start < goal.level then
+        projection.share = ns.Clamp((progress - start) / (goal.level - start), 0, 1)
+        local elapsed = time() - goal.setAt
+        if projection.share > 0 and elapsed >= ns.DAY then
+            projection.arrivesAt = time() + elapsed * (1 - projection.share) / projection.share
+        end
+    end
 
     local _, _, recentAverage = ns.History:GetRecentPace(record)
     if recentAverage then
@@ -90,6 +101,24 @@ function Goals:GetProjection(record)
         end
     end
     return projection
+end
+
+--- How the experience goal of the session goes, or nil without one. Fields: target, xp, share (0 to 1) and timeLeft
+--- (seconds, at the current pace, when it is known).
+function Goals:GetSessionProjection()
+    local target = ns.settings.goals.sessionXP or 0
+    if target <= 0 then
+        return nil
+    end
+    local xp = ns.Tracker:GetSession().xp
+    local estimate = ns.Tracker:GetEstimate()
+    local rate = estimate.rate or estimate.sessionRate
+    return {
+        target = target,
+        xp = xp,
+        share = math.min(1, xp / target),
+        timeLeft = rate and rate > 0 and math.max(0, target - xp) / rate * ns.HOUR or nil,
+    }
 end
 
 --- One line describing the level goal of a record, or nil without goal.

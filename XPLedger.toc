@@ -80,6 +80,7 @@ UI\Views\Characters.lua
 UI\Views\Sources.lua
 UI\Views\Runs.lua
 UI\Views\Stats.lua
+UI\Views\Records.lua
 UI\Views\Friends.lua
 UI\Options.lua
 UI\Options\MainPage.lua

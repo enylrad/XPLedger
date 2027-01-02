@@ -551,10 +551,16 @@ function Skin:CreateSegmented(parent, options, getter, setter)
     return holder
 end
 
+--- Creates a box with the background of the tiles and nothing in it.
+function Skin:CreateCard(parent)
+    local card = CreateFrame("Frame", nil, parent)
+    AddTileArt(card)
+    return card
+end
+
 function Skin:CreateStat(parent, label)
-    local tile = CreateFrame("Frame", nil, parent)
+    local tile = self:CreateCard(parent)
     tile:SetHeight(48)
-    AddTileArt(tile)
 
     tile.label = self:CreateText(tile, "label")
     tile.label:SetPoint("TOPLEFT", 10, -9)

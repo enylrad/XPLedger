@@ -32,6 +32,7 @@
                                            Returns true if it stays on the chosen one
       PlaceSelector(window, selector)      where the list of characters goes
       CreateButton, CreateDropdown, CreateSegmented, CreateStat, BrandTitle
+      CreateCard(parent)                   an empty box that looks like a stat
       AddRim(frame)                        the lines around a large bar
       CreateXPBar(parent, isLarge)         a large one has a frame, and keeps its
                                            color while the character is rested.

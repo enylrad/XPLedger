@@ -338,11 +338,17 @@ function Skin:CreateSegmented(parent, options, getter, setter)
     return holder
 end
 
+--- Creates a box with the background of the tiles and nothing in it.
+function Skin:CreateCard(parent)
+    local card = CreateFrame("Frame", nil, parent)
+    Flat(card, Theme.colors.surface)
+    return card
+end
+
 --- Stat tile: a small caption above a large value.
 function Skin:CreateStat(parent, label)
-    local tile = CreateFrame("Frame", nil, parent)
+    local tile = self:CreateCard(parent)
     tile:SetHeight(46)
-    Flat(tile, Theme.colors.surface)
 
     tile.label = self:CreateText(tile, "label")
     tile.label:SetFont(self.FONT, 10, "")

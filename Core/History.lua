@@ -328,6 +328,19 @@ function History:AddSample()
     end
 end
 
+--- Returns the progress (level + fraction) a record had at a moment, or the first one known after it. Without a
+--- moment, the last one. Nil when none was noted.
+function History:GetProgressAt(record, moment)
+    local samples = record.samples
+    local times, values = samples and samples.t or {}, samples and samples.v or {}
+    for i = #times, 1, -1 do
+        if not moment or times[i] <= moment then
+            return values[i]
+        end
+    end
+    return values[1]
+end
+
 --------------------------------------------------------------------------------
 -- Level up summary
 --------------------------------------------------------------------------------
