@@ -6,8 +6,6 @@
       When      experience per weekday and per hour, days played, streaks
       Zones     experience per zone
       Prey      most killed creatures and best rewarded quests
-    The friends ranking has its own view (see Friends), built from the same
-    blocks (ns.StatsBlocks).
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -16,8 +14,6 @@ local Theme = ns.Theme
 local L = ns.L
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
-local TILE_GAP = 8
-local TILE_HEIGHT = 48
 local COLUMN_GAP = 16
 local COLUMN_WIDTH = (CONTENT_WIDTH - COLUMN_GAP) / 2
 
@@ -34,7 +30,6 @@ local GROUP_COLUMNS = {
     { x = 160, width = 174, justify = "RIGHT", role = "normal" },
 }
 local SOURCES_TOP, SOURCES_HEIGHT, SOURCES_GAP = 6, 16, 5 -- the bar under the last heading, and its legend
-local SWATCH_SIZE, LEGEND_SPACE = 8, "   "
 
 -- The graphs and the tiles of When, from the top of the page.
 local GRAPH_TOP, GRAPH_HEIGHT = -36, 176
@@ -498,13 +493,7 @@ function Figures:Show(data)
         SetTile(row, row.read(data))
     end
     self.sources:SetSources(data.sources)
-    local legend = {}
-    for _, source in ipairs(ns.Sources.SOURCES) do
-        if (data.sources[source] or 0) > 0 then
-            legend[#legend + 1] = Theme.Swatch(Theme.sourceColors[source], SWATCH_SIZE) .. " " .. L["SOURCE_" .. source]
-        end
-    end
-    self.legend:SetText(#legend > 0 and table.concat(legend, LEGEND_SPACE) or L["SOURCES_EMPTY"])
+    self.legend:SetText(Theme.SourceLegend(data.sources) or L["SOURCES_EMPTY"])
 end
 
 --- A bar for each day or hour. The best one stands out.
@@ -606,13 +595,6 @@ function Prey:Show(data)
         return ns.Stats.QuestName(entry), ns.FormatInteger(entry.xp), Share(entry.xp, quest.xp), entry.level or "?"
     end, "STATS_NO_DATA")
 end
-
--- Shared with the Friends view.
-ns.StatsBlocks = {
-    SetTile = SetTile,
-    TILE_HEIGHT = TILE_HEIGHT,
-    TILE_GAP = TILE_GAP,
-}
 
 for _, view in ipairs({ Figures, When, Zones, Prey }) do
     ns.MainPanel:RegisterView(view)

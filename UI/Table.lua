@@ -12,6 +12,7 @@
       table.tooltip(tooltip, entry), table.onClick(entry)
       table.isSelected(entry)          true gives the row a background
       table.paint(cells, entry)        after the row is written
+      table.titles                     the texts over the columns
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -64,7 +65,8 @@ function Table.New(parent, columns, width, rowCount, rowHeight)
     local tableFrame = CreateFrame("Frame", nil, parent)
     tableFrame:SetSize(width, Table.HEADER_HEIGHT + rowCount * rowHeight)
     tableFrame.entries = {}
-    Theme:CreateTableHeader(tableFrame, Theme.PlaceColumns(columns), TITLE_TOP, 1 - Table.HEADER_HEIGHT)
+    tableFrame.titles =
+        Theme:CreateTableHeader(tableFrame, Theme.PlaceColumns(columns), TITLE_TOP, 1 - Table.HEADER_HEIGHT)
 
     local list = CreateFrame("Frame", nil, tableFrame)
     list:SetPoint("BOTTOMLEFT")

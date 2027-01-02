@@ -370,6 +370,20 @@ function Theme:CreateSourceBar(parent, width, height, hasLabels)
     return bar
 end
 
+local SWATCH_SIZE, LEGEND_SPACE = 8, "   "
+
+--- Returns what the colors of a source bar mean, for the sources that `sources` has, or nil if it has none.
+function Theme.SourceLegend(sources)
+    local legend = {}
+    for _, source in ipairs(ns.Sources.SOURCES) do
+        if (sources[source] or 0) > 0 then
+            local swatch = Theme.Swatch(Theme.sourceColors[source], SWATCH_SIZE)
+            legend[#legend + 1] = swatch .. " " .. ns.L["SOURCE_" .. source]
+        end
+    end
+    return legend[1] and table.concat(legend, LEGEND_SPACE)
+end
+
 --- Adds a line to a tooltip, with what it is at the left and its value at the right.
 function Theme.AddPair(tooltip, label, value)
     local muted = Theme.colors.muted

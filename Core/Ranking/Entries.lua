@@ -31,20 +31,47 @@ function Ranking.GetSpeed(entry)
     return (entry.level - 1 + (entry.progress or 0) / Ranking.PROGRESS_SCALE) / (entry.played / ns.HOUR)
 end
 
-local SORTS = {
-    deaths = function(entry)
-        return entry.deaths
-    end,
-    level = function(entry)
-        return (entry.level or 0) + (entry.progress or 0) / Ranking.PROGRESS_SCALE
-    end,
-    speed = function(entry)
-        return Ranking.GetSpeed(entry)
-    end,
-    optimization = function(entry)
-        return entry.efficiency
-    end,
+--- What is compared between two characters, in order, and which value is the better one. Nobody is better for having
+--- played more.
+Ranking.FIGURES = {
+    { id = "level", better = "higher" },
+    { id = "rate", better = "higher" },
+    { id = "eta", better = "lower" },
+    { id = "efficiency", better = "higher" },
+    { id = "speed", better = "higher" },
+    { id = "played" },
+    { id = "deaths", better = "lower" },
+    { id = "kills", better = "higher" },
+    { id = "quests", better = "higher" },
+    { id = "runs", better = "higher" },
 }
+
+--- Returns the value of a figure of an entry, or nil if it is not known. A level counts the part of it done.
+function Ranking.GetFigure(entry, id)
+    if id == "level" then
+        return entry.level and entry.level + (entry.progress or 0) / Ranking.PROGRESS_SCALE
+    elseif id == "speed" then
+        return Ranking.GetSpeed(entry)
+    end
+    return entry[id]
+end
+
+--- Returns which of two entries has the better value of a figure, or nil if none has.
+function Ranking.GetBetter(figure, first, second)
+    local firstValue, secondValue = Ranking.GetFigure(first, figure.id), Ranking.GetFigure(second, figure.id)
+    if not figure.better or not firstValue or not secondValue or firstValue == secondValue then
+        return nil
+    end
+    return (firstValue > secondValue) == (figure.better == "higher") and first or second
+end
+
+-- The figure that each order of the table looks at.
+local SORTS = { deaths = "deaths", level = "level", speed = "speed", optimization = "efficiency", rate = "rate" }
+
+--- Returns the value that puts an entry in its place for a `sort` of GetEntries, or nil if it is not known.
+function Ranking.GetSortValue(entry, sort)
+    return Ranking.GetFigure(entry, SORTS[sort] or SORTS.deaths)
+end
 
 local function OwnEntry(key, record)
     local current = key == ns.charKey
@@ -102,9 +129,9 @@ local function FriendEntry(key, member)
 end
 
 --- Every row of the ranking: the account's characters (`mine` = true) and
---- the friends who share, sorted by `sort`: "deaths", "level", "speed" or
---- "optimization" (levels per active hour). The highest goes first, and the
---- rows without a value last.
+--- the friends who share, sorted by `sort`: "deaths", "level", "speed",
+--- "optimization" (levels per active hour) or "rate". The highest goes first,
+--- and the rows without a value last.
 function Ranking:GetEntries(sort)
     local entries = {}
     for key, record in pairs(ns.db.characters) do
@@ -119,10 +146,9 @@ function Ranking:GetEntries(sort)
             end
         end
     end
-    local value = SORTS[sort] or SORTS.deaths
     local keys = {}
     for _, entry in ipairs(entries) do
-        keys[entry] = value(entry)
+        keys[entry] = Ranking.GetSortValue(entry, sort)
     end
     table.sort(entries, function(first, second)
         local firstValue, secondValue = keys[first], keys[second]

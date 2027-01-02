@@ -456,6 +456,17 @@ for (const flavor of FLAVORS) {
                 assert.match(shown, /:SetText \S+150%\|r\n/);
             });
 
+            test('a friend is compared with who is playing, and the better value of each figure stands out', comparing, () => {
+                const better = { 'Blizzard style': '0.25 1 0.25', 'Minimal style': '0.37 0.8 0.48' }[visit];
+                const shown = callsIn(calls, 'open CHARACTERS, FRIENDS');
+                assert.ok(shown.some((call) => call.endsWith(':SetText You and Friend')));
+                const colorOf = (text) => shown[shown.findIndex((call) => call.endsWith(`:SetText ${text}`)) + 1];
+                if (better) {
+                    assert.ok(colorOf('22 (50%)').endsWith(`:SetTextColor ${better}`), 'the level of the friend');
+                    assert.ok(!colorOf('0.85 lvl/h').endsWith(`:SetTextColor ${better}`), 'the other one is not known');
+                }
+            });
+
             test('the levels are compared with the ones of another character', comparing, () => {
                 const told = callsIn(calls, 'against another character').flatMap((call) => /^(XPLedgerMainPanel.*\/)FontString\d+:SetText (.+)/.exec(call)?.slice(1) ?? []);
                 const rows = new Map();

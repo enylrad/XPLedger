@@ -46,10 +46,11 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     fully rested. Then every tracked character with level, played time, average time per
     level, estimated rested experience (it keeps growing while offline) and when it was
     last seen. Export a character's levels as CSV. While sharing is on, a second page, *Friends*,
-    shows your characters and your friends', sorted by deaths, level, leveling speed (levels per
-    hour played) or optimization (levels per active hour, AFK left out), with level and progress,
-    deaths, XP/hour and time played. Click a row for its breakdown: optimization, time to level,
-    kills, quests, runs and XP share by source.
+    shows your characters and your friends', sorted by deaths, level, XP per hour, leveling speed
+    (levels per hour played) or optimization (levels per active hour, AFK left out). Click a row to
+    compare it with the character you are playing, with the better value of each figure marked:
+    level, XP per hour, time to level, optimization, speed, time played, deaths, kills, quests,
+    runs and XP share by source.
   - The list at the top of the window chooses the character that the tabs show. The statistics,
     the zones and the prey can also be the ones of the whole account, and then each best names the
     character that holds it.

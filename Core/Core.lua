@@ -336,6 +336,16 @@ function ns.FormatDuration(seconds, precise)
     return L["DURATION_SECONDS"]:format(secs)
 end
 
+--- Formats how long ago something was, in its largest unit: "3d", "5h" or "20m".
+function ns.FormatAge(seconds)
+    if seconds >= ns.DAY then
+        return ns.L["DURATION_DAYS"]:format(math.floor(seconds / ns.DAY))
+    elseif seconds >= ns.HOUR then
+        return ns.L["DURATION_HOURS"]:format(math.floor(seconds / ns.HOUR))
+    end
+    return ns.FormatDuration(seconds)
+end
+
 local CLOCK_FORMAT = " %H:%M"
 
 local function FormatMoment(dateFormat, moment, withClock)
@@ -361,10 +371,15 @@ function ns.ColorCode(red, green, blue)
     return ("|cff%02x%02x%02x"):format(red * ns.COLOR_MAX, green * ns.COLOR_MAX, blue * ns.COLOR_MAX)
 end
 
+--- Returns the color of a class in the client, with its parts in r, g and b, or nil.
+function ns.GetClassColor(classFile)
+    local colors = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
+    return classFile and colors and colors[classFile]
+end
+
 --- Returns the colored name of a class using the client's class colors.
 function ns.ColorizeByClass(text, classFile)
-    local colors = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
-    local color = classFile and colors and colors[classFile]
+    local color = ns.GetClassColor(classFile)
     if color then
         return ns.ColorCode(color.r, color.g, color.b) .. text .. "|r"
     end
