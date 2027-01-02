@@ -129,6 +129,7 @@ function Pet:OnUpdate(elapsed)
     end
     local scale, shake, tall, squash, widening = 1, 0, 1, 0, nil
     local offset = 0 -- height of the drawing
+    local move = Pet.MOVES[self:GetSpecies()][self.state]
     if self.state == "rage" and reaction and reaction.name == "rage" then
         scale, shake, tall = self:UpdateRage(reaction, now, elapsed)
         self.raging = true
@@ -140,8 +141,8 @@ function Pet:OnUpdate(elapsed)
         offset, squash, widening = self:UpdateJump(reaction, now)
     elseif self.state == "ghost" then
         offset = GHOST_FLOAT + math.sin(now * GHOST_FLOAT_SPEED) * GHOST_FLOAT
-    elseif Pet.MOVES[self.state] then
-        shake, offset, squash, widening = Pet.MOVES[self.state](now - self.stateSince)
+    elseif move then
+        shake, offset, squash, widening = move(now - self.stateSince)
     end
     if scale ~= self.sprite.scale or squash ~= self.sprite.squash then
         self.sprite:SetScale(scale, squash, widening)
