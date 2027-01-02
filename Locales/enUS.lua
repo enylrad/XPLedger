@@ -342,7 +342,7 @@ ns.Locales.enUS = {
     OPT_DATA_INFO = "Characters tracked: %d",
     OPT_DEBUG_LOG = "Keep a debug log",
     OPT_DEBUG_LOG_FULL = "Keep a log to find out what went wrong.",
-    OPT_DEBUG_LOG_DESC = "It notes why each gain of experience got its source. It holds no names and nothing of it is sent. /xpl log shows its last lines.",
+    OPT_DEBUG_LOG_DESC = "It notes why each gain of experience got its source, and what the addon costs. It holds no names and nothing of it is sent. /xpl log shows its last lines.",
 
     -- Friends ranking options
     OPT_SECTION_RANKING = "Friends ranking",
@@ -488,12 +488,13 @@ ns.Locales.enUS = {
     HELP_NOTICES = "/xpl notices - show some notices with sample data",
     HELP_LEVELUP = "/xpl levelup [demo] - preview the level up summary for your current level (demo: with sample data in every section)",
     HELP_DEBUG = "/xpl debug - turn the debug log on or off",
-    HELP_LOG = "/xpl log [clear] - show the last lines of the debug log (clear: empty it)",
+    HELP_LOG = "/xpl log [clear] - what the addon costs, and the last lines of the debug log (clear: empty it)",
 
     -- Debug log
     LOG_ON = "Debug log on. /xpl log shows its last lines.",
     LOG_OFF = "Debug log off. What it holds stays until /xpl log clear.",
     LOG_CLEARED = "The debug log is empty.",
+    LOG_COST = "It takes %.2f%% of the processor, with a worst frame of %.2f ms, and %.0f KB of memory.",
     LOG_ENTRIES = "Lines in the debug log: %d",
 
     -- Level up summary (WoW: Forever)

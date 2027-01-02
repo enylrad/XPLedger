@@ -163,3 +163,46 @@ test("the log changes no source", function()
     GainTo(310)
     equal(ns.Tracker:GetSession().sources, { mob = 100, quest = 200, other = 10 })
 end)
+
+--------------------------------------------------------------------------------
+-- What the addon costs
+--------------------------------------------------------------------------------
+
+--- The game takes 10 milliseconds for a frame. Of them 2 are of the addons, and half a one is of this addon.
+local function Measure()
+    game.cost = {
+        application = { [0] = 10 },
+        addons = { [0] = 2 },
+        addon = { [0] = 0.5, [4] = 6.25, [6] = 3, [8] = 1 },
+        kilobytes = 983.4,
+    }
+end
+
+test("the share is of what the game would take without the other addons, every five minutes", function()
+    Measure()
+    suite.login({ schema = 5, settings = { debugLog = true } })
+    game.advance(299)
+    equal(Entries(), { "LOGIN 10" })
+    game.advance(1)
+    equal(Entries()[2], "COST 5.88 6.25 3 1", "0.5 of 8.5 milliseconds")
+end)
+
+test("before the first frame nothing was taken yet", function()
+    game.cost = { application = {}, addons = {}, addon = {}, kilobytes = 0 }
+    equal({ suite.login().Compat.GetProcessorCost() }, { 0, 0, 0, 0 })
+end)
+
+test("the command tells the cost, also with the log off, and only where the game measures it", function()
+    Measure()
+    local ns = suite.login()
+    local before = #game.chat
+    ns.Trace:Print()
+    local told = game.chat[before + 1]
+    for _, figure in ipairs({ "5.88%", "6.25 ms", "983 KB" }) do
+        equal(told:find(figure, 1, true) ~= nil, true, figure)
+    end
+    _G.C_AddOnProfiler = nil
+    before = #game.chat
+    ns.Trace:Print()
+    equal(#game.chat - before, 1, "only how many entries there are")
+end)

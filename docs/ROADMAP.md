@@ -9,7 +9,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **What the addon costs** in processor and memory, in the debug log and in `/xpl log`.
 - **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).

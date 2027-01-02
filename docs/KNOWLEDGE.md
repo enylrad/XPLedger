@@ -74,6 +74,15 @@ Each fact has a proof:
 | --- | --- | --- | --- | --- |
 | The client can hide values (`C_Secrets.HasSecretRestrictions` is true), but in the world and out of combat no restriction is on, and the name and the stats of the player are not secret | Forever | `Once` | `/xpl probe env`, 2027-01-02, 1.60.1.71619: the six of `C_RestrictedActions.GetAddOnRestrictionState` answered 0 | In combat, in an instance and with a boss. The other flavors |
 
+## What an addon costs
+
+| Fact | Flavor | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- | --- |
+| The game measures each addon by itself, with `C_AddOnProfiler`, and no option has to be turned on | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | The clients 4.4.2 and 3.80.2 of the TOC, which have no branch. Without it `/xpl log` tells no cost |
+| The average of an addon, `SessionAverageTime`, weighs what it took at the login for minutes, and the one of all of them does not: a share came out up to twice too high | Retail | `Solid` | A probe of another addon of the owner, 2026-12-31, with 104 addons, at eleven moments | Forever and the others |
+| The averages do not start again on `/reload` | Retail | `Solid` | The same probe | Going back to the list of characters, and the others |
+| The memory is only known after `UpdateAddOnMemoryUsage`, which counts every addon and stops the game: 97 to 119 milliseconds with 65 addons, and 167 to 226 with 106 | Retail and Forever | `Solid` | A probe of the same addon, 2026-12-31, eight times in Forever and four in Retail | The others |
+
 ## Art of the game
 
 | Fact | Flavor | Proof | How it was tried | Not covered |

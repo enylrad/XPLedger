@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Trace
     The debug log: what the addon saw and decided, to find out later why it said
-    what it said. It is off until the player turns it on, in the options or with
-    /xpl debug.
+    what it said, and what it costs. It is off until the player turns it on, in
+    the options or with /xpl debug.
 
     An entry is a line of XPLedgerDB.log, which the game writes to the disk on
     /reload and on logout: "<epoch seconds> <what> <values...>". The values of
@@ -19,6 +19,7 @@ local Trace = ns:NewModule("Trace")
 
 local MAX_ENTRIES = 3000 -- some 200 KB on the disk. A guess: a long day of leveling
 local SHOWN_ENTRIES = 10 -- lines that fit in the chat without scrolling
+local COST_SECONDS = 300 -- between two entries of what the addon costs
 
 local NOTHING, SECRET = "-", "<secret>"
 
@@ -27,6 +28,7 @@ local NOTHING, SECRET = "-", "<secret>"
 local WORDS = {
     LOGIN = true, -- the character entered the game, or the interface was loaded again: its level
     ON = true, -- the player turned the log on
+    COST = true, -- see Compat.GetProcessorCost
     LEVEL = true, -- a level up: the old level and the new one
     JUMP = true, -- a change of level that is not one, such as a boost: the same
 
@@ -117,8 +119,12 @@ function Trace:Clear()
     ns:Print(L["LOG_CLEARED"])
 end
 
---- Tells the last entries.
+--- Tells what the addon costs, and the last entries.
 function Trace:Print()
+    local share, peak = ns.Compat.GetProcessorCost()
+    if share then
+        ns:Print(L["LOG_COST"], share, peak, ns.Compat.GetMemoryCost())
+    end
     local entries = ns.db.log
     ns:Print(L["LOG_ENTRIES"], #entries)
     for i = math.max(#entries - SHOWN_ENTRIES, 0) + 1, #entries do
@@ -132,6 +138,12 @@ end
 
 local wasOn
 
+local function WriteCost()
+    if Trace:IsOn() then
+        Trace:Write("COST", ns.Compat.GetProcessorCost())
+    end
+end
+
 function Trace:OnInitialize()
     ns.db.log = type(ns.db.log) == "table" and ns.db.log or {}
     wasOn = self:IsOn()
@@ -139,6 +151,7 @@ end
 
 function Trace:OnLogin()
     self:Write("LOGIN", UnitLevel("player"))
+    C_Timer.NewTicker(COST_SECONDS, WriteCost)
     ns:RegisterMessage(ns.MESSAGES.LEVEL_UP, function(_, oldLevel, newLevel)
         self:Write("LEVEL", oldLevel, newLevel)
     end)

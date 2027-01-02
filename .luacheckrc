@@ -36,7 +36,7 @@ read_globals = {
     "C_XMLUtil", "ChatFontNormal", "Constants", "CreateColor", "CreateFrame",
     "CreateSettingsButtonInitializer", "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME", "DoEmote",
     "EditModeManagerFrame", "Enum", "EventRegistry", "GameFontHighlightSmall", "GameLimitedMode_IsActive",
-    "GameTooltip", "GameTooltip_InsertFrame", "GetBuildInfo", "GetCursorPosition", "GetInstanceInfo", "GetLocale",
+    "GameTooltip", "GameTooltip_InsertFrame", "GetAddOnMemoryUsage", "GetBuildInfo", "GetCursorPosition", "GetInstanceInfo", "GetLocale",
     "GetMaxLevelForPlayerExpansion", "GetMaxPlayerLevel", "GetMirrorTimerInfo", "GetMirrorTimerProgress",
     "GetNormalizedRealmName", "GetNumQuestLogEntries",
     "GetNumTrainerServices", "GetQuestLogRewardXP", "GetQuestLogSelection", "GetQuestLogTitle", "GetRealZoneText",
@@ -53,7 +53,7 @@ read_globals = {
     "UIParent", "UnitAffectingCombat", "UnitCanAttack", "UnitCharacterPoints", "UnitClass",
     "UnitExists", "UnitFactionGroup", "UnitGUID", "UnitHealth", "UnitHealthMax", "UnitIsAFK", "UnitIsDead",
     "UnitIsGhost", "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPowerMax", "UnitPowerType", "UnitRace", "UnitStat", "UnitXP",
-    "UnitXPMax", "WOW_PROJECT_CLASSIC", "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WorldFrame", "YES", "date",
+    "UnitXPMax", "UpdateAddOnMemoryUsage", "WOW_PROJECT_CLASSIC", "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WorldFrame", "YES", "date",
     "geterrorhandler", "hooksecurefunc", "strtrim", "time", "tinsert", "wipe",
 }
 

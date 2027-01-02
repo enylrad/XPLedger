@@ -340,7 +340,7 @@ ns.Locales.esES = {
     OPT_DATA_INFO = "Personajes registrados: %d",
     OPT_DEBUG_LOG = "Guardar un registro",
     OPT_DEBUG_LOG_FULL = "Guardar un registro para averiguar qué ha fallado.",
-    OPT_DEBUG_LOG_DESC = "Anota por qué se asignó cada experiencia a su fuente. No contiene nombres y no se envía nada de él. /xpl log muestra sus últimas líneas.",
+    OPT_DEBUG_LOG_DESC = "Anota por qué se asignó cada experiencia a su fuente y cuánto gasta el addon. No contiene nombres y no se envía nada de él. /xpl log muestra sus últimas líneas.",
 
     -- Friends ranking options
     OPT_SECTION_RANKING = "Ranking con amigos",
@@ -486,12 +486,13 @@ ns.Locales.esES = {
     HELP_NOTICES = "/xpl notices - muestra unos avisos con datos de ejemplo",
     HELP_LEVELUP = "/xpl levelup [demo] - muestra una vista previa del resumen de subida de nivel para tu nivel actual (demo: con datos de ejemplo en todas las secciones)",
     HELP_DEBUG = "/xpl debug - activa o desactiva el registro de diagnóstico",
-    HELP_LOG = "/xpl log [clear] - muestra las últimas líneas del registro de diagnóstico (clear: lo vacía)",
+    HELP_LOG = "/xpl log [clear] - cuánto gasta el addon y las últimas líneas del registro de diagnóstico (clear: lo vacía)",
 
     -- Debug log
     LOG_ON = "Registro de diagnóstico activado. /xpl log muestra sus últimas líneas.",
     LOG_OFF = "Registro de diagnóstico desactivado. Lo que contiene se queda hasta que uses /xpl log clear.",
     LOG_CLEARED = "El registro de diagnóstico está vacío.",
+    LOG_COST = "Gasta un %.2f%% del procesador, con un peor fotograma de %.2f ms, y %.0f KB de memoria.",
     LOG_ENTRIES = "Líneas en el registro de diagnóstico: %d",
 
     -- Level up summary (WoW: Forever)

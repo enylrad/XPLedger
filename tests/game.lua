@@ -35,6 +35,7 @@ local game = {
     sendResult = "Success", -- what the game answers to one: a name of Enum.SendAddonMessageResult
     messagesBlocked = false, -- as in an instance or an encounter
     chat = {}, -- lines printed in the chat
+    cost = nil, -- what the game measures of the addons: { application, addons, addon, kilobytes }. Nil if it does not
     target = nil, -- an enemy: { dead }
     player = {
         name = "Tester",
@@ -330,6 +331,35 @@ function _G.UnitStat()
 end
 
 --------------------------------------------------------------------------------
+-- What the addons cost
+--------------------------------------------------------------------------------
+
+_G.C_AddOnProfiler = {
+    IsEnabled = function()
+        return game.cost ~= nil
+    end,
+    GetApplicationMetric = function(metric)
+        return game.cost.application[metric] or 0
+    end,
+    GetOverallMetric = function(metric)
+        return game.cost.addons[metric] or 0
+    end,
+    GetAddOnMetric = function(name, metric)
+        return name == "XPLedger" and game.cost.addon[metric] or 0
+    end,
+}
+
+local countedKilobytes = 0 -- the memory is only known after asking the game to count it
+
+function _G.UpdateAddOnMemoryUsage()
+    countedKilobytes = game.cost.kilobytes
+end
+
+function _G.GetAddOnMemoryUsage(name)
+    return name == "XPLedger" and countedKilobytes or 0
+end
+
+--------------------------------------------------------------------------------
 -- Battle.net
 --------------------------------------------------------------------------------
 
@@ -338,6 +368,7 @@ function _G.BNGetNumFriends()
 end
 
 _G.Enum = {
+    AddOnProfilerMetric = { SessionAverageTime = 0, PeakTime = 4, CountTimeOver5Ms = 6, CountTimeOver50Ms = 8 },
     SendAddonMessageResult = {
         Success = 0,
         AddonMessageThrottle = 3,

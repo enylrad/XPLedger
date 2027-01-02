@@ -75,7 +75,7 @@ a player who reports a fault can turn it on too.
 | Command | What it does |
 | --- | --- |
 | `/xpl debug` | Turns the log on or off, like its option in "Data". It stays that way after a `/reload` |
-| `/xpl log` | Shows the last ten lines |
+| `/xpl log` | Tells what the addon takes of the processor and of the memory, and shows the last ten lines |
 | `/xpl log clear` | Empties it |
 
 The last 3,000 lines are in `XPLedgerDB.log`, in the same file as the reports of the probe, after a `/reload`. Each one
@@ -91,6 +91,9 @@ A `GAIN` is an experience and why it got its source:
 It went to the kills: 100 of experience, of the 100 that the kill gave, at level 10 and in the open world, because a
 message named the creature. There was a fight, and the only hint at hand was that message, half a second before, without
 an amount of its own. Each other hint adds three values more, also the ones that came too early to count.
+
+Every five minutes, a `COST` has the share of the processor in percent, the milliseconds of the worst frame, and the
+frames where the addon took more than 5 and more than 50 milliseconds.
 
 ## Pull requests
 

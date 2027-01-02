@@ -57,6 +57,33 @@ function Compat.GetAddOnMetadata(field)
     return getter and getter(ADDON_NAME, field)
 end
 
+--- What the processor does for this addon since the game was opened, loading included, as the game measures it. Nil if
+--- it does not. For some minutes after a login the share may be up to twice the real one: see docs/KNOWLEDGE.md.
+--- @return number|nil share in percent, of what the game does without the other addons
+--- @return number|nil peak milliseconds in the worst frame
+--- @return number|nil slow frames where the addon took more than 5 milliseconds
+--- @return number|nil frozen the same with more than 50
+function Compat.GetProcessorCost()
+    local profiler, metrics = _G.C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric
+    if not (profiler and metrics and profiler.IsEnabled()) then
+        return nil
+    end
+    local own = profiler.GetAddOnMetric(ADDON_NAME, metrics.SessionAverageTime)
+    local others = profiler.GetOverallMetric(metrics.SessionAverageTime) - own
+    local total = profiler.GetApplicationMetric(metrics.SessionAverageTime) - others
+    return total > 0 and 100 * own / total or 0,
+        profiler.GetAddOnMetric(ADDON_NAME, metrics.PeakTime),
+        profiler.GetAddOnMetric(ADDON_NAME, metrics.CountTimeOver5Ms),
+        profiler.GetAddOnMetric(ADDON_NAME, metrics.CountTimeOver50Ms)
+end
+
+--- Kilobytes that this addon takes. To know it the game counts the ones of every addon, which stops it for some 100 to
+--- 200 milliseconds: only for when the player asks.
+function Compat.GetMemoryCost()
+    UpdateAddOnMemoryUsage()
+    return GetAddOnMemoryUsage(ADDON_NAME)
+end
+
 --- Returns true if this game draws the options of an addon with its own controls.
 function Compat.HasNativeOptions()
     return Settings ~= nil
