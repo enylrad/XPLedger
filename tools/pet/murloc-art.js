@@ -717,7 +717,8 @@ function compose(pose) {
 }
 
 //------------------------------------------------------------------------------
-// Animations (one sheet row each, up to 8 frames)
+// Animations (one sheet row each): four poses, and then the drawings that go
+// between two of them, in the order of BETWEEN.
 //------------------------------------------------------------------------------
 
 const idle = { eyes: 'open', mouth: 'closed' };
@@ -888,6 +889,24 @@ const ANIMATIONS = [
     ],
 ];
 
+// The pairs of poses (from 1) with a drawing between them, by row. They are the ones that the order of each animation
+// in UI/Pet/Sprite.lua needs, and come in that order: sheets.test.mjs checks it. The rest go round.
+const ROUND = [[1, 2], [2, 3], [3, 4], [4, 1]];
+const BETWEEN = {
+    0: [[1, 2], [1, 3], [2, 4]], // idle
+    3: [[1, 2], [2, 3], [3, 4], [1, 4]], // fight
+    7: [[1, 2], [2, 3], [3, 4]], // relief
+    8: [[1, 2], [2, 3], [3, 4]], // dead
+    12: [[1, 2], [1, 3], [1, 4]], // rest
+    15: [[1, 2], [2, 3], [2, 4], [3, 4]], // fish
+    16: [[1, 2], [2, 3], [3, 4]], // eat
+    17: [[1, 2], [1, 3], [3, 4]], // yawn
+    19: [[1, 2], [2, 3], [1, 3], [2, 4]], // scratch
+    20: [[1, 2], [2, 3], [1, 3], [1, 4]], // excited
+    21: [[1, 2], [2, 3], [3, 4]], // jump
+};
+const betweenOf = (row) => BETWEEN[row] || ROUND;
+
 //------------------------------------------------------------------------------
 // Effect icons (8x8, drawn in the first cell of the last row, left to right
 // and top to bottom). The order must match ICONS in UI/Pet/Effects.lua.
@@ -952,7 +971,7 @@ const ICONS = [
 ];
 
 module.exports = {
-    SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose,
+    SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose, betweenOf,
     // Shared with void-art.js.
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,
     PROPS, PARTY_HAT,
