@@ -597,6 +597,7 @@ ns.Locales.deDE = {
     PET_STATE_boss = "Boss besiegt!",
     PET_STATE_gasp = "Keine Luft mehr!",
     PET_STATE_rage = "Schrecken der Leere",
+    PET_STATE_dragon = "Sanddrache",
     PET_STATE_sorry = "Tut mir leid...",
     PET_STATE_level = "Ein Stern!",
     PET_STATE_groom = "Putzt sich",

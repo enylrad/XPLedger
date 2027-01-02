@@ -23,6 +23,9 @@ local ANNOYED = {
     },
 }
 
+-- The steps that a species without words takes before its rage. The others say all their lines first.
+local PATIENCE = { kitten = 12 }
+
 --- Counts a click. Returns how annoyed the pet is: 0 while it takes it well, and then one step more for each click,
 --- also for the slower ones, until it is left alone.
 function PetClicks:Count()
@@ -42,6 +45,11 @@ end
 --- The pet forgets the clicks.
 function PetClicks:Reset()
     self.streak, self.step = 0, 0
+end
+
+--- Returns true if a species cannot take one click more. `lines` is how many it has for when it is annoyed.
+function PetClicks:IsFedUp(species, step, lines)
+    return step > (PATIENCE[species] or lines)
 end
 
 --- The reaction of PetState with which a species takes a click.

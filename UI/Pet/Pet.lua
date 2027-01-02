@@ -129,7 +129,8 @@ function Pet:OnUpdate(elapsed)
     local offset = 0 -- height of the drawing
     local move = Pet.MOVES[self:GetSpecies()][self.state]
     if self.state == "rage" and reaction and reaction.name == "rage" then
-        scale, shake, tall = self.rage:Play(reaction, now, elapsed)
+        scale, shake, tall, offset, widening = self.rage:Play(reaction, now, elapsed)
+        offset = offset or 0
         self.raging = true
     elseif self.raging then
         self:EndRage()

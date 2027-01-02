@@ -1,10 +1,10 @@
-// The specks that fly around a pet in its rage, without the rest of the addon.
+// What flies around a pet in its rage, without the rest of the addon: its specks, and the whirlwind of the kitten.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Lua } from 'wasmoon-lua5.1';
 import { readText } from '../../tools/checks/lib.mjs';
 
-const FILES = ['Specks', 'VoidSpecks', 'SandSpecks'].map((name) => `UI/Pet/${name}.lua`);
+const FILES = ['Specks', 'VoidSpecks', 'SandSpecks', 'SandWind'].map((name) => `UI/Pet/${name}.lua`);
 
 /** Loads them in a frame that keeps what each texture was told, and returns what `code` does. */
 async function run(code) {
@@ -136,4 +136,26 @@ test('the fire comes out of the mouth, where it looks, and goes out from pale to
     const reds = tints.split(';').map((tint) => Number(tint.split(',')[0]));
     assert.ok(reds.length >= 4, tints);
     assert.equal(reds.at(-1), 0.69);
+});
+
+test('the whirlwind stands up from the ground, and the ground is the first that it leaves', async () => {
+    const [low, standing, whole, leaving, left] = (await run(`
+        local wind = ns.PetSandWind.Create(frame, GetPixel)
+        wind:Load()
+        local function GetEdges(grown, gone)
+            wind:Show(1, grown, gone)
+            local lowest, highest = 99, 0
+            for _, grain in ipairs(wind.grains) do
+                if grain.isShown then
+                    lowest, highest = math.min(lowest, grain.band), math.max(highest, grain.band)
+                end
+            end
+            return lowest .. "-" .. highest
+        end
+        local edges = { GetEdges(0.1, 0), GetEdges(0.5, 0), GetEdges(1, 0), GetEdges(1, 0.5) }
+        wind:Hide()
+        edges[5] = CountShown()
+        return table.concat(edges, " ")
+    `)).split(' ');
+    assert.deepEqual([low, standing, whole, leaving, left], ['0-0', '0-4', '0-9', '5-9', '0']);
 });

@@ -44,6 +44,18 @@ test("it forgets the clicks at once when it is told to", function()
     equal(clicks:Count(), 0)
 end)
 
+test("the kitten gives up after sixteen clicks in a row, and the others when they have said all their lines", function()
+    local function CountClicks(species, lines)
+        local clicks, count = suite.load().PetClicks, 1
+        while not clicks:IsFedUp(species, clicks:Count(), lines) do
+            count = count + 1
+        end
+        return count
+    end
+    equal(CountClicks("kitten", 0), 16)
+    equal(CountClicks("void", 10), 14)
+end)
+
 test("the kitten swats, then turns its back and ends up in its box", function()
     local clicks = suite.load().PetClicks
     local function GetReactions(species)

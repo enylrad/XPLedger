@@ -854,6 +854,10 @@ ns.PetPhrases.esES = {
             box = "...¿miu?",
             sneeze = "¡PFFFSSS!",
             shadow = "Prrrr...",
+            -- In its rage, until it is itself again.
+            hiss = "¡FFFFF!",
+            roar = "¡MRRRAAAUUU!",
+            calm = "...¿miu?",
         },
     },
     ----------------------------------------------- Void hatchling, unfiltered

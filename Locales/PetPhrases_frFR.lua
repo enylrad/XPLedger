@@ -853,6 +853,10 @@ ns.PetPhrases.frFR = {
             box = "...miou ?",
             sneeze = "ATCHIII !",
             shadow = "Ronronron...",
+            -- In its rage, until it is itself again.
+            hiss = "KSSSSS !",
+            roar = "MRRRAAAOUUU !",
+            calm = "...miou ?",
         },
     },
     ----------------------------------------------- Void hatchling, unfiltered

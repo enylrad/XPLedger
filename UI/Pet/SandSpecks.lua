@@ -32,7 +32,7 @@ local FIRE_SPREAD = 0.16 -- radians to each side
 local GRAINS_IN_FIRE = 0.35 -- part of it that is sand
 local ORBIT_SPIN, ORBIT_DEPTH = 9, 3
 local ORBIT_NARROWS = 0.75 -- part of its distance that is left at the end
--- The whirlwind is wider the higher it goes.
+-- The whirlwind (UI\Pet\SandWind.lua) is wider the higher it goes.
 local CLIMB_SPIN, CLIMB_DEPTH = 13, 1.6
 local CLIMB_NARROWEST, CLIMB_WIDENS = 5, 0.42
 
@@ -248,3 +248,5 @@ PetSandSpecks.flames = {
     { untilPart = 0.8, color = { 0.83, 0.28, 0.17 } },
     { untilPart = math.huge, color = BROWN },
 }
+
+PetSandSpecks.sand = SAND -- also for the whirlwind
