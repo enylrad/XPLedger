@@ -64,7 +64,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   time to level, time played, kills, quests, runs and XP share by source.
 - **Goals and alerts**: a level goal with an optional deadline (projected from your recent
   pace) and an experience goal per session. Alerts when a goal is reached, a record is
-  beaten or the rested pool runs out, plus a milestone every 10 levels.
+  beaten or the rested pool runs out, in the chat and in a small box at the top of the screen,
+  which goes away on its own or with a click. Plus a message in the chat every 10 levels.
 - **Session summary**: the last session is summarized at login, and `/xpl session` compares
   the current one with the previous.
 - **Level up summary**
@@ -129,6 +130,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 | `/xpl export [runs]` | Copy your levels (or runs) as CSV |
 | `/xpl pet` | Show or hide the pet |
 | `/xpl pet reset` / `/xpl pet demo` | Move the pet back to its place, or play every animation |
+| `/xpl notices` | Show some notices, with sample data |
 | `/xpl levelup` / `/xpl levelup demo` | Preview the level up summary, with your level or with sample data |
 | `/xpl friends` | Diagnostics of the friends ranking: who shares, and what was sent, received and dropped |
 | `/xpl friends hello` / `/xpl friends test` | Look for your friends now, or send a message to yourself |

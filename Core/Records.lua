@@ -55,10 +55,16 @@ local function Submit(container, kind, value, lowerIsBetter, extra)
     return true, current
 end
 
---- Announces a beaten record. First values are stored silently.
-local function Announce(previous, message)
+--- Announces a beaten record, with the value that it has now and the one of the `previous` record as they are written.
+--- `message` is for the chat. First values are stored silently.
+local function Announce(previous, message, title, value, previousValue)
     if previous then
-        ns.Goals:Alert("records", message)
+        ns.Goals:Alert("records", message, {
+            id = "record",
+            title = title,
+            text = value,
+            previous = previousValue,
+        })
     end
 end
 
@@ -77,13 +83,13 @@ function Records:CheckLevel(level)
     end
     local beaten, previous = Submit(Store().levels, level, played, true)
     if beaten then
+        local value, previousValue = ns.FormatDuration(played), ns.FormatDuration(previous and previous.value)
         Announce(
             previous,
-            ns.L["RECORD_LEVEL"]:format(
-                level,
-                ns.FormatDuration(played),
-                ns.FormatDuration(previous and previous.value)
-            )
+            ns.L["RECORD_LEVEL"]:format(level, value, previousValue),
+            ns.L["NOTICE_RECORD_LEVEL"]:format(level),
+            value,
+            previousValue
         )
     end
 end
@@ -100,9 +106,13 @@ function Records:CheckSession()
         -- Announce once per session; later improvements are stored quietly.
         if beaten and not session.rateRecordAnnounced then
             session.rateRecordAnnounced = true
+            local value, previousValue = ns.FormatNumber(rate), ns.FormatNumber(previous and previous.value)
             Announce(
                 previous,
-                L["RECORD_SESSION_RATE"]:format(ns.FormatNumber(rate), ns.FormatNumber(previous and previous.value))
+                L["RECORD_SESSION_RATE"]:format(value, previousValue),
+                L["NOTICE_RECORD_SESSION"],
+                L["RATE_PER_HOUR"]:format(value),
+                previousValue
             )
         end
     end
@@ -113,9 +123,13 @@ function Records:CheckSession()
             local beaten, previous = Submit(records, "bestHour", xp)
             if beaten and not session.hourRecordAnnounced then
                 session.hourRecordAnnounced = true
+                local value, previousValue = ns.FormatInteger(xp), ns.FormatInteger(previous and previous.value)
                 Announce(
                     previous,
-                    L["RECORD_BEST_HOUR"]:format(ns.FormatInteger(xp), ns.FormatInteger(previous and previous.value))
+                    L["RECORD_BEST_HOUR"]:format(value, previousValue),
+                    L["NOTICE_RECORD_HOUR"],
+                    L["SESSION_XP"]:format(value),
+                    previousValue
                 )
             end
         end
@@ -144,13 +158,13 @@ function Records:CheckRun(run)
     end
     local beaten, previous = Submit(Store(), "bestRun", rate, false, { name = run.name })
     if beaten then
+        local value, previousValue = ns.FormatNumber(rate), ns.FormatNumber(previous and previous.value)
         Announce(
             previous,
-            ns.L["RECORD_RUN"]:format(
-                run.name or "?",
-                ns.FormatNumber(rate),
-                ns.FormatNumber(previous and previous.value)
-            )
+            ns.L["RECORD_RUN"]:format(run.name or "?", value, previousValue),
+            ns.L["NOTICE_RECORD_RUN"],
+            ns.L["RATE_PER_HOUR"]:format(value),
+            previousValue
         )
     end
 end

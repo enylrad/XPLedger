@@ -38,6 +38,7 @@ local function PrintHelp()
         "HELP_SESSION",
         "HELP_EXPORT",
         "HELP_PET",
+        "HELP_NOTICES",
         "HELP_LEVELUP",
         "HELP_FRIENDS",
         "HELP_HELP",
@@ -134,6 +135,9 @@ local commands = {
             ns.Ranking:SelfTest()
         end
         ns.Ranking:PrintReport()
+    end,
+    notices = function()
+        ns.Notices:Demo()
     end,
     levelup = function(args)
         if args == "demo" then
