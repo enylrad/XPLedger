@@ -106,9 +106,10 @@ local ProgressMotion = {}
 ProgressMotion.__index = ProgressMotion
 ns.ProgressMotion = ProgressMotion
 
---- Creates the motion of a bar made with Theme:CreateXPBar.
-function ProgressMotion.New(bar)
-    local self = setmetatable({ bar = bar, light = 0, from = 0 }, ProgressMotion)
+--- Creates the motion of a bar made with Theme:CreateXPBar. `onFull` is called when the bar gets to the end of a level,
+--- before it starts the next one.
+function ProgressMotion.New(bar, onFull)
+    local self = setmetatable({ bar = bar, onFull = onFull, light = 0, from = 0 }, ProgressMotion)
     self.frame = CreateFrame("Frame", nil, bar)
     self.frame:SetAllPoints()
     self.frame:SetFrameLevel(bar:GetFrameLevel() + GLOW_LEVEL)
@@ -138,6 +139,11 @@ function ProgressMotion:Set(progress, restedEnd, questEnd)
     self:Draw()
 end
 
+--- Returns true while the bar goes to the end of a level that is over.
+function ProgressMotion:IsFilling()
+    return self.isFilling == true
+end
+
 function ProgressMotion:Draw()
     local shown = self.shown
     self.bar:SetProgress(shown, math.min(shown + self.rested, 1), math.min(shown + self.quest, 1))
@@ -149,6 +155,9 @@ function ProgressMotion:Update(elapsed)
     self.shown = self.shown + (goal - self.shown) * Easing.Approach(elapsed, GAIN_EASE)
     if self.isFilling and goal - self.shown < NEAR_END then
         self.shown, self.from, self.isFilling = 0, 0, false
+        if self.onFull then
+            self.onFull()
+        end
     elseif not self.isFilling and math.abs(goal - self.shown) < NEAR_GOAL then
         self.light = self.light * (1 - Easing.Approach(elapsed, GLOW_FADE))
     end

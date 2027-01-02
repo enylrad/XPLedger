@@ -12,8 +12,9 @@ Forever: `game.key` is the name the addon gives the character in each. A file st
 variables given) and `game`, which is `tests/game.lua`: the player, the clock, the timers and the events. When `Core/`
 starts using another API of the game, its answer is added there as the client gives it, checked on warcraft.wiki.gg.
 An error inside a module or a handler does not stop the addon, but it fails the test, unless the test expects it and
-takes it with `game.takeErrors()`. `tests/messages.test.mjs` runs with them, and only reads the code: every message it
-names is in `ns.MESSAGES`.
+takes it with `game.takeErrors()`. Two more run with them and only read the code. `tests/messages.test.mjs`: every
+message it names is in `ns.MESSAGES`. `tests/promises.test.mjs`: nothing in it writes to anybody, invites, searches or
+runs a macro, and only `Core/Compat.lua` names the functions that send the messages of the ranking.
 
 `npm run test:ui` goes through the whole addon in every style as a player would: `tests/ui/walk.lua` types, clicks what
 is on the screen by its text, and sends the events of the game. The interface of the game is `tests/ui/widgets.lua`: it

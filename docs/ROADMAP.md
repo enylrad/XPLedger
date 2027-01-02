@@ -9,10 +9,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **A test that refuses the functions of the game that write in the chat, whisper or invite.** The addon promises that
-  it sends nothing unless the player turns sharing on. The messages of the friends ranking stay allowed.
-- **One module for the preferences of the player.** Today their defaults are in `Core/Database.lua`, and the other
-  files use the saved table directly.
 - **The options as a native page of the game**, with its own controls. First the main page, and then the one of the
   pet. Each waits for its mockup to be approved.
 - **A debug log**, to find out later why the addon said what it said, **and what the addon costs** in processor and

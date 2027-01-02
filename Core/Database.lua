@@ -6,7 +6,7 @@
     Layout:
       XPLedgerDB = {
           schema     = <number>,          -- of the last migration it went through, see MIGRATIONS
-          settings   = { ... see DEFAULT_SETTINGS ... },
+          settings   = { ... see Preferences, and DEFAULT_STATE ... },
           records    = { ... see Records ... },
           trainerCache = { ... see Spells ... },
           ranking    = { ... see Ranking ... },
@@ -48,63 +48,14 @@ Database.MAX_QUESTS = 15
 
 local FIRST_ARCHIVE_NUMBER = 2 -- "Name (2)": the first one is the character that has the name now
 
-local DEFAULT_SETTINGS = {
-    locale = "auto",
-    style = "blizzard", -- interface skin: "blizzard" (native) or "minimal"
-    rateWindow = 15, -- minutes used by the rolling XP/hour rate
-    afkThreshold = 5, -- minutes without XP after which time stops counting
-    dingSummary = true,
-    silentPlayed = true,
-    sessionSummary = true,
-    levelUpSplash = true, -- level up summary in the middle of the screen (Forever)
-    levelUpScale = 1, -- size of that summary
-    levelUpParts = { -- what that summary shows
-        portrait = true, -- portrait and name
-        stats = true,
-        spells = true,
-        zones = true,
-    },
+-- What the addon remembers by itself in the table of the settings. What the player chooses is in Preferences.
+local DEFAULT_STATE = {
     goals = {
         sessionXP = 0, -- experience goal per session, 0 = off
     },
-    alerts = {
-        rested = true, -- the rested pool ran out
-        goals = true, -- level or session goal reached
-        records = true, -- a personal best was beaten
-        milestones = true, -- every 10 levels
-        sound = true,
-    },
-    launcher = {
-        shown = true,
-        locked = false,
-        perCharacter = false,
-        scale = 1,
-        alpha = 1,
-        textMode = "eta",
-    },
     pet = {
-        enabled = false,
         asked = false, -- the first run question was answered
-        locked = false,
-        scale = 2, -- screen pixels per sprite pixel
         -- position = { point, relativePoint, x, y } once moved
-        bar = true, -- experience bar under the pet
-        textMode = "none", -- text under the pet: none or a launcher text mode
-        badge = true, -- level badge
-        clickAction = "poke", -- left-click: "poke" (say hello) or "panel"
-        summaryTooltip = false, -- experience summary in the tooltip
-        showAtMaxLevel = true, -- keep the pet at the level cap (the shortcut hides)
-        species = "murloc", -- companion: "murloc" or "void" (Nihil)
-        cheer = false, -- says a cheering line now and then
-        cheerSeconds = 300, -- time between cheers (20 s to 30 min, see PetTalk.INTERVALS)
-        locale = "auto", -- language of what the pet says: "auto" (the addon's) or a locale
-        harsh = false, -- "unfiltered" voice of the species that have one (Nihil): harsher lines
-        deathCount = true, -- says how many times the character has died, on each death
-    },
-    ranking = { -- friends ranking over Battle.net, see Ranking
-        enabled = false, -- share progress with Battle.net friends; shows the Friends tab
-        notifyDeaths = true, -- tell when a friend who shares dies
-        notifyLevels = true, -- tell when a friend who shares levels up
     },
     panel = {
         tab = "overview",
@@ -219,13 +170,12 @@ function Database:OnInitialize()
 
     Migrate(db)
 
-    db.settings = ns.ApplyDefaults(type(db.settings) == "table" and db.settings or {}, DEFAULT_SETTINGS)
+    db.settings = ns.ApplyDefaults(type(db.settings) == "table" and db.settings or {}, DEFAULT_STATE)
     db.characters = type(db.characters) == "table" and db.characters or {}
     db.realms = type(db.realms) == "table" and db.realms or {}
 
     ns.db = db
     ns.settings = db.settings
-    ns:SetLocale(db.settings.locale)
 end
 
 --- Moves a character record to a new key (the character was renamed).

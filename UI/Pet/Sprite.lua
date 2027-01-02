@@ -26,10 +26,9 @@ PetSprite.SIZE = 32
 PetSprite.COLUMNS = 4
 PetSprite.ROWS = 32
 
--- Every species and the sheet it is drawn from, in the order of the options.
--- A new species also needs its own phrases, written for its personality, in
--- every locale: see "Adding a new pet" in UI\Pet\Talk.lua.
-PetSprite.SPECIES = { "murloc", "void" }
+-- The sheet of every species of the preference "pet.species". A new one also
+-- needs its own phrases, written for its personality, in every locale: see
+-- "Adding a new pet" in UI\Pet\Talk.lua.
 PetSprite.SHEETS = {
     murloc = "Murloc",
     void = "Void",

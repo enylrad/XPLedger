@@ -195,6 +195,14 @@ test("the group code of 0.4.0 goes, and what the player chose for the ranking st
     equal(ns.db.schema, SCHEMA)
 end)
 
+test("the pet says the time left in a new account, and nothing if that was saved", function()
+    equal(suite.login().settings.pet.textMode, "eta")
+    game.logout()
+    local saved = SavedCharacter()
+    saved.settings = { pet = { textMode = "none" } }
+    equal(suite.login(saved).settings.pet.textMode, "none")
+end)
+
 test("the window opens where it was left, although that tab is now inside another one", function()
     local function OpensOn(panel)
         local saved = SavedCharacter()
