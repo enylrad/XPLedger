@@ -10,6 +10,7 @@
 local _, ns = ...
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
 local L = ns.L
 
 local Levels = { id = "levels", label = "TAB_LEVELS", followsSelection = true }
@@ -94,51 +95,72 @@ local function DiffColor(seconds)
     return Theme.colors.muted
 end
 
---- Adds the share of each source of a level, which the table only shows with colors.
-local function AddSourceLines(tooltip, sources)
-    local total = 0
+--- Adds the share of each source of a level, which the table only shows with colors, and how many monsters and quests
+--- it was.
+local function AddSources(tooltip, entry)
+    local sources, total = entry.sources or {}, 0
     for _, xp in pairs(sources) do
         total = total + xp
     end
+    if total <= 0 then
+        return
+    end
+    local counts = { mob = entry.kills, quest = entry.quests }
+    local parts, lines = {}, {}
     for _, source in ipairs(ns.Sources.SOURCES) do
-        local xp = sources[source] or 0
-        if xp > 0 then
-            local swatch = Theme.Swatch(Theme.sourceColors[source], SWATCH_SIZE)
-            Theme.AddPair(tooltip, swatch .. " " .. L["SOURCE_" .. source], ns.FormatPercent(xp / total))
+        local share, count = (sources[source] or 0) / total, counts[source] or 0
+        if share > 0 then
+            local color, name = Theme.sourceColors[source], L["SOURCE_" .. source]
+            parts[#parts + 1] = { share = share, color = color }
+            local label = count > 0 and ("%s (%s)"):format(name, ns.FormatInteger(count)) or name
+            lines[#lines + 1] = { Theme.Swatch(color, SWATCH_SIZE) .. " " .. label, ns.FormatPercent(share) }
         end
+    end
+    TooltipParts.AddShareBar(tooltip, parts)
+    for _, line in ipairs(lines) do
+        Theme.AddPair(tooltip, line[1], line[2])
     end
 end
 
-local function AddCharacterLines(tooltip, record, level)
-    local entry = record.levels and record.levels[level]
-    if not entry then
-        return
+--- Returns the lines about how long a level took, next to the ones before it, as { label, value }. `hasRow` is for the
+--- one whose time is beside the pointer.
+local function DescribePace(record, level, hasRow)
+    local entry, lines = record.levels[level], {}
+    local played = ns.History:GetLevelPlayed(record, level)
+    local xp, rested = entry.xp or 0, entry.rested or 0
+    if played and not hasRow then
+        lines[#lines + 1] = { "LEVEL_PLAYED", ns.FormatDuration(played) }
     end
-    local muted = Theme.colors.muted
-    tooltip:AddLine(ns.MainPanel.FormatCharacterName(record))
-    Theme.AddPair(tooltip, L["LEVEL_PLAYED"], ns.FormatDuration(ns.History:GetLevelPlayed(record, level)))
-    if not entry.partial and entry.startedAt and entry.endedAt then
-        Theme.AddPair(tooltip, L["LEVEL_REAL"], ns.FormatDuration(entry.endedAt - entry.startedAt))
+    -- What a partial level has is not all that its time gave.
+    if not entry.partial and xp > 0 and played and played > 0 then
+        lines[#lines + 1] = { "STATS_COL_RATE", ns.FormatNumber(xp / played * ns.HOUR) }
     end
-    if (entry.xp or 0) > 0 then
-        Theme.AddPair(tooltip, L["LEVEL_XP"], ns.FormatInteger(entry.xp))
+    local change = ns.History:CompareWithAverage(record, level)
+    if change and ns.Round(change) ~= 0 then
+        local text = L[change < 0 and "LEVELS_AHEAD" or "LEVELS_BEHIND"]
+        local difference = text:format(ns.FormatDuration(math.abs(change)))
+        lines[#lines + 1] = { "LEVELS_VS_AVERAGE", Theme.Hex(DiffColor(change)) .. difference .. "|r" }
     end
-    AddSourceLines(tooltip, entry.sources or {})
-    if (entry.kills or 0) > 0 or (entry.quests or 0) > 0 then
-        tooltip:AddLine(
-            L["SOURCES_COUNTS"]:format(ns.FormatInteger(entry.kills or 0), ns.FormatInteger(entry.quests or 0)),
-            muted[1],
-            muted[2],
-            muted[3]
-        )
+    if rested > 0 then
+        lines[#lines + 1] = { "SOURCES_RESTED", ns.FormatInteger(rested) }
     end
-    if (entry.rested or 0) > 0 then
-        Theme.AddPair(tooltip, L["TOOLTIP_RESTED"], ns.FormatInteger(entry.rested))
+    return lines
+end
+
+--- Adds where the experience of a level of a character came from, and its pace.
+local function AddLevel(tooltip, record, level, hasRow)
+    local entry = record.levels[level]
+    AddSources(tooltip, entry)
+    for index, line in ipairs(DescribePace(record, level, hasRow)) do
+        if index == 1 then
+            TooltipParts.AddTitle(tooltip, L["LEVELS_PACE"])
+        end
+        Theme.AddPair(tooltip, L[line[1]], line[2])
     end
     if IsInProgress(entry) then
-        tooltip:AddLine(L["LEVELS_IN_PROGRESS"], Theme.colors.accent[1], Theme.colors.accent[2], Theme.colors.accent[3])
+        TooltipParts.AddNote(tooltip, L["LEVELS_IN_PROGRESS"], Theme.colors.accent)
     elseif entry.partial then
-        tooltip:AddLine(L["LEVELS_PARTIAL"], muted[1], muted[2], muted[3])
+        TooltipParts.AddNote(tooltip, L["LEVELS_PARTIAL"])
     end
 end
 
@@ -146,14 +168,17 @@ end
 -- View
 --------------------------------------------------------------------------------
 
---- Tells everything of a level, and of the same one of the other character.
-function Levels:FillTooltip(tooltip, level)
-    tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(level), 1, 1, 1)
-    AddCharacterLines(tooltip, ns.MainPanel:GetViewedRecord(), level)
-    local compare = self:GetCompareRecord()
+--- Tells everything of a level, and of the same one of the other character. `hasRow` says that the pointer is on its
+--- row, and not on its bar of the graph.
+function Levels:FillTooltip(tooltip, level, hasRow)
+    local record, compare = ns.MainPanel:GetViewedRecord(), self:GetCompareRecord()
+    TooltipParts.AddHead(tooltip, L["TOOLTIP_LEVEL"]:format(level), ns.MainPanel.FormatCharacterName(record))
+    if record.levels and record.levels[level] then
+        AddLevel(tooltip, record, level, hasRow)
+    end
     if compare and compare.levels and compare.levels[level] then
-        tooltip:AddLine(" ")
-        AddCharacterLines(tooltip, compare, level)
+        TooltipParts.AddTitle(tooltip, ns.MainPanel.FormatCharacterName(compare))
+        AddLevel(tooltip, compare, level)
     end
 end
 
@@ -176,7 +201,7 @@ function Levels:CreateRow(index)
     row:SetScript("OnEnter", function(selfRow)
         if selfRow.level then
             GameTooltip:SetOwner(selfRow, "ANCHOR_CURSOR")
-            self:FillTooltip(GameTooltip, selfRow.level)
+            self:FillTooltip(GameTooltip, selfRow.level, true)
             GameTooltip:Show()
         end
     end)

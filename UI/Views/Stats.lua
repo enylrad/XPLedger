@@ -11,6 +11,7 @@
 local _, ns = ...
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
 local L = ns.L
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
@@ -426,9 +427,12 @@ function Zones:Build(page)
     self.table:SetPoint("TOPLEFT", 0, TABLE_TOP)
     self.table.scroll:AddThumb(self.table.list)
     self.table.tooltip = function(tooltip, zone)
-        tooltip:AddLine(zone.name, 1, 1, 1)
-        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(zone.xp))
+        local data = self.data
+        TooltipParts.AddShareHead(tooltip, zone.name, ns.Stats.GetShare(data, zone.xp), Theme.colors.plot)
         Theme.AddPair(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(zone.active))
+        if data.timedRate then
+            Theme.AddPair(tooltip, L["STATS_OWN_RATE"], ns.FormatNumber(data.timedRate))
+        end
     end
 end
 
@@ -451,9 +455,9 @@ function Prey:Build(page)
         { key = "STATS_COL_XP", width = 62, justify = "RIGHT" },
     }, 0)
     self.mobTable.tooltip = function(tooltip, mob)
-        tooltip:AddLine(mob.name, 1, 1, 1)
-        Theme.AddPair(tooltip, L["STATS_COL_KILLS"], ns.FormatInteger(mob.kills))
-        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(mob.xp))
+        local share = ns.Stats.GetShare(self.data, mob.xp)
+        -- Without a bar: one creature is too little of the whole to be seen in it.
+        TooltipParts.AddHead(tooltip, mob.name, share and L["TOOLTIP_SHARE"]:format(ns.FormatPercent(share)))
         Theme.AddPair(tooltip, L["STATS_XP_PER_KILL"], ns.FormatNumber(mob.xp / math.max(1, mob.kills)))
     end
 
@@ -464,9 +468,7 @@ function Prey:Build(page)
         { key = "STATS_COL_LEVEL", width = 42, justify = "RIGHT" },
     }, COLUMN_WIDTH + COLUMN_GAP)
     self.questTable.tooltip = function(tooltip, quest)
-        tooltip:AddLine(ns.Stats.QuestName(quest), 1, 1, 1, true)
-        Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(quest.xp))
-        Theme.AddPair(tooltip, L["STATS_LEVEL"], quest.level or "?")
+        TooltipParts.AddHead(tooltip, ns.Stats.QuestName(quest))
         if quest.at then
             Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(quest.at))
         end
@@ -515,7 +517,8 @@ end
 function When:Show(data)
     local function BucketTooltip(title)
         return function(tooltip, group)
-            tooltip:AddLine(title(group.key), 1, 1, 1)
+            local share = group.xp > 0 and ns.Stats.GetShare(data, group.xp)
+            TooltipParts.AddShareHead(tooltip, title(group.key), share, Theme.colors.plot)
             Theme.AddPair(tooltip, L["STATS_COL_XP"], ns.FormatInteger(group.xp))
             Theme.AddPair(tooltip, L["STATS_ACTIVE_TIME"], ns.FormatDuration(group.active))
             if group.active >= ns.MINUTE then
@@ -551,6 +554,7 @@ function When:Show(data)
 end
 
 function Zones:Show(data)
+    self.data = data
     local tiles = self.tiles
     local top, fastest, bloodiest = data.topZone, data.fastestZone, data.bloodiestZone
     SetTile(tiles[1], top and top.name, top and function(tooltip)
@@ -575,6 +579,7 @@ function Zones:Show(data)
 end
 
 function Prey:Show(data)
+    self.data = data
     local tiles = self.tiles
     local mob, richest, quest = data.topMob, data.richestMob, data.topQuest
     SetTile(tiles[1], mob and mob.name, mob and function(tooltip)

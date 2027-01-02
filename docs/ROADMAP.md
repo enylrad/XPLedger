@@ -11,8 +11,6 @@ Each one is a pull request of its own, or a few, opened when no other is.
 
 - **A debug log**, to find out later why the addon said what it said, **and what the addon costs** in processor and
   memory.
-- **The tooltips of the levels, the runs, the zones, the prey, the days and the records**, made like the ones of the
-  characters and the friends: a head, a bar, and only what the row does not tell. Their look is approved.
 - **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).

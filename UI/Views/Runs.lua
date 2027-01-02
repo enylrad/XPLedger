@@ -7,6 +7,7 @@
 local _, ns = ...
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
 local L = ns.L
 
 local Runs = { id = "runs", label = "PAGE_RUNS", followsSelection = true }
@@ -36,26 +37,25 @@ local function FormatRate(rate)
     return rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"]
 end
 
-local function FillTooltip(tooltip, run)
-    local muted, accent = Theme.colors.muted, Theme.colors.accent
-    tooltip:AddLine(run.name or "?", 1, 1, 1)
-    if run.difficulty then
-        tooltip:AddLine(run.difficulty, muted[1], muted[2], muted[3])
+--- Tells what was done in a run, and how its pace is next to the others, whose figures are `stats` (see Runs:GetStats).
+local function FillTooltip(tooltip, run, stats)
+    local rate = ns.Runs:GetRate(run)
+    local kind = run.difficulty or L["RUNS_KIND_" .. (run.kind or "dungeon")]
+    TooltipParts.AddHead(tooltip, run.name or "?", kind)
+    if rate and stats.bestRate and stats.count > 1 then
+        local share = math.min(1, rate / stats.bestRate)
+        TooltipParts.AddShareBar(tooltip, { { share = share, color = Theme.colors.plot } })
+        Theme.AddPair(tooltip, L["RUNS_SHARE"], ns.FormatPercent(share))
+        TooltipParts.AddTitle(tooltip, L["TOOLTIP_RATE"])
+        Theme.AddPair(tooltip, L["RUNS_OWN_BEST"], FormatRate(stats.bestRate))
+        Theme.AddPair(tooltip, L["RUNS_OWN_AVERAGE"], FormatRate(stats.rate))
     end
-    Theme.AddPair(tooltip, L["RUNS_KIND"], L["RUNS_KIND_" .. (run.kind or "dungeon")])
-    Theme.AddPair(tooltip, L["RUNS_STARTED"], ns.FormatShortDate(run.startedAt, true))
-    Theme.AddPair(tooltip, L["RUNS_COL_DURATION"], ns.FormatDuration(ns.Runs:GetDuration(run)))
-    Theme.AddPair(tooltip, L["RUNS_COL_XP"], ns.FormatInteger(run.xp))
+    TooltipParts.AddTitle(tooltip, L["RUNS_DONE"])
     Theme.AddPair(tooltip, L["RUNS_KILLS"], ns.FormatInteger(run.kills))
     Theme.AddPair(tooltip, L["RUNS_QUESTS"], ns.FormatInteger(run.quests))
+    Theme.AddPair(tooltip, L["RUNS_STARTED"], ns.FormatShortDate(run.startedAt, true))
     if not run.endedAt then
-        tooltip:AddLine(
-            run.leftAt and L["RUNS_OUTSIDE"] or L["RUNS_IN_PROGRESS"],
-            accent[1],
-            accent[2],
-            accent[3],
-            true
-        )
+        TooltipParts.AddNote(tooltip, run.leftAt and L["RUNS_OUTSIDE"] or L["RUNS_IN_PROGRESS"], Theme.colors.accent)
     end
 end
 
@@ -82,7 +82,9 @@ function Runs:Build(content)
     }, RUNS_WIDTH, RUN_ROWS, RUN_ROW_HEIGHT)
     self.table:SetPoint("TOPLEFT", 0, RUNS_TOP)
     self.table.scroll:AddThumb(self.table.list)
-    self.table.tooltip = FillTooltip
+    self.table.tooltip = function(tooltip, run)
+        FillTooltip(tooltip, run, self.stats)
+    end
     self.table.isSelected = function(run)
         return not run.endedAt
     end
