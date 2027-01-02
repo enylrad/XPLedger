@@ -618,6 +618,7 @@ ns.Locales.frFR = {
     PET_STATE_party = "C’est la fête !",
     PET_STATE_fight = "Au combat !",
     PET_STATE_swim = "À la nage",
+    PET_STATE_dive = "En plongée",
     PET_STATE_sleep = "Gros dodo",
     PET_STATE_victory = "Victoire !",
     PET_STATE_relief = "Ouf, c’était juste !",

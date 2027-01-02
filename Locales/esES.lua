@@ -617,6 +617,7 @@ ns.Locales.esES = {
     PET_STATE_party = "¡De fiesta!",
     PET_STATE_fight = "¡Luchando!",
     PET_STATE_swim = "Nadando",
+    PET_STATE_dive = "Buceando",
     PET_STATE_sleep = "Durmiendo",
     PET_STATE_victory = "¡Victoria!",
     PET_STATE_relief = "¡Uf, por poco!",

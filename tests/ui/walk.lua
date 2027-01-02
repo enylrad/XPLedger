@@ -429,6 +429,8 @@ interface.wait(1)
 Jump(0.8)
 game.player.mounted, game.player.swimming = false, true
 interface.wait(1)
+game.player.breath = { left = 50, whole = 60 }
+interface.wait(1)
 game.player.breath = { left = 10, whole = 60 }
 interface.wait(1)
 game.player.moving, game.player.swimming, game.player.breath = false, false, nil
