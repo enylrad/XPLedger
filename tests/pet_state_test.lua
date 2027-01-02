@@ -247,6 +247,38 @@ test("the apology after the rage goes on in an inn, and a fight ends it", functi
     equal(state:IsReacting(), false, "it does not go on after the fight")
 end)
 
+test("the kitten hides in its box while the clicks go on, and comes out as if nothing had happened", function()
+    local state = NewPetState()
+    equal({ state:React("box") }, { true })
+    game.advance(5)
+    equal({ state:React("box") }, { true, true }, "it only stays longer")
+    game.advance(5)
+    equal((state:Resolve()), "box")
+    game.advance(1)
+    equal((state:Resolve()), "hop")
+    game.advance(0.67)
+    equal((state:Resolve()), "groom")
+    game.advance(3)
+    equal((state:Resolve()), "idle")
+end)
+
+test("a fight takes the kitten out of its box at once", function()
+    local state = NewPetState()
+    state:React("box")
+    state:StartCombat()
+    equal((state:Resolve()), "fight")
+    equal(state:IsReacting(), false, "nothing of it is left")
+end)
+
+test("the shadow of the kitten is only seen while it sleeps", function()
+    local state = NewPetState()
+    state.afk = true
+    state:React("sleepShadow")
+    equal((state:Resolve()), "shadow")
+    state.afk = false
+    equal((state:Resolve()), "idle")
+end)
+
 test("what the player asks for goes on when something happens", function()
     local state = NewPetState()
     state:React("eat")

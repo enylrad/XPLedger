@@ -727,6 +727,12 @@ ns.PetPhrases.enUS = {
             scratch = "Brrr!",
             excited = "Ek-ek-ek!",
             jump = "Mrrp!",
+            level = "Meeeow!",
+            swat = "Fff!",
+            turn = "...",
+            box = "...mew?",
+            sneeze = "PFFFSSS!",
+            shadow = "Purrrr...",
         },
     },
     ----------------------------------------------- Void hatchling, unfiltered

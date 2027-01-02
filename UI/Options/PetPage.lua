@@ -40,9 +40,10 @@ local function CreatePreview(frame)
     local caption = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     caption:SetPoint("TOP", box, "BOTTOM", 0, -CAPTION_GAP)
 
-    local states = ns.Pet.STATES
     local index, elapsed = 1, 0
     function frame:ShowState()
+        local states = ns.Pet:GetStates()
+        index = (index - 1) % #states + 1 -- another species may have fewer
         local state = states[index]
         elapsed = 0
         sprite:SetSpecies(ns.Pet:GetSpecies())
@@ -53,7 +54,7 @@ local function CreatePreview(frame)
         sprite:Update(delta)
         elapsed = elapsed + delta
         if elapsed >= STATE_TIME then
-            index = index % #states + 1
+            index = index + 1
             frame:ShowState()
         end
     end)

@@ -123,8 +123,7 @@ function Pet:OnUpdate(elapsed)
 
     -- The ones that end by themselves, without waiting for the next check.
     local reaction = PetState.reaction
-    local isTimed = reaction and (reaction.name == "rage" or reaction.name == "jump")
-    if isTimed and now >= reaction.untilTime then
+    if reaction and reaction.isExact and now >= reaction.untilTime then
         self:UpdateState()
         reaction = PetState.reaction
     end
@@ -320,10 +319,10 @@ function Pet:Demo()
         self.demoTicker:Cancel()
     end
     local L = ns.L
-    local index = 0
+    local index, states = 0, self:GetStates()
     local function Next()
         index = index + 1
-        local state = Pet.STATES[index]
+        local state = states[index]
         PetState.demo = state
         if state then
             self:Say(L["PET_STATE_" .. state], DEMO_STEP)
@@ -334,7 +333,7 @@ function Pet:Demo()
         self:Refresh()
     end
     Next()
-    self.demoTicker = C_Timer.NewTicker(DEMO_STEP, Next, #Pet.STATES)
+    self.demoTicker = C_Timer.NewTicker(DEMO_STEP, Next, #states)
 end
 
 --------------------------------------------------------------------------------

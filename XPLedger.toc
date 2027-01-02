@@ -98,6 +98,7 @@ UI\Broker.lua
 
 #@do-not-package@
 Dev\Probe.lua
+Dev\Secrets.lua
 #@end-do-not-package@
 
 XPLedger.lua

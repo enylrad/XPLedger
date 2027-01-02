@@ -458,6 +458,25 @@ for (const flavor of FLAVORS) {
                 assert.match(onScreen('a friend, with the kitten')[0], /Friend/);
             });
 
+            test('the kitten meows at a new level', () => {
+                assert.equal(petSaysIn(calls, 'the kitten, with a level')[0], 'Meeeow!');
+            });
+
+            test('the kitten sneezes, and shows its shadow while it sleeps, only with luck', () => {
+                const shown = petSaysIn(calls, 'the secrets of the kitten');
+                assert.ok(shown.includes('PFFFSSS!'));
+                assert.deepEqual(shown.slice(-2), ['Purrr... purrr...', 'Purrrr...'], 'asleep, and then its shadow');
+                assert.ok(!petSaysIn(calls, 'the kitten, in the air').includes('PFFFSSS!'));
+            });
+
+            test('the demo of the kitten ends with what only it does', () => {
+                const named = petSaysIn(calls.slice(calls.indexOf('## the demo of the kitten')), '/xpl pet demo');
+                const own = named.indexOf('Got a star!');
+                const shown = ['Got a star!', 'Washing itself', 'Warning you', 'Not looking at you', 'In its box'];
+                assert.deepEqual(named.slice(own, own + 5), shown);
+                assert.ok(!named.includes('It was nothing'), 'what it hides is not told');
+            });
+
             test('Nihil talks without a filter when the player asks for it', { skip: visit === 'first login' }, () => {
                 assertSays(petSaysIn(calls, 'the pet, without a filter'), readVoices('esES').unfiltered);
             });

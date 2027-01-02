@@ -15,8 +15,8 @@ local SOUND_GAP = 60 -- seconds
 local FREQUENT_REACTIONS = { jump = true, victory = true, relief = true }
 local soundAt = {} -- when each state made its sound
 
--- Every state, in the order of the demo and of the options preview.
-Pet.STATES = {
+-- The states that every species has, in the order of the demo and of the options preview.
+local STATES = {
     "idle",
     "happy",
     "party",
@@ -44,6 +44,29 @@ Pet.STATES = {
     "excited",
     "jump",
 }
+
+-- And the ones that only some have, after them. What a species hides is not here (SECRETS in UI/Pet/Situation.lua).
+local OWN_STATES = {
+    kitten = { "level", "groom", "swat", "turn", "box" },
+}
+
+local statesBySpecies = {}
+
+--- Every state of the active species, in order.
+function Pet:GetStates()
+    local species = self:GetSpecies()
+    local states = statesBySpecies[species]
+    if not states then
+        states = {}
+        for _, list in ipairs({ STATES, OWN_STATES[species] or {} }) do
+            for _, state in ipairs(list) do
+                states[#states + 1] = state
+            end
+        end
+        statesBySpecies[species] = states
+    end
+    return states
+end
 
 --- The sound of a state, for a species without words.
 function Pet:MakeSound(state, isReaction)
@@ -76,9 +99,10 @@ end
 
 --- Starts a temporary reaction of PetState. Returns true when it plays.
 function Pet:React(name)
-    if not PetState:React(name) then
+    local isPlaying, goesOn = PetState:React(name)
+    if not isPlaying then
         return false
     end
-    self:UpdateState(true)
+    self:UpdateState(not goesOn)
     return true
 end

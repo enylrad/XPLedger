@@ -34,7 +34,15 @@ local SHARED_MOVES = {
     end,
 }
 
+-- Out of its box, in the part of the jump in which its drawings are in the air.
+local HOP_TIME, HOP_START, HOP_END, HOP_UP = 0.67, 0.12, 0.8, 6
+
 local KITTEN_MOVES = {
+    hop = function(since)
+        local progress = (since / HOP_TIME - HOP_START) / (HOP_END - HOP_START)
+        local isInAir = progress > 0 and progress < 1
+        return 0, isInAir and math.sin(progress * math.pi) * HOP_UP or 0, 0, 0
+    end,
     gasp = function(since)
         return 0, FLOAT_LOW + math.abs(math.sin(since * FLOAT_SPEED)) * FLOAT, 0, 0
     end,
