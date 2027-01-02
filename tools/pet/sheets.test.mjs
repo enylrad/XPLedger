@@ -27,7 +27,9 @@ async function readFrames() {
     const lua = await Lua.create();
     try {
         const source = readText(SPRITE_FILE);
-        const animations = [...source.matchAll(/^ {4}(\w+) = \{ row = /gm)].map((match) => match[1]);
+        // The ones of every species, and the ones that only one has.
+        const names = [...source.matchAll(/^ {4,8}(\w+) = \{ row = /gm)].map((match) => match[1]);
+        const animations = [...new Set(names)];
         lua.ctx.source = source;
         lua.ctx.giantSource = readText(GIANT_FILE);
         lua.ctx.stageSource = readText(STAGE_FILE);

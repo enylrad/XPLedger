@@ -93,10 +93,12 @@ local function Prepare(animation)
     animation.stepDuration = 1 / (animation.fps * STEPS_PER_POSE)
 end
 
--- What a species plays in another order or at another speed.
+-- What a species plays in another order or at another speed, and what only it does.
 local OWN_ANIMATIONS = {
     void = {
         scratch = { row = 19, fps = 9, sequence = { 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4 } },
+        -- Back from its rage form.
+        sorry = { row = 24, fps = 7, sequence = { 1, 1, 1, 1, 2, 2, 2, 2, 3, 4 }, loopFrom = 9 },
     },
 }
 
@@ -129,7 +131,7 @@ end
 
 --- Creates an animated companion filling `parent`.
 function PetSprite.Create(parent)
-    local sprite = setmetatable({ parent = parent, elapsed = 0, step = 1, scale = 1, x = 0, y = 0 }, Sprite)
+    local sprite = setmetatable({ parent = parent, elapsed = 0, step = 1, scale = 1, squash = 0, x = 0, y = 0 }, Sprite)
     sprite.texture = PetSprite.CreateTexture(parent, "ARTWORK")
     sprite:SetOffset(0, 0)
     sprite:SetSpecies("murloc")
@@ -218,21 +220,22 @@ function Sprite:SetShown(shown)
     self.texture:SetShown(shown)
 end
 
---- Size of the drawing compared with its frame. It stays on the ground.
-function Sprite:SetScale(scale)
-    self.scale = scale or 1
+--- Size of the drawing compared with its frame, and the part of its height that it loses and gains in width. It stays
+--- on the ground.
+function Sprite:SetScale(scale, squash)
+    self.scale, self.squash = scale or 1, squash or 0
     self:Anchor()
 end
 
 function Sprite:Anchor()
-    local texture, x, y, scale = self.texture, self.x, self.y, self.scale
+    local texture, x, y, scale, squash = self.texture, self.x, self.y, self.scale, self.squash
     texture:ClearAllPoints()
-    if scale == 1 then
+    if scale == 1 and squash == 0 then
         texture:SetPoint("TOPLEFT", self.parent, "TOPLEFT", x, y)
         texture:SetPoint("BOTTOMRIGHT", self.parent, "BOTTOMRIGHT", x, y)
     else
         local width, height = self.parent:GetSize()
         texture:SetPoint("BOTTOM", self.parent, "BOTTOM", x, y)
-        texture:SetSize(width * scale, height * scale)
+        texture:SetSize(width * scale * (1 + squash), height * scale * (1 - squash))
     end
 end

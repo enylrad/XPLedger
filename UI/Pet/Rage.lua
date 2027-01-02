@@ -54,14 +54,18 @@ local SCENE = {
 local CRUSHING = { stream = "crush", burst = "gulp", reach = 0 }
 local IMPLODING = { shake = 0, burst = "gulp", reach = 0 }
 
+-- Once it is back it says sorry, with a hand on its head.
+local LANDING = 0.22 -- seconds
+local LANDING_SQUASH = 0.16 -- part of its height
+local CALM_AFTER = 0.5 -- seconds until it finds the words
 local CALM_DURATION = 3.5 -- seconds the line after the rage stays up
 
 --- Left-click. The first clicks get a cheer or the pet's usual sound; keep
 --- clicking without a pause and it gets more and more annoyed, line after
 --- line (events.annoyed), until it is left alone for ANNOY_RESET seconds.
 function Pet:Poke()
-    -- Nothing gets through to it while it is a horror.
-    if self:IsRaging() then
+    -- Nothing gets through to it while it is a horror, nor while it says sorry for it.
+    if self:IsRaging() or PetState:IsReacting("sorry") then
         return
     end
     local now = GetTime()
@@ -131,8 +135,18 @@ function Pet:EndRage()
         self.frame.speech:Hide()
     else
         self.specks:Burst("pop")
+        self:React("sorry")
+    end
+end
+
+--- Called every frame while it says sorry. Returns how much it is squashed: it has just fallen on its feet.
+function Pet:UpdateApology(reaction, now)
+    local since = now - reaction.startedAt
+    if since >= CALM_AFTER and not reaction.hasSpoken then
+        reaction.hasSpoken = true
         self:Say(ns.PetTalk:Event("calm"), CALM_DURATION)
     end
+    return since < LANDING and math.sin(since / LANDING * math.pi) * LANDING_SQUASH or 0
 end
 
 local function Blend(from, to, progress)

@@ -195,6 +195,17 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual(played.slice(-2), turns.slice(-2));
                 });
 
+                test('Nihil says sorry with a gesture of its own when it comes back from its rage form', () => {
+                    const shown = callsIn(calls, 'the pet');
+                    const top = 24 / 32; // the row of the gesture in the sheet
+                    const isGesture = (call) => call.startsWith(`${PET}:SetTexCoord`) && call.split(' ')[3] === `${top}`;
+                    const back = shown.lastIndexOf(`${PET}:SetShown true`);
+                    const first = shown.findIndex(isGesture);
+                    assert.ok(back !== -1 && first > back, `it comes back at ${back}, and the gesture starts at ${first}`);
+                    const speech = shown.findIndex((call, i) => i > first && /^XPLedgerPet\/.*:SetText ./.test(call));
+                    assert.ok(speech > first, 'it says nothing');
+                });
+
                 test('the Void flies around the rage form, and nothing of it is left at the end', () => {
                     const isShown = new Map();
                     callsIn(calls, 'the pet').forEach((call) => {

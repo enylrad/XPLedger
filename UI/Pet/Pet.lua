@@ -122,15 +122,17 @@ function Pet:OnUpdate(elapsed)
         self:UpdateState()
         reaction = PetState.reaction
     end
-    local scale, shake, tall = 1, 0, 1
+    local scale, shake, tall, squash = 1, 0, 1, 0
     if self.state == "rage" and reaction and reaction.name == "rage" then
         scale, shake, tall = self:UpdateRage(reaction, now, elapsed)
         self.raging = true
     elseif self.raging then
         self:EndRage()
+    elseif self.state == "sorry" and reaction then
+        squash = self:UpdateApology(reaction, now)
     end
-    if scale ~= self.sprite.scale then
-        self.sprite:SetScale(scale)
+    if scale ~= self.sprite.scale or squash ~= self.sprite.squash then
+        self.sprite:SetScale(scale, squash)
     end
     if tall ~= self.tall then
         self.tall = tall

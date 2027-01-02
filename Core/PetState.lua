@@ -5,8 +5,8 @@
 
     States (highest priority first):
       dead / ghost  the player is dead (a ghost after releasing the spirit)
-      reactions     a few seconds after an event, see REACTIONS: the rage form,
-                    achievement (party), back to life (revive), level up
+      reactions     a few seconds after an event, see REACTIONS: the rage form
+                    and the apology after it, achievement (party), back to life (revive), level up
                     (happy), end of a fight (victory or relief), quest turned
                     in, fish caught, emotes, clicks, jumps, idle fidgets (which
                     stop as soon as the state under them is not idle)
@@ -39,7 +39,8 @@ PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/
 
 -- Temporary reactions. A reaction does not interrupt another one with a
 -- higher priority. `effect` overrides the particles of the state, `lift` is
--- the height of a jump in sprite pixels.
+-- the height of a jump in sprite pixels. A fight ends the ones with
+-- `endsInFight`.
 local REACTIONS = {
     party = { state = "party", duration = 6, priority = 5 },
     revive = { state = "revive", duration = 3, priority = 4 },
@@ -60,6 +61,7 @@ local REACTIONS = {
     annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
     jump = { state = "jump", duration = 0.6, priority = 1, lift = 7 },
     rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 6, effect = "rage" },
+    sorry = { state = "sorry", duration = 3.6, priority = 2, endsInFight = true },
     -- Fidgets while idle.
     idleYawn = { state = "yawn", duration = 2.2, priority = FIDGET_PRIORITY },
     idleJuggle = { state = "juggle", duration = 4, priority = FIDGET_PRIORITY },
@@ -88,7 +90,8 @@ function PetState:Resolve(ignoreReactions)
     if not ignoreReactions then
         local reaction = self.reaction
         if reaction then
-            local isInterrupted = reaction.priority == FIDGET_PRIORITY and self:Resolve(true) ~= "idle"
+            local isInterrupted = reaction.endsInFight and self.inCombat
+                or reaction.priority == FIDGET_PRIORITY and self:Resolve(true) ~= "idle"
             if GetTime() < reaction.untilTime and not isInterrupted then
                 return reaction.state, reaction
             end
@@ -136,6 +139,7 @@ function PetState:React(name)
         effect = definition.effect,
         priority = definition.priority,
         lift = definition.lift,
+        endsInFight = definition.endsInFight,
         startedAt = now,
         untilTime = now + definition.duration,
     }

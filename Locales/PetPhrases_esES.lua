@@ -483,6 +483,10 @@ ns.PetPhrases.esES = {
                 "Eso era el Vacío. Yo solo... se lo tomé prestado.",
                 "Olvida lo que has visto. Yo ya lo he hecho. Todo acaba.",
                 "Ya estoy mejor. Casi. No hagas clic.",
+                "Ups... perdón, jeje.",
+                "Uy. ¿Eso lo he roto yo? Jeje...",
+                "Jeje... Aquí no ha pasado nada.",
+                "Ups. Se me ha escapado un poco de Vacío.",
             },
         },
         cheer = {

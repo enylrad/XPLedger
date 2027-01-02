@@ -78,6 +78,16 @@ test("an idle gesture stops as soon as something happens", function()
     equal(state:IsReacting(), false, "it does not go on after the fight")
 end)
 
+test("the apology after the rage goes on in an inn, and a fight ends it", function()
+    local state = NewPetState()
+    state:React("sorry")
+    state.resting = true
+    equal((state:Resolve()), "sorry")
+    state:StartCombat()
+    equal((state:Resolve()), "fight")
+    equal(state:IsReacting(), false, "it does not go on after the fight")
+end)
+
 test("what the player asks for goes on when something happens", function()
     local state = NewPetState()
     state:React("eat")
