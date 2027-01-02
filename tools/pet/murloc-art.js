@@ -20,7 +20,8 @@
          COLLAPSE in rage-art.js)
       23 crystal that turns around the rage form (CRYSTAL in rage-art.js), in its
          upper left corner
-      24-30 unused
+      24 sorry, after the rage form (SORRY in void-art.js)
+      25-30 unused
     Row 31 holds the 8x8 effect icons (ICONS, 4 per row of the cell).
     The Lua side (UI/Pet/Sprite.lua) must use the same row order.
 */

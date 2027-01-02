@@ -482,6 +482,10 @@ ns.PetPhrases.enUS = {
                 "That was the Void. I was just... borrowing it.",
                 "Forget what you saw. I already have. Everything ends.",
                 "I'm better now. Mostly. Don't click.",
+                "Oops... sorry, hehe.",
+                "Uh-oh. Did I break that? Hehe...",
+                "Hehe... Nothing to see here.",
+                "Oops. A little Void slipped out.",
             },
         },
         cheer = {

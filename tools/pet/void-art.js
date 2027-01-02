@@ -214,7 +214,7 @@ function drawFigure(shape, pose) {
         layer((canvas) => stamp(canvas, murloc.PARTY_HAT, cx - 2, cy - 13), false);
     }
     if (pose.sweat) {
-        layer((canvas) => stamp(canvas, PROPS.sweat, cx + 7, cy - 7), false);
+        layer((canvas) => stamp(canvas, PROPS.sweat, cx + (reach ? -11 : 7), cy - 7), false);
     }
     if (pose.stars !== undefined) {
         const spots = pose.stars ? [[-7, -1], [0, -4], [7, -1]] : [[-4, -3], [4, -3]];
@@ -335,6 +335,7 @@ const juggling = { eyes: 'look', mouth: 'smile' };
 const scratching = { eyes: 'closed', mouth: 'smile', reach: 4 };
 const hornTouched = { arms: ['down', 'itch1'], itch: 0, horns: [[0, 0], [-2.5, 0]], shear: 0.05 };
 const hornBent = { arms: ['down', 'itch2'], itch: 1, horns: [[0, 0], [-5, 2]], shear: 0.08 };
+const ashamed = { arms: ['down', 'itch1'], reach: 4, sweat: true };
 const eager = { eyes: 'wide', mouth: 'smile', arms: ['fist', 'fist'] };
 
 const ANIMATIONS = [
@@ -503,9 +504,25 @@ const ANIMATIONS = [
     ],
 ];
 
+// Back from its rage form: what have I done, a hand on its head, and an embarrassed laugh.
+const SORRY = [
+    { eyes: 'wide', mouth: 'o', arms: ['down', 'down'], dy: -1, horns: [[0.6, -0.5], [-0.6, -0.5]] },
+    variant(ashamed, { eyes: 'look', mouth: 'o', horns: [[-1, 1], [-2, 0.5]] }),
+    variant(ashamed, variant(joy, {
+        cheeks: true, arms: ['down', 'itch2'], horns: [[-1.5, 1.5], [-4, 2]], shear: 0.07,
+    })),
+    variant(ashamed, variant(cheer, { cheeks: true, horns: [[-1.5, 1.5], [-2.5, 1]], shear: 0.04, dy: -1, puff: 0.3 })),
+];
+
 const SCRATCH_ROW = 19;
+const SORRY_ROW = 24;
+// What it does in an order of its own.
+const BETWEEN = {
+    [SCRATCH_ROW]: murloc.ROUND,
+    [SORRY_ROW]: [[1, 2], [2, 3], [3, 4]],
+};
 
-/** The pairs of poses with a drawing between them. It scratches in an order of its own. */
-const betweenOf = (row) => (row === SCRATCH_ROW ? murloc.ROUND : murloc.betweenOf(row));
+/** The pairs of poses with a drawing between them. */
+const betweenOf = (row) => BETWEEN[row] || murloc.betweenOf(row);
 
-module.exports = { PALETTE, ANIMATIONS, compose, between, betweenOf, addRim };
+module.exports = { PALETTE, ANIMATIONS, SORRY, SORRY_ROW, compose, between, betweenOf, addRim };
