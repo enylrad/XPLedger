@@ -73,10 +73,10 @@ local function InsertBar(tooltip, bar, width)
     bar:SetPoint("RIGHT", tooltip, -TOOLTIP_PADDING, 0)
 end
 
-local xpBar
+local xpBars = {} -- one for each style
 
-local function DrawXPBar()
-    xpBar:SetProgress(xpBar.progress, xpBar.restedEnd, xpBar.questEnd)
+local function DrawXPBar(bar)
+    bar:SetProgress(bar.progress, bar.restedEnd, bar.questEnd)
 end
 
 --- Adds the experience bar of a level, with the values of Bar.GetValues. The last two may be missing.
@@ -84,13 +84,15 @@ function TooltipParts.AddXPBar(tooltip, progress, restedEnd, questEnd)
     if not HasBars(tooltip) then
         return
     end
-    xpBar = xpBar or PrepareBar(Theme:CreateXPBar(tooltip, true), DrawXPBar)
-    xpBar.progress, xpBar.restedEnd, xpBar.questEnd = progress, restedEnd or progress, questEnd or progress
-    InsertBar(tooltip, xpBar, XP_BAR_WIDTH)
-    DrawXPBar()
+    local bar = xpBars[Theme.style] or PrepareBar(Theme:CreateXPBar(tooltip, true), DrawXPBar)
+    xpBars[Theme.style] = bar
+    bar.progress, bar.restedEnd, bar.questEnd = progress, restedEnd or progress, questEnd or progress
+    InsertBar(tooltip, bar, XP_BAR_WIDTH)
+    DrawXPBar(bar)
 end
 
-local shareBars = {} -- two levels that are compared have one each
+-- Two levels that are compared have one each. Only the main window has them, so they have one style.
+local shareBars = {}
 
 local function DrawShares(bar)
     local width, left = bar:GetWidth(), 0

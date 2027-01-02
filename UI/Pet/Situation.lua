@@ -333,4 +333,8 @@ function Pet:RegisterEvents()
     ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()
         self:ApplySettings()
     end)
+    ns:RegisterMessage(ns.MESSAGES.STYLE_CHANGED, function()
+        self:UseTexts()
+        self:ApplySettings()
+    end)
 end

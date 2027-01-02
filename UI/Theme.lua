@@ -41,8 +41,10 @@
                                            Returns it and the width of its lines
       AddLevelBoxArt(frame)                the small box of a level, inside that one
 
-    The skin is chosen once at load (Theme:Init) because template based frames
-    cannot be reskinned at runtime; changing it requires a /reload.
+    What is drawn keeps its skin, and the game cannot erase a frame. So the style
+    changes at once (Theme:ChangeStyle) only while all that is drawn can be drawn
+    again: the bar, the pet and the welcome, which keep what they have for each
+    style. What cannot calls Theme:FixStyle, and from then on it takes a /reload.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -95,13 +97,38 @@ function Theme:Init(style)
     end
     self.style = id
     self.colors = skin.palette
+    ns.Sessions.changeColors = { better = self.Hex(self.colors.better), worse = self.Hex(self.colors.worse) }
 end
 
 --- The first module of the interface: the skin is active before any other one creates a frame.
 function Theme:OnInitialize()
     self:Init(ns.settings.style)
-    local better, worse = self.Hex(self.colors.better), self.Hex(self.colors.worse)
-    ns.Sessions.changeColors = { better = better, worse = worse }
+end
+
+--- Something that is only drawn once has been drawn.
+function Theme:FixStyle()
+    self.isFixed = true
+end
+
+--- Draws the interface in another style, without saving it. Returns false when that takes a reload.
+function Theme:ChangeStyle(style)
+    if style == self.style then
+        return true
+    elseif self.isFixed then
+        return false
+    end
+    self:Init(style)
+    ns:SendMessage(ns.MESSAGES.STYLE_CHANGED)
+    return true
+end
+
+--- Returns what `draw` creates in a style, which may not be the one of the interface.
+function Theme:DrawIn(style, draw)
+    local current = self.style
+    self:Init(style)
+    local drawn = draw()
+    self:Init(current)
+    return drawn
 end
 
 --------------------------------------------------------------------------------
@@ -449,6 +476,7 @@ end
 local textDialog
 
 local function CreateTextDialog()
+    Theme:FixStyle()
     local dialog = Theme:CreatePanel(UIParent, "menu", "Frame", "XPLedgerTextDialog")
     dialog:SetSize(560, 360)
     dialog:SetPoint("CENTER")

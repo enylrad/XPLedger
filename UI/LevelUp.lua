@@ -424,6 +424,7 @@ end
 --------------------------------------------------------------------------------
 
 local function CreateFrameOnce()
+    Theme:FixStyle()
     frame = CreateFrame("Frame", nil, UIParent)
     frame:SetWidth(WIDTH)
     frame:SetFrameStrata("DIALOG")

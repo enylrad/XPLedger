@@ -13,7 +13,7 @@ function callsIn(calls, step) {
 }
 
 const BAR = 'XPLedgerBar';
-const BUBBLE = 'XPLedgerPet/Frame1'; // where the pet says things
+const BUBBLE = 'XPLedgerPet/Frame2'; // where the pet says things
 const PET = 'XPLedgerPet/Texture1'; // its drawing
 const SHADOW = 'XPLedgerPet/Texture2'; // on the ground, under it
 

@@ -16,6 +16,7 @@
 local _, ns = ...
 
 local Bar = ns:NewModule("Bar")
+Bar.boxes = {} -- one for each style that has been on the screen
 local Theme = ns.Theme
 
 local DEFAULT_POSITION = { "CENTER", "CENTER", 0, -200 }
@@ -96,8 +97,12 @@ function Bar:Build()
         anchor:SetDontSavePosition(true)
     end
     self.anchor = anchor
+    self:UseBox()
+end
 
-    local frame = Bar.CreateBox(anchor, "Button", "XPLedgerBar")
+--- Creates the box that stands on the anchor. The one of a style that is tried later has no name, which is taken.
+function Bar:CreateOwnBox()
+    local frame = Bar.CreateBox(self.anchor, "Button", not self.frame and "XPLedgerBar" or nil)
     frame:SetPoint("CENTER")
     frame:EnableMouse(true)
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -105,10 +110,20 @@ function Bar:Build()
         self:ShowLevel()
     end)
     frame.flash = Theme.CreateFlash(frame)
-
-    self.frame = frame
     self:AddHandle(frame)
     self:SetupScripts(frame)
+    return frame
+end
+
+--- Puts on the anchor the box of the style of now.
+function Bar:UseBox()
+    local last = self.frame
+    local frame = self.boxes[Theme.style] or self:CreateOwnBox()
+    self.boxes[Theme.style] = frame
+    if last then
+        last:Hide()
+    end
+    self.frame = frame
 end
 
 --- Makes a frame move everything when it is dragged.
@@ -347,6 +362,10 @@ function Bar:OnLogin()
     ns:RegisterMessage(ns.MESSAGES.XP_GAINED, Update)
     ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, Update)
     ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()
+        self:ApplySettings()
+    end)
+    ns:RegisterMessage(ns.MESSAGES.STYLE_CHANGED, function()
+        self:UseBox()
         self:ApplySettings()
     end)
 end
