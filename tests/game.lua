@@ -131,6 +131,50 @@ function _G.GetTime()
     return game.uptime
 end
 
+--------------------------------------------------------------------------------
+-- Packing
+--------------------------------------------------------------------------------
+-- As the client: each function takes what the other one gives, and refuses anything else with an error or with nothing.
+
+local PACKED = "packed:"
+
+local function Write(value)
+    if type(value) ~= "table" then
+        return type(value) == "string" and ("%q"):format(value) or tostring(value)
+    end
+    local parts = {}
+    for key, item in pairs(value) do
+        parts[#parts + 1] = "[" .. Write(key) .. "]=" .. Write(item)
+    end
+    return "{" .. table.concat(parts, ",") .. "}"
+end
+
+_G.C_EncodingUtil = {
+    SerializeCBOR = Write,
+    DeserializeCBOR = function(source)
+        return assert(loadstring("return " .. source))()
+    end,
+    CompressString = function(source)
+        return PACKED .. source
+    end,
+    DecompressString = function(source)
+        return source:sub(1, #PACKED) == PACKED and source:sub(#PACKED + 1) or nil
+    end,
+    EncodeBase64 = function(source)
+        return (source:gsub(".", function(character)
+            return ("%02x"):format(character:byte())
+        end))
+    end,
+    DecodeBase64 = function(source)
+        if #source % 2 == 1 or source:find("[^%x]") then
+            return nil
+        end
+        return (source:gsub("..", function(code)
+            return string.char(tonumber(code, 16))
+        end))
+    end,
+}
+
 -- In UTC, so that a test gives the same result on every machine.
 local formatDate = os.date
 function _G.date(format, moment)

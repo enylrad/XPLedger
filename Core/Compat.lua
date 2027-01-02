@@ -84,6 +84,15 @@ function Compat.GetMemoryCost()
     return GetAddOnMemoryUsage(ADDON_NAME)
 end
 
+--- Packs a table into a text of letters, digits, + / and =. Nil if this game cannot.
+function Compat.PackData(value)
+    local encoding = C_EncodingUtil
+    if not (encoding and encoding.SerializeCBOR) then
+        return nil
+    end
+    return encoding.EncodeBase64(encoding.CompressString(encoding.SerializeCBOR(value)))
+end
+
 --- Returns true if this game draws the options of an addon with its own controls.
 function Compat.HasNativeOptions()
     return Settings ~= nil

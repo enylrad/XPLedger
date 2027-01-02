@@ -62,6 +62,8 @@ Core\LevelUpStats.lua
 Core\Spells.lua
 Core\Zones.lua
 Core\Export.lua
+Core\Transfer\Shapes.lua
+Core\Transfer\Transfer.lua
 Core\Easing.lua
 Core\Curve.lua
 Core\PetState.lua

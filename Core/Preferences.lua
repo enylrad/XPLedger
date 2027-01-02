@@ -63,7 +63,10 @@ local PREFERENCES = {
     ["pet.harsh"] = { default = false }, -- "unfiltered" voice of the species that have one (Nihil): harsher lines
     ["pet.deathCount"] = { default = true }, -- says how many times the character has died, on each death
 
-    ["ranking.enabled"] = { default = false }, -- share progress with Battle.net friends; shows the Friends tab
+    ["ranking.enabled"] = { -- share progress with Battle.net friends; shows the Friends tab
+        default = false,
+        isConsent = true, -- only the player says yes to it: it is not copied
+    },
     ["ranking.notifyDeaths"] = { default = true }, -- tell when a friend who shares dies
     ["ranking.notifyLevels"] = { default = true }, -- tell when a friend who shares levels up
 }
@@ -145,6 +148,22 @@ function Preferences:Set(path, value)
         saved[preference.key] = value
         ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
     end
+end
+
+--- A copy of everything the player chose, in the shape of XPLedgerDB.settings, except what is a consent.
+function Preferences:Copy()
+    local copy = {}
+    for path, preference in pairs(PREFERENCES) do
+        if not preference.isConsent then
+            local section = copy
+            if preference.section then
+                copy[preference.section] = copy[preference.section] or {}
+                section = copy[preference.section]
+            end
+            section[preference.key] = self:Get(path)
+        end
+    end
+    return copy
 end
 
 --------------------------------------------------------------------------------

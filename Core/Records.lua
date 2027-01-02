@@ -164,6 +164,24 @@ function Records:RenameCharacter(oldKey, newKey)
     end
 end
 
+--- The records that some characters hold, in the shape of XPLedgerDB.records.
+--- @param characters table { [key] = anything }
+function Records:GetHeldBy(characters)
+    local records = Store()
+    local held = { levels = {} }
+    for _, kind in ipairs(self.KINDS) do
+        if records[kind] and characters[records[kind].key] then
+            held[kind] = records[kind]
+        end
+    end
+    for level, entry in pairs(records.levels) do
+        if characters[entry.key] then
+            held.levels[level] = entry
+        end
+    end
+    return held
+end
+
 --------------------------------------------------------------------------------
 -- Lifecycle
 --------------------------------------------------------------------------------
