@@ -312,7 +312,7 @@ ns.PetPhrases.deDE = {
                 "Mrgl! Einen für mrgl aufheben!",
                 "Psst... mrgl... Fische hören zu.",
                 "Mrrrml... Geduld, mrgl.",
-                "Mrgl! Schwimmer wackeln? Schwimmer wackeln!",
+                "Mrgl! Schwimmer wackeln? ...Nein. War Welle.",
                 "Mrrrgl... mrgl flüstern zu Fisch. Fisch kommen.",
                 "Mrglglgl! Mrgl riechen Fisch! Nah! Nah!",
                 "Mrgl... Fisch knabbern... mrgl Luft anhalten...",

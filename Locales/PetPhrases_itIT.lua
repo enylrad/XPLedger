@@ -312,7 +312,7 @@ ns.PetPhrases.itIT = {
                 "Mrgl! Tenere uno per mrgl!",
                 "Sss... mrgl... pesci ascoltare.",
                 "Mrrrml... pazienza, mrgl.",
-                "Mrgl! Galleggiante muoversi? Galleggiante muoversi!",
+                "Mrgl! Galleggiante muoversi? ...No. Essere onda.",
                 "Mrrrgl... mrgl sussurrare a pesce. Pesce venire.",
                 "Mrglglgl! Mrgl sentire odore di pesce! Vicino! Vicino!",
                 "Mrgl... pesce mordicchiare... mrgl trattenere fiato...",

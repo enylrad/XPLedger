@@ -312,7 +312,7 @@ ns.PetPhrases.frFR = {
                 "Mrgl ! En garder un pour mrgl !",
                 "Chut... mrgl... poissons écouter.",
                 "Mrrrml... patience, mrgl.",
-                "Mrgl ! Bouchon bouger ? Bouchon bouger !",
+                "Mrgl ! Bouchon bouger ? ...Non. Être une vague.",
                 "Mrrrgl... mrgl parler tout bas au poisson. Poisson venir.",
                 "Mrglglgl ! Mrgl sentir poisson ! Tout près ! Tout près !",
                 "Mrgl... poisson mordiller... mrgl retenir son souffle...",

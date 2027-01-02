@@ -312,7 +312,7 @@ ns.PetPhrases.ptBR = {
                 "Mrgl! Guardar um pra mrgl!",
                 "Psiu... mrgl... peixes ouvir.",
                 "Mrrrml... paciência, mrgl.",
-                "Mrgl! Boia mexer? Boia mexer!",
+                "Mrgl! Boia mexer? ...Não. Ser onda.",
                 "Mrrrgl... mrgl cochichar pro peixe. Peixe vir.",
                 "Mrglglgl! Mrgl sentir cheiro de peixe! Perto! Perto!",
                 "Mrgl... peixe beliscar... mrgl prender ar...",
