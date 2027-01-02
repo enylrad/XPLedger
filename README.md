@@ -181,9 +181,9 @@ The repository can be linked into every installed flavor with a directory juncti
 Then `/reload` in game after each change. Enable Lua errors with `/console scriptErrors 1`.
 
 The pets' sprite sheets (`Media/Pet/Murloc.tga` and `Media/Pet/Void.tga`) are generated from
-code. Edit the drawing in `tools/pet/murloc-art.js` (and most of the poses of both) or
-`tools/pet/void-art.js` and rebuild them with Node (no dependencies); the script also writes
-`tools/pet/preview.png` to review the result:
+code. Edit the drawing and the poses in `tools/pet/murloc-art.js` or `tools/pet/void-art.js` and
+rebuild them with Node (no dependencies); the script also writes `tools/pet/preview.png` to review
+the result:
 
 ```powershell
 node tools/pet/build-pets.js

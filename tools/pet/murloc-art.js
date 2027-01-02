@@ -577,6 +577,10 @@ const ARMS = {
     hip: [-2, 2],
     flail1: [-5, 1],
     flail2: [-3, -5],
+    lean: [-3.4, 2.8],
+    hushLow: [4, 2.6],
+    itch1: [0.2, -4],
+    itch2: [2.4, -3.4],
     juggle1: [-3.4, -4],
     juggle2: [-4.4, -0.6],
     limp: [-3.5, 2.6],
@@ -610,8 +614,8 @@ function orbit(moment, rx, ry) {
     });
 }
 
-/** Both hands on the rod, which bends at its middle. */
-function drawFishing(figure, layer, pose, { shoulder, length, rod, drawArm }) {
+/** Both hands on the rod, which bends at its middle. `colors` are the ones of the rod and of its line. */
+function drawFishing(figure, layer, pose, { shoulder, length, rod, colors, lure, drawArm }) {
     const turn = (degrees) => [Math.cos(degrees * Math.PI / 180), -Math.sin(degrees * Math.PI / 180)];
     const along = ([x, y], [dx, dy], distance) => [x + dx * distance, y + dy * distance];
     const arm = turn(pose.rod * 0.45);
@@ -626,12 +630,12 @@ function drawFishing(figure, layer, pose, { shoulder, length, rod, drawArm }) {
             figure.set(ripple, WATER_LINE, 'a');
             figure.set(ripple, WATER_LINE + 1, 'A');
         }
-        line(figure, x, tip[1], x, pose.bobber - 1, 'L');
-        layer((canvas) => stampCentered(canvas, PROPS.bobber, x, pose.bobber), false);
+        line(figure, x, tip[1], x, pose.bobber - 1, colors[1]);
+        layer((canvas) => stampCentered(canvas, lure, x, pose.bobber), false);
     }
     layer((canvas) => {
-        line(canvas, ...along(back, lower, -2), ...middle, 'w');
-        line(canvas, ...middle, ...tip, 'w');
+        line(canvas, ...along(back, lower, -2), ...middle, colors[0]);
+        line(canvas, ...middle, ...tip, colors[0]);
     }, false);
     drawArm(along(back, arm, -length), back);
     drawArm(shoulder, front);
@@ -752,7 +756,8 @@ function drawFigure(shape, pose) {
     const shoulderY = body.cy + shape.shoulder.dy;
     if (pose.rod !== undefined) {
         drawFishing(figure, layer, pose, {
-            shoulder: [body.cx + 4.4, body.cy - 0.6], length: shape.arm.length, rod: shape.rod, drawArm,
+            shoulder: [body.cx + 4.4, body.cy - 0.6], length: shape.arm.length, rod: shape.rod,
+            colors: ['w', 'L'], lure: PROPS.bobber, drawArm,
         });
         return figure;
     }
@@ -781,10 +786,11 @@ function drawFigure(shape, pose) {
     return figure;
 }
 
+const half = (first = 0, second = 0) => (Number(first) + Number(second)) / 2;
+const halfPoint = (first, second) => first.map((value, i) => half(value, second[i]));
+
 /** The pose halfway between two: what is measured is in the middle, and the face and the props are the first ones. */
 function between(from, to) {
-    const half = (first = 0, second = 0) => (Number(first) + Number(second)) / 2;
-    const halfPoint = (first, second) => first.map((value, i) => half(value, second[i]));
     const pose = Object.assign({}, from);
     ['dx', 'dy', 'shear', 'squash', 'slump', 'fins'].forEach((key) => {
         pose[key] = half(from[key], to[key]);
@@ -793,7 +799,7 @@ function between(from, to) {
     pose.arms = armsOf(from).map((arm, i) => halfPoint(aim(arm), aim(armsOf(to)[i])));
     pose.feet = feetOf(from).map((foot, i) => halfPoint(foot, feetOf(to)[i]));
     // What goes round comes back to its first moment after the last one.
-    Object.entries({ juggle: 4, tail: 4, pool: 8 }).forEach(([key, turn]) => {
+    Object.entries({ juggle: 4, planets: 4, tail: 4, pool: 8 }).forEach(([key, turn]) => {
         if (from[key] !== undefined && to[key] !== undefined) {
             pose[key] = half(from[key], to[key] < from[key] ? to[key] + turn : to[key]);
         }
@@ -1085,8 +1091,9 @@ const ICONS = [
 ];
 
 module.exports = {
-    SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose, between, betweenOf,
+    SIZE, PAD, PALETTE, ANIMATIONS, ICONS, compose, between, betweenOf, ROUND,
     // Shared with void-art.js.
+    aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,
     PROPS, PARTY_HAT,
 };

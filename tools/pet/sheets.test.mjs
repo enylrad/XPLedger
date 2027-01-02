@@ -10,7 +10,6 @@ import { ADDON_NAME, readText, repositoryRoot } from '../checks/lib.mjs';
 
 const require = createRequire(import.meta.url);
 const { SPECIES, WIDTH, HEIGHT, renderSheet, encodeTGA } = require('./build-pets.js');
-const { betweenOf } = require('./murloc-art.js');
 
 const SPRITE_FILE = 'UI/Pet/Sprite.lua';
 const BYTES_PER_PIXEL = 4;
@@ -74,13 +73,6 @@ function isDrawn(rgba, { left, right, top, bottom }) {
 
 const frames = await readFrames();
 
-test('the drawings between two poses are the ones that each animation needs', () => {
-    for (const { animation, row, between } of frames.filter((frame) => frame.between)) {
-        const drawn = betweenOf(row).map((pair) => [...pair].sort().join('-')).join(',');
-        assert.equal(drawn, between, animation);
-    }
-});
-
 for (const species of SPECIES) {
     describe(species.file, () => {
         const rgba = renderSheet(species);
@@ -95,6 +87,15 @@ for (const species of SPECIES) {
             assert.ok(own.length > 0, 'the addon shows nothing of this sheet');
             const empty = own.filter((frame) => !isDrawn(rgba, frame));
             assert.deepEqual(empty, []);
+        });
+
+        test('the drawings between two poses are the ones that each animation needs', () => {
+            const own = frames.filter((frame) => frame.sheet === species.file && frame.between);
+            assert.ok(own.length > 0, 'the addon shows no drawing between two poses');
+            for (const { animation, row, between } of own) {
+                const drawn = species.betweenOf(row).map((pair) => [...pair].sort().join('-')).join(',');
+                assert.equal(drawn, between, animation);
+            }
         });
     });
 }
