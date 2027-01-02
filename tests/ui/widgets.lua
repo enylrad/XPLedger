@@ -200,9 +200,8 @@ for _, name in ipairs({
     -- Tooltips.
     "AddDoubleLine",
     "AddLine",
+    "ClearLines",
     "GetCustomLineSpacing",
-    "IsOwned",
-    "SetOwner",
 }) do
     methods[name] = DoNothing
 end
@@ -309,6 +308,15 @@ end
 
 function methods.Hide(self)
     methods.SetShown(self, false)
+    states[self].owner = nil -- a tooltip that is hidden belongs to nobody
+end
+
+function methods.SetOwner(self, owner)
+    states[self].owner = owner
+end
+
+function methods.IsOwned(self, frame)
+    return states[self].owner == frame
 end
 
 function methods.IsShown(self)
@@ -670,12 +678,20 @@ function interface.pressEscape()
     end
 end
 
-function interface.click(widget)
+local function Click(widget, button)
     Record("click", widget)
     if states[widget].kind == "CheckButton" then
         methods.SetChecked(widget, not methods.GetChecked(widget))
     end
-    RunScript(widget, "OnClick", "LeftButton")
+    RunScript(widget, "OnClick", button)
+end
+
+function interface.click(widget)
+    Click(widget, "LeftButton")
+end
+
+function interface.rightClick(widget)
+    Click(widget, "RightButton")
 end
 
 --- Returns the first visible thing that says `text`, whatever its color, and has that script, or nil.

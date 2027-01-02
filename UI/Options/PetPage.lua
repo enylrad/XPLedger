@@ -127,45 +127,13 @@ Options.PET_SECTIONS = {
         },
         { template = "XPLedgerPetPreviewTemplate", text = "OPT_PET_PREVIEW", draw = DrawPreview },
         { path = "pet.scale", text = "OPT_PET_SCALE", describe = FormatScale },
-        {
-            path = "pet.locked",
-            text = "OPT_LAUNCHER_LOCK",
-            change = function(isLocked)
-                ns.Pet:SetLocked(isLocked)
-            end,
-        },
         { path = "pet.showAtMaxLevel", text = "OPT_PET_MAX_LEVEL" },
-        {
-            text = "OPT_RESET_POSITION",
-            button = "OPT_RESET_POSITION_BUTTON",
-            click = function()
-                ns.Pet:ResetPosition()
-            end,
-        },
         {
             text = "OPT_PET_DEMO",
             button = "OPT_PET_DEMO_BUTTON",
             click = function()
                 ns.Pet:Demo()
             end,
-        },
-    },
-    {
-        title = "OPT_SECTION_PET_XP",
-        { path = "pet.bar", text = "OPT_PET_BAR" },
-        { path = "pet.badge", text = "OPT_PET_BADGE" },
-        {
-            path = "pet.textMode",
-            text = "OPT_PET_TEXT",
-            prefix = "TEXT_MODE_",
-            others = { none = "PET_TEXT_none" },
-        },
-        { path = "pet.clickAction", text = "OPT_PET_CLICK", prefix = "PET_CLICK_", help = "OPT_PET_REPLACE_DESC" },
-        {
-            path = "pet.summaryTooltip",
-            text = "OPT_PET_SUMMARY",
-            fullText = "OPT_PET_SUMMARY_FULL",
-            help = "OPT_PET_REPLACE_DESC",
         },
     },
     {

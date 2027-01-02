@@ -20,7 +20,7 @@
                   guid, name, surname, realm, class, race, faction, flavor, level,
                   firstSeen, lastSeen,
                   played, playedAt,             -- last /played total and when it was read
-                  launcherPosition,             -- used when positions are per character
+                  barPosition,                  -- used when positions are per character
                   levels  = { [level] = <level record, see History> },
                   totals  = { xp, kills, quests, sources = {}, contexts = {} },
                   samples = { t = {}, v = {} }, -- progress over time (level + fraction)
@@ -54,9 +54,9 @@ local DEFAULT_STATE = {
     goals = {
         sessionXP = 0, -- experience goal per session, 0 = off
     },
+    -- bar.position = { point, relativePoint, x, y }, once it is moved
     pet = {
         asked = false, -- the first run question was answered
-        -- position = { point, relativePoint, x, y } once moved
     },
     panel = {
         tab = "overview",
@@ -101,6 +101,89 @@ local TAB_OF_VIEW = {
     friends = "characters",
 }
 local VIEW_OF_STATS_PAGE = { summary = "figures", when = "when", where = "zones", prey = "prey" }
+
+-- Up to 0.5.2 there were two boxes on the screen: the shortcut, and the one under the pet. Now there is one, which is
+-- this large, or almost: the lines around it depend on the style.
+local BAR_WIDTH, BAR_HEIGHT = 150, 34
+local SHORTCUT_WIDTH, SHORTCUT_HEIGHT = 204, 54
+local PET_SIZE, PET_SCALE = 32, 2 -- its drawing, and how many times as large it was unless the player said another one
+local PET_POSITION = { "CENTER", "CENTER", 0, -150 }
+
+local function IsPosition(position)
+    return type(position) == "table"
+        and type(position[1]) == "string"
+        and type(position[2]) == "string"
+        and type(position[3]) == "number"
+        and type(position[4]) == "number"
+end
+
+--- How far the point of a frame with this name is from its center, in halves of its size: to the right, and up.
+local function GetSides(point)
+    local right = point:find("RIGHT") and 1 or point:find("LEFT") and -1 or 0
+    local up = point:find("TOP") and 1 or point:find("BOTTOM") and -1 or 0
+    return right, up
+end
+
+--- The position that leaves the center of a box `drop` under where the one of another box was.
+local function MovePosition(position, oldWidth, oldHeight, newWidth, newHeight, drop)
+    local right, up = GetSides(position[1])
+    return {
+        position[1],
+        position[2],
+        ns.Round(position[3] + right * (newWidth - oldWidth) / 2, 1),
+        ns.Round(position[4] + up * (newHeight - oldHeight) / 2 - drop, 1),
+    }
+end
+
+--- Where the bar goes for who had a pet: right under it.
+local function GetPositionUnderPet(pet)
+    local position = IsPosition(pet.position) and pet.position or PET_POSITION
+    local size = PET_SIZE * (type(pet.scale) == "number" and pet.scale or PET_SCALE)
+    return MovePosition(position, size, size, BAR_WIDTH, BAR_HEIGHT, (size + BAR_HEIGHT) / 2)
+end
+
+--- Where it goes for who had the shortcut. Its offsets were measured in its own scale.
+local function GetPositionOfShortcut(position, scale)
+    if not IsPosition(position) then
+        return nil
+    end
+    local onScreen = { position[1], position[2], position[3] * scale, position[4] * scale }
+    local oldWidth, oldHeight = SHORTCUT_WIDTH * scale, SHORTCUT_HEIGHT * scale
+    return MovePosition(onScreen, oldWidth, oldHeight, BAR_WIDTH * scale, BAR_HEIGHT * scale, 0)
+end
+
+local function JoinBars(db)
+    local settings = type(db.settings) == "table" and db.settings or {}
+    local launcher = type(settings.launcher) == "table" and settings.launcher or {}
+    local pet = type(settings.pet) == "table" and settings.pet or {}
+    local characters = type(db.characters) == "table" and db.characters or {}
+    local scale = type(launcher.scale) == "number" and launcher.scale or 1
+    local hasPet = pet.enabled == true
+
+    if hasPet then
+        local hadNothing = pet.bar == false and pet.badge == false and pet.textMode == "none"
+        settings.bar = { shown = not hadNothing, locked = pet.locked, position = GetPositionUnderPet(pet) }
+    else
+        settings.bar = {
+            shown = launcher.shown,
+            locked = launcher.locked,
+            perCharacter = launcher.perCharacter,
+            scale = launcher.scale,
+            alpha = launcher.alpha,
+            position = GetPositionOfShortcut(launcher.position, scale),
+        }
+    end
+    for _, character in pairs(characters) do
+        if type(character) == "table" then
+            character.barPosition = not hasPet and GetPositionOfShortcut(character.launcherPosition, scale) or nil
+            character.launcherPosition = nil
+        end
+    end
+
+    settings.launcher = nil
+    pet.bar, pet.badge, pet.textMode, pet.locked, pet.position = nil, nil, nil, nil, nil
+    pet.clickAction, pet.summaryTooltip = nil, nil
+end
 
 local MIGRATIONS = {
     {
@@ -153,6 +236,11 @@ local MIGRATIONS = {
                 alerts.records = nil
             end
         end,
+    },
+    {
+        -- The bar took the place of the shortcut and of the box under the pet.
+        version = 6,
+        run = JoinBars,
     },
 }
 

@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet: the frame
-    Everything on the screen around the drawing: the plinth (see Plinth), the
-    speech bubble, the tooltip and the highlight of the Edit Mode, and what the
-    mouse does.
+    Everything on the screen around the drawing: the speech bubble, the tooltip
+    and the highlight of the Edit Mode, and what the mouse does. Where it is and
+    what it stands on are in UI\Bar.lua.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -21,15 +21,8 @@ local FRIEND_SPEECH = 4 -- the same for the news of a friend
 function Pet:Build()
     local frame = CreateFrame("Button", "XPLedgerPet", UIParent)
     frame:SetFrameStrata("MEDIUM")
-    frame:SetClampedToScreen(true)
-    frame:SetMovable(true)
-    -- The position is stored in our saved variables, not in the layout cache.
-    if frame.SetDontSavePosition then
-        frame:SetDontSavePosition(true)
-    end
     frame:EnableMouse(true)
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    frame:RegisterForDrag("LeftButton")
     frame:Hide()
 
     self.sprite = PetSprite.Create(frame)
@@ -38,8 +31,6 @@ function Pet:Build()
     end
     self.effects = ns.PetEffects.Create(frame, GetPixel)
     self.rages = { void = ns.PetVoidRage.Create("void", frame, self.sprite, GetPixel) }
-
-    self.plinth = ns.PetPlinth.Create(frame)
 
     -- Speech bubble above the head.
     local speech = CreateFrame("Frame", nil, frame)
@@ -72,32 +63,20 @@ function Pet:Build()
     selection:Hide()
     frame.selection = selection
 
-    frame.flash = Theme.CreateFlash(frame)
-
     self.frame = frame
+    ns.Bar:AddHandle(frame, function()
+        return self.editing
+    end)
     self:SetupScripts(frame)
 end
 
 function Pet:SetupScripts(frame)
-    frame:SetScript("OnDragStart", function(selfFrame)
-        if self.editing or not self:IsLocked() then
-            selfFrame:StartMoving()
-        end
-    end)
-    frame:SetScript("OnDragStop", function(selfFrame)
-        selfFrame:StopMovingOrSizing()
-        selfFrame.dragStoppedAt = GetTime()
-        local point, _, relativePoint, x, y = selfFrame:GetPoint(1)
-        ns.settings.pet.position = { point, relativePoint, ns.Round(x, 1), ns.Round(y, 1) }
-    end)
     frame:SetScript("OnClick", function(selfFrame, button)
         if Theme.IsDragClick(selfFrame) then
             return
         end
         if button == "RightButton" then
-            self:SetLocked(not self:IsLocked())
-        elseif ns.settings.pet.clickAction == "panel" then
-            ns.MainPanel:Toggle()
+            ns.Bar:SetLocked(not ns.Bar:IsLocked())
         else
             self:Poke()
         end
@@ -106,7 +85,7 @@ function Pet:SetupScripts(frame)
         GameTooltip:SetOwner(selfFrame, "ANCHOR_NONE")
         self:FillTooltip(GameTooltip)
         GameTooltip:Show()
-        self:PlaceTooltip(GameTooltip)
+        ns.Bar:PlaceTooltip(GameTooltip)
     end)
     frame:SetScript("OnLeave", function(selfFrame)
         if GameTooltip:IsOwned(selfFrame) then
@@ -122,55 +101,19 @@ end
 -- Tooltip
 --------------------------------------------------------------------------------
 
---- Lowest shown part of the pet: its plinth or the pet itself.
-function Pet:GetBottomPart()
-    local plinth = self.plinth.frame
-    return plinth:IsShown() and plinth or self.frame
-end
-
---- Places the (already filled and shown) tooltip under the pet, never above
---- it: the speech bubble goes there, wider than the pet. When the pet is too
---- close to the bottom of the screen, the tooltip opens beside it instead,
---- towards the side with more room, growing upwards.
-function Pet:PlaceTooltip(tooltip)
-    local frame = self.frame
-    local below = self:GetBottomPart()
-    tooltip:ClearAllPoints()
-    -- Room under the pet and height of the tooltip, both in screen pixels.
-    local bottom = below:GetBottom()
-    local room = bottom and bottom * below:GetEffectiveScale() or 0
-    local needed = (tooltip:GetHeight() + 4) * tooltip:GetEffectiveScale()
-    if room >= needed then
-        tooltip:SetPoint("TOP", below, "BOTTOM", 0, -4)
-        return
-    end
-    local centerX = frame:GetCenter()
-    if centerX and centerX > UIParent:GetWidth() / 2 then
-        tooltip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMLEFT", -4, 0)
-    else
-        tooltip:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", 4, 0)
-    end
-end
-
 function Pet:FillTooltip(tooltip)
     local L = ns.L
     local accent, muted = Theme.colors.accent, Theme.colors.muted
     tooltip:AddLine(self:GetName(), accent[1], accent[2], accent[3])
     tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(self.level), 1, 1, 1)
     tooltip:AddLine(L["PET_STATE_" .. (self.state or "idle")], 0.6, 0.85, 1)
-    if ns.settings.pet.summaryTooltip then
-        tooltip:AddLine(" ")
-        ns.SummaryTooltip:Fill(tooltip, false)
-    end
     tooltip:AddLine(" ")
     local clickHint = ns.PetTalk:HasWords(self:GetSpecies()) and "PET_HINT_CLICK" or "PET_HINT_CLICK_STROKE"
-    if ns.settings.pet.clickAction == "panel" then
-        clickHint = "TOOLTIP_HINT_CLICK"
-    end
     tooltip:AddLine(L[clickHint], muted[1], muted[2], muted[3])
-    local lockHint = self:IsLocked() and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
+    local isLocked = ns.Bar:IsLocked()
+    local lockHint = isLocked and L["TOOLTIP_HINT_UNLOCK"] or L["TOOLTIP_HINT_LOCK"]
     tooltip:AddLine(lockHint, muted[1], muted[2], muted[3])
-    if not self:IsLocked() then
+    if not isLocked then
         tooltip:AddLine(L["TOOLTIP_HINT_DRAG"], muted[1], muted[2], muted[3])
     end
 end
@@ -181,7 +124,7 @@ function Pet:RefreshTooltip()
         self:FillTooltip(GameTooltip)
         GameTooltip:Show()
         -- The height may have changed.
-        self:PlaceTooltip(GameTooltip)
+        ns.Bar:PlaceTooltip(GameTooltip)
     end
 end
 
@@ -230,10 +173,10 @@ function Pet:PlaceSpeech(scale)
 end
 
 --------------------------------------------------------------------------------
--- Experience display
+-- Experience
 --------------------------------------------------------------------------------
 
---- Updates the plinth and the "almost there" nerves. `silent` skips the
+--- Updates the "almost there" nerves. `silent` skips the
 --- speech bubble (at login).
 function Pet:UpdateExperience(silent)
     local frame = self.frame
@@ -252,8 +195,4 @@ function Pet:UpdateExperience(silent)
         end
     end
     PetState.excited = excited
-
-    if frame:IsShown() then
-        self.plinth:Update(ns.Tracker:GetEstimate())
-    end
 end

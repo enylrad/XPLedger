@@ -86,7 +86,6 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 | <code>/xpl options</code>                                       | ⚙️ Open the options                                            |
 | <code>/xpl pet</code>                                           | 🐾 Show or hide the pet                                        |
 | <code>/xpl pet demo</code>                                      | 🎬 Play all its animations                                     |
-| <code>/xpl pet reset</code>                                     | 📍 Move the pet back to its place                              |
 | <code>/xpl goal &lt;level&gt; [days]</code>                     | 🎯 Set a level goal, with a deadline if you like               |
 | <code>/xpl goal session &lt;xp&gt;</code>                       | ⚡ Set an XP goal per session (<code>0</code> turns it off)     |
 | <code>/xpl goal</code> / <code>/xpl goal clear</code>           | 🏁 Show or remove the level goal                               |
@@ -94,9 +93,9 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 | <code>/xpl levelup</code> / <code>/xpl levelup demo</code>      | 🎉 Preview the level up summary                                |
 | <code>/xpl friends</code>                                       | 👥 Check the friends ranking when someone does not show up     |
 | <code>/xpl export</code> / <code>/xpl export runs</code>        | 📤 Copy your levels or your runs as CSV                        |
-| <code>/xpl show</code> / <code>/xpl hide</code>                 | 👁️ Show or hide the shortcut                                  |
-| <code>/xpl lock</code> / <code>/xpl unlock</code>               | 🔒 Lock or unlock the shortcut                                 |
-| <code>/xpl reset</code>                                         | 📍 Move the shortcut back to the center                        |
+| <code>/xpl show</code> / <code>/xpl hide</code>                 | 👁️ Show or hide the bar                                       |
+| <code>/xpl lock</code> / <code>/xpl unlock</code>               | 🔒 Lock or unlock the bar                                      |
+| <code>/xpl reset</code>                                         | 📍 Move the bar back to the center                             |
 | <code>/xpl help</code>                                          | ❓ List all the commands                                        |
 
 ***
@@ -208,7 +207,6 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 | <code>/xpl options</code>                                       | ⚙️ Abre las opciones                                                |
 | <code>/xpl pet</code>                                           | 🐾 Muestra u oculta la mascota                                      |
 | <code>/xpl pet demo</code>                                      | 🎬 Enseña todas sus animaciones                                     |
-| <code>/xpl pet reset</code>                                     | 📍 Devuelve la mascota a su sitio                                   |
 | <code>/xpl goal &lt;nivel&gt; [días]</code>                     | 🎯 Fija un objetivo de nivel, con fecha límite si quieres           |
 | <code>/xpl goal session &lt;xp&gt;</code>                       | ⚡ Fija un objetivo de XP por sesión (<code>0</code> lo desactiva)   |
 | <code>/xpl goal</code> / <code>/xpl goal clear</code>           | 🏁 Muestra o quita el objetivo de nivel                             |
@@ -216,9 +214,9 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 | <code>/xpl levelup</code> / <code>/xpl levelup demo</code>      | 🎉 Vista previa del resumen de subida de nivel                      |
 | <code>/xpl amigos</code>                                        | 👥 Revisa el ranking cuando no te sale algún amigo                  |
 | <code>/xpl export</code> / <code>/xpl export runs</code>        | 📤 Copia tus niveles o tus instancias en CSV                        |
-| <code>/xpl show</code> / <code>/xpl hide</code>                 | 👁️ Muestra u oculta el acceso directo                              |
-| <code>/xpl lock</code> / <code>/xpl unlock</code>               | 🔒 Bloquea o desbloquea el acceso directo                           |
-| <code>/xpl reset</code>                                         | 📍 Devuelve el acceso directo al centro                             |
+| <code>/xpl show</code> / <code>/xpl hide</code>                 | 👁️ Muestra u oculta la barra                                       |
+| <code>/xpl lock</code> / <code>/xpl unlock</code>               | 🔒 Bloquea o desbloquea la barra                                    |
+| <code>/xpl reset</code>                                         | 📍 Devuelve la barra al centro                                      |
 | <code>/xpl help</code>                                          | ❓ Lista todos los comandos                                          |
 
 ***

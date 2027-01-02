@@ -19,7 +19,7 @@ local function BuildText()
         return ns.L["TOOLTIP_XP_DISABLED"]
     end
     if estimate.atMaxLevel or estimate.blocked then
-        return ns.L["LAUNCHER_MAX_LEVEL"]
+        return ns.L["BAR_MAX_LEVEL"]
     end
     local eta = ns.FormatDuration(estimate.eta)
     return ("%.1f%%  ·  %s"):format(estimate.progress * 100, eta)
