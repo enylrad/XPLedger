@@ -30,6 +30,7 @@ const PALETTE = Object.assign({}, murloc.PALETTE, {
     E: [214, 250, 255, 255], // heart of a light
     l: [178, 150, 255, 255], // rim of light, so it is seen on a dark ground
     y: [186, 166, 255, 255], // rod of light
+    v: [52, 30, 102, 255],   // line of an arm over the body
     V: [62, 36, 116, 255],   // edge of the ball that it is crushed into
     X: [44, 98, 168, 255],   // light of the Void, far
     x: [26, 58, 116, 255],   // light of the Void, farther
@@ -45,6 +46,13 @@ const VOID = {
     arm: { length: 4.2, base: 2.4, tip: 1.5 },
     rod: 9.2,
 };
+
+// An arm over the body: thinner, and born lower, so that it leaves the face in sight. `born` is how far in from the
+// side and how far under the centre, when it goes down and when it goes up.
+const CROSSING = { base: 1.5, tip: 1.3, born: { down: [1.9, 2.6], up: [1.9, 1.5] } };
+const HAND = [1.9, 1.8];
+// Where an arm comes out of the body it has no line.
+const ARM_JOINT = 2.6;
 
 // Big dark eyes with a shine (lit from the top left on both eyes).
 const EYES = {
@@ -130,20 +138,30 @@ function drawFigure(shape, pose) {
     const cy = shape.cy + (pose.slump || 0) + Number(pose.squash || 0) + Math.max(0, flat);
     const turned = pose.side ? 2 : 0;
 
-    // Tendril arms. One that stays outside is part of the silhouette; one that crosses the body is thinner and gets its
-    // own contour, in front.
+    // Tendril arms. One that stays outside is part of the silhouette; one that crosses the body goes in front, with a
+    // soft line.
     const reach = pose.reach || 0;
     const arms = armsOf(pose).map((name, i) => {
         const side = i ? 1 : -1;
         const lift = i ? reach : 0;
         const [x, y] = aim(name);
-        const from = [cx + side * (rx - 1.5 + lift * 0.2), cy + 0.5 - lift];
-        const to = [from[0] - side * x * shape.arm.length, from[1] + y * shape.arm.length];
-        const crosses = lift > 0 || side * (to[0] + 0.5 - cx) < rx - 1.5;
-        const base = !crosses ? shape.arm.base : reach ? 1.6 : 2;
-        return { from, to, crosses, base };
+        const handOf = (from) => [from[0] - side * x * shape.arm.length, from[1] + y * shape.arm.length];
+        const beside = [cx + side * (rx - 1.5 + lift * 0.2), cy + 0.5 - lift];
+        const crosses = lift > 0 || side * (handOf(beside)[0] + 0.5 - cx) < rx - 1.5;
+        if (!crosses) {
+            return { from: beside, to: handOf(beside), crosses, width: shape.arm };
+        }
+        const [inset, drop] = pose.born || (y < 0 ? CROSSING.born.up : CROSSING.born.down);
+        const from = lift ? beside : [cx + side * (rx - inset), cy + drop];
+        return { from, to: handOf(from), crosses, width: CROSSING };
     });
-    const drawArm = (canvas, { from, to, base }) => taper(canvas, ...from, base, ...to, shape.arm.tip, 'G');
+    const drawArm = (canvas, { from, to, width }) => {
+        taper(canvas, ...from, width.base, ...to, width.tip, 'G');
+        ellipse(canvas, ...to, ...HAND, () => 'G');
+    };
+    const softLineOf = ({ from: [jointX, jointY] }) => (x, y) => {
+        return Math.hypot(x + 0.5 - jointX, y + 0.5 - jointY) < ARM_JOINT ? 'G' : 'v';
+    };
 
     // Stars that go round it: half of their turn is behind.
     const planets = pose.planets === undefined ? [] : orbit(pose.planets, 12, 3.6);
@@ -157,6 +175,12 @@ function drawFigure(shape, pose) {
         [-1, 1].forEach((side, i) => {
             const [hornX, hornY] = pose.horns ? pose.horns[i] : [0, 0];
             const root = cy - ry + 2.1;
+            if (pose.fallen !== undefined) {
+                const bend = [cx + side * (rx - 0.6), root - 2.4 + pose.fallen * 0.5];
+                taper(canvas, cx + side * (rx - 4), root + 0.6, 1.9, ...bend, 1.5, 'G');
+                taper(canvas, ...bend, 1.5, cx + side * (rx + 2.4), root + 1.6 + pose.fallen, 0.8, 'G');
+                return;
+            }
             taper(canvas, cx + side * 4.2, root, 2, cx + side * 6.2 + hornX, root - 5.3 + hornY, 0.9, 'G');
         });
         const sway = swayOf(pose);
@@ -218,13 +242,16 @@ function drawFigure(shape, pose) {
 
     // What is in front of the body.
     if (pose.rod !== undefined) {
+        const width = { base: 2, tip: shape.arm.tip };
         drawFishing(figure, layer, pose, {
             shoulder: [cx + 4.4, cy + 3], length: shape.arm.length, rod: shape.rod,
             colors: ['y', 'e'], lure: LIGHTS.light,
-            drawArm: (from, to) => layer((canvas) => drawArm(canvas, { from, to, base: 2 })),
+            drawArm: (from, to) => layer((canvas) => drawArm(canvas, { from, to, width })),
         });
     } else {
-        arms.filter((arm) => arm.crosses).forEach((arm) => layer((canvas) => drawArm(canvas, arm)));
+        arms.filter((arm) => arm.crosses).forEach((arm) => {
+            layer((canvas) => drawArm(canvas, arm), true, softLineOf(arm));
+        });
     }
     planets.filter(([, oy]) => oy >= 0).forEach(drawPlanet);
     if (pose.itch !== undefined) {
@@ -254,6 +281,9 @@ function between(from, to) {
     const pose = murloc.between(from, to);
     pose.flat = half(from.flat, to.flat);
     pose.puff = half(from.puff, to.puff);
+    if (from.fallen !== undefined && to.fallen !== undefined) {
+        pose.fallen = half(from.fallen, to.fallen);
+    }
     pose.sway = halfPoint(swayOf(from), swayOf(to));
     pose.sits = from.sits && to.sits;
     const still = [[0, 0], [0, 0]];
@@ -320,6 +350,8 @@ function compose(pose) {
 //   flat, puff     wider and lower (or taller, if negative), and swollen
 //   sway, step     where the tips of the tendrils go, and how much each one is lifted
 //   horns          how much the tip of each one moves: [x, y]
+//   fallen         the horns hang at the sides, like ears: how low their tips are
+//   born           where its arms come out of the body, when they go over it: how far in, and how far under the centre
 //   sits           rests on its tendrils
 //   reach          how much the right arm goes up, to reach the horn
 //   itch           moment of the sparks of the horn that it scratches
@@ -339,7 +371,9 @@ const cheer = { eyes: 'happy', mouth: 'open' };
 const joy = { eyes: 'happy', mouth: 'smile' };
 const partying = variant(cheer, { hat: true });
 const angry = { eyes: 'angry', horns: HORNS_BACK };
-const asleep = { eyes: 'closed', arms: ['rest', 'rest'], horns: HORNS_DROOP, sway: [-1.5, 0, 1.5], sits: true };
+const asleep = {
+    eyes: 'closed', arms: [[3, 0.3], [3, 0.3]], born: [1.8, 6.4], fallen: 0, sway: [-1.5, 0, 1.5], sits: true, slump: 1,
+};
 const starry = variant(cheer, { horns: HORNS_UP });
 const starryLow = { arms: ['out', 'out'], sway: [-3, 0, 3], flat: 1 };
 const starryHigh = { arms: ['up', 'up'], sway: [1, 0, -1], flat: -0.8 };
@@ -395,12 +429,12 @@ const ANIMATIONS = [
         variant(swimming, { eyes: 'look', arms: ['lean', 'lean'], sway: [-1.5, 0, 1.5], pool: 4, twinkle: true }),
         variant(swimming, { eyes: 'happy', arms: ['out', 'out'], sway: [-0.5, -1, 0.5], pool: 6, twinkle: true }),
     ],
-    // 5 sleep: spread on the ground, slow breathing
+    // 5 sleep: curled up in a ball, with its hands together, slow breathing
     [
-        variant(asleep, { mouth: 'smile', flat: 1.6 }),
-        variant(asleep, { mouth: 'smile', flat: 2.2 }),
-        variant(asleep, { mouth: 'o', flat: 1.2, puff: 0.5, twinkle: true }),
-        variant(asleep, { mouth: 'o', flat: 1.8, twinkle: true }),
+        variant(asleep, { flat: 0.5 }),
+        variant(asleep, { flat: 1.1, fallen: 0.8 }),
+        variant(asleep, { mouth: 'o', flat: 0.1, puff: 0.5, twinkle: true }),
+        variant(asleep, { mouth: 'o', flat: 0.7, fallen: 0.4, twinkle: true }),
     ],
     // 6 victory: stars go round it
     [
