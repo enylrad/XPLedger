@@ -79,9 +79,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   says no word: it only purrs, meows and hisses, and what follows about lines is for the other two.
   - It can cheer you on now and then (off by default, every 20 seconds to 30 minutes) with
     text in its speech bubble that fits what you are doing: fighting, low on health,
-    questing, in a dungeon, swimming, fishing, flying, dancing, resting, dead, about to level
-    up... Over 200 lines per pet, and none comes back until it has said the rest of its
-    kind. Click it and it talks too; keep clicking and it gets
+    questing, in a dungeon or a battleground, swimming, fishing, riding, flying, dancing,
+    resting, dead, about to level up, at the level cap... Over 300 lines per pet, and none comes
+    back until it has said the rest of its kind. Click it and it talks too; keep clicking and it gets
     annoyed in its own way (push Nihil too far and it turns into a Void horror for a few
     seconds, and Purragon warns you with its paw, turns its back and ends up in its box). The
     murloc talks mostly in murloc; Nihil is a sweet pessimist, with an optional unfiltered
@@ -90,8 +90,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     it) and tells you on each one (optional), with special lines
     on the 5th, 10th, 20th... and 100th death. With the friends ranking on, it also tells you
     when one of your Battle.net friends dies or levels up (with Purragon, a notice on the screen does).
-  - It reacts to what you do: cheers on a level up, parties on an achievement, fights in
-    combat (and panics at low health where the game shows it), celebrates a win or wipes its
+  - It reacts to what you do: greets you when you log in, cheers on a level up, parties on an
+    achievement, fights in combat (and panics at low health where the game shows it), celebrates a win or wipes its
     brow when you run away, is knocked out when you die and floats as a ghost until you are
     back, walks when you move and rides when you ride or fly (the murloc on a turtle, Nihil on a
     rift of the Void, Purragon in a saddlebag), swims, gasps when you run out of air, fishes

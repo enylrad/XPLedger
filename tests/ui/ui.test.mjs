@@ -112,6 +112,12 @@ function readVoices(locale) {
     return { usual, unfiltered };
 }
 
+/** The lines of a pet in English for a moment: a key of its events or of its cheers. */
+function readLines(species, key) {
+    const voice = readVoices('enUS').usual.split(`\n    ${species} = {`)[1];
+    return voice.split(`\n            ${key} = {`)[1].split('\n            },')[0];
+}
+
 /** The pet talks, and every line it says is one of these. */
 function assertSays(said, phrases) {
     assert.notEqual(said.length, 0);
@@ -450,6 +456,22 @@ for (const flavor of FLAVORS) {
             test('the pet talks in the language of the addon, or in its own', { skip: visit === 'first login' }, () => {
                 assertSays(petSaysIn(calls, 'the pet, in the language of the addon'), readVoices('esES').usual);
                 assertSays(petSaysIn(calls, 'the pet, in a language of its own'), readVoices('enUS').usual);
+            });
+
+            test('the pet talks of what happens', { skip: visit === 'first login' }, () => {
+                const species = visit === 'Minimal style' ? 'void' : 'murloc';
+                const saysOnly = (step, key) => assertSays(petSaysIn(calls, step), readLines(species, key));
+                const greetings = readLines(species, 'hello');
+                assert.ok(petSaysIn(calls, 'login').some((line) => greetings.includes(`"${line}"`)), 'at login');
+                assert.ok(!petSaysIn(calls, 'the pet, with the interface loaded again')
+                    .some((line) => greetings.includes(`"${line}"`)), 'when it is only loaded again');
+                saysOnly('the pet, with a boss beaten', 'boss');
+                assert.deepEqual(petSaysIn(calls, 'the pet, against a boss'), []);
+                saysOnly('the pet, on the way', 'gasp');
+                saysOnly('the pet cheers, on a mount', 'riding');
+                saysOnly('the pet cheers, in a dungeon', 'dungeon');
+                saysOnly('the pet cheers, in a battleground', 'battleground');
+                saysOnly('the pet cheers, in a delve at the level cap', 'maxlevel');
             });
 
             test('the kitten only makes its sounds, and news with a name are on the screen', () => {

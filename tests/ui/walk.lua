@@ -16,6 +16,8 @@ local DEADMINES, FISHING = 36, 131474 -- the numbers of a dungeon and of a spell
 local NOTICE_WAIT = 40 -- seconds: longer than the wait between two notices of the same kind from one friend
 local PET_REST = 15 -- seconds without clicks that leave the pet calm, and its rage over
 local SECRET_WAIT = 32 -- seconds: longer than the wait between two fidgets
+local CHEER_WAIT = 30 -- seconds in which the pet cheers, when it does as often as it can
+local RECENT_DEED = 130 -- and in which it stops talking about the last kill, quest or dance
 local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
 local CALM_CLICKS = 3 -- the ones that any pet takes well
 local LONG_LIST = 12 -- more than any list shows at once, so that the wheel moves them all
@@ -322,6 +324,7 @@ interface.step("login")
 game.friends = { { id = FRIEND_ACCOUNT, name = "Friend", realm = "Testrealm" } }
 game.fire("ADDON_LOADED", ADDON_NAME)
 game.fire("PLAYER_LOGIN")
+game.fire("PLAYER_ENTERING_WORLD", true, false)
 interface.wait(10)
 if visit.isFirst then
     interface.accept() -- the pet asks if it can stay
@@ -611,6 +614,28 @@ ns.settings.pet.species, ns.settings.pet.harsh = "void", true
 PokePet(CALM_CLICKS)
 ns.settings.pet.species, ns.settings.pet.harsh = usualSpecies, false
 ns:SetLocale("enUS")
+
+interface.step("the pet, with the interface loaded again")
+game.fire("PLAYER_ENTERING_WORLD", false, true)
+interface.wait(RECENT_DEED)
+local usualCheer, usualMaxLevel = ns.settings.pet.cheerSeconds, game.maxLevel
+ns.settings.pet.cheer, ns.settings.pet.cheerSeconds = true, 20
+interface.wait(CHEER_WAIT)
+interface.step("the pet cheers, on a mount")
+game.player.mounted = true
+interface.wait(CHEER_WAIT)
+game.player.mounted = false
+interface.step("the pet cheers, in a dungeon")
+game.inInstance, game.instanceType = true, "party"
+interface.wait(CHEER_WAIT)
+interface.step("the pet cheers, in a battleground")
+game.instanceType = "pvp"
+interface.wait(CHEER_WAIT)
+interface.step("the pet cheers, in a delve at the level cap")
+game.instanceType, game.maxLevel = "scenario", game.player.level
+interface.wait(CHEER_WAIT)
+game.inInstance, game.instanceType, game.maxLevel = false, "none", usualMaxLevel
+ns.settings.pet.cheer, ns.settings.pet.cheerSeconds = false, usualCheer
 
 interface.step("the pet, with the window on a click")
 ns.settings.pet.clickAction = "panel"
