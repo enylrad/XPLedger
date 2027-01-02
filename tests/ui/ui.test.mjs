@@ -94,6 +94,7 @@ function defaultOptions({ isSharing, hasPet }) {
         `- Tell me if a friend levels up | yes${whenSharing}`,
         `- Friends sharing: ${isSharing ? 1 : 0} | [Open Friends]${whenSharing}`,
         '# Data',
+        'Keep a debug log | no',
         'Reset this character | [Reset]',
         ...defaultPetOptions({ hasPet }),
     ];

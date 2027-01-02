@@ -123,20 +123,27 @@ local function AddHint(kind, amount, extra)
     hints = fresh
 end
 
+--- Why a message about experience says nothing of a creature, as the debug log tells it.
+local function ExplainUnnamed(message)
+    if not message then
+        return "UNREADABLE"
+    end
+    return MatchesAny(message, unnamedPatterns) and "UNNAMED" or "UNKNOWN"
+end
+
 local function OnCombatExperience(_, text)
     local message = ns.SafeString(text)
     local isKill, mobName
     if message then
         isKill, mobName = MatchKill(message)
     end
-    if not message then
-        AddHint("combat")
-    elseif isKill then
+    if isKill then
         AddHint("kill", nil, { mobName = mobName })
-    elseif MatchesAny(message, unnamedPatterns) then
-        AddHint("combat")
-    else
-        AddHint("combat")
+        return
+    end
+    AddHint("combat")
+    if ns.Trace:IsOn() then
+        ns.Trace:Write("MESSAGE", ExplainUnnamed(message))
     end
 end
 
@@ -212,31 +219,31 @@ local function RecentlyInCombat(gain)
     return gain.inCombat or (gain.clock - lastCombatClock) <= POST_COMBAT_GRACE
 end
 
---- Sets gain.source based on the collected hints. gain.context is already set.
-function Sources:Classify(gain)
+--- Sets gain.source based on the collected hints, and returns the rule that decided, as the debug log names it.
+local function Decide(gain)
     local firstPart = gain.firstPart
     if firstPart then
         -- The rest of a gain that crossed a level: its hint was used by the first part, classified just before.
         gain.source, gain.mobName, gain.questID = firstPart.source, firstPart.mobName, firstPart.questID
-        return
+        return "REST"
     end
 
     if gain.inPetBattle then
         gain.source = "petbattle"
-        return
+        return "PET_BATTLE"
     end
 
     local hint = FindHint(gain, "quest", gain.action)
     if hint then
         ClassifyAsQuest(gain, hint)
-        return
+        return "SAME_XP"
     end
 
     hint = FindHint(gain, "exploration")
     if hint then
         hint.consumed = true
         gain.source = "exploration"
-        return
+        return "DISCOVERY"
     end
 
     hint = FindHint(gain, "kill")
@@ -244,22 +251,58 @@ function Sources:Classify(gain)
         hint.consumed = true
         gain.source = "mob"
         gain.mobName = hint.mobName
-        return
+        return "NAMED_KILL"
     end
 
     -- A reward with a bonus, or one the game hides, does not match its amount. Nothing else explains the gain.
     hint = FindHint(gain, "quest")
     if hint then
         ClassifyAsQuest(gain, hint)
-        return
-    end
-
-    hint = FindHint(gain, "combat")
-    if hint then
-        hint.consumed = true
-        gain.source = RecentlyInCombat(gain) and "mob" or "other"
-        return
+        return "OTHER_XP"
     end
 
     gain.source = RecentlyInCombat(gain) and "mob" or "other"
+    hint = FindHint(gain, "combat")
+    if hint then
+        hint.consumed = true
+        return "ONLY_MESSAGE"
+    end
+    return "NO_HINT"
+end
+
+--- The hints that no gain has used yet, also the ones out of its window, as the debug log tells them.
+--- @return table values kind, seconds from the gain and experience of each one, which may be nil
+--- @return number count how many values there are
+local function DescribeHints(gain)
+    local values, count = {}, 0
+    for i = 1, #hints do
+        local hint = hints[i]
+        local offset = hint.clock - gain.clock
+        if not hint.consumed and offset >= -HINT_LIFETIME then
+            values[count + 1], values[count + 2], values[count + 3] = hint.kind, offset, hint.amount
+            count = count + 3
+        end
+    end
+    return values, count
+end
+
+--- Sets gain.source. gain.context is already set.
+function Sources:Classify(gain)
+    if not ns.Trace:IsOn() then
+        Decide(gain)
+        return
+    end
+    local values, count = DescribeHints(gain) -- before they are used
+    local rule = Decide(gain)
+    ns.Trace:Write(
+        "GAIN",
+        gain.source,
+        gain.amount,
+        gain.action,
+        gain.level,
+        gain.context,
+        rule,
+        RecentlyInCombat(gain),
+        unpack(values, 1, count)
+    )
 end

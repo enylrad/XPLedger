@@ -133,6 +133,7 @@ Options.MAIN_SECTIONS = {
     },
     {
         title = "OPT_SECTION_DATA",
+        { path = "debugLog", text = "OPT_DEBUG_LOG", fullText = "OPT_DEBUG_LOG_FULL", help = "OPT_DEBUG_LOG_DESC" },
         {
             text = "OPT_RESET_CHAR",
             button = "OPT_RESET_CHAR_BUTTON",

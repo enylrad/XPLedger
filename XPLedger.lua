@@ -41,6 +41,8 @@ local function PrintHelp()
         "HELP_NOTICES",
         "HELP_LEVELUP",
         "HELP_FRIENDS",
+        "HELP_DEBUG",
+        "HELP_LOG",
         "HELP_HELP",
     }) do
         DEFAULT_CHAT_FRAME:AddMessage("  " .. L[line])
@@ -144,6 +146,16 @@ local commands = {
             ns.LevelUp:Demo()
         else
             ns.LevelUp:Preview()
+        end
+    end,
+    debug = function()
+        ns.Trace:Toggle()
+    end,
+    log = function(args)
+        if args == "clear" then
+            ns.Trace:Clear()
+        else
+            ns.Trace:Print()
         end
     end,
     help = PrintHelp,

@@ -67,6 +67,31 @@ line of a watch has the seconds since its start, and `order` says what the value
 
 The answer is noted in [KNOWLEDGE.md](KNOWLEDGE.md), in the pull request that uses it.
 
+## The debug log
+
+`Core/Trace.lua` tells why the addon said what it said, after it happened. It ships with the addon, off by default, and
+a player who reports a fault can turn it on too.
+
+| Command | What it does |
+| --- | --- |
+| `/xpl debug` | Turns the log on or off, like its option in "Data". It stays that way after a `/reload` |
+| `/xpl log` | Shows the last ten lines |
+| `/xpl log clear` | Empties it |
+
+The last 3,000 lines are in `XPLedgerDB.log`, in the same file as the reports of the probe, after a `/reload`. Each one
+has the moment, in epoch seconds, what happened and its values, which `WORDS` explains in that file. It holds no name of
+a player, a creature or a place.
+
+A `GAIN` is an experience and why it got its source:
+
+```
+1800000000 GAIN mob 100 100 10 world NAMED_KILL true kill -0.50 -
+```
+
+It went to the kills: 100 of experience, of the 100 that the kill gave, at level 10 and in the open world, because a
+message named the creature. There was a fight, and the only hint at hand was that message, half a second before, without
+an amount of its own. Each other hint adds three values more, also the ones that came too early to count.
+
 ## Pull requests
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. GitHub makes whoever
