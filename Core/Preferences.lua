@@ -29,6 +29,7 @@ local PREFERENCES = {
     ["dingSummary"] = { default = true },
     ["silentPlayed"] = { default = true },
     ["sessionSummary"] = { default = true },
+    ["debugLog"] = { default = false }, -- see Core\Trace.lua
 
     -- The level up summary in the middle of the screen (Forever).
     ["levelUpSplash"] = { default = true },

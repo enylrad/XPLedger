@@ -12,6 +12,7 @@
           ranking    = { ... see Ranking ... },
           realms     = { [serverID] = "Realm" },  -- realm of each server ID seen
                                                   -- (for clients that hide it)
+          log        = { "<line>" },      -- the debug log, see Trace
           dev        = { probe = {} },    -- only where the probe was used, see Dev\Probe.lua
           characters = {
               -- "Name (2)-Realm" is a deleted character whose name another one took.
@@ -580,6 +581,6 @@ function Database:ResetAll()
             ns.db.characters[key] = nil
         end
     end
-    ns.db.records = {}
+    ns.db.records, ns.db.log = {}, {}
     self:ResetCharacter(ns.charKey)
 end

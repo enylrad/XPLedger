@@ -654,6 +654,10 @@ for _, command in ipairs({ "levelup demo", "levelup", "pet demo", "friends", "go
     LookAround()
 end
 interface.wait((#ns.Pet.STATES + 1) * PET_DEMO_STEP)
+Type("log")
+Type("debug")
+Type("log clear")
+Type("debug")
 Type("amigos")
 Type("not a command")
 for _, command in ipairs({ "hide", "show", "lock", "unlock", "reset", "" }) do

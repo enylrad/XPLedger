@@ -138,6 +138,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 | `/xpl levelup` / `/xpl levelup demo` | Preview the level up summary, with your level or with sample data |
 | `/xpl friends` | Diagnostics of the friends ranking: who shares, and what was sent, received and dropped |
 | `/xpl friends hello` / `/xpl friends test` | Look for your friends now, or send a message to yourself |
+| `/xpl debug` | Turn the debug log on or off |
+| `/xpl log` / `/xpl log clear` | Show the last lines of the debug log, or empty it |
 | `/xpl help` | List the commands |
 
 ## How it works
@@ -235,7 +237,7 @@ run: it is the addon packaged as a release would be.
 
 ```
 Core/     namespace, events and message bus, localization, compatibility layer, database,
-          preferences, tracker (rate engine), source attribution, level history, rested estimate,
+          preferences, debug log, tracker (rate engine), source attribution, level history, rested estimate,
           quest log experience, instance runs, records, goals and alerts, session
           summaries, statistics, deaths, friends ranking (messages, figures, queue, rows, report),
           what each level up gives (stats, class abilities, recommended zones), CSV export,

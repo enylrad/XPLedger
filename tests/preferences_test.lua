@@ -11,6 +11,7 @@ local function UntouchedSettings()
         dingSummary = true,
         silentPlayed = true,
         sessionSummary = true,
+        debugLog = false,
         levelUpSplash = true,
         levelUpScale = 1,
         levelUpParts = { portrait = true, stats = true, spells = true, zones = true },

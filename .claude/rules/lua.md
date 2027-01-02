@@ -37,6 +37,8 @@ paths:
 - **What the player chooses is a preference**, described once in `Core/Preferences.lua`: its default and the values it
   takes. `ns.settings.pet.scale` reads it, and only `ns.Preferences:Set("pet.scale", value)` changes it, which checks
   the value and tells it with `SETTINGS_CHANGED`.
+- **What helps to know later why the addon said something** goes to `ns.Trace:Write`, which does nothing while the debug
+  log is off. A word of an entry is added to `WORDS` (`Core/Trace.lua`), and any other text is not kept.
 - **Nothing protected.** No change to a secure frame in combat (`InCombatLockdown`), no replacing a function of the game
   (`hooksecurefunc` only), nothing that plays for the player.
 - **What another player sends is not trusted.** An addon message has a version, fits its size limit, and every field is

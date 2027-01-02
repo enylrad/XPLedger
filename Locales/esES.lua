@@ -338,6 +338,9 @@ ns.Locales.esES = {
     TEXT_MODE_remaining = "XP restante",
     OPT_SECTION_DATA = "Datos",
     OPT_DATA_INFO = "Personajes registrados: %d",
+    OPT_DEBUG_LOG = "Guardar un registro",
+    OPT_DEBUG_LOG_FULL = "Guardar un registro para averiguar qué ha fallado.",
+    OPT_DEBUG_LOG_DESC = "Anota por qué se asignó cada experiencia a su fuente. No contiene nombres y no se envía nada de él. /xpl log muestra sus últimas líneas.",
 
     -- Friends ranking options
     OPT_SECTION_RANKING = "Ranking con amigos",
@@ -482,6 +485,14 @@ ns.Locales.esES = {
     HELP_FRIENDS = "/xpl amigos [hola | prueba] - diagnóstico del ranking con amigos (hola: saluda ahora a tus amigos; prueba: te envía un mensaje a ti mismo)",
     HELP_NOTICES = "/xpl notices - muestra unos avisos con datos de ejemplo",
     HELP_LEVELUP = "/xpl levelup [demo] - muestra una vista previa del resumen de subida de nivel para tu nivel actual (demo: con datos de ejemplo en todas las secciones)",
+    HELP_DEBUG = "/xpl debug - activa o desactiva el registro de diagnóstico",
+    HELP_LOG = "/xpl log [clear] - muestra las últimas líneas del registro de diagnóstico (clear: lo vacía)",
+
+    -- Debug log
+    LOG_ON = "Registro de diagnóstico activado. /xpl log muestra sus últimas líneas.",
+    LOG_OFF = "Registro de diagnóstico desactivado. Lo que contiene se queda hasta que uses /xpl log clear.",
+    LOG_CLEARED = "El registro de diagnóstico está vacío.",
+    LOG_ENTRIES = "Líneas en el registro de diagnóstico: %d",
 
     -- Level up summary (WoW: Forever)
     LEVELUP_TITLE = "¡Nivel %d!",
