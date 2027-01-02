@@ -1,12 +1,12 @@
 ## Interface: 120100, 120105, 120007, 16001, 11509, 11508, 20506, 20505, 38002, 40402, 50504, 50503
 ## Title: |cff4fc3f7Level|rkin
-## Notes: Tracks your experience rate, estimates the time left to level up and keeps a leveling history for all your characters.
-## Notes-esES: Controla tu ritmo de experiencia, estima el tiempo que falta para subir de nivel y guarda el historial de subida de todos tus personajes.
-## Notes-esMX: Controla tu ritmo de experiencia, estima el tiempo que falta para subir de nivel y guarda el historial de subida de todos tus personajes.
-## Notes-frFR: Suit votre rythme d’expérience, estime le temps avant le niveau suivant et garde l’historique de progression de tous vos personnages.
-## Notes-deDE: Misst dein Erfahrungstempo, schätzt die Zeit bis zur nächsten Stufe und führt für alle deine Charaktere Buch über ihre Stufen.
-## Notes-ptBR: Mede seu ritmo de experiência, estima o tempo para o próximo nível e guarda o histórico de níveis de todos os seus personagens.
-## Notes-itIT: Misura il tuo ritmo di esperienza, stima il tempo per il prossimo livello e tiene la cronologia dei livelli di tutti i tuoi personaggi.
+## Notes: A pet that levels up with you, the time left to your next level and the leveling history of all your characters.
+## Notes-esES: Una mascota que sube de nivel contigo, el tiempo que falta para el siguiente nivel y el historial de todos tus personajes.
+## Notes-esMX: Una mascota que sube de nivel contigo, el tiempo que falta para el siguiente nivel y el historial de todos tus personajes.
+## Notes-frFR: Une mascotte qui monte de niveau avec vous, le temps avant le prochain niveau et l’historique de tous vos personnages.
+## Notes-deDE: Ein Haustier, das mit dir aufsteigt, die Zeit bis zur nächsten Stufe und der Stufenverlauf all deiner Charaktere.
+## Notes-ptBR: Um mascote que sobe de nível com você, o tempo que falta para o próximo nível e o histórico de todos os seus personagens.
+## Notes-itIT: Una mascotte che sale di livello con te, il tempo che manca al prossimo livello e la cronologia di tutti i tuoi personaggi.
 ## Author: enylrad
 ## Version: 0.5.2
 ## X-Curse-Project-ID: 1723925
