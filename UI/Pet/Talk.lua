@@ -5,8 +5,8 @@
     Locales\PetPhrases_<locale>.lua files in ns.PetPhrases[locale][species]:
 
       events  a list of lines (or a single one) per event: hello, level (%d
-              in every line), achievement, dead, revive, catch, excited, poke,
-              and annoyed:
+              in every line), achievement, boss, dead, revive, catch, excited,
+              gasp, poke, and annoyed:
               the lines said IN ORDER when the player keeps clicking the pet,
               from mildly bothered to fed up (it starts over at the end).
               A species with a rage form (PetSprite.RAGE_FORMS) turns into
@@ -54,7 +54,7 @@
         in deathmilestone), `annoyed` included (about 10 lines, in order of
         growing annoyance, in its own way of getting annoyed);
       - every context of CONTEXTS in `cheer`, at least 12 lines each (24 in
-        general), and the same number in each language;
+        general and 16 in maxlevel), and the same number in each language;
       - if it has a rage form, `transform` and `calm` (a few lines each):
         what it roars as it turns into a horror and how it comes back to
         itself, both in character.
@@ -93,20 +93,27 @@ local DEATH_HUNDRED = 100 -- past the milestones, only the hundreds have a line 
 -- Contexts every species has phrases for, in no particular order.
 PetTalk.CONTEXTS = {
     "general",
+    "maxlevel",
     "combat",
     "danger",
     "kill",
     "quest",
     "dungeon",
+    "battleground",
     "resting",
     "swimming",
     "fishing",
     "dancing",
     "flying",
+    "riding",
     "dead",
     "almost",
     "rested",
 }
+
+-- The places that have phrases of their own. The ones of a dungeon tell of five people and a tank, so a scenario or a
+-- delve, which may be for one, has none.
+local PLACES = { dungeon = "dungeon", raid = "dungeon", battleground = "battleground" }
 
 -- Shuffle bag of every phrase list, by the list itself: the indexes still
 -- to say this round (said from the end) and the last one said. Weak keys,
@@ -281,12 +288,18 @@ function PetTalk:GetContext()
         return "swimming"
     elseif ns.Compat.IsFlying() then
         return "flying"
-    elseif ns.Compat.GetActivityContext() ~= "world" then
-        return "dungeon"
+    end
+    local place = PLACES[ns.Compat.GetActivityContext()]
+    if place then
+        return place
+    elseif PetState.riding then
+        return "riding"
     elseif PetState.resting then
         return "resting"
     elseif PetState.excited then
         return "almost"
+    elseif ns.Compat.IsAtMaxLevel() then
+        return "maxlevel"
     end
     local rested = ns.SafeNumber(ns.Compat.GetRestedExperience())
     if rested and rested > 0 and math.random() < RESTED_CHANCE then
