@@ -6,7 +6,7 @@ XPLedger tracks how fast you earn experience, tells you the time left to level u
 
 🎮 **One addon for every version:** Retail (Midnight) · WoW: Forever · Classic Era / Anniversary · Classic progression
 
-🌍 **English, Spanish, French, German and Brazilian Portuguese** · _En español, más abajo_ ⬇️
+🌍 **English, Spanish, French, German, Brazilian Portuguese and Italian** · _En español, más abajo_ ⬇️
 
 ***
 

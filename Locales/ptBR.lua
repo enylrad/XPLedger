@@ -43,6 +43,7 @@ ns.Locales.ptBR = {
     LANGUAGE_frFR = "Français",
     LANGUAGE_deDE = "Deutsch",
     LANGUAGE_ptBR = "Português (Brasil)",
+    LANGUAGE_itIT = "Italiano",
 
     -- Experience sources
     SOURCE_mob = "Monstros",
