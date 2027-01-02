@@ -4,13 +4,16 @@
     over it gets annoyed, line after line, and a species with a rage form ends
     up turning into it.
 
-    The rage of each species is in a file of its own (UI\Pet\VoidRage.lua) and
-    has:
+    The rage of each species is in a file of its own (UI\Pet\VoidRage.lua and
+    UI\Pet\SandRage.lua) and has:
       lasts     how long it is, in seconds
+      name      its text for the tooltip
+      after     the reaction that follows it
       Load      asks for its images, before they are needed
       Play      shows it in a moment, every frame. Returns the scale of the pet,
                 how much it moves to a side and how tall it is, compared with
-                its frame
+                its frame. Also, if it is not 0, how high it goes and the part
+                of its width that it gains
       Stop      puts it away at once. What flies around it falls by itself
       Land      shows that the pet is back on its feet
       Update    moves what flies around it, every frame, also after it ends
@@ -42,7 +45,7 @@ function Pet:Poke()
     local species, step = self:GetSpecies(), PetClicks:Count()
     -- A fight ends the rage form (see Poll), so it does not start in one.
     local canRage = self.rages[species] and not PetState.inCombat
-    if canRage and step > ns.PetTalk:GetAnnoyedCount() then
+    if canRage and PetClicks:IsFedUp(species, step, ns.PetTalk:GetAnnoyedCount()) then
         self:Transform()
         return
     end
@@ -83,15 +86,15 @@ function Pet:StopRage()
     self:PlaceSpeech(1)
 end
 
---- Back to its usual size after the rage form, a little ashamed. Combat or
---- death cut it short without a word.
+--- Back to its usual size after the rage form, ashamed or as if nothing had
+--- happened. Combat or death cut it short without a word.
 function Pet:EndRage()
     self:StopRage()
     if PetState:IsDown() or PetState.inCombat then
         self.frame.speech:Hide()
     else
         self.rage:Land()
-        self:React("sorry")
+        self:React(self.rage.after)
     end
 end
 

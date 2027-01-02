@@ -174,6 +174,7 @@ local KITTEN_ANIMATIONS = {
     } },
     -- The hourglass that it turns into, until it breaks.
     rage = { row = 30, fps = 4, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, loopFrom = 8 },
+    shake = { row = 27, fps = 14, sequence = { 5, 6 } }, -- the end of `scratch`, to shake the sand off
     swat = { row = 29, fps = 9, sequence = { 3, 4, 3, 4, 5, 6, 7, 8, 8, 4, 3, 4, 3 } },
 }
 for _, animation in pairs(KITTEN_ANIMATIONS) do
@@ -210,6 +211,11 @@ end
 
 local Sprite = {}
 Sprite.__index = Sprite
+
+--- Somewhere from -strength to strength, in whole pixels, for what shakes.
+function PetSprite.Shake(strength)
+    return ns.Round((math.random() * 2 - 1) * strength)
+end
 
 --- A texture for a sheet, with crisp pixels.
 function PetSprite.CreateTexture(parent, layer)

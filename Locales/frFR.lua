@@ -587,6 +587,7 @@ ns.Locales.frFR = {
     PET_STATE_boss = "Boss vaincu !",
     PET_STATE_gasp = "Plus d’air !",
     PET_STATE_rage = "Horreur du Vide",
+    PET_STATE_dragon = "Dragon de sable",
     PET_STATE_sorry = "Pardon pour ça...",
     PET_STATE_level = "Une étoile !",
     PET_STATE_groom = "Fait sa toilette",

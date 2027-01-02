@@ -58,7 +58,13 @@ function Pet:Build()
         return self:GetPixel()
     end
     self.effects = ns.PetEffects.Create(frame, GetPixel)
-    self.rages = { void = ns.PetVoidRage.Create("void", frame, self.sprite, GetPixel) }
+    local function MakeSound(sound, duration)
+        self:Say(ns.PetTalk:GetSound(sound), duration)
+    end
+    self.rages = {
+        void = ns.PetVoidRage.Create("void", frame, self.sprite, GetPixel),
+        kitten = ns.PetSandRage.Create("kitten", frame, self.sprite, GetPixel, MakeSound),
+    }
 
     frame.speech = Pet.CreateSpeech(frame)
     frame.speech:SetPoint("BOTTOM", frame, "TOP", 0, 2)
@@ -119,7 +125,8 @@ function Pet:FillTooltip(tooltip)
     local accent, muted = Theme.colors.accent, Theme.colors.muted
     tooltip:AddLine(self:GetName(), accent[1], accent[2], accent[3])
     tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(self.level), 1, 1, 1)
-    tooltip:AddLine(L["PET_STATE_" .. (self.state or "idle")], 0.6, 0.85, 1)
+    local doing = self:IsRaging() and self.rage.name or "PET_STATE_" .. (self.state or "idle")
+    tooltip:AddLine(L[doing], 0.6, 0.85, 1)
     tooltip:AddLine(" ")
     local clickHint = ns.PetTalk:HasWords(self:GetSpecies()) and "PET_HINT_CLICK" or "PET_HINT_CLICK_STROKE"
     tooltip:AddLine(L[clickHint], muted[1], muted[2], muted[3])

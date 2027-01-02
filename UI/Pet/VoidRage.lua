@@ -11,6 +11,7 @@ ns.PetVoidRage = PetVoidRage
 
 local PetGiant = ns.PetGiant
 local PetSprite = ns.PetSprite
+local Shake = PetSprite.Shake
 
 -- Nihil is crushed into a ball of Void, bursts open like a big bang, stays huge
 -- for a while (UI\Pet\Giant.lua) and implodes back into itself at the end.
@@ -54,6 +55,8 @@ Rage.__index = Rage
 function PetVoidRage.Create(species, frame, sprite, getPixel)
     return setmetatable({
         lasts = LASTS,
+        name = "PET_STATE_rage",
+        after = "sorry",
         species = species,
         sprite = sprite,
         getPixel = getPixel,
@@ -118,11 +121,6 @@ local function GetMoment(since, left)
             return moment
         end
     end
-end
-
---- Somewhere from -strength to strength, in whole pixels.
-local function Shake(strength)
-    return ns.Round((math.random() * 2 - 1) * strength)
 end
 
 --- Plays the transformation. See UI\Pet\Rage.lua for what it returns.
