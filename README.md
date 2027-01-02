@@ -287,5 +287,8 @@ The addon is free software, the drawings of its pets included, under the GNU Les
 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for the GNU GPL v3 they build on. The
 libraries in `Libs/` belong to their own authors.
 
+To reuse it, keep the author, say what you changed, and give yours another name and another icon:
+[NOTICE.md](NOTICE.md) has the exact terms.
+
 World of Warcraft, its murlocs and the rest of its world belong to Blizzard Entertainment, and this license does not
 cover them. Levelkin is made by players: Blizzard neither makes it nor endorses it.
