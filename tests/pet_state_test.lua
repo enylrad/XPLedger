@@ -69,6 +69,22 @@ test("a reaction only gives way to one as important", function()
     equal(state:React("jump"), true, "once it is over")
 end)
 
+test("an idle gesture stops as soon as something happens", function()
+    local state = NewPetState()
+    state:React("idleJuggle")
+    equal((state:Resolve()), "juggle")
+    state:StartCombat()
+    equal((state:Resolve()), "fight")
+    equal(state:IsReacting(), false, "it does not go on after the fight")
+end)
+
+test("what the player asks for goes on when something happens", function()
+    local state = NewPetState()
+    state:React("eat")
+    state.resting = true
+    equal((state:Resolve()), "eat")
+end)
+
 test("the dead only react to coming back to life", function()
     local state = NewPetState()
     state:React("dance")

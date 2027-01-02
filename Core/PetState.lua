@@ -8,7 +8,8 @@
       reactions     a few seconds after an event, see REACTIONS: the rage form,
                     achievement (party), back to life (revive), level up
                     (happy), end of a fight (victory or relief), quest turned
-                    in, fish caught, emotes, clicks, jumps, idle fidgets
+                    in, fish caught, emotes, clicks, jumps, idle fidgets (which
+                    stop as soon as the state under them is not idle)
       panic / fight in combat (panic with little health, where it is readable)
       fish          fishing
       swim          swimming or underwater
@@ -32,6 +33,7 @@ local Compat = ns.Compat
 
 local OUTCOME_DELAY = 1 -- seconds: the experience of the last kill arrives after the fight
 local LOW_HEALTH = 0.3 -- panic below this health fraction
+local FIDGET_PRIORITY = 0 -- the one of the fidgets, below every other reaction
 
 PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/Rage.lua
 
@@ -59,10 +61,10 @@ local REACTIONS = {
     jump = { state = "jump", duration = 0.6, priority = 1, lift = 7 },
     rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 6, effect = "rage" },
     -- Fidgets while idle.
-    idleYawn = { state = "yawn", duration = 2.2, priority = 0 },
-    idleJuggle = { state = "juggle", duration = 4, priority = 0 },
-    idleScratch = { state = "scratch", duration = 2.4, priority = 0 },
-    idleEat = { state = "eat", duration = 3, priority = 0 },
+    idleYawn = { state = "yawn", duration = 2.2, priority = FIDGET_PRIORITY },
+    idleJuggle = { state = "juggle", duration = 4, priority = FIDGET_PRIORITY },
+    idleScratch = { state = "scratch", duration = 2.4, priority = FIDGET_PRIORITY },
+    idleEat = { state = "eat", duration = 3, priority = FIDGET_PRIORITY },
 }
 
 --- Reads what no event tells at login.
@@ -86,7 +88,8 @@ function PetState:Resolve(ignoreReactions)
     if not ignoreReactions then
         local reaction = self.reaction
         if reaction then
-            if GetTime() < reaction.untilTime then
+            local isInterrupted = reaction.priority == FIDGET_PRIORITY and self:Resolve(true) ~= "idle"
+            if GetTime() < reaction.untilTime and not isInterrupted then
                 return reaction.state, reaction
             end
             self.reaction = nil
