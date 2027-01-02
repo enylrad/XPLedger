@@ -128,7 +128,7 @@ function Pet:Remember(action)
 end
 
 function Pet:OnJump()
-    if not self.frame:IsShown() or PetState.underwater or (IsFlying and IsFlying()) then
+    if not self.frame:IsShown() or PetState.underwater or Compat.IsRiding() then
         return
     end
     if not PetState:IsReacting("jump") then
@@ -169,7 +169,7 @@ function Pet:UpdateIdleFidgets()
 end
 
 function Pet:Poll()
-    PetState.underwater = Compat.IsUnderwater()
+    PetState:UpdateMovement()
     self:UpdateLife()
     PetState:UpdateHealth()
     self:ShowOutcome(PetState:TakeOutcome())

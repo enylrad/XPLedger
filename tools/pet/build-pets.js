@@ -27,18 +27,20 @@ const { SIZE, ICONS } = murloc;
 // for the preview. A new species is more than a drawing: it also needs its
 // own phrases, written for its personality, in every locale (see "Adding a
 // new pet" in UI/Pet/Talk.lua). `collapse` is only for a species with a rage
-// form: the drawings that lead to it, `crystal` is what turns around it, and `sorry` what it does when it comes back.
+// form: the drawings that lead to it, and `crystal` is what turns around it.
 // `between(from, to)` gives the pose halfway between two, and `betweenOf(row)`
 // the pairs that have one.
 const SPECIES = [
     {
         file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose, animations: murloc.ANIMATIONS,
+        more: murloc.MORE_ANIMATIONS,
         between: murloc.between, betweenOf: murloc.betweenOf,
     },
     {
         file: 'Void', palette: voidling.PALETTE, compose: voidling.compose, animations: voidling.ANIMATIONS,
+        more: voidling.MORE_ANIMATIONS,
         between: voidling.between, betweenOf: voidling.betweenOf,
-        collapse: rage.COLLAPSE, crystal: rage.CRYSTAL, sorry: voidling.SORRY,
+        collapse: rage.COLLAPSE, crystal: rage.CRYSTAL,
     },
 ];
 
@@ -53,7 +55,7 @@ const LARGE_WIDTH = 1024;
 const LARGE_HEIGHT = 512;
 // Preview options: --rows=6-11 shows only those rows, --scale=5 the zoom.
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/^--/, '').split('=')));
-const [firstRow, lastRow] = (args.rows || `0-${voidling.SORRY_ROW}`).split('-').map(Number);
+const [firstRow, lastRow] = (args.rows || `0-${murloc.RIDE_ROW}`).split('-').map(Number);
 const PREVIEW_SCALE = Number(args.scale) || 3;
 
 const root = path.resolve(__dirname, '..', '..');
@@ -102,9 +104,7 @@ function renderSheet(species) {
         frames.forEach((pose, column) => drawCell(row, column, species.compose(pose)));
     };
     species.animations.forEach(drawAnimation);
-    if (species.sorry) {
-        drawAnimation(species.sorry, voidling.SORRY_ROW);
-    }
+    Object.entries(species.more).forEach(([row, poses]) => drawAnimation(poses, Number(row)));
     (species.collapse || []).forEach((draw, column) => drawCell(COLLAPSE_ROW, column, draw()));
     drawRows(species.crystal || [], 0, CRYSTAL_ROW * SIZE, species.palette);
     // Effect icons, the same on every sheet (always in the murloc colors).

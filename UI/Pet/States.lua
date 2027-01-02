@@ -21,6 +21,8 @@ Pet.STATES = {
     "dead",
     "ghost",
     "revive",
+    "walk",
+    "ride",
     "swim",
     "fish",
     "eat",

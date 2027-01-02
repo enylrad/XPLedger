@@ -26,6 +26,10 @@ test("the most important thing that happens to the player wins", function()
     equal((state:Resolve()), "rest")
     state.afk = true
     equal((state:Resolve()), "sleep")
+    state.moving = true
+    equal((state:Resolve()), "walk")
+    state.riding = true
+    equal((state:Resolve()), "ride")
     state.underwater = true
     equal((state:Resolve()), "swim")
     state.fishing = true
@@ -39,6 +43,29 @@ test("the most important thing that happens to the player wins", function()
     equal((state:Resolve()), "dead")
     state.demo = "party"
     equal((state:Resolve()), "party")
+end)
+
+test("it rides on whatever carries the player, and walks on foot", function()
+    local state = NewPetState()
+    for _, carrier in ipairs({ "mounted", "onTaxi", "flying" }) do
+        game.player.moving, game.player[carrier] = true, true
+        state:UpdateMovement()
+        equal((state:Resolve()), "ride", carrier)
+        game.player.moving = false
+        state:UpdateMovement()
+        equal((state:Resolve()), "ride", carrier .. " without moving")
+        game.player.moving, game.player[carrier] = true, false
+        state:UpdateMovement()
+        equal((state:Resolve()), "walk", "after " .. carrier)
+    end
+    game.player.moving = false
+    state:UpdateMovement()
+    equal((state:Resolve()), "idle")
+end)
+
+test("a game that does not tell how the player goes leaves it idle", function()
+    _G.IsPlayerMoving, _G.IsMounted, _G.IsFlying, _G.UnitOnTaxi = nil, nil, nil, nil
+    equal((NewPetState():Resolve()), "idle")
 end)
 
 test("a login in the middle of a fight starts fighting", function()

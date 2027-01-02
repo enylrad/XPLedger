@@ -18,6 +18,7 @@ local PET_REST = 15 -- seconds without clicks that leave the pet calm, and its r
 local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
 local CALM_CLICKS = 3 -- the ones that any pet takes well
 local LONG_LIST = 12 -- more than any list shows at once, so that the wheel moves them all
+local PET_DEMO_STEP = 2 -- seconds of each state in the demo of the pet
 local PREVIEW_WAIT = 7 -- seconds in which the preview of the pet changes its state two times
 local WHEEL_TURNS = 7 -- more than any list has out of sight, so that the wheel gets to both ends
 
@@ -344,6 +345,17 @@ game.player.dead = false
 game.fire("PLAYER_ALIVE")
 interface.wait(5)
 
+interface.step("the pet, on the way")
+game.player.moving = true
+interface.wait(1)
+game.player.mounted = true
+interface.wait(1)
+JumpOrAscendStart()
+interface.wait(1)
+game.player.moving, game.player.mounted = false, false
+interface.step("the pet, at its place")
+interface.wait(1)
+
 interface.step("the pet")
 Flee()
 KillWithoutExperience()
@@ -570,6 +582,7 @@ for _, command in ipairs({ "levelup demo", "levelup", "pet demo", "friends", "go
     Type(command)
     LookAround()
 end
+interface.wait((#ns.Pet.STATES + 1) * PET_DEMO_STEP)
 Type("amigos")
 Type("not a command")
 for _, command in ipairs({ "hide", "show", "lock", "unlock", "reset", "" }) do

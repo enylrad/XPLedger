@@ -13,13 +13,15 @@
       panic / fight in combat (panic with little health, where it is readable)
       fish          fishing
       swim          swimming or underwater
+      ride          on a mount, on a flight path or flying
+      walk          moving
       sleep         away from keyboard
       rest          in an inn or a city
       excited       the level bar is almost full
       idle
 
     Facts about the player, which UI/Pet keeps up to date: fishing, underwater,
-    afk, resting and excited. `demo` is the state that /xpl pet demo shows
+    riding, moving, afk, resting and excited. `demo` is the state that /xpl pet demo shows
     instead of any other. The ones that only change here: dead, ghost, inCombat,
     lowHealth and reaction (the last one that started, see React).
 ------------------------------------------------------------------------------]]
@@ -72,9 +74,16 @@ local REACTIONS = {
 --- Reads what no event tells at login.
 function PetState:Start()
     self.inCombat = Compat.InCombat()
-    self.underwater = Compat.IsUnderwater()
+    self:UpdateMovement()
     self.afk = Compat.IsAFK()
     self.resting = Compat.IsResting()
+end
+
+--- Reads how the player goes, which no event tells in every game.
+function PetState:UpdateMovement()
+    self.underwater = Compat.IsUnderwater()
+    self.riding = Compat.IsRiding()
+    self.moving = Compat.IsMoving()
 end
 
 --- Returns the state to show and the active reaction, if any.
@@ -104,6 +113,10 @@ function PetState:Resolve(ignoreReactions)
         return "fish"
     elseif self.underwater then
         return "swim"
+    elseif self.riding then
+        return "ride"
+    elseif self.moving then
+        return "walk"
     elseif self.afk then
         return "sleep"
     elseif self.resting then

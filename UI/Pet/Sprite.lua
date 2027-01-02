@@ -68,6 +68,8 @@ local ANIMATIONS = {
     scratch = { row = 19, fps = 5, sequence = { 1, 2, 1, 2, 3, 1, 2, 4 } },
     excited = { row = 20, fps = 5, sequence = { 1, 2, 3, 1, 2, 3, 1, 4 } },
     jump = { row = 21, fps = 10, sequence = { 1, 2, 3, 3, 3, 4 }, loopFrom = 6 },
+    walk = { row = 25, fps = 7, sequence = { 1, 2, 3, 4 } },
+    ride = { row = 26, fps = 5, sequence = { 1, 2, 3, 4 } },
     -- Crushed into a ball of Void, on the way into the rage form.
     rage = { row = 22, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
 }
