@@ -53,9 +53,9 @@ function Pet:GetSpecies()
     return ns.settings.pet.species
 end
 
---- Localized name of a species (the active one by default).
+--- Name of a species (the active one by default), in the language of the pet.
 function Pet:GetName(species)
-    return ns.L["PET_NAME_" .. (species or self:GetSpecies())]
+    return ns.GetTextIn(ns.settings.pet.locale, "PET_NAME_" .. (species or self:GetSpecies()))
 end
 
 --- Switches the companion and greets the player in its own words.

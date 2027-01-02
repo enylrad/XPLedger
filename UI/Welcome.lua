@@ -112,7 +112,6 @@ local function CreateCard(parent, choice)
     card.name = CreateWrappedText(card, "title", card.picture, NAME_GAP)
     local accent = Theme.colors.accent
     card.name:SetTextColor(accent[1], accent[2], accent[3])
-    Theme:SetLocalizedText(card.name, "WELCOME_NAME_" .. choice)
     card.kind = CreateWrappedText(card, "muted", card.name, KIND_GAP)
     Theme:SetLocalizedText(card.kind, "WELCOME_KIND_" .. choice)
     card.line = CreateWrappedText(card, "normal", card.kind, LINE_GAP)
@@ -226,13 +225,18 @@ end
 -- Window
 --------------------------------------------------------------------------------
 
+--- Returns what is written on a card: the name of a pet, as it is in the language chosen for it, or that there is none.
+function Welcome:GetName(choice)
+    return ns.GetTextIn(choice == NO_PET and "auto" or self.locale, "WELCOME_NAME_" .. choice)
+end
+
 function Welcome:GetStartText()
     if not self.choice then
         return ns.L["WELCOME_CHOOSE"]
     elseif self.choice == NO_PET then
         return ns.L["WELCOME_START_ALONE"]
     end
-    return ns.L["WELCOME_START"]:format(ns.L["WELCOME_NAME_" .. self.choice])
+    return ns.L["WELCOME_START"]:format(self:GetName(self.choice))
 end
 
 --- Returns the name of a language. Without one of its own the pet speaks the one of the addon, and who has not chosen
@@ -244,9 +248,9 @@ local function GetLanguageName(locale)
     return ns.L[ns.settings.locale == "auto" and "WELCOME_LANGUAGE_GAME" or "WELCOME_LANGUAGE_ADDON"]
 end
 
---- Returns true while the language means something: nobody is chosen yet, or it is a pet with words.
-function Welcome:CanSpeak()
-    return not self.choice or self.choice ~= NO_PET and ns.PetTalk:HasWords(self.choice)
+--- Returns true while the language means something: every pet has its name in it, also the one without words.
+function Welcome:HasLanguage()
+    return self.choice ~= NO_PET
 end
 
 --- Returns what is written over the button, and its color.
@@ -366,11 +370,12 @@ function Welcome:SizeLanguages()
     self.window.languageRow:SetWidth(total)
 end
 
---- Gives the window the height that its texts need in this language and font.
+--- Writes the names of the pets, and gives the window the height that its texts need in this language and font.
 function Welcome:ApplySize()
     local window = self.window
     local tallest = 0
     for _, card in ipairs(window.cards) do
+        card.name:SetText(self:GetName(card.choice))
         local height = card.name:GetStringHeight() + card.kind:GetStringHeight() + card.line:GetStringHeight()
         if card == window.unfiltered then
             height = height + CHECK_GAP + CHECK_HEIGHT
@@ -422,12 +427,12 @@ function Welcome:Refresh()
     for _, card in ipairs(window.cards) do
         card.mark:SetShown(card.choice == self.choice)
     end
-    local canSpeak, colors = self:CanSpeak(), Theme.colors
-    window.languageRow:SetAlpha(canSpeak and 1 or DISABLED_ALPHA)
+    local hasLanguage, colors = self:HasLanguage(), Theme.colors
+    window.languageRow:SetAlpha(hasLanguage and 1 or DISABLED_ALPHA)
     for _, button in ipairs(window.languages) do
         local isChosen = button.choice == self.locale
         local color = isChosen and colors.accent or colors.text
-        button:SetEnabled(canSpeak)
+        button:SetEnabled(hasLanguage)
         button.mark:SetShown(isChosen)
         button.name:SetTextColor(color[1], color[2], color[3])
     end
@@ -466,6 +471,7 @@ end
 function Welcome:ChooseLanguage(locale)
     self.locale = locale
     self.choice = self.choice or self.window.cards[1].choice
+    self:ApplySize()
     self:Refresh()
     self:ActChosen("wave", "WELCOME_HELLO_")
 end

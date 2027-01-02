@@ -144,8 +144,6 @@ Options.PET_SECTIONS = {
             text = "OPT_PET_LANGUAGE",
             prefix = "LANGUAGE_",
             others = { auto = "OPT_PET_LANGUAGE_AUTO" },
-            parent = "pet.species",
-            condition = HasWords,
         },
         {
             path = "pet.harsh",
