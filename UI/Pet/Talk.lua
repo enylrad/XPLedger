@@ -28,10 +28,24 @@
     Lines of a list come in shuffled rounds: every line is said once before
     any of them comes back, and never the same one twice in a row.
 
-    The murloc is an optimist that speaks mostly in murloc; Nihil, the Void
+    The murloc is an optimist that speaks mostly in murloc, and the rest like
+    somebody who is learning the language: short, with its verbs as they come, in
+    every language ("You back!", "¡Tú volver!"). Nihil, the Void
     hatchling, is sweet and cheerfully gloomy (the Void will swallow it all,
     but first: your next level). The kitten says no word, only sounds of a
     cat: the news that have a name or a number are told elsewhere.
+
+    A line has to be true whenever it is said, so it takes for granted only
+    what its moment makes sure of:
+      - `dungeon` is also a raid and `battleground` also an arena, both out of
+        combat. `resting` is an inn or any city, and `maxlevel` is never said
+        in a city. `swimming` is under the water or on it;
+      - `kill` comes only after an enemy that gave experience;
+      - `fishing` comes at random, so it never tells the player to reel in;
+      - `level` is also the last one, and `deathcount` goes from 1 to any
+        number, at any level;
+      - the friend of `frienddeath` and `friendlevel` may be of a higher or a
+        lower level than the player, and may have died less.
 
     Cheers are optional (settings.pet.cheer): every cheerSeconds seconds, a
     bit earlier or later, the pet says a line that fits the moment.
@@ -112,7 +126,7 @@ PetTalk.CONTEXTS = {
     "rested",
 }
 
--- The places that have phrases of their own. The ones of a dungeon tell of five people and a tank, so a scenario or a
+-- The places that have phrases of their own. The ones of a dungeon tell of a group and a tank, so a scenario or a
 -- delve, which may be for one, has none.
 local PLACES = { dungeon = "dungeon", raid = "dungeon", battleground = "battleground" }
 

@@ -36,6 +36,8 @@ paths:
 
 - Each pet has its own voice, and every line is written for it, never copied or adapted from another. A new pet needs
   every key in every language, with the same number of lines: see "Adding a new pet" in `UI/Pet/Talk.lua`.
+- The murloc speaks broken in every language, with its verbs as they come: "¡Tú volver!" and never "¡Has vuelto!".
+- What a line may take for granted at each moment is in the header of `UI/Pet/Talk.lua`.
 - The pets are original characters of the world of the game. Nothing of another franchise: no name, look or quote.
 - A pet speaks with text in its bubble, never with sound.
 
