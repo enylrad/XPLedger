@@ -9,6 +9,7 @@ local _, ns = ...
 
 local Pet = ns.Pet
 local PetSprite = ns.PetSprite
+local PetState = ns.PetState
 
 -- Clicking the pet over and over annoys it (see Pet:Poke).
 local ANNOY_GAP = 1.5 -- a click this soon after the previous one adds to the streak
@@ -19,7 +20,7 @@ local ANNOY_DURATION = 2.5 -- seconds an annoyed line stays up
 -- turns into it for a few seconds (see Pet:Transform).
 -- It is crushed into a ball of Void, bursts open like a big bang, stays a
 -- horror for a while and implodes back into itself at the end.
-Pet.RAGE_DURATION = 5.5 -- seconds of the whole transformation
+-- PetState.RAGE_DURATION is how long all of it lasts.
 local RAGE_CRUSH = 0.7 -- seconds being crushed into the ball
 local RAGE_BANG = 0.15 -- seconds bursting into the rage form
 local RAGE_SETTLE = 0.25 -- seconds settling down after the burst
@@ -51,7 +52,7 @@ function Pet:Poke()
     if annoyed then
         self.annoyStep = (self.annoyStep or 0) + 1
         -- A fight ends the rage form (see Poll), so it does not start in one.
-        local canRage = PetSprite.RAGE_FORMS[self:GetSpecies()] and not self.inCombat
+        local canRage = PetSprite.RAGE_FORMS[self:GetSpecies()] and not PetState.inCombat
         if canRage and self.annoyStep > ns.PetTalk:GetAnnoyedCount() then
             self:Transform()
             return
@@ -68,19 +69,18 @@ end
 --- happens in UpdateRage, the way back in EndRage).
 function Pet:Transform()
     if self:React("rage") then
-        self:Say(ns.PetTalk:Event("transform"), Pet.RAGE_DURATION)
+        self:Say(ns.PetTalk:Event("transform"), PetState.RAGE_DURATION)
     end
 end
 
 function Pet:IsRaging()
-    local reaction = self.reaction
-    return reaction ~= nil and reaction.name == "rage" and GetTime() < reaction.untilTime
+    return PetState:IsReacting("rage")
 end
 
 --- Leaves the rage form at once, without a word.
 function Pet:StopRage()
-    if self.reaction and self.reaction.name == "rage" then
-        self.reaction = nil
+    if PetState.reaction and PetState.reaction.name == "rage" then
+        PetState:StopReaction()
     end
     self.raging = false
     self.annoyStep, self.pokeStreak = 0, 0
@@ -92,7 +92,7 @@ end
 --- death cut it short without a word.
 function Pet:EndRage()
     self:StopRage()
-    if self.dead or self.ghost or self.inCombat then
+    if PetState:IsDown() or PetState.inCombat then
         self.frame.speech:Hide()
     else
         self.effects:Burst("pop")

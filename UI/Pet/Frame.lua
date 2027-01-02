@@ -11,6 +11,7 @@ local Pet = ns.Pet
 local Theme = ns.Theme
 local Compat = ns.Compat
 local PetSprite = ns.PetSprite
+local PetState = ns.PetState
 
 local EXCITED_PROGRESS = 0.9 -- nervous when the level bar is this full
 local SPEECH_WIDTH = 190 -- longest line of the speech bubble before it wraps
@@ -245,7 +246,7 @@ function Pet:UpdateExperience(silent)
             self:Say(ns.PetTalk:Event("excited"), Pet.EVENT_SPEECH)
         end
     end
-    self.excited = excited
+    PetState.excited = excited
 
     if frame:IsShown() then
         self.plinth:Update(ns.Tracker:GetEstimate())

@@ -70,6 +70,8 @@
 
 local _, ns = ...
 
+local PetState = ns.PetState
+
 local PetTalk = {}
 ns.PetTalk = PetTalk
 ns.PetPhrases = ns.PetPhrases or {}
@@ -239,10 +241,10 @@ end
 function PetTalk:GetContext()
     local pet = ns.Pet
     local now = GetTime()
-    if pet.dead or pet.ghost then
+    if PetState:IsDown() then
         return "dead"
-    elseif pet.inCombat then
-        return pet.lowHealth and "danger" or "combat"
+    elseif PetState.inCombat then
+        return PetState.lowHealth and "danger" or "combat"
     end
     -- The most recent of the remembered actions wins.
     local latest, latestAt
@@ -253,17 +255,17 @@ function PetTalk:GetContext()
     end
     if latest then
         return latest
-    elseif pet.fishing then
+    elseif PetState.fishing then
         return "fishing"
-    elseif pet.underwater then
+    elseif PetState.underwater then
         return "swimming"
     elseif ns.Compat.IsFlying() then
         return "flying"
     elseif ns.Compat.GetActivityContext() ~= "world" then
         return "dungeon"
-    elseif pet.resting then
+    elseif PetState.resting then
         return "resting"
-    elseif pet.excited then
+    elseif PetState.excited then
         return "almost"
     end
     local rested = ns.SafeNumber(ns.Compat.GetRestedExperience())
@@ -335,7 +337,7 @@ function PetTalk:Update()
         return
     end
     local pet = ns.Pet
-    local busy = pet.demo or pet.afk or pet.frame.speech:IsShown()
+    local busy = PetState.demo or PetState.afk or pet.frame.speech:IsShown()
     if busy or not pet.frame:IsShown() then
         nextCheerAt = now + math.min(RETRY_DELAY, GetSettings().cheerSeconds / 2)
         return

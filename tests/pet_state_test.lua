@@ -1,0 +1,184 @@
+local suite = ...
+local test, equal, game = suite.test, suite.equal, suite.game
+
+local KILL_WAIT = 1 -- seconds a fight waits for the experience of its last kill
+
+--- Loads the addon with a player who is alive and doing nothing. Returns the state of the pet.
+local function NewPetState()
+    local state = suite.load().PetState
+    state:Start()
+    state:UpdateLife()
+    return state
+end
+
+local function Die(state)
+    game.player.dead = true
+    return state:UpdateLife()
+end
+
+test("the most important thing that happens to the player wins", function()
+    local state = NewPetState()
+    equal((state:Resolve()), "idle")
+    -- From the least to the most important: each one wins over all the ones before it.
+    state.excited = true
+    equal((state:Resolve()), "excited")
+    state.resting = true
+    equal((state:Resolve()), "rest")
+    state.afk = true
+    equal((state:Resolve()), "sleep")
+    state.underwater = true
+    equal((state:Resolve()), "swim")
+    state.fishing = true
+    equal((state:Resolve()), "fish")
+    state:StartCombat()
+    equal((state:Resolve()), "fight")
+    state:React("wave")
+    equal((state:Resolve()), "wave")
+    equal((state:Resolve(true)), "fight", "under the reaction")
+    Die(state)
+    equal((state:Resolve()), "dead")
+    state.demo = "party"
+    equal((state:Resolve()), "party")
+end)
+
+test("a login in the middle of a fight starts fighting", function()
+    game.player.inCombat = true
+    equal((NewPetState():Resolve()), "fight")
+end)
+
+test("a reaction ends by itself", function()
+    local state = NewPetState()
+    equal(state:React("jump"), true)
+    game.advance(0.5)
+    equal(state:IsReacting("jump"), true)
+    equal(state:IsReacting("wave"), false)
+    game.advance(0.1)
+    equal(state:IsReacting(), false)
+    equal((state:Resolve()), "idle")
+end)
+
+test("a reaction only gives way to one as important", function()
+    local state = NewPetState()
+    state:React("wave")
+    equal(state:React("jump"), false)
+    equal((state:Resolve()), "wave")
+    equal(state:React("dance"), true, "as important")
+    equal(state:React("party"), true, "more important")
+    equal((state:Resolve()), "party")
+    game.advance(6)
+    equal(state:React("jump"), true, "once it is over")
+end)
+
+test("the dead only react to coming back to life", function()
+    local state = NewPetState()
+    state:React("dance")
+    local changed, moment = Die(state)
+    equal({ changed, moment }, { true, "dead" })
+    equal(state:IsReacting(), false, "the dance goes on")
+    equal(state:React("wave"), false)
+    equal(state:React("revive"), true)
+end)
+
+test("releasing the spirit is not another death, nor a return", function()
+    local state = NewPetState()
+    Die(state)
+    equal(state:UpdateLife(), false, "nothing new")
+    game.player.dead, game.player.ghost = false, true
+    local changed, moment = state:UpdateLife()
+    equal({ changed, moment }, { true, nil })
+    equal((state:Resolve()), "ghost")
+    game.player.ghost = false
+    changed, moment = state:UpdateLife()
+    equal({ changed, moment }, { true, "revive" })
+    equal((state:Resolve()), "idle")
+end)
+
+test("a fight without a kill ends in relief, after a wait", function()
+    local state = NewPetState()
+    state:StartCombat()
+    state:EndCombat()
+    equal((state:Resolve()), "fight", "while it waits")
+    equal(state:TakeOutcome(), nil, "before its time")
+    game.advance(KILL_WAIT)
+    equal(state:TakeOutcome(), "relief")
+    equal(state:TakeOutcome(), nil, "told only once")
+    equal((state:Resolve()), "idle")
+end)
+
+test("a fight with a kill ends in victory", function()
+    local state = NewPetState()
+    state:StartCombat()
+    equal(state:AddKill(), nil, "the fight goes on")
+    state:EndCombat()
+    game.advance(KILL_WAIT)
+    equal(state:TakeOutcome(), "victory")
+end)
+
+test("the kills of a fight do not count in the next one", function()
+    local state = NewPetState()
+    state:StartCombat()
+    state:AddKill()
+    state:EndCombat()
+    state:StartCombat()
+    state:EndCombat()
+    game.advance(KILL_WAIT)
+    equal(state:TakeOutcome(), "relief")
+end)
+
+test("the experience that arrives after the fight is a victory at once", function()
+    local state = NewPetState()
+    state:StartCombat()
+    state:EndCombat()
+    equal(state:AddKill(), "victory")
+    equal(state:AddKill(), nil, "no fight waits for it")
+    game.advance(KILL_WAIT)
+    equal(state:TakeOutcome(), nil, "told only once")
+end)
+
+test("a dead target is a victory without experience", function()
+    local state = NewPetState()
+    game.target = { dead = true }
+    state:StartCombat()
+    state:EndCombat()
+    game.advance(KILL_WAIT)
+    equal(state:TakeOutcome(), "victory")
+end)
+
+test("a fight that ends in death has no outcome", function()
+    local state = NewPetState()
+    state:StartCombat()
+    state:AddKill()
+    -- The end of the fight may be told before the death.
+    game.player.dead = true
+    state:EndCombat()
+    game.advance(KILL_WAIT)
+    equal(state:TakeOutcome(), nil)
+end)
+
+test("little health is panic only while the fight lasts", function()
+    local state = NewPetState()
+    game.player.health = 29
+    state:UpdateHealth()
+    equal((state:Resolve()), "idle")
+    state:StartCombat()
+    state:UpdateHealth()
+    equal((state:Resolve()), "panic")
+    game.player.health = 30
+    state:UpdateHealth()
+    equal((state:Resolve()), "fight")
+    game.player.health = 29
+    state:UpdateHealth()
+    state:EndCombat()
+    equal((state:Resolve()), "fight", "while it waits for its outcome")
+end)
+
+test("a health that the game hides is no panic", function()
+    game.player.health = 1
+    _G.issecretvalue = function(value)
+        return value == game.player.health
+    end
+    local state = NewPetState()
+    state:StartCombat()
+    state:UpdateHealth()
+    equal((state:Resolve()), "fight")
+end)
