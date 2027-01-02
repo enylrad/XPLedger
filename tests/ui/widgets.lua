@@ -38,6 +38,7 @@ local TEMPLATES = {
         methods = { "SetCustomOnMouseUpHandler", "SetFillToInterior" },
         parts = { { "Icon" } },
     },
+    UICheckButtonTemplate = { parts = { { "Text" } } },
     TooltipBackdropTemplate = {
         methods = { "SetBackdropColor", "SetBackdropBorderColor" },
         parts = { { "NineSlice", "SetBorderColor" } },
@@ -170,6 +171,7 @@ for _, name in ipairs({
     "SetClampedToScreen",
     "SetClipsChildren",
     "SetDontSavePosition",
+    "SetHitRectInsets",
     "SetMovable",
     "SetToplevel",
     "StartMoving",

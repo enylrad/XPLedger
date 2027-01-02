@@ -100,6 +100,8 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     or `/roar`.
   - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous
     when the level bar is almost full. Purragon also washes itself, and catches a star when you level up.
+  - A welcome window lets you meet the three and choose one, or none, the first time you play
+    with the addon. `/xpl welcome` opens it again.
   - It stands on the bar, and the two move and lock together. Unlike the bar it stays at the
     level cap (optional), and it also stays if you hide the bar.
   - Drag it anywhere (or move it from Edit Mode on Retail). It has its own page in the
@@ -133,6 +135,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 | `/xpl export [runs]` | Copy your levels (or runs) as CSV |
 | `/xpl pet` | Show or hide the pet |
 | `/xpl pet demo` | Play every animation of the pet |
+| `/xpl welcome` | Open the welcome window, to choose your pet again |
 | `/xpl notices` | Show some notices, with sample data |
 | `/xpl levelup` / `/xpl levelup demo` | Preview the level up summary, with your level or with sample data |
 | `/xpl friends` | Diagnostics of the friends ranking: who shares, and what was sent, received and dropped |
@@ -242,7 +245,7 @@ Core/     namespace, events and message bus, localization, compatibility layer, 
           what each level up gives (stats, class abilities, recommended zones), CSV export,
           easing and curves, what the pet is doing
 Locales/  enUS (base) and esES (also used for esMX), and what the pets say
-UI/       theme facade, skins (Blizzard, Minimal), bar, notices, tooltip,
+UI/       theme facade, skins (Blizzard, Minimal), bar, notices, tooltip, welcome,
           graph widget, level-up summary, main panel, views (overview, levels, characters, sources,
           runs, stats, records, friends), pets (sprite, rage form and what flies around it, effects,
           speech, clicks and rage, states, frame, situation of the player), options (main page, page of the pet), data broker

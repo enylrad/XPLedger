@@ -289,6 +289,42 @@ function Skin:CreateButton(parent, label, width, height, onClick)
     return button
 end
 
+local CHECK_SIZE, CHECK_BOX_SIZE, CHECK_MARK_INSET, CHECK_LABEL_GAP = 26, 14, 3, 2
+
+--- Creates a box to tick, as large in both styles, with its text at the right.
+function Skin:CreateCheckbox(parent, label, getter, setter)
+    local check = CreateFrame("Button", nil, parent)
+    check:SetSize(CHECK_SIZE, CHECK_SIZE)
+    local box = CreateFrame("Frame", nil, check)
+    box:SetSize(CHECK_BOX_SIZE, CHECK_BOX_SIZE)
+    box:SetPoint("CENTER")
+    Flat(box, Theme.colors.surface, Theme.colors.boxEdge)
+    local mark = Theme:CreateTexture(box, Theme.colors.accent)
+    mark:SetPoint("TOPLEFT", CHECK_MARK_INSET, -CHECK_MARK_INSET)
+    mark:SetPoint("BOTTOMRIGHT", -CHECK_MARK_INSET, CHECK_MARK_INSET)
+
+    check.label = self:CreateText(check, "normal")
+    check.label:SetPoint("LEFT", check, "RIGHT", CHECK_LABEL_GAP, 0)
+    self:SetLocalizedText(check.label, label)
+
+    function check:Refresh()
+        mark:SetShown(getter())
+        self:SetHitRectInsets(0, -self.label:GetStringWidth() - CHECK_LABEL_GAP, 0, 0)
+    end
+    check:SetScript("OnClick", function()
+        setter(not getter())
+        check:Refresh()
+    end)
+    check:SetScript("OnEnter", function()
+        SetFlatBorder(box, Theme.colors.accent)
+    end)
+    check:SetScript("OnLeave", function()
+        SetFlatBorder(box, Theme.colors.boxEdge)
+    end)
+    check:Refresh()
+    return check
+end
+
 --- Row of small toggle buttons where exactly one is selected.
 function Skin:CreateSegmented(parent, options, getter, setter)
     local holder = CreateFrame("Frame", nil, parent)
@@ -334,8 +370,8 @@ function Skin:CreateSegmented(parent, options, getter, setter)
 end
 
 --- Creates a box with the background of the tiles and nothing in it.
-function Skin:CreateCard(parent)
-    local card = CreateFrame("Frame", nil, parent)
+function Skin:CreateCard(parent, frameType)
+    local card = CreateFrame(frameType or "Frame", nil, parent)
     Flat(card, Theme.colors.surface)
     return card
 end

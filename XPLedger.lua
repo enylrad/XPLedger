@@ -38,6 +38,7 @@ local function PrintHelp()
         "HELP_SESSION",
         "HELP_EXPORT",
         "HELP_PET",
+        "HELP_WELCOME",
         "HELP_NOTICES",
         "HELP_LEVELUP",
         "HELP_FRIENDS",
@@ -130,6 +131,9 @@ local commands = {
         ns.Sessions:PrintCurrent()
     end,
     pet = PetCommand,
+    welcome = function()
+        ns.Welcome:Open()
+    end,
     friends = function(args)
         if args == "hello" or args == "hola" then
             ns.Ranking:SayHello()
