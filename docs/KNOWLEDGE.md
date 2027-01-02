@@ -44,6 +44,7 @@ Each fact has a proof:
 | Fact | Flavor | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- | --- |
 | `PARTY_KILL` tells of a creature that the player or the group kills, also without experience. Retail and Forever may hide who killed and who died, so only its arrival is used | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era` and `classic_anniversary`. The one of `classic_beta` does not document it | Whether it comes before the end of the fight, whether the kill of a pet counts, and how far the group can be |
+| `ENCOUNTER_END` tells how the encounter with a boss ends, and its fifth value, `success`, is a number | All | `Read` | Source, 2027-01-02, in the branches `live`, `forever`, `classic`, `classic_era`, `classic_anniversary` and `classic_beta` | That `success` is 1 when the boss is beaten. Which bosses have an encounter, and whether it comes before the end of the fight, so both orders count |
 
 ## Moving
 

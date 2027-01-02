@@ -38,6 +38,7 @@ local EMITTERS = {
     party = { kind = "confetti", rate = 14, burst = 24 },
     happy = { kind = "sparkle", rate = 5, burst = 6 },
     victory = { kind = "sparkle", rate = 3, burst = 8 },
+    boss = { kind = "confetti", rate = 14, burst = 30 },
     gasp = { kind = "bubble", rate = 7, burst = 6 },
     sleep = { kind = "zee", rate = 0.7, burst = 1 },
     dance = { kind = "note", rate = 2, burst = 1 },

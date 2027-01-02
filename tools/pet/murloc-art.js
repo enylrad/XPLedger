@@ -24,7 +24,8 @@
       25 walk
       26 ride, on a turtle or on a rift of the Void
       27 gasp, almost without air
-      28-30 unused
+      28 boss, beaten
+      29-30 unused
     Row 31 holds the 8x8 effect icons (ICONS, 4 per row of the cell).
     The Lua side (UI/Pet/Sprite.lua) must use the same row order.
 */
@@ -920,6 +921,7 @@ function compose(pose) {
 const WALK_ROW = 25;
 const RIDE_ROW = 26;
 const GASP_ROW = 27;
+const BOSS_ROW = 28;
 const WALK_HOP = -1.2; // so that it is up in three of every four drawings
 
 const idle = { eyes: 'open', mouth: 'closed' };
@@ -1097,6 +1099,8 @@ const walking = { mouth: 'smile' };
 const stepping = variant(walking, { squash: true, dy: WALK_HOP });
 const riding = { mouth: 'smile', legs: 'sit', dy: -8 };
 const gasping = { mouth: 'frown', noShadow: true };
+// The addon makes it hop, so there is no shadow here.
+const triumphant = { eyes: 'happy', mouth: 'open', weapon: true, arms: ['up', 'raise'], noShadow: true };
 
 // The rows after the drawings that only one of them has, by their number.
 const MORE_ANIMATIONS = {
@@ -1117,6 +1121,12 @@ const MORE_ANIMATIONS = {
         variant(gasping, { eyes: 'sad', cheeks: true, arms: ['flail2', 'flail1'], dx: 1, legs: 'kick2' }),
         variant(gasping, { eyes: 'wide', mouth: 'o', arms: ['flail1', 'flail2'], legs: 'kick1', fins: 1 }),
         variant(gasping, { eyes: 'sad', arms: ['hush', 'hush'], legs: 'kick2' }),
+    ],
+    [BOSS_ROW]: [
+        variant(triumphant, { squash: true }),
+        variant(triumphant, { legs: 'kick1', fins: 1 }),
+        variant(triumphant, { legs: 'kick2', fins: -1 }),
+        variant(triumphant, { mouth: 'smile', arms: ['fist', 'raise'] }),
     ],
 };
 
@@ -1201,7 +1211,7 @@ const ICONS = [
 
 module.exports = {
     SIZE, PAD, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, GASP_ROW,
-    ICONS, compose, between, betweenOf, ROUND,
+    BOSS_ROW, ICONS, compose, between, betweenOf, ROUND,
     // Shared with void-art.js.
     layersOf, cycle, shadowOf, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,

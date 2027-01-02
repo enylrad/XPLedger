@@ -221,7 +221,7 @@ test("a reaction only gives way to one as important", function()
     state:React("wave")
     equal(state:React("jump"), false)
     equal((state:Resolve()), "wave")
-    equal(state:React("dance"), true, "as important")
+    equal(state:React("yawn"), true, "as important")
     equal(state:React("party"), true, "more important")
     equal((state:Resolve()), "party")
     game.advance(6)
@@ -254,9 +254,132 @@ test("what the player asks for goes on when something happens", function()
     equal((state:Resolve()), "eat")
 end)
 
+test("it dances until the player does something else", function()
+    for _, case in ipairs({
+        {
+            "walks",
+            function()
+                game.player.moving = true
+            end,
+        },
+        {
+            "rides",
+            function()
+                game.player.mounted = true
+            end,
+        },
+        {
+            "swims",
+            function()
+                game.player.swimming = true
+            end,
+        },
+        {
+            "fights",
+            function(state)
+                state:StartCombat()
+                state:EndCombat()
+                state:TakeOutcome()
+            end,
+        },
+        {
+            "fishes",
+            function(state)
+                state:SetFishing(true)
+                state:SetFishing(false)
+            end,
+        },
+        {
+            "jumps",
+            function(state)
+                state:React("jump")
+                state:StopReaction()
+            end,
+        },
+        {
+            "sleeps",
+            function(state)
+                state:React("nap")
+                state:StopReaction()
+            end,
+        },
+    }) do
+        local what, happen = case[1], case[2]
+        local state = NewPetState()
+        equal(state:Dance(), true)
+        game.advance(600)
+        state:UpdateMovement()
+        equal((state:Resolve()), "dance", "for as long as it takes")
+        happen(state)
+        state:UpdateMovement()
+        game.player.moving, game.player.mounted, game.player.swimming = false, false, false
+        game.advance(2)
+        state:TakeOutcome()
+        state:UpdateMovement()
+        equal((state:Resolve()), "idle", what)
+    end
+end)
+
+test("a dance goes on after a greeting, and takes its place when it comes later", function()
+    local state = NewPetState()
+    state:Dance()
+    state:React("wave")
+    equal((state:Resolve()), "wave")
+    game.advance(3)
+    equal((state:Resolve()), "dance")
+    state:React("wave")
+    state:Dance()
+    equal((state:Resolve()), "dance")
+    state:React("party")
+    state:Dance()
+    equal((state:Resolve()), "party", "more important")
+end)
+
+test("it does not dance when the player cannot", function()
+    for _, field in ipairs({ "moving", "mounted", "swimming" }) do
+        local state = NewPetState()
+        game.player[field] = true
+        equal(state:Dance(), false, field)
+        game.player[field] = false
+    end
+    local state = NewPetState()
+    state:StartCombat()
+    equal(state:Dance(), false, "in a fight")
+end)
+
+test("a boss is celebrated instead of the end of its fight", function()
+    for _, isFightOver in ipairs({ false, true }) do
+        local state = NewPetState()
+        state:StartCombat()
+        if isFightOver then
+            state:EndCombat()
+        end
+        equal(state:BeatBoss(), true)
+        equal((state:Resolve()), "boss")
+        if not isFightOver then
+            state:EndCombat()
+        end
+        game.advance(1)
+        local outcome = state:TakeOutcome()
+        equal(outcome ~= "relief", true)
+        equal(outcome ~= nil and state:React(outcome), false)
+        equal((state:Resolve()), "boss")
+        game.advance(3)
+        equal((state:Resolve()), "idle")
+    end
+end)
+
+test("a level gained with a boss is what counts", function()
+    local state = NewPetState()
+    state:React("happy")
+    equal(state:BeatBoss(), false)
+    equal((state:Resolve()), "happy")
+end)
+
 test("the dead only react to coming back to life", function()
     local state = NewPetState()
-    state:React("dance")
+    state:Dance()
+    state:React("wave")
     local changed, moment = Die(state)
     equal({ changed, moment }, { true, "dead" })
     equal(state:IsReacting(), false, "the dance goes on")

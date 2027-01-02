@@ -71,6 +71,7 @@ local ANIMATIONS = {
     walk = { row = 25, fps = 7, sequence = { 1, 2, 3, 4 } },
     ride = { row = 26, fps = 5, sequence = { 1, 2, 3, 4 } },
     gasp = { row = 27, fps = 8, sequence = { 1, 2, 3, 4 } },
+    boss = { row = 28, fps = 6, sequence = { 1, 2, 3, 2, 3, 4 } },
     -- Crushed into a ball of Void, on the way into the rage form.
     rage = { row = 22, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
 }

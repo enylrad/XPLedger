@@ -280,6 +280,16 @@ local function KillWithoutExperience()
     interface.wait(5)
 end
 
+--- Ends the encounter with a boss: `success` is 1 when it is beaten.
+local function EndEncounter(success)
+    game.fire("PLAYER_REGEN_DISABLED")
+    interface.wait(1)
+    game.fire("ENCOUNTER_END", 1, "Hogger", 1, 5, success)
+    interface.wait(1)
+    game.fire("PLAYER_REGEN_ENABLED")
+    interface.wait(5)
+end
+
 --- Clicks the pet some times in a row, and leaves it until it is calm.
 local function PokePet(times)
     for _ = 1, times do
@@ -368,6 +378,10 @@ game.player.moving, game.player.swimming, game.player.breath = false, false, nil
 interface.step("the pet, in the air")
 Jump(0.8)
 Jump(3)
+interface.step("the pet, against a boss")
+EndEncounter(0)
+interface.step("the pet, with a boss beaten")
+EndEncounter(1)
 interface.step("the pet, at its place")
 interface.wait(1)
 

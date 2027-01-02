@@ -7,7 +7,7 @@
       dead / ghost  the player is dead (a ghost after releasing the spirit)
       reactions     a few seconds after an event, see REACTIONS: the rage form
                     and the apology after it, achievement (party), back to life (revive), level up
-                    (happy), end of a fight (victory or relief), quest turned
+                    (happy), boss beaten, end of a fight (victory or relief), quest turned
                     in, fish caught, emotes, clicks, jumps, idle fidgets (which
                     stop as soon as the state under them is not idle)
       gasp          almost without air under the water
@@ -16,6 +16,7 @@
       swim          swimming, on the water or under it
       ride          on a mount, on a flight path or flying
       walk          moving
+      dance         from the emote until the player moves
       sleep         away from keyboard
       rest          in an inn or a city
       excited       the level bar is almost full
@@ -24,7 +25,7 @@
     Facts about the player, which UI/Pet keeps up to date: fishing, swimming,
     breathless, riding, moving, afk, resting and excited. `demo` is the state that /xpl pet demo shows
     instead of any other. The ones that only change here: dead, ghost, inCombat,
-    lowHealth and reaction (the last one that started, see React).
+    lowHealth, dancing and reaction (the last one that started, see React).
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -48,28 +49,30 @@ PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/
 
 -- Temporary reactions. A reaction does not interrupt another one with a
 -- higher priority. `effect` overrides the particles of the state. A fight ends
--- the ones with `endsInFight`. The jump lasts as long as the one of the player,
+-- the ones with `endsInFight`, and the ones with `endsDance` end the dance that
+-- was going on under them. The jump lasts as long as the one of the player,
 -- see UpdateJump.
+local EMOTE_PRIORITY = 2 -- the one of the emotes below
 local REACTIONS = {
-    party = { state = "party", duration = 6, priority = 5 },
+    party = { state = "party", duration = 6, priority = 6 },
     revive = { state = "revive", duration = 3, priority = 4 },
-    happy = { state = "happy", duration = 3.5, priority = 3 },
+    happy = { state = "happy", duration = 3.5, priority = 5 },
+    boss = { state = "boss", duration = 4, priority = 4 },
     victory = { state = "victory", duration = 2.4, priority = 3 },
     relief = { state = "relief", duration = 2.7, priority = 3 },
     quest = { state = "happy", duration = 1.5, priority = 2, effect = "quest" },
     catch = { state = "eat", duration = 3, priority = 2 },
-    dance = { state = "dance", duration = 6, priority = 2 },
     wave = { state = "wave", duration = 2.5, priority = 2 },
     cheer = { state = "happy", duration = 2.5, priority = 2 },
     roar = { state = "victory", duration = 2, priority = 2 },
-    nap = { state = "sleep", duration = 6, priority = 2 },
+    nap = { state = "sleep", duration = 6, priority = 2, endsDance = true },
     love = { state = "happy", duration = 2.5, priority = 2, effect = "love" },
     yawn = { state = "yawn", duration = 2.2, priority = 2 },
     eat = { state = "eat", duration = 3, priority = 2 },
     poke = { state = "happy", duration = 1.2, priority = 1 },
     annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
-    jump = { state = "jump", duration = math.huge, priority = 1 },
-    rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 6, effect = "rage" },
+    jump = { state = "jump", duration = math.huge, priority = 1, endsDance = true },
+    rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 7, effect = "rage" },
     sorry = { state = "sorry", duration = 3.6, priority = 2, endsInFight = true },
     -- Fidgets while idle.
     idleYawn = { state = "yawn", duration = 2.2, priority = FIDGET_PRIORITY },
@@ -93,6 +96,9 @@ function PetState:UpdateMovement()
     self.swimming = Compat.IsSwimming()
     self.riding = Compat.IsRiding()
     self.moving = Compat.IsMoving()
+    if self.moving or self.riding or self.swimming then
+        self.dancing = false
+    end
 end
 
 --- Returns the state to show and the active reaction, if any.
@@ -128,6 +134,8 @@ function PetState:Resolve(ignoreReactions)
         return "ride"
     elseif self.moving then
         return "walk"
+    elseif self.dancing then
+        return "dance"
     elseif self.afk then
         return "sleep"
     elseif self.resting then
@@ -156,6 +164,9 @@ function PetState:React(name)
     elseif self:IsReacting() and definition.priority < self.reaction.priority then
         return false
     end
+    if definition.endsDance then
+        self.dancing = false
+    end
     local now = GetTime()
     self.reaction = {
         name = name,
@@ -171,6 +182,28 @@ end
 
 function PetState:StopReaction()
     self.reaction = nil
+end
+
+--- Dances with the player, until they move. Returns whether it does.
+function PetState:Dance()
+    self:UpdateMovement()
+    if self:IsDown() or self.inCombat or self.moving or self.riding or self.swimming then
+        return false
+    end
+    -- It takes the place of another emote.
+    if self:IsReacting() and self.reaction.priority <= EMOTE_PRIORITY then
+        self.reaction = nil
+    end
+    self.dancing = true
+    return true
+end
+
+--- The player starts or stops fishing.
+function PetState:SetFishing(fishing)
+    self.fishing = fishing
+    if fishing then
+        self.dancing = false
+    end
 end
 
 --------------------------------------------------------------------------------
@@ -257,7 +290,7 @@ function PetState:UpdateLife()
     elseif wasDown then
         return true, "revive"
     end
-    self.reaction, self.pendingOutcome, self.inCombat = nil, nil, false
+    self.reaction, self.pendingOutcome, self.inCombat, self.dancing = nil, nil, false, false
     return true, "dead"
 end
 
@@ -266,7 +299,7 @@ end
 --------------------------------------------------------------------------------
 
 function PetState:StartCombat()
-    self.inCombat = true
+    self.inCombat, self.dancing = true, false
     self.combatKills = 0
     self.pendingOutcome = nil
 end
@@ -299,6 +332,12 @@ function PetState:AddKill()
         self.pendingOutcome = nil
         return "victory"
     end
+end
+
+--- A boss of a dungeon or a raid is beaten, before the fight ends or just after. Returns whether the pet celebrates it.
+function PetState:BeatBoss()
+    self:AddKill()
+    return self:React("boss")
 end
 
 --- Returns how the last fight ended, "victory" or "relief", once and when its wait is over.

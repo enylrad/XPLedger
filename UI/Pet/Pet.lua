@@ -18,6 +18,7 @@
     their functions to it:
       Rage       what a click does, up to the rage form
       Jump       goes through the air with the player
+      Moves      how the drawing moves in some states
       States     shows what the pet is doing, which Core/PetState.lua decides
       Frame      the bubble and the tooltip around it, and the mouse
       Situation  what happens to the player, told to Core/PetState.lua
@@ -139,6 +140,8 @@ function Pet:OnUpdate(elapsed)
         offset, squash, widening = self:UpdateJump(reaction, now)
     elseif self.state == "ghost" then
         offset = GHOST_FLOAT + math.sin(now * GHOST_FLOAT_SPEED) * GHOST_FLOAT
+    elseif Pet.MOVES[self.state] then
+        shake, offset, squash, widening = Pet.MOVES[self.state](now - self.stateSince)
     end
     if scale ~= self.sprite.scale or squash ~= self.sprite.squash then
         self.sprite:SetScale(scale, squash, widening)
