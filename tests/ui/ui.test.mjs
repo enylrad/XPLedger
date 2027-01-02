@@ -379,6 +379,26 @@ for (const flavor of FLAVORS) {
                 assert.ok(callsIn(calls, 'the experience, turned off').includes('XPLedgerLauncher/FontString2:SetText XP turned off'));
             });
 
+            test('the summary goes from what is left of the level to the session, each part under its title', () => {
+                const told = callsIn(calls, 'the summary of the shortcut').map(withoutMarks);
+                const lines = told.flatMap((call) => /^GameTooltip:Add(?:Double)?Line (.+?)(?: [\d.]+){3}(?: 1 1 1| true)?$/.exec(call)?.[1] ?? []);
+                const titles = ['To level up', 'Pace per hour', 'Not added yet', 'Session'];
+                assert.deepEqual(lines.filter((line) => titles.includes(line)), titles);
+                assert.ok(lines.includes('360 / 1,000 36.0%'));
+                assert.ok(lines.includes('Experience 640'));
+                assert.ok(lines.includes('Rested 300 (30%)'));
+                assert.ok(lines.includes('Ready to turn in (1) 250  > 61%'));
+                assert.equal(lines.at(-1), 'Click: details · Right: lock · Drag: move');
+                assert.ok(callsIn(calls, 'the summary of the shortcut, locked').some((call) => call.includes('Right: unlock')));
+            });
+
+            test('the summary has a bar, but in a tooltip that is not of the game', () => {
+                const countBars = (step) => callsIn(calls, step).filter((call) => call.startsWith('GameTooltip_InsertFrame ')).length;
+                assert.equal(countBars('the summary of the shortcut'), 1);
+                assert.equal(countBars('the summary in a tooltip that is not of the game'), 0);
+                assert.ok(callsIn(calls, 'the summary in a tooltip that is not of the game').includes('foreign Experience 640'));
+            });
+
             test('the plinth of the pet shows the level of the new one once its bar is full', { skip: visit === 'first login' }, () => {
                 const told = callsIn(calls, 'experience').filter((call) => call.startsWith(PLINTH));
                 const levels = told.flatMap((call, i) => (call.startsWith(`${PLINTH}/Frame1/FontString1:SetText `) ? [[Number(call.split(' ').at(-1)), i]] : []));

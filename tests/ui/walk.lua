@@ -480,6 +480,23 @@ for _, mode in ipairs({ "percent", "rate", "remaining", "eta" }) do
     interface.step("the shortcut: " .. mode)
     ns.Preferences:Set("launcher.textMode", mode)
 end
+local shortcut = _G.XPLedgerLauncher
+interface.step("the summary of the shortcut")
+shortcut:GetScript("OnEnter")(shortcut)
+interface.step("the summary of the shortcut, locked")
+ns.Launcher:SetLocked(true)
+interface.step("the shortcut, as it was")
+ns.Launcher:SetLocked(false)
+shortcut:GetScript("OnLeave")(shortcut)
+interface.step("the summary in a tooltip that is not of the game")
+ns.SummaryTooltip:Fill({
+    AddLine = function(_, text)
+        interface.record("foreign", text)
+    end,
+    AddDoubleLine = function(_, label, value)
+        interface.record("foreign", label, value)
+    end,
+}, false)
 interface.step("almost the next level")
 questXP = 700
 game.fire("QUEST_ACCEPTED")

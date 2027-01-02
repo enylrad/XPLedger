@@ -11,9 +11,8 @@ Each one is a pull request of its own, or a few, opened when no other is.
 
 - **A debug log**, to find out later why the addon said what it said, **and what the addon costs** in processor and
   memory.
-- **A review of how every part of the addon looks**, from top to bottom and one part at a time: the shortcut, the main
-  window and its views, the tooltips, the notices, the level-up summary, the pet and the options. Each part has a
-  preview that the owner approves before it is coded.
+- **A review of how the rest of the addon looks**, one part at a time: the tooltips of the main window, the notices and
+  the level-up summary. Each part has a preview that the owner approves before it is coded.
 - **A review of the pets**, with a plan of its own: what each one looks like, does and says.
 - **French, German, Portuguese and Italian**, after that review, which may change texts, so that none is translated
   twice. The pets speak them too. How a language is added is in the [README](../README.md#structure).

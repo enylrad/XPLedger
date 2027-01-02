@@ -22,8 +22,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   remaining XP), two more figures beside it, and an XP bar with the rested overlay and, in
   gold, the experience of the completed quests waiting to be turned in.
   - Drag it anywhere. **Right-click** to lock or unlock its position.
-  - **Left-click** opens the main window. Hover for a detailed summary: rate, time to
-    level, kills / quests / runs left, quest log experience and when the rested pool is full.
+  - **Left-click** opens the main window. Hover for a detailed summary, with the bar of the
+    level on top: what is left of it in time, kills, quests and runs, your pace, the rested and
+    quest experience that is not added yet, and the session.
 - **Main window**, which opens and changes page softly
   - *Overview*: how far the next level is, with the rested experience and the quests ready to turn
     in, the time to get there, and about how many kills, quests or runs it takes. Below, the
