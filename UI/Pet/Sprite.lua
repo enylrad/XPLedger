@@ -70,6 +70,7 @@ local ANIMATIONS = {
     jump = { row = 21, fps = 10, sequence = { 1, 2, 3, 3, 3, 4 }, loopFrom = 6 },
     walk = { row = 25, fps = 7, sequence = { 1, 2, 3, 4 } },
     ride = { row = 26, fps = 5, sequence = { 1, 2, 3, 4 } },
+    gasp = { row = 27, fps = 8, sequence = { 1, 2, 3, 4 } },
     -- Crushed into a ball of Void, on the way into the rage form.
     rage = { row = 22, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
 }
@@ -94,6 +95,13 @@ local function Prepare(animation)
     animation.firstStep = (loopFrom - 1) * STEPS_PER_POSE + 1
     animation.stepDuration = 1 / (animation.fps * STEPS_PER_POSE)
 end
+
+-- Red, green, blue and alpha of the animations that change the colors of the pet.
+local TINTS = {
+    ghost = { 0.6, 0.85, 1, 0.55 },
+    gasp = { 0.78, 0.9, 1, 1 },
+}
+local NO_TINT = { 1, 1, 1, 1 }
 
 -- What a species plays in another order or at another speed, and what only it does.
 local OWN_ANIMATIONS = {
@@ -173,6 +181,9 @@ function Sprite:SetAnimation(name, restart)
     self.animationName = name
     self.animation = FindAnimation(self.species, name)
     self.step, self.elapsed = 1, 0
+    local red, green, blue, alpha = unpack(TINTS[name] or NO_TINT)
+    self.texture:SetVertexColor(red, green, blue)
+    self.texture:SetAlpha(alpha)
     self:ShowFrame()
 end
 
@@ -204,12 +215,6 @@ function Sprite:Update(elapsed)
         end
         self:ShowFrame()
     end
-end
-
---- Tints the pet (the ghost); no arguments restores the normal colors.
-function Sprite:SetTint(red, green, blue, alpha)
-    self.texture:SetVertexColor(red or 1, green or 1, blue or 1)
-    self.texture:SetAlpha(alpha or 1)
 end
 
 --- Moves the drawing inside its frame (jumps, floating), in screen pixels.

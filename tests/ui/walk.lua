@@ -352,7 +352,11 @@ game.player.mounted = true
 interface.wait(1)
 JumpOrAscendStart()
 interface.wait(1)
-game.player.moving, game.player.mounted = false, false
+game.player.mounted, game.player.swimming = false, true
+interface.wait(1)
+game.player.breath = { left = 10 }
+interface.wait(1)
+game.player.moving, game.player.swimming, game.player.breath = false, false, nil
 interface.step("the pet, at its place")
 interface.wait(1)
 

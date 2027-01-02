@@ -38,7 +38,7 @@ local EMITTERS = {
     party = { kind = "confetti", rate = 14, burst = 24 },
     happy = { kind = "sparkle", rate = 5, burst = 6 },
     victory = { kind = "sparkle", rate = 3, burst = 8 },
-    swim = { kind = "bubble", rate = 1.8, burst = 2 },
+    gasp = { kind = "bubble", rate = 7, burst = 6 },
     sleep = { kind = "zee", rate = 0.7, burst = 1 },
     dance = { kind = "note", rate = 2, burst = 1 },
     love = { kind = "heart", rate = 3, burst = 2 },
@@ -123,7 +123,8 @@ function Effects:Spawn(kind)
     elseif kind == "bubble" then
         region:SetVertexColor(0.7, 0.9, 1, 0.75)
         particle.size = math.random(1, 2)
-        particle.x, particle.y = Random(14, 18), 14
+        -- At both sides, so that they are seen.
+        particle.x, particle.y = math.random() < 0.5 and Random(2, 5) or Random(27, 30), Random(10, 18)
         particle.vy = Random(8, 12)
         particle.wobble = 1.5
         particle.life = Random(1.2, 1.8)
