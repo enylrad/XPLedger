@@ -17,7 +17,9 @@ const TRANSLATED_LOCALES = ['esES', 'esMX', 'frFR', 'deDE', 'ptBR', 'itIT'];
 const TRANSLATED_TAGS = ['Notes', 'Category'];
 /** The addon that only has what was saved with the old name. The game and the players see it beside this one. */
 const LEGACY_TOC_FILE = 'Legacy/XPLedger.toc';
-const SHARED_TAGS = ['Interface', 'Version'];
+const SHARED_TAGS = ['Interface', 'Version', 'IconTexture', 'Category', ...TRANSLATED_LOCALES.map((locale) => `Category-${locale}`)];
+/** What it says of itself, in each language. */
+const LEGACY_TRANSLATED_TAGS = ['Title', 'Notes'];
 /** The tools of the developer. The packager leaves out the folder (.pkgmeta) and the lines between these marks. */
 const DEVELOPER_FOLDER = 'Dev';
 const [UNPACKAGED_START, UNPACKAGED_END] = ['#@do-not-package@', '#@end-do-not-package@'];
@@ -142,10 +144,15 @@ for (const tag of SHARED_TAGS) {
         report.problem(`${LEGACY_TOC_FILE}: "## ${tag}:" is not the one of ${TOC_FILE}.`);
     }
 }
-for (const locale of TRANSLATED_LOCALES) {
-    if (!legacyToc.includes(`## Notes-${locale}: `)) {
-        report.problem(`${LEGACY_TOC_FILE}: "## Notes-${locale}:" is missing.`);
+for (const tag of LEGACY_TRANSLATED_TAGS) {
+    for (const locale of TRANSLATED_LOCALES) {
+        if (!legacyToc.includes(`## ${tag}-${locale}: `)) {
+            report.problem(`${LEGACY_TOC_FILE}: "## ${tag}-${locale}:" is missing.`);
+        }
     }
+}
+if (!legacyToc.split(/\r?\n/).includes(`## Group: ${ADDON_NAME}`)) {
+    report.problem(`${LEGACY_TOC_FILE}: "## Group: ${ADDON_NAME}" is missing, so the list of addons shows it apart.`);
 }
 
 report.finish(`${listedLua.length} Lua files listed, all present and in order.`);

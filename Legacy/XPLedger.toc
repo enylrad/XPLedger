@@ -1,5 +1,11 @@
 ## Interface: 120100, 120105, 120007, 16001, 11509, 11508, 20506, 20505, 38002, 40402, 50504, 50503
-## Title: |cff4fc3f7Level|rkin |cff9d9d9d(XPLedger)|r
+## Title: |cff4fc3f7Level|rkin: history of XPLedger
+## Title-esES: |cff4fc3f7Level|rkin: historial de XPLedger
+## Title-esMX: |cff4fc3f7Level|rkin: historial de XPLedger
+## Title-frFR: |cff4fc3f7Level|rkin : historique d’XPLedger
+## Title-deDE: |cff4fc3f7Level|rkin: Verlauf von XPLedger
+## Title-ptBR: |cff4fc3f7Level|rkin: histórico do XPLedger
+## Title-itIT: |cff4fc3f7Level|rkin: cronologia di XPLedger
 ## Notes: What Levelkin saved when it was called XPLedger. Keep it on until Levelkin has opened once: it copies your history.
 ## Notes-esES: Lo que Levelkin guardó cuando se llamaba XPLedger. Déjalo activado hasta abrir Levelkin una vez: copia tu historial.
 ## Notes-esMX: Lo que Levelkin guardó cuando se llamaba XPLedger. Déjalo activado hasta abrir Levelkin una vez: copia tu historial.
@@ -9,6 +15,16 @@
 ## Notes-itIT: Ciò che Levelkin ha salvato quando si chiamava XPLedger. Lascialo attivo finché non apri Levelkin una volta: copia la tua cronologia.
 ## Author: enylrad
 ## Version: 0.5.2
+## Category: Quests
+## Category-enUS: Quests
+## Category-esES: Misiones
+## Category-esMX: Misiones
+## Category-frFR: Quêtes
+## Category-deDE: Quests
+## Category-ptBR: Missões
+## Category-itIT: Missioni
+## Group: Levelkin
+## IconTexture: Interface\AddOns\Levelkin\Media\Icon.tga
 ## SavedVariables: XPLedgerDB
 
 # No file to load: the game ties what an addon saved to its folder, and this is the folder of the old name.
