@@ -546,7 +546,6 @@ const MURLOC = {
     arm: { radius: 1.35, length: 3.3 },
     spear: 9, // from the hand to its point
     rod: 12,
-    shadow: 6,
 };
 
 //------------------------------------------------------------------------------
@@ -564,7 +563,7 @@ const MURLOC = {
 //   juggle, tail, pool moment of the fish in the air, of the hem of the ghost and of the waves
 //   mount              moment of the step of what it rides
 //   cheeks             full of air
-//   hat, sweat, tear, stars, weapon, prop, noShadow
+//   hat, sweat, tear, stars, weapon, prop
 //------------------------------------------------------------------------------
 
 // Where each arm points, from the shoulder of the LEFT one (negative x = outwards); the right arm mirrors x. An arm
@@ -611,7 +610,6 @@ const LEGS = {
     sit: [[-1.6, 0.4], [1.6, 0.4]],
 };
 
-const MOUNT_SHADOW = 10; // wider than any pet
 
 const WATER_LINE = 30; // where the float of the rod rests
 
@@ -728,7 +726,7 @@ function drawTurtleHead(moment) {
     return figure;
 }
 
-/** Draws the figure (without shadow) on a padded canvas. */
+/** Draws the figure on a padded canvas. */
 function drawFigure(shape, pose) {
     const figure = new Canvas(PAD);
     const layer = layersOf(figure);
@@ -877,29 +875,16 @@ function between(from, to) {
     return pose;
 }
 
-/** Half the width of the shadow on the ground, 0 for none. It is smaller in the air. */
-function shadowOf(shape, pose) {
-    if (pose.noShadow) {
-        return 0;
-    }
-    return pose.mount !== undefined ? MOUNT_SHADOW : shape.shadow * ((pose.dy || 0) < 0 ? 0.7 : 1);
-}
-
 function compose(pose) {
     const shape = MURLOC;
     const out = new Canvas();
     let figure = drawFigure(shape, pose);
     const isRiding = pose.mount !== undefined;
-    const shadow = shadowOf(shape, pose);
 
     if (pose.shear) {
         figure = figure.sheared(pose.shear);
     }
 
-    // Ground shadow: stays on the ground while the murloc jumps.
-    if (shadow > 0) {
-        ellipse(out, 16 + Math.round(pose.dx || 0), 30.8, shadow, 1.2, 'z');
-    }
     if (isRiding) {
         out.draw(drawTurtle(pose.mount));
     }
@@ -922,7 +907,6 @@ const WALK_ROW = 25;
 const RIDE_ROW = 26;
 const GASP_ROW = 27;
 const BOSS_ROW = 28;
-const WALK_HOP = -1.2; // so that it is up in three of every four drawings
 
 const idle = { eyes: 'open', mouth: 'closed' };
 const variant = (base, changes) => Object.assign({}, base, changes);
@@ -930,7 +914,7 @@ const variant = (base, changes) => Object.assign({}, base, changes);
 const relief = { eyes: 'closed', mouth: 'o', arms: ['down', 'brow'], sweat: true };
 const panic = { eyes: 'wide', mouth: 'open', sweat: true };
 const rest = { eyes: 'open', mouth: 'smile', legs: 'sit', arms: ['rest', 'hold'], prop: 'mug' };
-const swimming = { mouth: 'smile', dy: 3, noShadow: true };
+const swimming = { mouth: 'smile', dy: 3 };
 const fishing = { mouth: 'smile', side: true, dx: -5 };
 const dizzy = { eyes: 'spiral', mouth: 'o' };
 const excited = { eyes: 'down', mouth: 'smile', arms: ['fist', 'fist'] };
@@ -1001,10 +985,10 @@ const ANIMATIONS = [
     ],
     // 9 ghost: sad, floating on a rippling tail (tinted by the addon)
     [
-        { eyes: 'sad', mouth: 'frown', tail: 0, noShadow: true },
-        { eyes: 'sad', mouth: 'frown', tail: 1, noShadow: true, arms: ['stroke', 'stroke'] },
-        { eyes: 'sad', mouth: 'frown', tail: 2, noShadow: true, squash: true },
-        { eyes: 'closed', mouth: 'frown', tail: 3, noShadow: true, arms: ['stroke', 'stroke'] },
+        { eyes: 'sad', mouth: 'frown', tail: 0 },
+        { eyes: 'sad', mouth: 'frown', tail: 1, arms: ['stroke', 'stroke'] },
+        { eyes: 'sad', mouth: 'frown', tail: 2, squash: true },
+        { eyes: 'closed', mouth: 'frown', tail: 3, arms: ['stroke', 'stroke'] },
     ],
     // 10 revive: dizzy, swaying, stars around the head
     [
@@ -1087,8 +1071,8 @@ const ANIMATIONS = [
     // jumps; the addon lifts the whole sprite, so there is no dy here)
     [
         { eyes: 'closed', mouth: 'closed', squash: true },
-        { eyes: 'open', mouth: 'o', arms: ['out', 'out'], legs: 'kick1', noShadow: true },
-        { eyes: 'happy', mouth: 'smile', arms: ['up', 'up'], legs: 'kick2', noShadow: true },
+        { eyes: 'open', mouth: 'o', arms: ['out', 'out'], legs: 'kick1' },
+        { eyes: 'happy', mouth: 'smile', arms: ['up', 'up'], legs: 'kick2' },
         { eyes: 'open', mouth: 'closed', arms: ['reach', 'reach'], squash: true },
     ],
 ];
@@ -1096,11 +1080,10 @@ const ANIMATIONS = [
 // The pairs of poses (from 1) with a drawing between them, by row. They are the ones that the order of each animation
 // in UI/Pet/Sprite.lua needs, and come in that order: sheets.test.mjs checks it. The rest go round.
 const walking = { mouth: 'smile' };
-const stepping = variant(walking, { squash: true, dy: WALK_HOP });
+const stepping = variant(walking, { squash: true });
 const riding = { mouth: 'smile', legs: 'sit', dy: -8 };
-const gasping = { mouth: 'frown', noShadow: true };
-// The addon makes it hop, so there is no shadow here.
-const triumphant = { eyes: 'happy', mouth: 'open', weapon: true, arms: ['up', 'raise'], noShadow: true };
+const gasping = { mouth: 'frown' };
+const triumphant = { eyes: 'happy', mouth: 'open', weapon: true, arms: ['up', 'raise'] };
 
 // The rows after the drawings that only one of them has, by their number.
 const MORE_ANIMATIONS = {
@@ -1150,6 +1133,10 @@ const betweenOf = (row) => BETWEEN[row] || ROUND;
 // Effect icons (8x8, drawn in the first cell of the last row, left to right
 // and top to bottom). The order must match ICONS in UI/Pet/Effects.lua.
 //------------------------------------------------------------------------------
+
+// The shadow on the ground, next to the icons. The addon puts it under the pet: see UpdateShadow in
+// UI/Pet/Sprite.lua.
+const SHADOW = ['z'.repeat(20), `..${'z'.repeat(16)}..`];
 
 const ICONS = [
     // 0 heart
@@ -1211,9 +1198,9 @@ const ICONS = [
 
 module.exports = {
     SIZE, PAD, PALETTE, ANIMATIONS, MORE_ANIMATIONS, WALK_ROW, RIDE_ROW, GASP_ROW,
-    BOSS_ROW, ICONS, compose, between, betweenOf, ROUND,
+    BOSS_ROW, ICONS, SHADOW, compose, between, betweenOf, ROUND,
     // Shared with void-art.js.
-    layersOf, cycle, shadowOf, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
+    layersOf, cycle, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
     Canvas, ellipse, capsule, line, stamp, stampCentered, roundShade, mouthRows,
     PROPS, PARTY_HAT,
 };

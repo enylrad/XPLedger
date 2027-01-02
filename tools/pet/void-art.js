@@ -13,7 +13,7 @@ const murloc = require('./murloc-art');
 
 const {
     SIZE, PAD, PROPS, Canvas, ellipse, stamp, stampCentered, roundShade, mouthRows,
-    layersOf, cycle, shadowOf, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
+    layersOf, cycle, aim, armsOf, orbit, drawFishing, drawPool, half, halfPoint,
 } = murloc;
 
 // Colors on top of the murloc palette (same letters, so the shared stamps and
@@ -44,7 +44,6 @@ const VOID = {
     mouth: 6, // its width
     arm: { length: 4.2, base: 2.4, tip: 1.5 },
     rod: 9.2,
-    shadow: 7,
 };
 
 // Big dark eyes with a shine (lit from the top left on both eyes).
@@ -119,7 +118,7 @@ function swayOf(pose) {
     return [side, -side, side];
 }
 
-/** Draws the figure (without shadow) on a padded canvas. */
+/** Draws the figure on a padded canvas. */
 function drawFigure(shape, pose) {
     const figure = new Canvas(PAD);
     const layer = layersOf(figure);
@@ -301,14 +300,10 @@ function compose(pose) {
     const shape = VOID;
     const out = new Canvas();
     let figure = drawFigure(shape, pose);
-    const shadow = shadowOf(shape, pose);
     if (pose.shear) {
         figure = figure.sheared(pose.shear);
     }
     addRim(figure);
-    if (shadow > 0) {
-        ellipse(out, 16 + Math.round(pose.dx || 0), 30.8, shadow, 1.2, 'z');
-    }
     if (pose.mount !== undefined) {
         out.draw(drawRift(pose.mount));
     }
@@ -349,13 +344,13 @@ const starry = variant(cheer, { horns: HORNS_UP });
 const starryLow = { arms: ['out', 'out'], sway: [-3, 0, 3], flat: 1 };
 const starryHigh = { arms: ['up', 'up'], sway: [1, 0, -1], flat: -0.8 };
 const fainted = { eyes: 'x', horns: HORNS_DROOP, sits: true };
-const ghost = { eyes: 'sad', mouth: 'frown', horns: HORNS_DROOP, noShadow: true };
+const ghost = { eyes: 'sad', mouth: 'frown', horns: HORNS_DROOP };
 const dizzy = { eyes: 'spiral', mouth: 'o' };
 const panic = { eyes: 'wide', mouth: 'open', horns: HORNS_UP };
 const panicTall = { arms: ['flail2', 'flail1'], sway: [-4, 3, -4], flat: -1 };
 const panicWide = { arms: ['flail1', 'flail2'], sway: [4, -3, 4], flat: 1, twinkle: true };
 const resting = { eyes: 'closed', mouth: 'smile', arms: ['lean', 'lean'], sway: [1.5, 0, -1.5], flat: 0.5 };
-const swimming = { mouth: 'smile', dy: -3, noShadow: true };
+const swimming = { mouth: 'smile', dy: -3 };
 const fishing = { mouth: 'smile', side: true, dx: -5 };
 const juggling = { eyes: 'look', mouth: 'smile' };
 const scratching = { eyes: 'closed', mouth: 'smile', reach: 4 };
@@ -522,9 +517,9 @@ const ANIMATIONS = [
     // 21 jump: crouch, take off, peak, land (the addon lifts the whole sprite, so there is no dy here)
     [
         { eyes: 'closed', flat: 2.2, sway: [-3, 0, 3] },
-        { mouth: 'o', flat: -1.5, sway: [2, 0, -2], horns: HORNS_DROOP, noShadow: true },
+        { mouth: 'o', flat: -1.5, sway: [2, 0, -2], horns: HORNS_DROOP },
         variant(joy, {
-            puff: 0.6, arms: ['up', 'up'], sway: [-5, 0, 5], horns: HORNS_UP, twinkle: true, noShadow: true,
+            puff: 0.6, arms: ['up', 'up'], sway: [-5, 0, 5], horns: HORNS_UP, twinkle: true,
         }),
         { flat: 2, arms: ['out', 'out'], sway: [-4, 0, 4] },
     ],
@@ -532,8 +527,8 @@ const ANIMATIONS = [
 
 const gliding = { eyes: 'look', mouth: 'smile', shear: -0.1 };
 const riding = { mouth: 'smile', arms: ['out', 'out'], sits: true, dy: -5 };
-const gasping = { mouth: 'frown', noShadow: true };
-const triumphant = { eyes: 'happy', mouth: 'open', arms: ['up', 'up'], noShadow: true };
+const gasping = { mouth: 'frown' };
+const triumphant = { eyes: 'happy', mouth: 'open', arms: ['up', 'up'] };
 const gaspingLeft = { eyes: 'wide', arms: ['flail1', 'flail2'], sway: [-3, 2, -3] };
 const gaspingRight = { eyes: 'sad', arms: ['flail2', 'flail1'], sway: [3, -2, 3] };
 

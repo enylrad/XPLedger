@@ -16,6 +16,7 @@ function callsIn(calls, step) {
 const PLINTH = 'XPLedgerPet/Frame1';
 const BUBBLE = 'XPLedgerPet/Frame2';
 const PET = 'XPLedgerPet/Texture1'; // its drawing
+const SHADOW = 'XPLedgerPet/Texture2'; // on the ground, under it
 
 /** What a notice is asked in one step of the walk: what it says, and where it is, shown or hidden. */
 function noticesIn(calls, step) {
@@ -216,15 +217,26 @@ for (const flavor of FLAVORS) {
                     assert.equal(rowsOf('the pet, at its place').at(-1), idle);
                 });
 
-                test('the pet goes up with the player, and ends on the ground', () => {
+                test('the pet goes up with the player and comes down again, and its shadow stays on the ground', () => {
                     const shown = callsIn(calls, 'the pet, in the air');
                     const rows = shown.filter((call) => call.startsWith(`${PET}:SetTexCoord`))
                         .map((call) => Number(call.split(' ')[3]) * 32);
                     assert.ok(rows.includes(21), 'the drawing of the jump');
                     const heights = shown.filter((call) => call.startsWith(`${PET}:SetPoint TOPLEFT`))
                         .map((call) => Number(call.split(' ').at(-1)));
-                    assert.ok(Math.max(...heights) > 0);
-                    assert.equal(heights.at(-1), 0, 'it ends on the ground');
+                    // Nihil is never on the ground, but it floats much lower than it jumps.
+                    assert.ok(heights.at(-1) < Math.max(...heights) / 2, `${heights.at(-1)} of ${Math.max(...heights)}`);
+                    assert.ok(!shown.some((call) => call.startsWith(`${SHADOW}:SetPoint`)), 'the shadow moves');
+                    const sizes = shown.filter((call) => call.startsWith(`${SHADOW}:SetSize`))
+                        .map((call) => Number(call.split(' ')[1]));
+                    assert.ok(Math.min(...sizes) < sizes.at(-1), 'the shadow is smaller in the air');
+                });
+
+                test('the pet casts no shadow in the water', () => {
+                    const shadow = callsIn(calls, 'the pet, on the way')
+                        .filter((call) => call.startsWith(`${SHADOW}:SetShown`));
+                    assert.equal(shadow[0], `${SHADOW}:SetShown true`);
+                    assert.equal(shadow.at(-1), `${SHADOW}:SetShown false`);
                 });
 
                 test('the pet celebrates a boss only when it is beaten', () => {
@@ -248,7 +260,7 @@ for (const flavor of FLAVORS) {
                     const isShown = new Map();
                     callsIn(calls, 'the pet').forEach((call) => {
                         const [, texture, what] = /^(XPLedgerPet\/Texture\d+):(Show|Hide|SetShown \w+)$/.exec(call) ?? [];
-                        if (texture && texture !== PET) {
+                        if (texture && texture !== PET && texture !== SHADOW) {
                             isShown.set(texture, what === 'Show' || what === 'SetShown true');
                         }
                     });

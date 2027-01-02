@@ -143,20 +143,18 @@ end
 -- The bars that the game shows for the air, the tiredness far from land and others, in no order.
 local MIRROR_TIMERS = 3
 local BREATH_TIMER = "BREATH"
-local MILLISECONDS = 1000 -- in a second
 
---- Seconds of air left while it runs out. It is nil out of the water, while the air comes back, and for who does not
---- need it.
-function Compat.GetBreathLeft()
+--- The part of the air that is left, from 0 to 1. It is nil without its bar: out of the water, or for who does not need
+--- to breathe.
+function Compat.GetBreath()
     if not (GetMirrorTimerInfo and GetMirrorTimerProgress) then
         return nil
     end
     for index = 1, MIRROR_TIMERS do
-        local timer, _, _, scale, paused = GetMirrorTimerInfo(index)
+        local timer, _, longest = GetMirrorTimerInfo(index)
         if ns.SafeString(timer) == BREATH_TIMER then
-            local isRunningOut = (ns.SafeNumber(scale) or 0) < 0 and (ns.SafeNumber(paused) or 0) == 0
-            local left = isRunningOut and ns.SafeNumber(GetMirrorTimerProgress(BREATH_TIMER))
-            return left and left / MILLISECONDS or nil
+            local left, whole = ns.SafeNumber(GetMirrorTimerProgress(BREATH_TIMER)), ns.PositiveNumber(longest)
+            return left and whole and left / whole or nil
         end
     end
     return nil

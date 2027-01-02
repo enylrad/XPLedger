@@ -42,6 +42,16 @@ PetSprite.SHEETS = {
     kitten = "Kitten",
 }
 
+-- Species with a shadow on the ground. It is apart from their drawings, so that it stays there when they move.
+local HAS_SHADOW = { murloc = true, void = true }
+-- Where nothing casts it: in the water, as a ghost, and in the rage form, which draws its own.
+local WITHOUT_SHADOW = { swim = true, gasp = true, ghost = true, rage = true }
+-- In sprite pixels. It is drawn next to the icons, in the last row (SHADOW in tools/pet/murloc-art.js).
+local SHADOW_WIDTH, SHADOW_HEIGHT = 20, 2
+local SHADOW_SIZE, MOUNT_SHADOW_SIZE = 14, 20 -- how wide it is seen
+-- The part of its size and its strength that it loses with each pixel that the pet goes up, and the most that it loses.
+local SHADOW_LOSS, MAX_SHADOW_LOSS = 0.05, 0.5
+
 -- Species with a rage form, and the sheets of it and of its burst (see
 -- UI\Pet\Giant.lua). Their own sheet has the `rage` animation, which leads to
 -- it.
@@ -215,10 +225,20 @@ function PetSprite.Create(parent)
         Sprite
     )
     sprite.texture = PetSprite.CreateTexture(parent, "ARTWORK")
+    sprite.shadow = PetSprite.CreateTexture(parent, "BORDER")
+    sprite.shadow:SetPoint("BOTTOM", parent, "BOTTOM", 0, 0)
+    sprite.isShown = true
     sprite:SetOffset(0, 0)
     sprite:SetSpecies("murloc")
     sprite:SetAnimation("idle")
     return sprite
+end
+
+--- Edges of the shadow in the sheets that have it, as parts of them.
+function PetSprite.GetShadowEdges()
+    local width, height = PetSprite.SIZE * PetSprite.COLUMNS, PetSprite.SIZE * PetSprite.ROWS
+    local left, top = PetSprite.SIZE, height - PetSprite.SIZE
+    return left / width, (left + SHADOW_WIDTH) / width, top / height, (top + SHADOW_HEIGHT) / height
 end
 
 --- Path of a species' sheet (unknown species fall back to the murloc).
@@ -240,6 +260,10 @@ function Sprite:SetSpecies(species)
     end
     self.species = species
     self.texture:SetTexture(PetSprite.GetTexture(species), nil, nil, "NEAREST")
+    if HAS_SHADOW[species] then
+        self.shadow:SetTexture(PetSprite.GetTexture(species), nil, nil, "NEAREST")
+        self.shadow:SetTexCoord(PetSprite.GetShadowEdges())
+    end
     if self.animationName then
         self:SetAnimation(self.animationName, true)
     end
@@ -257,6 +281,7 @@ function Sprite:SetAnimation(name, restart)
     self.texture:SetVertexColor(red, green, blue)
     self.texture:SetAlpha(alpha)
     self:ShowFrame()
+    self:UpdateShadow()
 end
 
 function Sprite:ShowFrame()
@@ -296,7 +321,23 @@ function Sprite:SetOffset(x, y)
 end
 
 function Sprite:SetShown(shown)
+    self.isShown = shown
     self.texture:SetShown(shown)
+    self:UpdateShadow()
+end
+
+--- The shadow stays on the ground, and it is smaller and weaker the higher the pet is.
+function Sprite:UpdateShadow()
+    local isCast = self.isShown and HAS_SHADOW[self.species] and not WITHOUT_SHADOW[self.animationName]
+    self.shadow:SetShown(isCast or false)
+    if not isCast then
+        return
+    end
+    local pixel = self.parent:GetWidth() / PetSprite.SIZE
+    local left = 1 - math.min(MAX_SHADOW_LOSS, math.max(0, self.y / pixel) * SHADOW_LOSS)
+    local size = self.animationName == "ride" and MOUNT_SHADOW_SIZE or SHADOW_SIZE
+    self.shadow:SetSize(size * left * pixel, SHADOW_HEIGHT * pixel)
+    self.shadow:SetAlpha(left)
 end
 
 --- Size of the drawing compared with its frame, and the part of its height that it loses and the one of its width
@@ -318,4 +359,5 @@ function Sprite:Anchor()
         texture:SetPoint("BOTTOM", self.parent, "BOTTOM", x, y)
         texture:SetSize(width * scale * (1 + self.widening), height * scale * (1 - squash))
     end
+    self:UpdateShadow()
 end
