@@ -15,6 +15,7 @@ function callsIn(calls, step) {
 // Where the texts of the pet are: in the plinth under it, and in the bubble over it.
 const PLINTH = 'XPLedgerPet/Frame1';
 const BUBBLE = 'XPLedgerPet/Frame2';
+const PET = 'XPLedgerPet/Texture1'; // its drawing
 
 /** What the page of the options says in one step of the walk, which opens it with a command: a line for each option. */
 function optionsIn(calls, step) {
@@ -181,6 +182,19 @@ for (const flavor of FLAVORS) {
                 const counted = callsIn(calls, 'a friend, with the options open');
                 assert.ok(counted.includes('Settings.SetText Friends sharing: 1'));
             });
+
+            if (visit.includes('Minimal')) {
+                test('Nihil turns into its rage form when it is clicked too much, and comes back', () => {
+                    const shown = callsIn(calls, 'the pet');
+                    const sheet = shown.find((call) => call.includes('VoidRage'));
+                    assert.ok(sheet, 'the sheet of the rage form is not loaded');
+                    const giant = sheet.slice(0, sheet.indexOf(':SetTexture'));
+                    const turns = [`${PET}:SetShown false`, `${giant}:Show`, `${giant}:Hide`, `${PET}:SetShown true`];
+                    const played = shown.filter((call) => turns.includes(call));
+                    assert.deepEqual(played.filter((call, i) => played.indexOf(call) === i), turns);
+                    assert.deepEqual(played.slice(-2), turns.slice(-2));
+                });
+            }
 
             test('the preview of the pet goes through its states, with the species that is chosen', () => {
                 const waited = callsIn(calls, 'the preview of the pet');

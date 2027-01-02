@@ -16,10 +16,9 @@
        6 victory   7 relief    8 dead      9 ghost    10 revive   11 panic
       12 rest     13 dance    14 wave     15 fish     16 eat      17 yawn
       18 juggle   19 scratch  20 excited  21 jump
-      22-25 rage form: 64x64 frames in 2x2 cells, four per pair of rows, only
-            for the species that have one (see RAGE in void-art.js)
-      26 collapse into the rage form (same species only, see COLLAPSE)
-      27-30 unused
+      22 collapse into the rage form, only for the species that have one (see
+         COLLAPSE in rage-art.js)
+      23-30 unused
     Row 31 holds the 8x8 effect icons (ICONS, 4 per row of the cell).
     The Lua side (UI/Pet/Sprite.lua) must use the same row order.
 */

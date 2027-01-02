@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - the rage form of Nihil (pixel art).
+    XPLedger - the rage form of Nihil (pixel art), and how it gets there.
 
     The same little Void, more than twice as large and as dark as the night: gold rings on its horns and arms, and eyes
     that are two holes to the Void. Its pixels are as big as the ones of the small one, so each drawing is larger than
@@ -10,9 +10,9 @@
 */
 
 const voidling = require('./void-art');
-const { Canvas, ellipse, stamp } = require('./murloc-art');
+const { PAD, Canvas, ellipse, stamp } = require('./murloc-art');
 
-// The cell of a drawing.
+// The cell of a drawing. UI/Pet/Giant.lua has the same numbers.
 const WIDTH = 84;
 const HEIGHT = 74;
 const FRAMES = 72;
@@ -214,7 +214,7 @@ const EASE = {
     over: (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, // goes a bit too far, and comes back
 };
 
-// When it gets to each pose, in seconds from the burst, and how.
+// When it gets to each pose, in seconds from the burst, and how. UI/Pet/Rage.lua shakes it at the same moments.
 const SCORE = [
     [0, 'curled'], [0.12, 'curled', 'soft'], [0.5, 'proud', 'over'], [0.8, 'proud', 'soft'], [1.15, 'loom', 'soft'],
     [1.5, 'raised', 'out', 'cross'], [1.66, 'raised', 'soft', 'cross'], [1.76, 'struck', 'fast', 'cross'],
@@ -363,4 +363,39 @@ function compose(frame) {
     return out.draw(sheet);
 }
 
-module.exports = { WIDTH, HEIGHT, FRAMES, PALETTE, compose };
+//------------------------------------------------------------------------------
+// Collapse: Nihil fills with rage and is crushed into a ball of Void that cracks. They are cells of its usual sheet,
+// and the addon shrinks them while they play.
+//------------------------------------------------------------------------------
+
+const BALL = { x: 16, y: 18 };
+const CRACKS = [
+    [
+        [-4, -3], [-3, -2], [-2, -2], [-1, -1], [0, -1], [1, 0], [2, 0], [3, 1], [0, 1], [-1, 2], [-1, 3], [2, -3],
+        [2, -2], [1, -1],
+    ],
+    [[-1, -1], [0, -1], [-1, 0], [0, 0], [1, 0], [0, 1], [-3, -2], [2, 2], [3, -2]],
+];
+
+function composeBall(radius, colorAt, cracks) {
+    const ball = new Canvas(PAD);
+    ellipse(ball, BALL.x, BALL.y, radius, radius, colorAt);
+    ball.outline();
+    cracks.forEach(([ox, oy], i) => ball.set(BALL.x + ox, BALL.y + oy, i % 3 ? 'e' : 'E'));
+    voidling.addRim(ball);
+    const out = new Canvas();
+    ellipse(out, BALL.x, 30.8, radius * 0.8, 1.1, 'z');
+    return out.draw(ball);
+}
+
+const fuming = { eyes: 'angry', mouth: 'frown' };
+const COLLAPSE = [
+    () => voidling.compose({ ...fuming, arms: ['fist', 'fist'], horns: [[-2, 2], [2, 2]], flat: 0.8 }),
+    () => voidling.compose({
+        ...fuming, cheeks: true, arms: ['out', 'out'], horns: [[0, -1], [0, -1]], puff: 1.6, twinkle: true,
+    }),
+    () => composeBall(7.4, (nx, ny) => (ny > 0.3 ? 'g' : 'G'), CRACKS[0]),
+    () => composeBall(6, (nx, ny) => (Math.hypot(nx, ny) > 0.7 ? 'V' : 'P'), CRACKS[1]),
+];
+
+module.exports = { WIDTH, HEIGHT, FRAMES, PALETTE, compose, COLLAPSE };

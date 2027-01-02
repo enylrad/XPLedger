@@ -13,9 +13,6 @@
                  the order in which the sequence needs them, see Prepare
       loopFrom   step the sequence restarts from (default 1), so an animation
                  can play an intro once and then loop its last frames
-      cells      cells per side of every frame (default 1). The rage form uses
-                 2: 64x64 frames, four per pair of rows from `row` on, shown
-                 at twice the size of the pet (see Sprite:SetScale)
       isAbrupt   true if it has nothing between its poses
 ------------------------------------------------------------------------------]]
 
@@ -41,11 +38,10 @@ PetSprite.SHEETS = {
     void = "Void",
 }
 
--- Species with a rage form (the `rage` and `collapse` animations, drawn only
--- on their sheet): they turn into it for a few seconds when they are clicked
--- too much.
+-- Species with a rage form, and the sheet of it (see UI\Pet\Giant.lua). Their
+-- own sheet has the `rage` animation, which leads to it.
 PetSprite.RAGE_FORMS = {
-    void = true,
+    void = "VoidRage",
 }
 
 local ANIMATIONS = {
@@ -71,9 +67,8 @@ local ANIMATIONS = {
     scratch = { row = 19, fps = 5, sequence = { 1, 2, 1, 2, 3, 1, 2, 4 } },
     excited = { row = 20, fps = 5, sequence = { 1, 2, 3, 1, 2, 3, 1, 4 } },
     jump = { row = 21, fps = 10, sequence = { 1, 2, 3, 3, 3, 4 }, loopFrom = 6 },
-    rage = { row = 22, fps = 6, cells = 2, sequence = { 1, 2, 2, 2, 3, 4, 3, 4 }, loopFrom = 5, isAbrupt = true },
-    -- Crushed into a ball of Void on the way into the rage form (and out).
-    collapse = { row = 26, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
+    -- Crushed into a ball of Void, on the way into the rage form.
+    rage = { row = 22, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
 }
 
 --- Works out what an animation shows: `steps`, the columns one after another, and `between`, the pairs of poses with
@@ -121,9 +116,9 @@ end
 local Sprite = {}
 Sprite.__index = Sprite
 
-local function CreateSheetTexture(parent)
+--- A texture for a sheet, with crisp pixels.
+function PetSprite.CreateTexture(parent)
     local texture = parent:CreateTexture(nil, "ARTWORK")
-    -- Keep the pixels crisp at any scale.
     if texture.SetSnapToPixelGrid then
         texture:SetSnapToPixelGrid(false)
         texture:SetTexelSnappingBias(0)
@@ -134,7 +129,7 @@ end
 --- Creates an animated companion filling `parent`.
 function PetSprite.Create(parent)
     local sprite = setmetatable({ parent = parent, elapsed = 0, step = 1, scale = 1, x = 0, y = 0 }, Sprite)
-    sprite.texture = CreateSheetTexture(parent)
+    sprite.texture = PetSprite.CreateTexture(parent)
     sprite:SetOffset(0, 0)
     sprite:SetSpecies("murloc")
     sprite:SetAnimation("idle")
@@ -144,6 +139,10 @@ end
 --- Path of a species' sheet (unknown species fall back to the murloc).
 function PetSprite.GetTexture(species)
     return TEXTURE_DIR .. (PetSprite.SHEETS[species] or PetSprite.SHEETS.murloc)
+end
+
+function PetSprite.GetRageTexture(species)
+    return TEXTURE_DIR .. PetSprite.RAGE_FORMS[species]
 end
 
 function Sprite:SetSpecies(species)
@@ -176,14 +175,14 @@ function Sprite:ShowFrame()
     if not animation then
         return
     end
-    local cells = animation.cells or 1
     local frame = animation.steps[self.step]
-    local perRow = PetSprite.COLUMNS / cells
-    local column = ((frame - 1) % perRow) * cells
-    local row = animation.row + math.floor((frame - 1) / perRow) * cells
-    local left, right = column / PetSprite.COLUMNS, (column + cells) / PetSprite.COLUMNS
-    local top, bottom = row / PetSprite.ROWS, (row + cells) / PetSprite.ROWS
-    self.texture:SetTexCoord(left, right, top, bottom)
+    local row = animation.row
+    self.texture:SetTexCoord(
+        (frame - 1) / PetSprite.COLUMNS,
+        frame / PetSprite.COLUMNS,
+        row / PetSprite.ROWS,
+        (row + 1) / PetSprite.ROWS
+    )
 end
 
 function Sprite:Update(elapsed)
@@ -213,8 +212,11 @@ function Sprite:SetOffset(x, y)
     self:Anchor()
 end
 
---- Size of the drawing compared with its frame. Above 1 it grows from the
---- bottom centre and spills out of the frame (the rage form).
+function Sprite:SetShown(shown)
+    self.texture:SetShown(shown)
+end
+
+--- Size of the drawing compared with its frame. It stays on the ground.
 function Sprite:SetScale(scale)
     self.scale = scale or 1
     self:Anchor()

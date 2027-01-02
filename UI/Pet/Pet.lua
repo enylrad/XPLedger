@@ -121,16 +121,19 @@ function Pet:OnUpdate(elapsed)
         self:UpdateState()
         reaction = PetState.reaction
     end
-    local scale, shake = 1, 0
+    local scale, shake, tall = 1, 0, 1
     if self.state == "rage" and reaction and reaction.name == "rage" then
-        scale, shake = self:UpdateRage(reaction, now)
+        scale, shake, tall = self:UpdateRage(reaction, now)
         self.raging = true
     elseif self.raging then
         self:EndRage()
     end
     if scale ~= self.sprite.scale then
         self.sprite:SetScale(scale)
-        self:PlaceSpeech(scale)
+    end
+    if tall ~= self.tall then
+        self.tall = tall
+        self:PlaceSpeech(tall)
     end
 
     -- Vertical offset of the drawing: jump arc or ghostly floating.

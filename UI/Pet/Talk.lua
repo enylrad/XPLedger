@@ -63,9 +63,8 @@
     Locales\enUS.lua and esES.lua. An unfiltered voice is optional too: it
     is still the same personality, only crueler, and it mocks how the player
     plays (deaths, slowness, choices), never the person, their real traits
-    or any group of people; no swearing. A rage form is optional: its frames
-    (RAGE and COLLAPSE, see tools/pet/void-art.js) and an entry in
-    PetSprite.RAGE_FORMS.
+    or any group of people; no swearing. A rage form is optional: its
+    drawings (see tools/pet/rage-art.js) and an entry in PetSprite.RAGE_FORMS.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...

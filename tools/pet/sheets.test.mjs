@@ -13,6 +13,7 @@ const { SPECIES, IMAGES, encodeTGA } = require('./build-pets.js');
 const rage = require('./rage-art.js');
 
 const SPRITE_FILE = 'UI/Pet/Sprite.lua';
+const GIANT_FILE = 'UI/Pet/Giant.lua';
 const BYTES_PER_PIXEL = 4;
 const ALPHA = 3; // the last byte of a pixel
 
@@ -26,19 +27,23 @@ async function readFrames() {
         const source = readText(SPRITE_FILE);
         const animations = [...source.matchAll(/^ {4}(\w+) = \{ row = /gm)].map((match) => match[1]);
         lua.ctx.source = source;
+        lua.ctx.giantSource = readText(GIANT_FILE);
         lua.ctx.animations = animations.join(' ');
         lua.ctx.addonName = ADDON_NAME;
         const lines = await lua.doString(`
             local ns, lines = { name = addonName }, {}
             assert(loadstring(source, "@${SPRITE_FILE}"))(addonName, ns)
-            local PetSprite, shown = ns.PetSprite, nil
+            assert(loadstring(giantSource, "@${GIANT_FILE}"))(addonName, ns)
+            local PetSprite, PetGiant, shown = ns.PetSprite, ns.PetGiant, nil
             local texture = setmetatable({}, { __index = function() return function() end end })
             function texture:SetTexCoord(...) shown = table.concat({ ... }, " ") end
+            local parent = { CreateTexture = function() return texture end }
+            function parent:GetWidth() return PetSprite.SIZE end
             for species, sheet in pairs(PetSprite.SHEETS) do
-                local sprite = PetSprite.Create({ CreateTexture = function() return texture end })
+                local sprite = PetSprite.Create(parent)
                 sprite:SetSpecies(species)
                 for name in animations:gmatch("%S+") do
-                    if PetSprite.RAGE_FORMS[species] or (name ~= "rage" and name ~= "collapse") then
+                    if PetSprite.RAGE_FORMS[species] or name ~= "rage" then
                         sprite:SetAnimation(name, true)
                         for _ = 1, #sprite.animation.steps do
                             local animation = sprite.animation
@@ -47,6 +52,13 @@ async function readFrames() {
                             sprite:Update(sprite.animation.stepDuration)
                         end
                     end
+                end
+            end
+            for _, sheet in pairs(PetSprite.RAGE_FORMS) do
+                local giant = PetGiant.Create(parent)
+                for frame = 0, PetGiant.FRAMES - 1 do
+                    giant:Show((frame + 0.5) / PetGiant.FPS, 1, 0)
+                    lines[#lines + 1] = table.concat({ sheet, frame, 0, "", shown }, " ")
                 end
             end
             return table.concat(lines, "\\n")
@@ -82,18 +94,17 @@ for (const image of IMAGES) {
             const saved = readFileSync(join(repositoryRoot, 'Media', 'Pet', `${image.file}.tga`));
             assert.ok(saved.equals(encodeTGA(rgba, image.width, image.height)), 'run node tools/pet/build-pets.js');
         });
+
+        test('every frame that the addon shows is drawn', () => {
+            const own = frames.filter((frame) => frame.sheet === image.file);
+            assert.ok(own.length > 0, 'the addon shows nothing of this sheet');
+            const empty = own.filter((frame) => !isDrawn(rgba, image, frame));
+            assert.deepEqual(empty, []);
+        });
     });
 }
 
 for (const species of SPECIES) {
-    test(`every frame that the addon shows is drawn: ${species.file}`, () => {
-        const image = IMAGES.find(({ file }) => file === species.file);
-        const rgba = image.render();
-        const own = frames.filter((frame) => frame.sheet === species.file);
-        assert.ok(own.length > 0, 'the addon shows nothing of this sheet');
-        assert.deepEqual(own.filter((frame) => !isDrawn(rgba, image, frame)), []);
-    });
-
     test(`the drawings between two poses are the ones that each animation needs: ${species.file}`, () => {
         const own = frames.filter((frame) => frame.sheet === species.file && frame.between);
         assert.ok(own.length > 0, 'the addon shows no drawing between two poses');
@@ -103,6 +114,19 @@ for (const species of SPECIES) {
         }
     });
 }
+
+test('the addon cuts the rage form where it was drawn', () => {
+    const { width, height } = IMAGES.find((image) => image.file === 'VoidRage');
+    const own = frames.filter((frame) => frame.sheet === 'VoidRage');
+    assert.equal(own.length, rage.FRAMES);
+    const perRow = Math.floor(width / rage.WIDTH);
+    own.forEach(({ left, right, top, bottom }, i) => {
+        const x = (i % perRow) * rage.WIDTH;
+        const y = Math.floor(i / perRow) * rage.HEIGHT;
+        const cut = [left * width, right * width, top * height, bottom * height];
+        assert.deepEqual(cut, [x, x + rage.WIDTH, y, y + rage.HEIGHT]);
+    });
+});
 
 test('every drawing of the rage form fits in its cell and in the sheet', () => {
     const { width, height } = IMAGES.find((image) => image.file === 'VoidRage');
