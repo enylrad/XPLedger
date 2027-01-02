@@ -724,15 +724,16 @@ for (const flavor of FLAVORS) {
                 assert.ok(callsIn(calls, 'the summary in a tooltip that is not of the game').includes('foreign Experience 640'));
             });
 
-            test('the pet stands on the bar, and stays there when it is hidden', { skip: visit === 'first login' }, () => {
-                const stands = 'LevelkinPet:SetPoint BOTTOM LevelkinAnchor TOP';
+            test('the pet stands on the bar, in front of it, and stays there when it is hidden', { skip: visit === 'first login' }, () => {
+                const stands = 'LevelkinPet:SetPoint BOTTOM LevelkinAnchor TOP 0 -5';
                 for (const step of ['the bar, hidden under the pet', 'the bar, as it was', 'with the pet again']) {
                     assert.equal(callsIn(calls, step).findLast((call) => call.startsWith('LevelkinPet:SetPoint ')), stands);
                 }
                 assert.ok(callsIn(calls, 'the bar, hidden under the pet').includes(`${BAR}:SetShown false`));
                 const clamp = (step) => callsIn(calls, step).findLast((call) => call.startsWith('LevelkinAnchor:SetClampRectInsets '));
-                assert.match(clamp('with the pet again'), / 64 0$/);
+                assert.match(clamp('with the pet again'), / 59 0$/);
                 assert.match(clamp('without the pet'), / 0 0$/);
+                assert.ok(calls.includes('LevelkinPet:SetFrameLevel 10'));
             });
 
             test('a right click on the pet locks the bar too, and what is dragged is the two of them', { skip: visit === 'first login' }, () => {
@@ -751,6 +752,12 @@ for (const flavor of FLAVORS) {
                 const sizes = callsIn(calls, 'the bar, twice as large').flatMap((call) => /^LevelkinAnchor:SetSize (.+)/.exec(call)?.[1] ?? []);
                 const [[width, height], [usualWidth, usualHeight]] = sizes.map((size) => size.split(' ').map(Number));
                 assert.deepEqual([width, height], [usualWidth * 2, usualHeight * 2]);
+            });
+
+            test('the pet comes down over the bar as much as the bar grows', { skip: visit === 'first login' }, () => {
+                const places = callsIn(calls, 'the bar, twice as large').filter((call) => call.startsWith('LevelkinPet:SetPoint '));
+                assert.equal(places[0], 'LevelkinPet:SetPoint BOTTOM LevelkinAnchor TOP 0 -10');
+                assert.equal(places.at(-1), 'LevelkinPet:SetPoint BOTTOM LevelkinAnchor TOP 0 -5');
             });
 
             test('the bar goes away at the level cap, and says that the experience is turned off', () => {
