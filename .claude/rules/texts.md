@@ -32,8 +32,7 @@ paths:
 ## The pets
 
 - Each pet has its own voice, and every line is written for it, never copied or adapted from another. A new pet needs
-  every key in every language, with the same number of lines: see "Adding a new pet" in `UI/Pet/Talk.lua`. Only the
-  unfiltered voice of Nihil may be missing, and then it talks in English.
+  every key in every language, with the same number of lines: see "Adding a new pet" in `UI/Pet/Talk.lua`.
 - The pets are original characters of the world of the game. Nothing of another franchise: no name, look or quote.
 - A pet speaks with text in its bubble, never with sound.
 

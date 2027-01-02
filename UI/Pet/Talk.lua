@@ -41,8 +41,7 @@
 
     A species may also have an unfiltered voice, <species>_harsh (Nihil has
     one: void_harsh), with the same keys and harsher lines. It is used when
-    settings.pet.harsh is on; a key it lacks falls back to the usual voice, and
-    a language without that voice uses the English one.
+    settings.pet.harsh is on; a key it lacks falls back to the usual voice.
     Whatever the voice, the last one asked is the usual one in English.
 
     Adding a new pet

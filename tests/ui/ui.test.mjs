@@ -130,15 +130,6 @@ test('a pet without a filter says the usual line for one it lacks, and the Engli
     assertSays(await sayWithout(['void_harsh', 'void']), readVoices('enUS').usual);
 });
 
-test('a pet without a filter talks in English in a language that lacks that voice', async () => {
-    const { calls, errors } = await walk(FLAVORS[0], VISITS[0], (path) => {
-        const removal = '\nns.PetPhrases.esES.void_harsh = nil';
-        return readText(path) + (path === 'Locales/PetPhrases_esES.lua' ? removal : '');
-    });
-    assert.equal(errors, '');
-    assertSays(petSaysIn(calls, 'the pet, without a filter'), readVoices('enUS').unfiltered);
-});
-
 for (const flavor of FLAVORS) {
     for (const visit of VISITS) {
         const { calls, errors } = await walk(flavor, visit);

@@ -86,8 +86,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     annoyed in its own way (push Nihil too far and it turns into a Void horror for a few
     seconds, and Purragon warns you with its paw, turns its back and ends up in its box). The
     murloc talks mostly in murloc; Nihil is a sweet pessimist, with an optional unfiltered
-    voice that mocks how you play, in English and in Spanish. Their language can differ from the
-    addon's.
+    voice that mocks how you play. Their language can differ from the addon's.
   - It keeps count of your deaths (the game's *Total deaths* statistic where the client has
     it) and tells you on each one (optional), with special lines
     on the 5th, 10th, 20th... and 100th death. With the friends ranking on, it also tells you
@@ -266,7 +265,6 @@ docs/     how a change is made (WORKFLOW.md), how a version is published (RELEAS
 Adding a language: copy `Locales/enUS.lua` and `Locales/PetPhrases_enUS.lua`, translate the values,
 register both in the TOC, with its `Notes` and `Category`, add its code to `ns.AVAILABLE_LOCALES` in
 `Core/Locale.lua` and to the languages of `tools/checks/toc.mjs`, and its name (`LANGUAGE_`) to every language.
-The voice of Nihil without its filter may be left out: it then talks in English.
 
 ## License
 
