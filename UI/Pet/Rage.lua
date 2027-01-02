@@ -8,14 +8,11 @@
 local _, ns = ...
 
 local Pet = ns.Pet
+local PetClicks = ns.PetClicks
 local PetGiant = ns.PetGiant
 local PetSprite = ns.PetSprite
 local PetState = ns.PetState
 
--- Clicking the pet over and over annoys it (see Pet:Poke).
-local ANNOY_GAP = 1.5 -- a click this soon after the previous one adds to the streak
-local ANNOY_AFTER = 3 -- clicks in a row it takes calmly
-local ANNOY_RESET = 4 -- seconds without clicks before it calms down
 local ANNOY_DURATION = 2.5 -- seconds an annoyed line stays up
 -- Past its last annoyed line, a species with a rage form (PetSprite.RAGE_FORMS)
 -- turns into it for a few seconds (see Pet:Transform).
@@ -62,37 +59,26 @@ local CALM_DURATION = 3.5 -- seconds the line after the rage stays up
 
 --- Left-click. The first clicks get a cheer or the pet's usual sound; keep
 --- clicking without a pause and it gets more and more annoyed, line after
---- line (events.annoyed), until it is left alone for ANNOY_RESET seconds.
+--- line (events.annoyed), until it is left alone (see PetClicks).
 function Pet:Poke()
     -- Nothing gets through to it while it is a horror, nor while it says sorry for it.
     if self:IsRaging() or PetState:IsReacting("sorry") then
         return
     end
-    local now = GetTime()
-    local since = self.lastPokeAt and now - self.lastPokeAt or math.huge
-    self.lastPokeAt = now
-    self.pokeStreak = since <= ANNOY_GAP and (self.pokeStreak or 0) + 1 or 1
-    if since >= ANNOY_RESET then
-        self.annoyStep = 0
-    end
-
-    -- Annoyed after ANNOY_AFTER quick clicks, and it stays annoyed (moving on
-    -- to the next line) while the clicks keep coming before it calms down.
-    local annoyed = (self.annoyStep or 0) > 0 or self.pokeStreak > ANNOY_AFTER
-    if annoyed then
-        self.annoyStep = (self.annoyStep or 0) + 1
-        -- A fight ends the rage form (see Poll), so it does not start in one.
-        local canRage = PetSprite.RAGE_FORMS[self:GetSpecies()] and not PetState.inCombat
-        if canRage and self.annoyStep > ns.PetTalk:GetAnnoyedCount() then
-            self:Transform()
-            return
-        end
-        self:React("annoyed")
-        self:Say(ns.PetTalk:GetAnnoyedLine(self.annoyStep), ANNOY_DURATION)
+    local species, step = self:GetSpecies(), PetClicks:Count()
+    -- A fight ends the rage form (see Poll), so it does not start in one.
+    local canRage = PetSprite.RAGE_FORMS[species] and not PetState.inCombat
+    if canRage and step > ns.PetTalk:GetAnnoyedCount() then
+        self:Transform()
         return
     end
-    self:React("poke")
-    self:Say(ns.PetTalk:GetPokeLine())
+    local reaction = PetClicks:GetReaction(species, step)
+    self:React(reaction)
+    if step > 0 then
+        self:Say(ns.PetTalk:GetAnnoyedLine(step, reaction), ANNOY_DURATION)
+    else
+        self:Say(ns.PetTalk:GetPokeLine())
+    end
 end
 
 --- Turns into the rage form for RAGE_DURATION seconds (the animation
@@ -118,7 +104,7 @@ function Pet:StopRage()
     self.raging = false
     self.specks:SetStream(nil)
     self.stage:Reset()
-    self.annoyStep, self.pokeStreak = 0, 0
+    PetClicks:Reset()
     self.giant:Hide()
     self.burst:Hide()
     self.sprite:SetShown(true)

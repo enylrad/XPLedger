@@ -53,6 +53,7 @@ Core\Export.lua
 Core\Easing.lua
 Core\Curve.lua
 Core\PetState.lua
+Core\PetClicks.lua
 
 UI\Theme.lua
 UI\Skins\Minimal.lua

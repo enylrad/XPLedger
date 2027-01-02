@@ -677,6 +677,8 @@ interface.step("the kitten, without air")
 game.player.swimming, game.player.breath = true, { left = 10 }
 interface.wait(1)
 game.player.swimming, game.player.breath = false, nil
+interface.step("the kitten, with too many clicks")
+PokePet(PET_PATIENCE)
 interface.step("the kitten, with a level")
 ns.Pet:OnLevelUp(level)
 interface.wait(PET_REST)

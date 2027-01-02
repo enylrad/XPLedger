@@ -458,7 +458,10 @@ for (const flavor of FLAVORS) {
                 assert.match(onScreen('a friend, with the kitten')[0], /Friend/);
             });
 
-            test('the kitten meows at a new level', () => {
+            test('the kitten has had enough little by little, and then washes itself', () => {
+                const said = petSaysIn(calls, 'the kitten, with too many clicks').filter((line, i, lines) => line !== lines[i - 1]);
+                const fedUp = said.slice(said.indexOf('Fff!'));
+                assert.deepEqual(fedUp.slice(0, 3), ['Fff!', '...', '...mew?']);
                 assert.equal(petSaysIn(calls, 'the kitten, with a level')[0], 'Meeeow!');
             });
 
