@@ -1,8 +1,8 @@
 # Levelkin
 
-Experience and leveling manager for World of Warcraft. Levelkin watches how fast you earn
-experience, estimates the time left to level up and keeps a leveling history for every
-character on your account.
+A World of Warcraft addon with a pixel art pet that levels up with you: a murloc hatchling, a little Void
+hatchling or a kitten that reacts to what you do. It stands on a small bar with the time left to your next
+level, and behind it there is the leveling history of every character on your account.
 
 Supports **Retail (Midnight)**, **WoW: Forever**, **Classic Era / Anniversary** and the
 **Classic progression** realms from a single package. Available in **English**, **Spanish**,
@@ -19,6 +19,41 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
+- **Pet** (optional, asked on the first login): a pixel art companion that levels up with
+  you. Pick a murloc hatchling, Nihil, a little Void hatchling, or Purragon, a kitten that
+  says no word: it only purrs, meows and hisses, and what follows about lines is for the other two.
+  - It can cheer you on now and then (off by default, every 20 seconds to 30 minutes) with
+    text in its speech bubble that fits what you are doing: fighting, low on health,
+    questing, in a dungeon or a battleground, swimming, fishing, riding, flying, dancing,
+    resting, dead, about to level up, at the level cap... Over 300 lines per pet, and none comes
+    back until it has said the rest of its kind. Click it and it talks too; keep clicking and it gets
+    annoyed in its own way (push Nihil too far and it turns into a Void horror for a few
+    seconds; Purragon warns you with its paw, turns its back and hides in its box, and if you go on
+    it bursts into a dragon of sand). The murloc talks mostly in murloc; Nihil is a sweet pessimist,
+    with an optional unfiltered voice that mocks how you play. Their language, and with it their
+    name, can differ from the addon's.
+  - It keeps count of your deaths (the game's *Total deaths* statistic where the client has
+    it) and tells you on each one (optional), with special lines
+    on the 5th, 10th, 20th... and 100th death. With the friends ranking on, it also tells you
+    when one of your Battle.net friends dies or levels up (with Purragon, a notice on the screen does).
+  - It reacts to what you do: greets you when you log in, cheers on a level up, parties on an
+    achievement, fights in combat (and panics at low health where the game shows it), celebrates a win or wipes its
+    brow when you run away, is knocked out when you die and floats as a ghost until you are
+    back, walks when you move, runs when something makes you faster on foot and rides when you
+    ride or fly (the murloc on a turtle, Nihil on a rift of the Void, Purragon in a saddlebag), swims, dives while you have air, gasps when it runs out, fishes
+    and eats the catch, sleeps while you are away, rests with a mug in inns, jumps and lands when you do, celebrates
+    the bosses you beat, dances with your `/dance` until you move and copies emotes like `/wave`
+    or `/roar`.
+  - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous
+    when the level bar is almost full. Purragon also washes itself, and catches a star when you level up.
+  - A welcome window lets you meet the three and choose one, or none, the first time you play
+    with the addon. The language it speaks and the style of the interface are chosen
+    there too, and you hear and see them at once.
+    `/xpl welcome` opens it again.
+  - It stands on the bar, and the two move and lock together. Unlike the bar it stays at the
+    level cap (optional), and it also stays if you hide the bar.
+  - Drag it anywhere (or move it from Edit Mode on Retail). It has its own page in the
+    options with an animated preview.
 - **Bar**: a small box with your level, the time to level, your progress, and an XP bar with the
   rested overlay and, in gold, the experience of the completed quests waiting to be turned in.
   The pet stands on it, if you want one.
@@ -58,7 +93,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     character that holds it.
 - **Friends ranking** (optional, off by default): your Battle.net friends who use Levelkin
   with sharing on see each other in the *Characters* tab, and can be told when one of them dies
-  ("Luis just died") or levels up ("Luis reached level 30"). The data travels hidden over
+  ("Brunna just died") or levels up ("Brunna reached level 30"). The data travels hidden over
   Battle.net and only reaches the friends who share. To find them, the addon asks your
   friends online, and that question only carries the name and class of your character. The
   ranking shares the level and progress of each character, deaths, XP/hour, optimization,
@@ -75,41 +110,6 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     side by side. It goes away on its own, waits while the mouse is over it and
     closes on click. Each part can be turned off. `/xpl levelup demo` shows it in any version of the game.
   - *In chat*: played and real time spent on the level and its main source.
-- **Pet** (optional, asked on the first login): a pixel art companion that levels up with
-  you. Pick a murloc hatchling, Nihil, a little Void hatchling, or Purragon, a kitten that
-  says no word: it only purrs, meows and hisses, and what follows about lines is for the other two.
-  - It can cheer you on now and then (off by default, every 20 seconds to 30 minutes) with
-    text in its speech bubble that fits what you are doing: fighting, low on health,
-    questing, in a dungeon or a battleground, swimming, fishing, riding, flying, dancing,
-    resting, dead, about to level up, at the level cap... Over 300 lines per pet, and none comes
-    back until it has said the rest of its kind. Click it and it talks too; keep clicking and it gets
-    annoyed in its own way (push Nihil too far and it turns into a Void horror for a few
-    seconds; Purragon warns you with its paw, turns its back and hides in its box, and if you go on
-    it bursts into a dragon of sand). The murloc talks mostly in murloc; Nihil is a sweet pessimist,
-    with an optional unfiltered voice that mocks how you play. Their language, and with it their
-    name, can differ from the addon's.
-  - It keeps count of your deaths (the game's *Total deaths* statistic where the client has
-    it) and tells you on each one (optional), with special lines
-    on the 5th, 10th, 20th... and 100th death. With the friends ranking on, it also tells you
-    when one of your Battle.net friends dies or levels up (with Purragon, a notice on the screen does).
-  - It reacts to what you do: greets you when you log in, cheers on a level up, parties on an
-    achievement, fights in combat (and panics at low health where the game shows it), celebrates a win or wipes its
-    brow when you run away, is knocked out when you die and floats as a ghost until you are
-    back, walks when you move, runs when something makes you faster on foot and rides when you
-    ride or fly (the murloc on a turtle, Nihil on a rift of the Void, Purragon in a saddlebag), swims, dives while you have air, gasps when it runs out, fishes
-    and eats the catch, sleeps while you are away, rests with a mug in inns, jumps and lands when you do, celebrates
-    the bosses you beat, dances with your `/dance` until you move and copies emotes like `/wave`
-    or `/roar`.
-  - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous
-    when the level bar is almost full. Purragon also washes itself, and catches a star when you level up.
-  - A welcome window lets you meet the three and choose one, or none, the first time you play
-    with the addon. The language it speaks and the style of the interface are chosen
-    there too, and you hear and see them at once.
-    `/xpl welcome` opens it again.
-  - It stands on the bar, and the two move and lock together. Unlike the bar it stays at the
-    level cap (optional), and it also stays if you hide the bar.
-  - Drag it anywhere (or move it from Edit Mode on Retail). It has its own page in the
-    options with an animated preview.
 - **Options** in the game's AddOns settings: language, interface style, rate window, idle
   threshold, bar, level up summary, goals and alerts, friends ranking, pet and data.
   Its three pages have the game's own controls, its search and its button for the defaults, and
