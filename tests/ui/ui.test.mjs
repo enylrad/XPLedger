@@ -77,7 +77,7 @@ function defaultOptions({ isSharing, hasPet }) {
         '# On level up',
         'Summary in the chat | yes',
         'Summary on screen | yes',
-        '- Portrait and name | yes',
+        '- Portrait | yes',
         '- Stats gained | yes',
         '- New abilities | yes',
         '- Recommended zones | yes',
@@ -365,6 +365,30 @@ for (const flavor of FLAVORS) {
                 assert.equal(gone.length, 2);
                 assert.ok(!gone.includes(`${notice}:Hide`));
                 assert.deepEqual(noticesIn(calls, 'the pointer, away').filter(isHidden), [`${notice}:Hide`]);
+            });
+
+            test('the summary of a level tells how long the last one took, and goes away on its own', () => {
+                const shown = callsIn(calls, 'the summary of a level');
+                const title = /^(.*)\/Frame\d+\/Frame\d+\/FontString1:SetText Level \d+!$/;
+                const banner = shown.flatMap((call) => title.exec(call)?.[1] ?? [])[0];
+                assert.ok(banner, 'it has a title');
+                assert.ok(shown.some((call) => /:SetText Level \d+ took you 1h 42m, .*12m less\|r than level/.test(call)));
+                assert.ok(shown.lastIndexOf(`${banner}:Hide`) < shown.lastIndexOf(`${banner}:Show`), 'it stays');
+                assert.ok(callsIn(calls, 'the summary, twelve seconds later').includes(`${banner}:Hide`));
+            });
+
+            test('the demo of a new character compares levels that exist', () => {
+                const shown = callsIn(calls, 'the summary of a new character');
+                assert.ok(shown.some((call) => /Level 2 took you 1h 42m, .*12m less\|r than level 1$/.test(call)));
+            });
+
+            test('while the summary is shown there is room for one notice, and the rest come after it', () => {
+                const over = onScreen('notices with the summary');
+                assert.equal(over[0], 'New record: best hour');
+                assert.equal(over.length, 2);
+                const after = onScreen('the summary, twelve seconds later');
+                assert.match(after[0], /^Goal reached: level \d+$/);
+                assert.match(after[2], /Brunna\|r reached level \d+$/);
             });
 
             // On the first login the pet is still going through its demo, which says the name of each state.

@@ -69,8 +69,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Session summary**: the last session is summarized at login, and `/xpl session` compares
   the current one with the previous.
 - **Level up summary**
-  - *On screen* (WoW: Forever): what the new level gives you, with your portrait, the stats gained, the new
-    abilities and the recommended zones. It fades out on its own, waits while the mouse is over it and
+  - *On screen* (WoW: Forever): a wide band over your character with your portrait, how long the last level took
+    and if it was faster than the one before, the stats gained, the new abilities and the recommended zones,
+    side by side. It goes away on its own, waits while the mouse is over it and
     closes on click. Each part can be turned off. `/xpl levelup demo` shows it in any version of the game.
   - *In chat*: played and real time spent on the level and its main source.
 - **Pet** (optional, asked on the first login): a pixel art companion that levels up with

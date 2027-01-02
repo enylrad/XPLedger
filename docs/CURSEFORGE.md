@@ -47,7 +47,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, or **Nihil**, a little and ve
 
 ### 🎉 Level ups worth looking at
 
-*   🖼️ **On screen (WoW: Forever):** the stats you gained, your new abilities and where to go next.
+*   🖼️ **On screen (WoW: Forever):** how long the last level took you, the stats you gained, your new abilities and where to go next.
 *   💬 **In chat:** the time the level took you and where most of its XP came from.
 
 👉 Try it in any version with `/xpl levelup demo`
@@ -168,7 +168,7 @@ Elige compañía: **Mrgl**, una cría de múrloc, o **Nihil**, una cría del Vac
 
 ### 🎉 Subidas de nivel que dan gusto
 
-*   🖼️ **En pantalla (WoW: Forever):** las estadísticas que ganas, tus habilidades nuevas y a qué zonas ir.
+*   🖼️ **En pantalla (WoW: Forever):** cuánto te llevó el último nivel, las estadísticas que ganas, tus habilidades nuevas y a qué zonas ir.
 *   💬 **En el chat:** cuánto te ha costado el nivel y de dónde salió la mayor parte de la experiencia.
 
 👉 Pruébalo en cualquier versión con `/xpl levelup demo`

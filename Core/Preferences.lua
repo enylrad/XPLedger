@@ -33,7 +33,7 @@ local PREFERENCES = {
     -- The level up summary in the middle of the screen (Forever).
     ["levelUpSplash"] = { default = true },
     ["levelUpScale"] = { default = 1, min = 0.6, max = 1.2, step = 0.05 },
-    ["levelUpParts.portrait"] = { default = true }, -- portrait and name
+    ["levelUpParts.portrait"] = { default = true },
     ["levelUpParts.stats"] = { default = true },
     ["levelUpParts.spells"] = { default = true },
     ["levelUpParts.zones"] = { default = true },
