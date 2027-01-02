@@ -161,7 +161,7 @@ ns.MESSAGES = setmetatable({
     RUN_FINISHED = "XPL_RUN_FINISHED", -- run, see Runs
 
     -- What the interface shows, or refreshes.
-    ALERT = "XPL_ALERT", -- message: a goal, a record, the rested pool
+    ALERT = "XPL_ALERT", -- notice: a goal, a record, the rested pool, see Goals:Alert
     FRIEND_NOTICE = "XPL_FRIEND_NOTICE", -- "frienddeath", name, deaths; or "friendlevel", name, level
     RANKING_CHANGED = "XPL_RANKING_CHANGED",
     STATE_CHANGED = "XPL_STATE_CHANGED", -- anything else of the character

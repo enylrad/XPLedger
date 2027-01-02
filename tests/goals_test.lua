@@ -1,11 +1,11 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
---- Remembers what the interface is asked to show.
+--- Remembers the notices that the interface is asked to show.
 local function ListenToAlerts(ns)
     local alerts = {}
-    ns:RegisterMessage(ns.MESSAGES.ALERT, function(_, message)
-        alerts[#alerts + 1] = message
+    ns:RegisterMessage(ns.MESSAGES.ALERT, function(_, notice)
+        alerts[#alerts + 1] = notice
     end)
     return alerts
 end
@@ -19,17 +19,32 @@ test("reaching the level goal is written in the chat and told to the interface, 
     equal(alerts, {}, "not there yet")
     ns.Goals:OnLevelUp(19, 20)
     ns.Goals:OnLevelUp(20, 21)
-    equal(alerts, { ns.L["ALERT_LEVEL_GOAL"]:format(20) })
+    equal(alerts, { { id = "goal", title = "Goal reached: level 20" } })
     equal(#game.chat, 1)
+end)
+
+test("a level goal with a deadline tells how far it was from it, before or after", function()
+    local ns = suite.login()
+    local alerts = ListenToAlerts(ns)
+    game.chat = {}
+    ns.char.goal = { level = 20, deadline = _G.time() + 2 * 86400 + 4 * 3600 }
+    ns.Goals:OnLevelUp(19, 20)
+    equal(game.chat[1]:find("Goal reached: level 20! 2d 4h before the deadline.", 1, true) ~= nil, true)
+    ns.char.goal = { level = 21, deadline = _G.time() - 3 * 3600 }
+    ns.Goals:OnLevelUp(20, 21)
+    equal(alerts, {
+        { id = "goal", title = "Goal reached: level 20", text = "2d 4h before the deadline" },
+        { id = "goal", title = "Goal reached: level 21", text = "3h 0m after the deadline" },
+    })
 end)
 
 test("an alert that is turned off is not shown anywhere", function()
     local ns = suite.login({ settings = { alerts = { goals = false } } })
     local alerts = ListenToAlerts(ns)
     game.chat = {}
-    ns.Goals:Alert("goals", "Goal")
-    ns.Goals:Alert("records", "Record")
-    equal(alerts, { "Record" })
+    ns.Goals:Alert("goals", "Goal", { id = "goal" })
+    ns.Goals:Alert("records", "Record", { id = "record" })
+    equal(alerts, { { id = "record" } })
     equal(#game.chat, 1)
 end)
 
@@ -41,7 +56,18 @@ test("a record that is beaten is told, and the first one is not", function()
     ns.Records:CheckRun({ name = "Worse", startedAt = 0, endedAt = 1800, xp = 200 })
     equal(alerts, {}, "a worse one")
     ns.Records:CheckRun({ name = "Better", startedAt = 0, endedAt = 1800, xp = 400 })
-    equal(alerts, { "New record: Better at 800 XP per hour (previous best 600)." })
+    equal(alerts, { { id = "record", title = "New record: best run", text = "800/h", previous = "600" } })
+end)
+
+test("the fastest time of a level tells the one it had before", function()
+    local ns = suite.login()
+    local alerts = ListenToAlerts(ns)
+    ns.char.levels[7] = { playedStart = 0, playedEnd = 5400 }
+    ns.Records:CheckLevel(7)
+    equal(alerts, {}, "the first one")
+    ns.char.levels[7] = { playedStart = 0, playedEnd = 3600 }
+    ns.Records:CheckLevel(7)
+    equal(alerts, { { id = "record", title = "New record: level 7", text = "1h 0m", previous = "1h 30m" } })
 end)
 
 local DAY = 86400

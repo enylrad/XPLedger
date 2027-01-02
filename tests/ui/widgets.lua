@@ -355,6 +355,10 @@ methods.GetLeft, methods.GetBottom = GetOrigin, GetOrigin
 methods.GetRight, methods.GetTop = methods.GetWidth, methods.GetHeight
 methods.GetEffectiveScale = methods.GetScale
 
+function methods.GetFont()
+    return "Fonts\\FRIZQT__.TTF", 12, ""
+end
+
 function methods.GetStringWidth(self)
     return #tostring(states[self].Text or "") * LETTER_WIDTH
 end
@@ -487,7 +491,7 @@ function methods.UnregisterAllEvents(self)
     states[self].eventFrame:UnregisterAllEvents()
 end
 
-for _, name in ipairs({ "UIParent", "WorldFrame", "GameTooltip", "RaidWarningFrame", "GameFontNormal" }) do
+for _, name in ipairs({ "UIParent", "WorldFrame", "GameTooltip", "GameFontNormal" }) do
     NewWidget(name, name)
 end
 methods.SetSize(_G.UIParent, SCREEN_WIDTH, SCREEN_HEIGHT)
@@ -509,7 +513,7 @@ function _G.GameTooltip_InsertFrame(tooltip, frame, padding)
     frame:Show()
 end
 
-RecordGlobals({ "PlaySound", "RaidNotice_AddMessage", "SetPortraitTexture", "DoEmote", "JumpOrAscendStart" })
+RecordGlobals({ "PlaySound", "SetPortraitTexture", "DoEmote", "JumpOrAscendStart" })
 
 local writeInChat = _G.DEFAULT_CHAT_FRAME.AddMessage
 function _G.DEFAULT_CHAT_FRAME.AddMessage(self, text)
@@ -530,7 +534,6 @@ _G.strmatch, _G.tinsert = string.match, table.insert
 _G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 _G.YES, _G.NO = "Yes", "No"
 _G.UISpecialFrames, _G.StaticPopupDialogs = {}, {}
-_G.ChatTypeInfo = { RAID_WARNING = { r = 1, g = 0.3, b = 0 } }
 _G.RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 } }
 _G.SOUNDKIT = setmetatable({}, {
     __index = function(_, name)
