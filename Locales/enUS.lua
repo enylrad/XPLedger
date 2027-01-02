@@ -44,6 +44,7 @@ ns.Locales.enUS = {
     LANGUAGE_esES = "Español",
     LANGUAGE_frFR = "Français",
     LANGUAGE_deDE = "Deutsch",
+    LANGUAGE_ptBR = "Português (Brasil)",
 
     -- Experience sources
     SOURCE_mob = "Monsters",

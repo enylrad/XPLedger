@@ -5,6 +5,7 @@
 ## Notes-esMX: Controla tu ritmo de experiencia, estima el tiempo que falta para subir de nivel y guarda el historial de subida de todos tus personajes.
 ## Notes-frFR: Suit votre rythme d’expérience, estime le temps avant le niveau suivant et garde l’historique de progression de tous vos personnages.
 ## Notes-deDE: Misst dein Erfahrungstempo, schätzt die Zeit bis zur nächsten Stufe und führt für alle deine Charaktere Buch über ihre Stufen.
+## Notes-ptBR: Mede seu ritmo de experiência, estima o tempo para o próximo nível e guarda o histórico de níveis de todos os seus personagens.
 ## Author: enylrad
 ## Version: 0.5.2
 ## X-Curse-Project-ID: 1723925
@@ -14,6 +15,7 @@
 ## Category-esMX: Misiones
 ## Category-frFR: Quêtes
 ## Category-deDE: Quests
+## Category-ptBR: Missões
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## SavedVariables: XPLedgerDB
 ## AddonCompartmentFunc: XPLedger_OnAddonCompartmentClick
@@ -28,10 +30,12 @@ Locales\enUS.lua
 Locales\esES.lua
 Locales\frFR.lua
 Locales\deDE.lua
+Locales\ptBR.lua
 Locales\PetPhrases_enUS.lua
 Locales\PetPhrases_esES.lua
 Locales\PetPhrases_frFR.lua
 Locales\PetPhrases_deDE.lua
+Locales\PetPhrases_ptBR.lua
 Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua
