@@ -46,8 +46,6 @@ local JUMP_TIME = 0.8 -- seconds in the air, in a game that does not tell it
 local LANDING_TIME = 0.35
 local FIDGET_PRIORITY = 0 -- the one of the fidgets, below every other reaction
 
-PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/Rage.lua
-
 -- Temporary reactions. A reaction does not interrupt another one with a
 -- higher priority. `effect` overrides the particles of the state. A fight ends
 -- the ones with `endsInFight`, and the ones with `endsDance` end the dance that
@@ -55,7 +53,8 @@ PetState.RAGE_DURATION = 5.5 -- seconds of the whole transformation, see UI/Pet/
 -- see UpdateJump. The ones with `during` stop as soon as the state under them
 -- is another. `next` is the one that follows when nothing interrupts it. One
 -- that `stays` goes on, instead of starting again, when it is asked for twice.
--- `isExact` is for the ones that cannot wait for the next check to end.
+-- `isExact` is for the ones that cannot wait for the next check to end. How long
+-- the rage lasts depends on the species, so React is told.
 local EMOTE_PRIORITY = 2 -- the one of the emotes below
 local REACTIONS = {
     party = { state = "party", duration = 6, priority = 6 },
@@ -76,7 +75,7 @@ local REACTIONS = {
     poke = { state = "happy", duration = 1.2, priority = 1 },
     annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
     jump = { state = "jump", duration = math.huge, priority = 1, endsDance = true, isExact = true },
-    rage = { state = "rage", duration = PetState.RAGE_DURATION, priority = 7, effect = "rage", isExact = true },
+    rage = { state = "rage", priority = 7, effect = "rage", isExact = true },
     sorry = { state = "sorry", duration = 3.6, priority = 2, endsInFight = true },
     -- Only of the kitten: a level up, and what it does with too many clicks.
     level = { state = "level", duration = 3.5, priority = 5 },
@@ -186,8 +185,8 @@ function PetState:IsReacting(name)
 end
 
 --- Starts a temporary reaction (see REACTIONS). Returns true when it plays, and true again if it was already playing
---- and only goes on for longer.
-function PetState:React(name)
+--- and only goes on for longer. `duration` is only for the ones that have none of their own.
+function PetState:React(name, duration)
     local definition = REACTIONS[name]
     if self:IsDown() and name ~= "revive" then
         return false
@@ -212,7 +211,7 @@ function PetState:React(name)
         next = definition.next,
         isExact = definition.isExact,
         startedAt = now,
-        untilTime = now + definition.duration,
+        untilTime = now + (definition.duration or duration),
     }
     return true
 end

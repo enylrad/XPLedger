@@ -97,9 +97,9 @@ function Pet:UpdateState(force)
     self:MakeSound(state, reaction ~= nil)
 end
 
---- Starts a temporary reaction of PetState. Returns true when it plays.
-function Pet:React(name)
-    local isPlaying, goesOn = PetState:React(name)
+--- Starts a temporary reaction, with what PetState:React takes. Returns true when it plays.
+function Pet:React(name, duration)
+    local isPlaying, goesOn = PetState:React(name, duration)
     if not isPlaying then
         return false
     end
