@@ -87,9 +87,10 @@ function defaultOptions({ isSharing, hasPet }) {
         ...defaultPetOptions({ hasPet }),
         '# What it takes',
         'XPLedgerDataSizesTemplate | [drawing]',
-        '# Export',
+        '# Export and import',
         'What to export | All characters and the options',
         'Copy it as text | [Export]',
+        'Bring in a text | [Import]',
         '# Delete',
         'Reset this character | [Reset]',
         '# Find a fault',
@@ -950,6 +951,22 @@ for (const flavor of FLAVORS) {
                 const settings = callsIn(calls, 'only the options, exported').join('\n');
                 assert.match(settings, /:SetText XPL1:/);
                 assert.match(settings, /:SetText Ctrl\+C to copy it\. It only has your options\./);
+            });
+
+            test('a text that cannot be read says why, and saves nothing', () => {
+                const told = (step) => callsIn(calls, step).join('\n');
+                assert.match(told('a text of something else, pasted'), /This text was not written by XPLedger\./);
+                assert.match(told('a part of a text, pasted'), /The end of this text is missing\./);
+                assert.match(told('a text of another game, pasted'), /This text is from Classic and you are in/);
+                assert.doesNotMatch(told('nothing of it, imported'), /The text has been imported|StaticPopup_Show/);
+            });
+
+            test('the options of a text offer to reload, and a character that is replaced is asked for first', () => {
+                const asked = (step) => callsIn(calls, step).filter((call) => call.startsWith('StaticPopup_Show'));
+                assert.match(asked('its options, imported').join(), /Reload now\?/);
+                const [question, ...more] = asked('a character of a text, in place of the one here');
+                assert.match(question, /You lose what you have of/);
+                assert.deepEqual(more, []);
             });
 
             test('the summary of the last session has the colors of the style', { skip: visit === 'first login' }, () => {

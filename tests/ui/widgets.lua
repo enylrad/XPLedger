@@ -149,6 +149,7 @@ for _, name in ipairs({
     "SetTexture",
     "SetThickness",
     -- Texts, and the boxes where one is written.
+    "ClearFocus",
     "HighlightText",
     "IsTruncated",
     "SetAutoFocus",
@@ -738,6 +739,18 @@ function interface.findTab(text)
             end
         end
     end
+end
+
+--- Pastes a text in the box for it that is on the screen.
+function interface.paste(text)
+    for _, widget in ipairs(widgets) do
+        if states[widget].kind == "EditBox" and IsVisible(widget) then
+            methods.SetText(widget, text)
+            RunScript(widget, "OnTextChanged", true)
+            return
+        end
+    end
+    error("there is no box to paste it in")
 end
 
 --- Clicks everything that is visible, the newest first, so that what holds the rest is closed the last.

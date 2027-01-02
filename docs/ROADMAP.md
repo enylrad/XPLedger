@@ -9,8 +9,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **Importing, in the page of the data.** What is exported says which version of the game it comes from, and the import
-  tells it before it writes anything. What is imported never replaces something saved without asking.
 - **The addon is renamed to Levelkin**, last of all. Another one on CurseForge, XP Ledger, has the same folder, the same
   `/xpl` and the same `XPLedgerDB`. In this order:
   1. **Keep what the players have saved**, tried in the game before anything else. The game ties the saved file to the

@@ -115,6 +115,7 @@ UI\Views\Runs.lua
 UI\Views\Stats.lua
 UI\Views\Records.lua
 UI\Views\Friends.lua
+UI\ImportDialog.lua
 UI\Options.lua
 UI\Options\MainPage.lua
 UI\Options\PetPreview.xml
