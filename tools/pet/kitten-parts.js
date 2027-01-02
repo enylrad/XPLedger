@@ -8,7 +8,7 @@
     A leg and the tail have no black line where they are born, only a shade of the fur, so that they are one body.
 */
 
-const { PAD, Canvas, ellipse, capsule, stamp, roundShade } = require('./murloc-art');
+const { PAD, Canvas, ellipse, capsule, stamp, stampCentered, roundShade, PARTY_HAT } = require('./murloc-art');
 
 // One character per color, '.' is transparent.
 const PALETTE = {
@@ -28,9 +28,17 @@ const PALETTE = {
     I: [120, 200, 96, 255],  // iris
     W: [255, 255, 255, 255], // glint of the eye
     R: [206, 62, 62, 255],   // collar
-    Y: [248, 206, 84, 255],  // its bell
+    Y: [248, 206, 84, 255],  // its bell, and gold
+    r: [146, 38, 50, 255],   // cushion, shade
+    y: [200, 144, 44, 255],  // gold, shade
+    L: [240, 240, 236, 255], // trace of its claws
+    X: [196, 190, 196, 255], // mouse
+    C: [79, 195, 247, 255],  // party blue (the XPLedger accent)
+    Q: [255, 111, 181, 255], // party pink
+    F: [132, 186, 220, 255], // pale blue
 };
 
+const FLOOR = 30; // last row of its feet
 const LEG = { length: 3.4, radius: 1.45, paw: 1.5 };
 const TAIL = { steps: 11, step: 1.15, radius: 1.35, tip: 3, ring: 3 };
 const TRUNK_RADIUS = 3.9;
@@ -93,6 +101,12 @@ const BROW_STRIPES = ['m..mm..m', 'm..mm..m', '...mm...'];
 const NAPE_STRIPES = ['m..mm..m', 'm..mm..m', 'm..mm..m', '...mm...'];
 const CHEEK_STRIPES = [[-8, 1], [-7, 1], [-8, 3], [-7, 3]]; // of the left one, from the middle of the head
 const PUFFED_CHEEK = ['.hhh.', 'hhhhh', 'GhhhG', '.ggg.'];
+
+// What it has or plays with.
+const THINGS = {
+    mouse: ['.nn.XXX..', '.nnXXXXX.', 'XKXXXXXXn', 'XXXXXXXXn', 'nX.nX.nXn'],
+};
+const HAT = PARTY_HAT.map((cells) => cells.replace(/K/g, '.')); // it gets its contour as any other part
 
 const MAX_TURN = 3; // how far to a side the face goes
 const SIDES = [-1, 1];
@@ -259,6 +273,31 @@ class Kitten {
         }
     }
 
+    /** Sitting, from the front or from behind. `legs` are the columns of the front ones that are on the ground. */
+    seat(x, y, { behind = false, legs = [] } = {}) {
+        this.layer((canvas) => SIDES.forEach((side) => ellipse(canvas, x + side * 4.4, 29.3, 2.3, 1.6, 'G')), {
+            isShaded: true,
+        });
+        this.layer((canvas) => {
+            ellipse(canvas, x, y, 5.4, 5, roundShade('G', 'g', 'h'));
+            legs.forEach((ox) => {
+                capsule(canvas, x + ox, 25.5, x + ox, 29.2, LEG.radius, 'G');
+                for (let px = Math.round(x + ox - 1.5); px < x + ox + 1; px++) {
+                    canvas.set(px, FLOOR - 1, 'B');
+                    canvas.set(px, FLOOR, 'B');
+                }
+            });
+            for (let py = 26; legs.length === 2 && py <= FLOOR; py++) {
+                canvas.set(Math.round(x) - 1, py, py > 27 ? '.' : 'g');
+            }
+            if (behind) {
+                [-3, -1, 1].forEach((down) => canvas.set(Math.round(x), Math.round(y + down), 'm'));
+            } else {
+                ellipse(canvas, x, y - 2, 2.7, 3, 'B');
+            }
+        }, { lineAt: SHADED });
+    }
+
     /** The collar with its bell. `half` is half of its width. */
     collar(x, y, half = 4) {
         this.layer((canvas) => {
@@ -271,10 +310,11 @@ class Kitten {
 
     /**
      * The head. `turn` is where it looks, from -MAX_TURN to MAX_TURN, `nod` how much lower its face is and `tilt` how
-     * much it leans, in rows for each column. `eyes` and `ears` may be one for each side. `puffed` is full of air.
+     * much it leans, in rows for each column. `eyes` and `ears` may be one for each side. `puffed` is full of air, and
+     * `hat` is the one of a party.
      */
     head(centerX, centerY, pose = {}) {
-        const { eyes = 'open', mouth = 'smile', ears = 'up', nod = 0, tilt = 0, behind, blush, puffed } = pose;
+        const { eyes = 'open', mouth = 'smile', ears = 'up', nod = 0, tilt = 0, behind, blush, puffed, hat } = pose;
         const turn = clamp(pose.turn || 0, -MAX_TURN, MAX_TURN);
         const x = Math.round(centerX);
         const y = Math.round(centerY);
@@ -320,7 +360,27 @@ class Kitten {
             put(PUFFED_CHEEK, faceX - 7, faceY + 2);
             put(PUFFED_CHEEK, faceX + 3 - (turn > 1 ? 1 : 0), faceY + 2);
         }
+        if (hat) {
+            this.layer((canvas) => stamp(canvas, HAT, x - 3, y - 13));
+        }
+    }
+
+    /** One of THINGS, with its middle at a point. */
+    thing(name, x, y) {
+        this.layer((canvas) => stampCentered(canvas, THINGS[name], x, y));
+    }
+
+    /** Loose pixels, without a contour. */
+    light(points, color) {
+        points.forEach(([x, y]) => this.figure.set(Math.round(x), Math.round(y), color));
+    }
+
+    /** Turns all that is drawn to the other side. */
+    mirror() {
+        const mirrored = new Canvas(PAD);
+        this.figure.each((x, y, color) => mirrored.set(mirrored.size - 1 - x, y, color));
+        this.figure = mirrored;
     }
 }
 
-module.exports = { PALETTE, Kitten };
+module.exports = { PALETTE, Kitten, SHADED };
