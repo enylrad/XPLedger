@@ -5,8 +5,8 @@
       node tools/pet/build-pets.js [--rows=6-11] [--scale=5]
 
     Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
-    game can load) for the murloc and the Void hatchling, and the two sheets of
-    the rage form of the second one (1024x512): Media/Pet/VoidRage.tga and
+    game can load) for the murloc, the Void hatchling and the kitten, and the two
+    sheets of the rage form of the second one (1024x512): Media/Pet/VoidRage.tga and
     Media/Pet/VoidBurst.tga. Also some images to review the art:
     tools/pet/preview.png, every sheet of a species enlarged on a checkerboard,
     and tools/pet/preview-<Sheet>.png for each of the others.
@@ -18,6 +18,7 @@ const zlib = require('zlib');
 const { encodeTGA } = require('../tga');
 const murloc = require('./murloc-art');
 const voidling = require('./void-art');
+const kitten = require('./kitten-art');
 const rage = require('./rage-art');
 const burst = require('./burst-art');
 
@@ -29,7 +30,8 @@ const { SIZE, ICONS } = murloc;
 // new pet" in UI/Pet/Talk.lua). `collapse` is only for a species with a rage
 // form: the drawings that lead to it, and `crystal` is what turns around it.
 // `between(from, to)` gives the pose halfway between two, and `betweenOf(row)`
-// the pairs that have one.
+// the pairs that have one. A species whose drawings follow another order has
+// `drawings()` instead: all of them, one cell after another.
 const SPECIES = [
     {
         file: 'Murloc', palette: murloc.PALETTE, compose: murloc.compose, animations: murloc.ANIMATIONS,
@@ -42,12 +44,14 @@ const SPECIES = [
         between: voidling.between, betweenOf: voidling.betweenOf,
         collapse: rage.COLLAPSE, crystal: rage.CRYSTAL,
     },
+    { file: 'Kitten', palette: kitten.PALETTE, drawings: () => kitten.layOut().drawings },
 ];
 
 const COLUMNS = 8;
 const ROWS = 32;
 const WIDTH = SIZE * COLUMNS;
 const HEIGHT = SIZE * ROWS;
+const ICON_ROW = ROWS - 1;
 const COLLAPSE_ROW = 22; // see the sheet layout in murloc-art.js
 const CRYSTAL_ROW = 23;
 // The sheets with drawings larger than a cell. UI/Pet/Giant.lua has the same numbers.
@@ -55,14 +59,13 @@ const LARGE_WIDTH = 1024;
 const LARGE_HEIGHT = 512;
 // Preview options: --rows=6-11 shows only those rows, --scale=5 the zoom.
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/^--/, '').split('=')));
-const [firstRow, lastRow] = (args.rows || `0-${murloc.BOSS_ROW}`).split('-').map(Number);
+const [firstRow, lastRow] = (args.rows || `0-${ICON_ROW - 1}`).split('-').map(Number);
 const PREVIEW_SCALE = Number(args.scale) || 3;
 
 const root = path.resolve(__dirname, '..', '..');
 const mediaDir = path.join(root, 'Media', 'Pet');
 
 const ICON_SIZE = 8;
-const ICON_ROW = ROWS - 1;
 
 /** Draws a canvas on an RGBA image (top-left origin) that is `sheetWidth` wide. */
 function drawCanvas(rgba, sheetWidth, { left, top, width, height }, canvas, palette) {
@@ -103,8 +106,13 @@ function renderSheet(species) {
         }
         frames.forEach((pose, column) => drawCell(row, column, species.compose(pose)));
     };
-    species.animations.forEach(drawAnimation);
-    Object.entries(species.more).forEach(([row, poses]) => drawAnimation(poses, Number(row)));
+    const drawings = species.drawings ? species.drawings() : [];
+    if (drawings.length > ICON_ROW * COLUMNS) {
+        throw new Error(`the ${drawings.length} drawings of ${species.file} do not fit in its sheet`);
+    }
+    drawings.forEach((canvas, cell) => drawCell(Math.floor(cell / COLUMNS), cell % COLUMNS, canvas));
+    (species.animations || []).forEach(drawAnimation);
+    Object.entries(species.more || {}).forEach(([row, poses]) => drawAnimation(poses, Number(row)));
     (species.collapse || []).forEach((draw, column) => drawCell(COLLAPSE_ROW, column, draw()));
     drawRows(species.crystal || [], 0, CRYSTAL_ROW * SIZE, species.palette);
     // Effect icons, the same on every sheet (always in the murloc colors).

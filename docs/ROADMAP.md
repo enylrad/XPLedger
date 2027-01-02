@@ -29,7 +29,7 @@ the facts whose proof is `Guess` or `Read`, and what each one lists under "Not c
 
 ## To be studied
 
-- **Smaller images for the pets.** `Media/Pet/Murloc.tga` and `Media/Pet/Void.tga` take 1 MB each, and
+- **Smaller images for the pets.** `Murloc.tga`, `Void.tga` and `Kitten.tga` of `Media/Pet` take 1 MB each, and
   `Media/Pet/VoidRage.tga` and `Media/Pet/VoidBurst.tga` 2 MB each. The DXT compression of the game would damage the
   pixel art: it mixes the colors of each block of 4x4 pixels from two, and 29% of the blocks of the murloc, 39% of the
   ones of Nihil and 25% of the ones of its rage form have more than three. A BLP with a palette loses nothing in those

@@ -12,6 +12,8 @@ const require = createRequire(import.meta.url);
 const { SPECIES, LARGE, IMAGES } = require('./build-pets.js');
 const { encodeTGA } = require('../tga.js');
 const rage = require('./rage-art.js');
+const { SIZE } = require('./murloc-art.js');
+const { layOut } = require('./kitten-art.js');
 
 const SPRITE_FILE = 'UI/Pet/Sprite.lua';
 const GIANT_FILE = 'UI/Pet/Giant.lua';
@@ -28,7 +30,7 @@ async function readFrames() {
     try {
         const source = readText(SPRITE_FILE);
         // The ones of every species, and the ones that only one has.
-        const names = [...source.matchAll(/^ {4,8}(\w+) = \{ row = /gm)].map((match) => match[1]);
+        const names = [...source.matchAll(/^ {4,8}(\w+) = \{\s*row = /gm)].map((match) => match[1]);
         const animations = [...new Set(names)];
         lua.ctx.source = source;
         lua.ctx.giantSource = readText(GIANT_FILE);
@@ -119,7 +121,7 @@ for (const image of IMAGES) {
     });
 }
 
-for (const species of SPECIES) {
+for (const species of SPECIES.filter(({ betweenOf }) => betweenOf)) {
     test(`the drawings between two poses are the ones that each animation needs: ${species.file}`, () => {
         const own = frames.filter((frame) => frame.sheet === species.file && frame.between);
         assert.ok(own.length > 0, 'the addon shows no drawing between two poses');
@@ -129,6 +131,19 @@ for (const species of SPECIES) {
         }
     });
 }
+
+test('the kitten shows all the drawings of each gesture, and no other', () => {
+    const { width, height } = IMAGES.find(({ file }) => file === 'Kitten');
+    const columns = width / SIZE;
+    const own = frames.filter(({ sheet }) => sheet === 'Kitten');
+    Object.entries(layOut().cells).forEach(([gesture, cells]) => {
+        const shown = own
+            .filter(({ animation }) => animation === gesture)
+            .map(({ left, top }) => ((top * height) / SIZE) * columns + (left * width) / SIZE);
+        const sorted = (list) => [...new Set(list)].sort((one, other) => one - other);
+        assert.deepEqual(sorted(shown), sorted(cells), gesture);
+    });
+});
 
 for (const { file, art } of LARGE) {
     test(`the addon cuts each large drawing where it was drawn: ${file}`, () => {

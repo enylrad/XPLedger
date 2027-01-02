@@ -7,7 +7,7 @@
     with the parts of tools/pet/kitten-parts.js, in cells as large as the ones of the other pets.
 */
 
-const { ellipse, capsule, roundShade } = require('./murloc-art');
+const { Canvas, ellipse, capsule, roundShade } = require('./murloc-art');
 const { PALETTE, Kitten, SHADED } = require('./kitten-parts');
 const things = require('./kitten-things');
 
@@ -804,4 +804,35 @@ function draw(gesture, i) {
     return kitten.figure;
 }
 
-module.exports = { PALETTE, DRAWINGS, GESTURES: Object.keys(GESTURES), draw };
+//------------------------------------------------------------------------------
+// The sheet. Two gestures that share a drawing have it once: the 272 would not fit, and 240 are different.
+//------------------------------------------------------------------------------
+
+// The ones with eight drawings of their own come first, so each one is a row. The rest go on one after another, next to
+// the ones they share something with. SPECIES_ANIMATIONS of UI/Pet/Sprite.lua counts on it.
+const SHEET_ORDER = [
+    'idle', 'happy', 'party', 'swim', 'victory', 'ghost', 'revive', 'rest', 'dance', 'wave', 'fish', 'eat', 'juggle',
+    'jump', 'walk', 'ride', 'gasp', 'boss', 'level', 'sneeze', 'turn', 'box',
+    'relief', 'panic', 'groom', 'sleep', 'hiss', 'dead', 'fight', 'yawn', 'scratch', 'excited', 'shadow', 'swat',
+];
+
+/** The drawings of the sheet, in the order of its cells, and the cells of each gesture, from 0. */
+function layOut() {
+    const drawings = [];
+    const cells = {};
+    const cellOf = new Map();
+    SHEET_ORDER.forEach((gesture) => {
+        cells[gesture] = Array.from({ length: DRAWINGS }, (_, i) => {
+            const drawing = new Canvas().draw(draw(gesture, i));
+            const key = drawing.px.join('');
+            if (!cellOf.has(key)) {
+                cellOf.set(key, drawings.length);
+                drawings.push(drawing);
+            }
+            return cellOf.get(key);
+        });
+    });
+    return { drawings, cells };
+}
+
+module.exports = { PALETTE, DRAWINGS, GESTURES: Object.keys(GESTURES), draw, layOut };

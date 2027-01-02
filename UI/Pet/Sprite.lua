@@ -39,6 +39,7 @@ local STEPS_PER_POSE = 2 -- the pose and what leads to the next one
 PetSprite.SHEETS = {
     murloc = "Murloc",
     void = "Void",
+    kitten = "Kitten",
 }
 
 -- Species with a rage form, and the sheets of it and of its burst (see
@@ -107,6 +108,63 @@ local TINTS = {
 }
 local NO_TINT = { 1, 1, 1, 1 }
 
+-- The kitten has eight drawings for each gesture, and nothing between them. tools/pet/kitten-art.js says where each one
+-- is (SHEET_ORDER). Its `groom`, `hiss`, `level`, `shadow`, `sneeze`, `swat`, `turn` and `box` are only its own.
+-- Not formatted, as it would put each number on a line.
+-- stylua: ignore
+local KITTEN_ANIMATIONS = {
+    idle = { row = 0, fps = 5, sequence = {
+        1, 1, 2, 3, 4, 4, 3, 2, 1, 1, 2, 3, 4, 3, 5, 6, 5, 2, 1, 1, 2, 3, 7, 7, 7, 7, 3, 2, 1, 2, 8, 8, 8, 8, 2,
+    } },
+    happy = { row = 1, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    party = { row = 2, fps = 8, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    swim = { row = 3, fps = 5, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    victory = { row = 4, fps = 11, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    ghost = { row = 5, fps = 7, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    revive = { row = 6, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    rest = { row = 7, fps = 2.5, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    dance = { row = 8, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    wave = { row = 9, fps = 12, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    fish = { row = 10, fps = 6, sequence = { 1, 2, 1, 1, 2, 2, 7, 3, 4, 5, 6, 7, 8, 8 } },
+    eat = { row = 11, fps = 5, sequence = { 1, 1, 2, 3, 3, 4, 5, 5, 6, 7, 8, 7, 8, 8 }, loopFrom = 11 },
+    juggle = { row = 12, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    jump = { row = 13, fps = 12, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, loopFrom = 8 },
+    walk = { row = 14, fps = 12, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    ride = { row = 15, fps = 8, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    gasp = { row = 16, fps = 9, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 } },
+    boss = { row = 17, fps = 7, sequence = { 1, 1, 2, 1, 2, 3, 4, 4, 5, 6, 6, 7, 6, 8, 8, 7 }, loopFrom = 9 },
+    level = { row = 18, fps = 9, sequence = { 1, 2, 1, 2, 2, 3, 4, 5, 6, 7, 7, 8, 8, 7, 7, 8, 8 }, loopFrom = 10 },
+    sneeze = { row = 19, fps = 8, loopFrom = 20, sequence = {
+        1, 1, 2, 1, 2, 2, 3, 3, 3, 4, 5, 5, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 8,
+    } },
+    turn = { row = 20, fps = 6, sequence = { 1, 1, 2, 3, 4, 5, 4, 3, 7, 6, 3, 4, 5, 4, 3, 8, 8, 8 }, loopFrom = 4 },
+    box = { row = 21, fps = 5, sequence = { 1, 2, 3, 4, 4, 5, 5, 5, 6, 6, 6, 5, 7, 7, 7, 5, 8, 8, 8 }, loopFrom = 6 },
+    -- These share drawings, or begin where the one before ends.
+    relief = { row = 22, fps = 6, sequence = { 1, 2, 1, 2, 3, 3, 4, 5, 6, 5, 6, 5, 6 }, loopFrom = 7 },
+    panic = { row = 22, fps = 14, sequence = { 1, 2, 7, 8 } },
+    groom = { row = 22, fps = 6, sequence = { 4, 5, 6, 5, 6, 5, 6, 9, 10, 9, 10, 9, 11, 11 } },
+    sleep = { row = 23, fps = 3, sequence = { 4, 5, 6, 7, 7, 8, 5, 4 } },
+    hiss = { row = 24, fps = 14, sequence = { 1, 2, 3, 4 } },
+    dead = { row = 24, fps = 5, loopFrom = 6, sequence = {
+        5, 5, 6, 7, 7, 7, 8, 8, 7, 7, 8, 8, 9, 7, 8, 8, 10, 10, 7,
+    } },
+    fight = { row = 25, fps = 10, sequence = { 3, 4, 3, 4, 3, 4, 3, 5, 6, 7, 7, 8, 9, 9 } },
+    -- It ends standing, as in `idle`.
+    yawn = { row = 0, fps = 6, loopFrom = 14, sequence = {
+        210, 210, 211, 212, 213, 214, 214, 214, 214, 213, 215, 216, 216, 5, 5,
+    } },
+    scratch = { row = 27, fps = 14, sequence = { 1, 2, 3, 4, 1, 2, 1, 2, 3, 4, 1, 2, 1, 2, 5, 5, 6, 6, 5, 5, 6, 6 } },
+    excited = { row = 27, fps = 8, sequence = { 7, 8, 9, 10, 9, 11, 9, 10 } },
+    -- The ones of `sleep`, with what is behind it.
+    shadow = { row = 23, fps = 5, loopFrom = 17, sequence = {
+        4, 4, 4, 44, 44, 45, 46, 47, 48, 47, 48, 47, 48, 49, 49, 49, 50, 50, 50, 50,
+    } },
+    swat = { row = 29, fps = 9, sequence = { 3, 4, 3, 4, 5, 6, 7, 8, 8, 4, 3, 4, 3 } },
+}
+for _, animation in pairs(KITTEN_ANIMATIONS) do
+    animation.isAbrupt = true
+end
+
 -- By species. What it plays in another order or at another speed, and what only it does, goes before the shared ones.
 -- A species with other drawings in its rows does not take the shared ones, and shows its `idle` for what it lacks.
 local SPECIES_ANIMATIONS = {
@@ -116,6 +174,7 @@ local SPECIES_ANIMATIONS = {
         -- Back from its rage form.
         sorry = { row = 24, fps = 7, sequence = { 1, 1, 1, 1, 2, 2, 2, 2, 3, 4 }, loopFrom = 9 },
     }, { __index = SHARED_ANIMATIONS }),
+    kitten = KITTEN_ANIMATIONS,
 }
 
 for _, animations in pairs(SPECIES_ANIMATIONS) do
