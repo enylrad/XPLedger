@@ -210,6 +210,22 @@ function History:GetPlayedNow()
     return ns.char.played + (GetTime() - self.playedReadAt)
 end
 
+--- Returns the /played total of a character record, or nil. The one of the logged character goes on live.
+function History:GetPlayed(record)
+    return record == ns.char and self:GetPlayedNow() or record.played
+end
+
+--- Returns the played seconds of all the characters together, without the ones that never told theirs, or nil if none
+--- did.
+function History:GetAccountPlayed()
+    local total
+    for _, record in pairs(ns.db.characters) do
+        local played = self:GetPlayed(record)
+        total = played and (total or 0) + played or total
+    end
+    return total
+end
+
 --- Returns the played seconds spent on a level of a character record, or nil.
 --- The in-progress level of the logged character is extrapolated live.
 function History:GetLevelPlayed(record, level)

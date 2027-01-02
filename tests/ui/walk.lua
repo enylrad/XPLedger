@@ -106,6 +106,11 @@ if not visit.isFirst then
                 session = { startedAt = now - 5 * HOUR, lastUpdate = now - 4 * HOUR, xp = 1500, activeTime = HOUR },
             },
             ["Other-Testrealm"] = {
+                played = 30 * HOUR,
+                restedXP = 0,
+                restedMax = 1000,
+                restedAt = now - 90 * 24 * HOUR,
+                isResting = true,
                 name = "Other",
                 realm = "Testrealm",
                 guid = "Player-1234-00000002",
@@ -498,7 +503,7 @@ if not visit.isFirst then
     if interface.find(L["PAGE_CHARACTERS"]) then -- without the friends there is nothing to choose
         Press(L["PAGE_CHARACTERS"])
     end
-    Press("Other - Testrealm")
+    Press("Other")
     OpenView("STATS", "FIGURES")
     OpenView("CHARACTERS")
     Press(L["CHAR_DELETE"])
