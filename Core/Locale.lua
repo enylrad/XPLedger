@@ -39,6 +39,12 @@ ns.L = setmetatable({}, {
     end,
 })
 
+--- Returns a text in a language that may not be the one of the addon, which is "auto".
+function ns.GetTextIn(locale, key)
+    local texts = locale ~= "auto" and ns.Locales[locale]
+    return texts and texts[key] or ns.L[key]
+end
+
 --- Resolves a locale setting ("auto" or a locale code) to a loaded table code.
 local function ResolveLocale(setting)
     local code = setting

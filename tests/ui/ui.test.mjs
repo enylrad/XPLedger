@@ -408,6 +408,19 @@ for (const flavor of FLAVORS) {
                 assert.equal(petIn('the welcome, with the murloc'), 'XPLedgerPet:SetShown true');
             });
 
+            test('the pet of the welcome says hello in the language that is chosen for it', { skip: visit !== 'first login' }, () => {
+                const french = callsIn(calls, 'the language of the pet, chosen');
+                assert.ok(french.some((call) => call.endsWith(':SetText Ah. C’est toi. Le Vide attendait quelqu’un de compétent.')));
+                const game = callsIn(calls, 'the language of the game, for the pet');
+                assert.ok(game.some((call) => call.endsWith(':SetText Mrglgl! Hello! Mrgl!')));
+            });
+
+            test('the language waits while nobody would speak it', { skip: visit !== 'first login' }, () => {
+                const enabledIn = (step) => callsIn(calls, step).flatMap((call) => /^XPLedgerWelcome\/Frame\d+\/Button\d+:SetEnabled (.+)/.exec(call)?.[1] ?? []);
+                assert.equal(enabledIn('the language of the pet, chosen').at(-1), 'true');
+                assert.equal(enabledIn('the welcome, with no pet').at(-1), 'false');
+            });
+
             test('a style shows at once in the first welcome, and goes away with Escape', { skip: visit !== 'first login' }, () => {
                 const tried = callsIn(calls, 'the other style, tried');
                 assert.ok(tried.indexOf('XPLedgerWelcome:Show') > tried.indexOf('XPLedgerWelcome:Hide'));
