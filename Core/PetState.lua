@@ -202,7 +202,8 @@ function PetState:UpdateHealth()
     end
 end
 
---- Counts a kill. Returns "victory" when it was the one that a fight already over was waiting for.
+--- Counts a kill, which may be told twice: by the game and by its experience.
+--- Returns "victory" when a fight already over was waiting for it.
 function PetState:AddKill()
     if self.inCombat then
         self.combatKills = self.combatKills + 1

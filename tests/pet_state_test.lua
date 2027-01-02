@@ -151,6 +151,16 @@ test("the experience that arrives after the fight is a victory at once", functio
     equal(state:TakeOutcome(), nil, "told only once")
 end)
 
+test("a kill that is told twice is one victory", function()
+    local state = NewPetState()
+    state:StartCombat()
+    state:AddKill()
+    state:EndCombat()
+    equal(state:AddKill(), "victory", "its experience arrives after the fight")
+    game.advance(KILL_WAIT)
+    equal(state:TakeOutcome(), nil)
+end)
+
 test("a dead target is a victory without experience", function()
     local state = NewPetState()
     game.target = { dead = true }
