@@ -450,6 +450,8 @@ game.player.moving, game.player.speed = true, 14
 interface.wait(1, 0.01) -- enough frames to see each of its drawings
 game.player.moving, game.player.speed = false, 7
 interface.wait(1)
+interface.step("the pet, jumping in stealth")
+Jump(0.8)
 interface.step("the pet, out of stealth")
 game.player.stealthed = false
 interface.wait(1)
@@ -798,6 +800,12 @@ interface.step("the kitten, in stealth and fast")
 game.player.stealthed, game.player.moving, game.player.speed = true, true, 14
 interface.wait(1)
 game.player.stealthed, game.player.moving, game.player.speed = false, false, 7
+interface.wait(1)
+interface.step("the kitten, jumping in stealth")
+game.player.stealthed = true
+interface.wait(1)
+Jump(0.8)
+game.player.stealthed = false
 interface.wait(1)
 interface.step("the kitten, without air")
 game.player.swimming, game.player.breath = true, { left = 10, whole = 60 }

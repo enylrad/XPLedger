@@ -257,6 +257,19 @@ for (const flavor of FLAVORS) {
                     assert.ok(drawings > 15 && drawings <= 20, `${drawings} drawings in a second`);
                 });
 
+                test('Nihil jumps out of its rift in stealth and dives into it again, splashing and without smoke', () => {
+                    const shown = callsIn(calls, 'the pet, jumping in stealth');
+                    assert.deepEqual(sheetsIn(shown), ['VoidLeap', 'VoidHide']);
+                    const colors = ['0.36 0.2 0.66', '0.48 0.31 0.82', '0.65 0.48 0.94', '0.5 0.91 1'];
+                    const isVoid = (call) => colors.some((color) => call.endsWith(`:SetVertexColor ${color} 1`));
+                    assert.equal(shown.filter(isVoid).length, 16 + 18, 'on the way out, and on the way in');
+                    assert.ok(!shown.some((call) => call.endsWith(':SetVertexColor 0.85 0.81 0.68 1')), 'smoke or dust');
+                    // The rift stays on the ground, so the whole drawing does not go up.
+                    const heights = shown.filter((call) => call.startsWith(`${PET}:SetPoint TOPLEFT`))
+                        .map((call) => Number(call.split(' ').at(-1)));
+                    assert.ok(heights.every((height) => height === 0), heights.join());
+                });
+
                 test('the pet goes up with the player and comes down again, and its shadow stays on the ground', () => {
                     const shown = callsIn(calls, 'the pet, in the air');
                     const rows = shown.filter((call) => call.startsWith(`${PET}:SetTexCoord`))
@@ -621,6 +634,14 @@ for (const flavor of FLAVORS) {
 
             test('the kitten gallops under its box when the stealth is fast', () => {
                 assert.deepEqual(sheetsIn(callsIn(calls, 'the kitten, in stealth and fast')), ['KittenDash', 'Kitten']);
+            });
+
+            test('the kitten jumps with its box, which raises the dust again when it falls after it', () => {
+                const shown = callsIn(calls, 'the kitten, jumping in stealth');
+                assert.deepEqual(sheetsIn(shown), ['KittenHide', 'KittenLeap', 'KittenHide', 'Kitten']);
+                const jump = shown.slice(shown.findIndex((call) => call.includes('KittenLeap')));
+                const hidden = jump.slice(0, jump.findIndex((call) => call.includes('KittenHide')));
+                assert.equal(hidden.filter((call) => call.endsWith(':SetVertexColor 0.85 0.81 0.68 1')).length, 7 + 7);
             });
 
             test('the kitten runs with the drawings of its own sheet, and goes back to the other', () => {

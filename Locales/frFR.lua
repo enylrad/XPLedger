@@ -640,6 +640,7 @@ ns.Locales.frFR = {
     PET_STATE_scratch = "Se gratte",
     PET_STATE_excited = "On y est presque !",
     PET_STATE_jump = "Saute",
+    PET_STATE_leap = "Saute en cachette",
     PET_STATE_walk = "En route",
     PET_STATE_run = "En courant",
     PET_STATE_sneak = "En douce",

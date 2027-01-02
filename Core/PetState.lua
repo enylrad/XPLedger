@@ -52,16 +52,17 @@ local RUN_PACE, FULL_PACE = 1.2, 2
 local JUMP_WAIT = 0.5 -- seconds that the game has to tell that the key made the player jump
 local LONG_FALL = 0.4 -- seconds in the air without the key, more than the bumps of a path
 local JUMP_TIME = 0.8 -- seconds in the air, in a game that does not tell it
-local LANDING_TIME = 0.35
+local LANDING_TIME, LEAP_LANDING_TIME = 0.35, 0.45 -- hidden, what covers it takes longer to fall
 local FIDGET_PRIORITY = 0 -- the one of the fidgets, below every other reaction
 
 -- Temporary reactions. A reaction does not interrupt another one with a
 -- higher priority. `effect` overrides the particles of the state. A fight ends
 -- the ones with `endsInFight`, and the ones with `endsDance` end the dance that
--- was going on under them. The jump lasts as long as the one of the player,
--- see UpdateJump. The ones with `during` stop as soon as the state under them
--- is another. `next` is the one that follows when nothing interrupts it. One
--- that `stays` goes on, instead of starting again, when it is asked for twice.
+-- was going on under them. The ones with `landing`, the seconds that they take
+-- to land, are jumps, and last as long as the one of the player, see
+-- UpdateJump. The ones with `during` stop as soon as the state under them is
+-- another. `next` is the one that follows when nothing interrupts it. One that
+-- `stays` goes on, instead of starting again, when it is asked for twice.
 -- `isExact` is for the ones that cannot wait for the next check to end. How long
 -- the rage lasts depends on the species, so React is told.
 local EMOTE_PRIORITY = 2 -- the one of the emotes below
@@ -83,7 +84,16 @@ local REACTIONS = {
     eat = { state = "eat", duration = 3, priority = 2 },
     poke = { state = "happy", duration = 1.2, priority = 1 },
     annoyed = { state = "fight", duration = 1.5, priority = 1, effect = "quest" },
-    jump = { state = "jump", duration = math.huge, priority = 1, endsDance = true, isExact = true },
+    jump = {
+        state = "jump",
+        duration = math.huge,
+        priority = 1,
+        endsDance = true,
+        isExact = true,
+        landing = LANDING_TIME,
+    },
+    -- The one in stealth, without coming out of where it hides.
+    leap = { state = "leap", duration = math.huge, priority = 1, isExact = true, landing = LEAP_LANDING_TIME },
     rage = { state = "rage", priority = 7, effect = "rage", isExact = true },
     sorry = { state = "sorry", duration = 3.6, priority = 2, endsInFight = true },
     -- Only of the kitten: a level up, and what it does with too many clicks.
@@ -239,6 +249,7 @@ function PetState:React(name, duration)
         during = definition.during,
         next = definition.next,
         isExact = definition.isExact,
+        landing = definition.landing,
         startedAt = now,
         untilTime = now + (definition.duration or duration),
     }
@@ -288,7 +299,7 @@ function PetState:PressJump()
 end
 
 function PetState:IsInAir()
-    return self:IsReacting("jump") and not self.reaction.landedAt
+    return self:IsReacting() and self.reaction.landing ~= nil and not self.reaction.landedAt
 end
 
 --- Lands with the player, or just stops when it was not the ground.
@@ -296,7 +307,7 @@ function PetState:Land(now)
     if IsCarried() then
         self.reaction = nil
     else
-        self.reaction.landedAt, self.reaction.untilTime = now, now + LANDING_TIME
+        self.reaction.landedAt, self.reaction.untilTime = now, now + self.reaction.landing
     end
 end
 
@@ -325,12 +336,11 @@ function PetState:UpdateJump()
     -- Without the key, the fall does not cut anything short but a fidget.
     local isFree = not self:IsReacting() or self.reaction.priority == FIDGET_PRIORITY
     local isLong = self.fallingSince ~= nil and now - self.fallingSince >= LONG_FALL
-    -- Hidden, it would come out of its hiding place at each jump.
-    if not (hasPressed or isFree and isLong) or IsCarried() or self.stealthed then
+    if not (hasPressed or isFree and isLong) or IsCarried() then
         return false
     end
     self.jumpPressedAt = nil
-    return self:React("jump")
+    return self:React(self.stealthed and "leap" or "jump")
 end
 
 --------------------------------------------------------------------------------

@@ -17,7 +17,7 @@ ns.PetEffects = PetEffects
 local Theme = ns.Theme
 local PetSprite = ns.PetSprite
 
-local MAX_PARTICLES = 60
+local MAX_PARTICLES = 80
 local SPARKLE_TEXTURE = "Interface\\Cooldown\\star4"
 local ICON_SIZE = 8
 local WOBBLE_SPEED = 6
@@ -73,6 +73,9 @@ local TRAIL_SPARK, SPARK_CHANCE = { 0.5, 0.91, 1 }, 1 / 7
 local TRAIL_LIFE, RUSH_LIFE = 0.5, 0.35
 local TRAIL_SPEED, RUSH_SPEED = 34, 26
 
+-- What jumps out of the rift with it.
+local SPLASH_LIFE, SPLASH_GRAVITY = 0.5, -220
+
 -- What falls from the bush of the murloc: its colors in tools/pet/hide-art.js.
 local LEAF_COLORS = { { 0.16, 0.41, 0.35 }, { 0.34, 0.62, 0.44 }, { 0.1, 0.28, 0.26 } }
 local LEAF_SIZE, LEAF_LIFE, FLAT_CHANCE = 2, 0.8, 2 / 3 -- most of them are seen from the side
@@ -91,6 +94,11 @@ local IS_BEHIND = { trail = true, wake = true, leaf = true } -- they come out fr
 
 local function Random(low, high)
     return low + math.random() * (high - low)
+end
+
+--- A color of the Void, with a spark now and then.
+local function PickVoidColor()
+    return math.random() < SPARK_CHANCE and TRAIL_SPARK or TRAIL_COLORS[math.random(1, #TRAIL_COLORS)]
 end
 
 local Effects = {}
@@ -221,8 +229,17 @@ function Effects:Spawn(kind)
         particle.vx, particle.vy = side * LEAF_SPEED, LEAF_LIFT
         particle.gravity = LEAF_GRAVITY
         particle.life = LEAF_LIFE
+    elseif kind == "splash" then
+        local side = math.random() < 0.5 and 1 or -1
+        local color = PickVoidColor()
+        region:SetVertexColor(color[1], color[2], color[3], 1)
+        particle.size = math.random(1, 2)
+        particle.x, particle.y = MIDDLE + side * Random(3, 11), 4
+        particle.vx, particle.vy = side * Random(8, 20), Random(34, 64)
+        particle.gravity = SPLASH_GRAVITY
+        particle.life = SPLASH_LIFE
     elseif kind == "trail" or kind == "wake" then
-        local color = math.random() < SPARK_CHANCE and TRAIL_SPARK or TRAIL_COLORS[math.random(1, #TRAIL_COLORS)]
+        local color = PickVoidColor()
         region:SetVertexColor(color[1], color[2], color[3], 1)
         particle.life = TRAIL_LIFE + RUSH_LIFE * self.rush
         particle.size = Random(2, 4)

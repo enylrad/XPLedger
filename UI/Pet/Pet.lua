@@ -136,7 +136,7 @@ function Pet:OnUpdate(elapsed)
         self:EndRage()
     elseif self.state == "sorry" and reaction then
         squash = self:UpdateApology(reaction, now)
-    elseif self.state == "jump" and reaction and reaction.name == "jump" then
+    elseif reaction and reaction.landing and self.state == reaction.state then
         offset, squash, widening = self:UpdateJump(reaction, now)
     elseif self.state == "ghost" then
         offset = GHOST_FLOAT + math.sin(now * GHOST_FLOAT_SPEED) * GHOST_FLOAT

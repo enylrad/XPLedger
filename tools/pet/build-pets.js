@@ -7,7 +7,7 @@
     Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
     game can load) for the murloc, the Void hatchling and the kitten, the run of the last one
     (Media/Pet/KittenRun.tga, a single row), how each one hides (Media/Pet/<Species>Hide.tga,
-    two rows, and Media/Pet/<Species>Dash.tga, one), and the sheets of their rage forms (1024x512): Media/Pet/VoidRage.tga and Media/Pet/VoidBurst.tga
+    two rows, and Media/Pet/<Species>Dash.tga and Media/Pet/<Species>Leap.tga, one), and the sheets of their rage forms (1024x512): Media/Pet/VoidRage.tga and Media/Pet/VoidBurst.tga
     of the second one, and Media/Pet/SandRage.tga of the third. Also some images to review the art:
     tools/pet/preview.png, every sheet of a species enlarged on a checkerboard,
     and tools/pet/preview-<Sheet>.png for each of the others.
