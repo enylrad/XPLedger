@@ -266,7 +266,11 @@ function Bar:SetLocked(locked)
     self.frame.flash:Play()
     self:RefreshSummary()
     ns.Pet:RefreshTooltip()
-    ns:Print(ns.L[locked and "BAR_LOCKED" or "BAR_UNLOCKED"])
+    if locked and ns.Compat.IsAtMaxLevel() then
+        ns:Print(ns.L["BAR_LOCKED_MAX_LEVEL"]) -- a right click on the pet opens the history there
+    else
+        ns:Print(ns.L[locked and "BAR_LOCKED" or "BAR_UNLOCKED"])
+    end
 end
 
 --- Shows or hides the bar permanently (saved setting).
@@ -329,7 +333,7 @@ function Bar:SetTexts(estimate, isStopped)
     frame.percentText:SetText(("%.1f%%"):format(estimate.progress * 100))
 end
 
---- At the level cap there is nothing to show: the history stays available from /xpl.
+--- At the level cap there is nothing to show: the history stays available from the pet, the data broker and /xpl.
 function Bar:Update()
     local frame = self.frame
     local estimate = ns.Tracker:GetEstimate()

@@ -66,6 +66,7 @@ ns.Locales.esES = {
     BAR_IDLE = "Inactivo",
     BAR_XP_DISABLED = "XP desactivada",
     BAR_LOCKED = "Barra bloqueada. Haz clic derecho otra vez para desbloquearla.",
+    BAR_LOCKED_MAX_LEVEL = "Posición bloqueada. Escribe /xpl unlock para desbloquearla.",
     BAR_UNLOCKED = "Barra desbloqueada. Arrástrala para moverla.",
     BAR_HIDDEN = "Barra oculta. Escribe /xpl show para volver a mostrarla.",
     BAR_POSITION_RESET = "Posición de la barra restablecida.",
@@ -95,6 +96,7 @@ ns.Locales.esES = {
     TOOLTIP_HINTS_LOCKED = "Clic: detalles · Derecho: desbloquear",
     TOOLTIP_HINT_LOCK = "Clic derecho: bloquear posición",
     TOOLTIP_HINT_UNLOCK = "Clic derecho: desbloquear posición",
+    TOOLTIP_HINT_HISTORY = "Clic derecho: abrir tu historial",
     TOOLTIP_HINT_DRAG = "Arrastrar: mover",
 
     -- Main window
@@ -232,6 +234,7 @@ ns.Locales.esES = {
     RECORD_KIND_bestRun = "Mejor instancia",
     RECORD_KIND_bestRun_DESC = "Mayor XP por hora de una mazmorra, profundidad o gesta de al menos 5 minutos.",
     MILESTONE = "Nivel %d alcanzado tras %s jugado.",
+    LEVEL_CAP_REACHED = "¡Nivel máximo! Tu historial sigue aquí: escribe /xpl para abrirlo.",
     OLD_HISTORY_ADDED = "Tu historial de XPLedger ya está aquí, junto con lo que has jugado desde entonces.",
     SESSION_CURRENT = "Esta sesión:",
     SESSION_LAST = "Última sesión:",

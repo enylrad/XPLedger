@@ -36,9 +36,7 @@ end
 function Broker:OnLogin()
     local LibStub = _G.LibStub
     local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
-    -- Characters at the level cap have nothing to show; a feed cannot be
-    -- withdrawn later, so one that dings the cap keeps it until the next login.
-    if not LDB or ns.Compat.IsAtMaxLevel() then
+    if not LDB then
         return
     end
 

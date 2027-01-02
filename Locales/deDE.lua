@@ -66,6 +66,7 @@ ns.Locales.deDE = {
     BAR_IDLE = "Pause",
     BAR_XP_DISABLED = "EP ausgeschaltet",
     BAR_LOCKED = "Leiste gesperrt. Zum Entsperren noch einmal mit rechts anklicken.",
+    BAR_LOCKED_MAX_LEVEL = "Position gesperrt. Zum Entsperren /xpl unlock eingeben.",
     BAR_UNLOCKED = "Leiste entsperrt. Zum Verschieben ziehen.",
     BAR_HIDDEN = "Leiste ausgeblendet. Mit /xpl show kommt sie zurück.",
     BAR_POSITION_RESET = "Position der Leiste zurückgesetzt.",
@@ -95,6 +96,7 @@ ns.Locales.deDE = {
     TOOLTIP_HINTS_LOCKED = "Klick: Details · Rechts: entsperren",
     TOOLTIP_HINT_LOCK = "Rechtsklick: Position sperren",
     TOOLTIP_HINT_UNLOCK = "Rechtsklick: Position entsperren",
+    TOOLTIP_HINT_HISTORY = "Rechtsklick: deinen Verlauf öffnen",
     TOOLTIP_HINT_DRAG = "Ziehen: bewegen",
 
     -- Main window
@@ -232,6 +234,7 @@ ns.Locales.deDE = {
     RECORD_KIND_bestRun = "Beste Instanz",
     RECORD_KIND_bestRun_DESC = "Meiste EP pro Stunde in einem Dungeon, einer Tiefe oder einem Szenario von mindestens 5 Minuten.",
     MILESTONE = "Stufe %d nach %s Spielzeit erreicht.",
+    LEVEL_CAP_REACHED = "Maximale Stufe! Dein Verlauf ist weiterhin da: Öffne ihn mit /xpl.",
     OLD_HISTORY_ADDED = "Dein Verlauf aus XPLedger ist jetzt hier, zusammen mit dem, was du seitdem gespielt hast.",
     SESSION_CURRENT = "Diese Sitzung:",
     SESSION_LAST = "Letzte Sitzung:",

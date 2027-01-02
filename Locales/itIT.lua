@@ -66,6 +66,7 @@ ns.Locales.itIT = {
     BAR_IDLE = "In pausa",
     BAR_XP_DISABLED = "PE disattivati",
     BAR_LOCKED = "Barra bloccata. Fai di nuovo clic destro per sbloccarla.",
+    BAR_LOCKED_MAX_LEVEL = "Posizione bloccata. Scrivi /xpl unlock per sbloccarla.",
     BAR_UNLOCKED = "Barra sbloccata. Trascinala per spostarla.",
     BAR_HIDDEN = "Barra nascosta. Scrivi /xpl show per farla tornare.",
     BAR_POSITION_RESET = "Posizione della barra reimpostata.",
@@ -95,6 +96,7 @@ ns.Locales.itIT = {
     TOOLTIP_HINTS_LOCKED = "Clic: dettagli · Destro: sblocca",
     TOOLTIP_HINT_LOCK = "Clic destro: blocca la posizione",
     TOOLTIP_HINT_UNLOCK = "Clic destro: sblocca la posizione",
+    TOOLTIP_HINT_HISTORY = "Clic destro: apri la tua cronologia",
     TOOLTIP_HINT_DRAG = "Trascina: sposta",
 
     -- Main window
@@ -232,6 +234,7 @@ ns.Locales.itIT = {
     RECORD_KIND_bestRun = "Istanza migliore",
     RECORD_KIND_bestRun_DESC = "Più PE all’ora in una spedizione, scorribanda o scenario di almeno 5 minuti.",
     MILESTONE = "Livello %d raggiunto dopo %s di gioco.",
+    LEVEL_CAP_REACHED = "Livello massimo! La tua cronologia è ancora qui: scrivi /xpl per aprirla.",
     OLD_HISTORY_ADDED = "La tua cronologia di XPLedger ora è qui, insieme a ciò che hai giocato da allora.",
     SESSION_CURRENT = "Questa sessione:",
     SESSION_LAST = "Ultima sessione:",

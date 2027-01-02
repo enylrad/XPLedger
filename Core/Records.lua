@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     Levelkin - Records
     Account-wide personal bests, which the records page shows, plus a
-    milestone message every 10 levels. Nothing tells that one was beaten: most
+    milestone message every 10 levels and another one at the level cap. Nothing tells that one was beaten: most
     of them grow with the level, so they would do it all the time.
 
     LevelkinDB.records = {
@@ -113,6 +113,13 @@ function Records:CheckMilestone(level)
     ns:Print(ns.L["MILESTONE"]:format(level, ns.FormatDuration(played)))
 end
 
+--- The bar goes away at the level cap, so the player is told how to reach the history from then on.
+function Records:CheckLevelCap(level)
+    if level == ns.Compat.GetMaxLevel() then
+        ns:Print(ns.L["LEVEL_CAP_REACHED"])
+    end
+end
+
 --------------------------------------------------------------------------------
 -- Queries
 --------------------------------------------------------------------------------
@@ -222,6 +229,7 @@ function Records:OnLogin()
             self:CheckLevel(oldLevel)
         end)
         self:CheckMilestone(newLevel)
+        self:CheckLevelCap(newLevel)
     end)
     ns:RegisterMessage(ns.MESSAGES.DATA_RESET, function(_, key)
         self:ForgetCharacter(key)

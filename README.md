@@ -53,7 +53,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     there too, and you hear and see them at once.
     `/xpl welcome` opens it again.
   - It stands on the bar, and the two move and lock together. Unlike the bar it stays at the
-    level cap (optional), and it also stays if you hide the bar.
+    level cap (optional), where a **right-click** on it opens your history, and it also stays if you hide the bar.
   - Drag it anywhere (or move it from Edit Mode on Retail). It has its own page in the
     options with an animated preview.
 - **Bar**: a small box with your level, the time to level, your progress, and an XP bar with the
@@ -176,8 +176,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Characters**: a new character with the name of a deleted one starts from zero, and the history
   of the old one is kept as "Name (2)".
 - **Level cap**: at the maximum level the addon goes passive. Nothing new is recorded and the
-  bar and the Data Broker feed are hidden, but `/xpl` still opens the panel with the
-  leveling history of the character and the rested experience of the alts.
+  bar is hidden, but a right-click on the pet, the Data Broker feed and `/xpl` still open the panel
+  with the leveling history of the character and the rested experience of the alts. A line in the chat
+  says so when you get there. `/xpl lock` and `/xpl unlock` lock the pet.
 
 ### Known limitations
 

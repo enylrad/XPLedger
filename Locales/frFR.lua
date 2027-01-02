@@ -67,6 +67,7 @@ ns.Locales.frFR = {
     BAR_IDLE = "En pause",
     BAR_XP_DISABLED = "XP désactivée",
     BAR_LOCKED = "Barre verrouillée. Refaites un clic droit dessus pour la déverrouiller.",
+    BAR_LOCKED_MAX_LEVEL = "Position verrouillée. Tapez /xpl unlock pour la déverrouiller.",
     BAR_UNLOCKED = "Barre déverrouillée. Faites-la glisser pour la déplacer.",
     BAR_HIDDEN = "Barre masquée. Tapez /xpl show pour la retrouver.",
     BAR_POSITION_RESET = "Position de la barre réinitialisée.",
@@ -96,6 +97,7 @@ ns.Locales.frFR = {
     TOOLTIP_HINTS_LOCKED = "Clic : détails · Droit : déverrouiller",
     TOOLTIP_HINT_LOCK = "Clic droit : verrouiller la position",
     TOOLTIP_HINT_UNLOCK = "Clic droit : déverrouiller la position",
+    TOOLTIP_HINT_HISTORY = "Clic droit : ouvrir votre historique",
     TOOLTIP_HINT_DRAG = "Glisser : déplacer",
 
     -- Main window
@@ -233,6 +235,7 @@ ns.Locales.frFR = {
     RECORD_KIND_bestRun = "Meilleure instance",
     RECORD_KIND_bestRun_DESC = "Plus haute XP par heure d’un donjon, gouffre ou scénario d’au moins 5 minutes.",
     MILESTONE = "Niveau %d atteint après %s de jeu.",
+    LEVEL_CAP_REACHED = "Niveau maximum ! Votre historique est toujours là : tapez /xpl pour l’ouvrir.",
     OLD_HISTORY_ADDED = "Votre historique d’XPLedger est maintenant ici, avec ce que vous avez joué depuis.",
     SESSION_CURRENT = "Cette session :",
     SESSION_LAST = "Dernière session :",
