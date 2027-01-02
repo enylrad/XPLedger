@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Minimal skin
+    Levelkin - Minimal skin
     Flat, self-drawn look made of plain textures. It does not depend on any
     Blizzard template, which also makes it the fallback of the Blizzard skin
     for widgets a client does not provide.
@@ -156,7 +156,7 @@ function Skin:CreateHeading(parent, key)
 end
 
 function Skin:BrandTitle()
-    return Theme.Hex(Theme.colors.accent) .. "XP|rLedger"
+    return Theme.Hex(Theme.colors.accent) .. "Level|rkin"
 end
 
 --------------------------------------------------------------------------------

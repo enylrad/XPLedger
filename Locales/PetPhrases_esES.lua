@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - What the pets say (Spanish, also used for esMX). Shown as
+    Levelkin - What the pets say (Spanish, also used for esMX). Shown as
     text in the speech bubble; see UI\Pet\Talk.lua for the layout of these
     tables.
 

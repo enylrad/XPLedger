@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Notices
+    Levelkin - Notices
     Small boxes at the top of the screen with what Core/ tells with
     MESSAGES.ALERT and MESSAGES.FRIEND_NOTICE: an icon, what happened and its
     figure. What happens to a friend is told by the pet while it is shown.

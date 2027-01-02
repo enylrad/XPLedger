@@ -1,10 +1,10 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Database
-    Owns the account-wide saved variable XPLedgerDB: defaults, schema
+    Levelkin - Database
+    Owns the account-wide saved variable LevelkinDB: defaults, schema
     migrations and character record management.
 
     Layout:
-      XPLedgerDB = {
+      LevelkinDB = {
           schema     = <number>,          -- of the last migration it went through, see MIGRATIONS
           settings   = { ... see Preferences, and DEFAULT_STATE ... },
           records    = { ... see Records ... },
@@ -262,10 +262,10 @@ end
 --------------------------------------------------------------------------------
 
 function Database:OnInitialize()
-    local db = _G.XPLedgerDB
+    local db = _G.LevelkinDB
     if type(db) ~= "table" then
         db = { schema = MIGRATIONS[#MIGRATIONS].version }
-        _G.XPLedgerDB = db
+        _G.LevelkinDB = db
     end
 
     Database.Migrate(db)

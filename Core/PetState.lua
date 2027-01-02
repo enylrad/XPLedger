@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet state
+    Levelkin - Pet state
     Decides what the pet is doing, from what happens to the player. It draws
     nothing: UI/Pet tells it what happens and shows the state it answers.
 

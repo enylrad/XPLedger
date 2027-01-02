@@ -1,10 +1,10 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Trace
+    Levelkin - Trace
     The debug log: what the addon saw and decided, to find out later why it said
     what it said, and what it costs. It is off until the player turns it on, in
     the options or with /xpl debug.
 
-    An entry is a line of XPLedgerDB.log, which the game writes to the disk on
+    An entry is a line of LevelkinDB.log, which the game writes to the disk on
     /reload and on logout: "<epoch seconds> <what> <values...>". The values of
     each one are in WORDS.
 

@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - the sand around the dragon (pixel art): how the kitten gets to it, and how it comes back.
+    Levelkin - the sand around the dragon (pixel art): how the kitten gets to it, and how it comes back.
 
     It is crushed into a ball of sand, which opens into an hourglass with its ears, its collar and its bell. The glass
     runs out, opens its eyes and breaks, and there is the dragon (tools/pet/dragon-art.js). The dragon leaves a heap,

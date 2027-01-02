@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet, moves
+    Levelkin - Pet, moves
     Moves the whole drawing in the states that are more than their drawings:
     Nihil floats, a celebration hops, a dance goes from side to side. A species
     whose drawings already do it has only the moves that they lack. The shadow

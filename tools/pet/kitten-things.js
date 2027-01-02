@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - what is around the kitten (pixel art): where it rides and hides, the gold of a boss, water, fire, and
+    Levelkin - what is around the kitten (pixel art): where it rides and hides, the gold of a boss, water, fire, and
     the shadows that it casts when it sleeps.
 
     Each one is drawn on the kitten that it gets, over what it has already.

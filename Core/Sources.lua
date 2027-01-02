@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Source attribution
+    Levelkin - Source attribution
     PLAYER_XP_UPDATE does not say where experience came from, so the source is
     inferred from "hints" observed around the moment of the gain:
 

@@ -1,9 +1,9 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Preferences
+    Levelkin - Preferences
     What the player can choose: which values each preference takes, the one it
     has until somebody changes it, and the only way to change it.
 
-    They are saved in XPLedgerDB.settings. A path names each one: "style", or
+    They are saved in LevelkinDB.settings. A path names each one: "style", or
     "pet.scale" for the ones that belong to a part of the addon. To read one,
     ns.settings.pet.scale is enough, and makes no garbage.
 
@@ -150,7 +150,7 @@ function Preferences:Set(path, value)
     end
 end
 
---- A copy of everything the player chose, in the shape of XPLedgerDB.settings, except what is a consent.
+--- A copy of everything the player chose, in the shape of LevelkinDB.settings, except what is a consent.
 function Preferences:Copy()
     local copy = {}
     for path, preference in pairs(PREFERENCES) do

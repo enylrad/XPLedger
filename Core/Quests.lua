@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Quest log experience
+    Levelkin - Quest log experience
     Adds up the experience waiting in the quest log: the completed quests
     that only need to be turned in, and the whole log.
 ------------------------------------------------------------------------------]]

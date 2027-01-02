@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Options: the page of the pet
+    Levelkin - Options: the page of the pet
     What is in it, one table for each section. What a line can say is in
     UI\Options.lua, which makes the page. The preview is the only line that the
     addon draws.
@@ -126,7 +126,7 @@ Options.PET_SECTIONS = {
                 ns.Pet:SetSpecies(species)
             end,
         },
-        { template = "XPLedgerPetPreviewTemplate", text = "OPT_PET_PREVIEW", draw = DrawPreview },
+        { template = "LevelkinPetPreviewTemplate", text = "OPT_PET_PREVIEW", draw = DrawPreview },
         { path = "pet.scale", text = "OPT_PET_SCALE", describe = FormatScale },
         { path = "pet.showAtMaxLevel", text = "OPT_PET_MAX_LEVEL" },
         {

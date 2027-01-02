@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet, in the air
+    Levelkin - Pet, in the air
     Moves the drawing while the player jumps or falls, which Core/PetState.lua
     follows: it goes up, stays there as long as the player does, and lands on
     its feet in a little dust. Heights are in sprite pixels.

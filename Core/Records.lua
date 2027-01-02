@@ -1,10 +1,10 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Records
+    Levelkin - Records
     Account-wide personal bests, which the records page shows, plus a
     milestone message every 10 levels. Nothing tells that one was beaten: most
     of them grow with the level, so they would do it all the time.
 
-    XPLedgerDB.records = {
+    LevelkinDB.records = {
         levels      = { [level] = { value = played, key, at } },  fastest level
         sessionRate = { value, key, at }    best XP/hour of a session
         bestHour    = { value, key, at }    most XP gained in 60 minutes
@@ -164,7 +164,7 @@ function Records:RenameCharacter(oldKey, newKey)
     end
 end
 
---- The records that some characters hold, in the shape of XPLedgerDB.records.
+--- The records that some characters hold, in the shape of LevelkinDB.records.
 --- @param characters table { [key] = anything }
 function Records:GetHeldBy(characters)
     local records = Store()
@@ -183,7 +183,7 @@ function Records:GetHeldBy(characters)
 end
 
 --- Takes the records of a character that came from elsewhere, where they are better than the ones here.
---- @param others table|nil in the shape of XPLedgerDB.records
+--- @param others table|nil in the shape of LevelkinDB.records
 --- @param otherKey string what the character is called in it
 --- @param key string what it is called here
 function Records:Add(others, otherKey, key)

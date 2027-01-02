@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Main panel
+    Levelkin - Main panel
     Movable window opened from the bar, the pet, the broker displays, the
     addon compartment or /xpl. It is a shell that hosts views registered by the
     files in UI\Views. Each tab is a section (see SECTIONS) with one view, or
@@ -249,7 +249,7 @@ end
 
 function MainPanel:Build()
     Theme:FixStyle()
-    local frame = Theme:CreateWindow("XPLedgerMainPanel", CONTENT_WIDTH, CONTENT_HEIGHT, function()
+    local frame = Theme:CreateWindow("LevelkinMainPanel", CONTENT_WIDTH, CONTENT_HEIGHT, function()
         self:Close()
     end)
     frame:SetFrameStrata("HIGH")
@@ -272,7 +272,7 @@ function MainPanel:Build()
     end)
     frame:Hide()
 
-    self.escape = ns.WindowMotion.CreateEscape("XPLedgerMainPanelEscape", function()
+    self.escape = ns.WindowMotion.CreateEscape("LevelkinMainPanelEscape", function()
         self:Close()
     end)
 

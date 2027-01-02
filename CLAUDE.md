@@ -1,11 +1,11 @@
-# XPLedger
+# Levelkin
 
-XPLedger is an addon for World of Warcraft that tracks the experience rate of a character, estimates the time left to
+Levelkin is an addon for World of Warcraft that tracks the experience rate of a character, estimates the time left to
 level up and keeps the leveling history of every character of the account, with a pet that follows the progress and a
 ranking shared between friends. It never plays for the player or touches a protected action, never loses what a
 character has recorded, and sends nothing to anybody unless the player turns sharing on.
 
-This file is about XPLedger. The rules that hold in any repository of the owner (working together, code, git) are in
+This file is about Levelkin. The rules that hold in any repository of the owner (working together, code, git) are in
 `.claude/rules/general/`. Claude Code loads both; with another assistant, read them.
 
 ## Where things are
@@ -17,7 +17,7 @@ Read what the task needs, not everything.
 | Write Lua | [.claude/rules/lua.md](.claude/rules/lua.md) |
 | Write or translate a text, a pet line or the release notes | [.claude/rules/texts.md](.claude/rules/texts.md) |
 | Write a test, or know what is checked where | [.claude/rules/tests.md](.claude/rules/tests.md) |
-| Know what loads, and in which order | [XPLedger.toc](XPLedger.toc) |
+| Know what loads, and in which order | [Levelkin.toc](Levelkin.toc) |
 | Know how a flavor of the game differs | The header of [Core/Compat.lua](Core/Compat.lua) |
 | Know what the game answered already, before asking the owner to try it, or note what was learned | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) |
 | Know what is still to be done, or note something for later | [docs/ROADMAP.md](docs/ROADMAP.md) |

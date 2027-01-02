@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Easing
+    Levelkin - Easing
     How much of a motion is done at each moment. UI/Motion.lua moves what is seen
     with it.
 ------------------------------------------------------------------------------]]

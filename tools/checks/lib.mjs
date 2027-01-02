@@ -6,7 +6,7 @@ import luaparse from 'luaparse';
 
 export const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-export const ADDON_NAME = 'XPLedger';
+export const ADDON_NAME = 'Levelkin';
 export const TOC_FILE = `${ADDON_NAME}.toc`;
 
 /** Folders whose Lua is not the addon's own code. */

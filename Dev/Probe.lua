@@ -1,9 +1,9 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Probe (developer tool, never packaged)
+    Levelkin - Probe (developer tool, never packaged)
     /xpl probe env | xp | friends
 
     Asks the game what it answers, because no document says it for sure. Each
-    question saves a report in XPLedgerDB.dev, which the game writes to the disk
+    question saves a report in LevelkinDB.dev, which the game writes to the disk
     on /reload. What is asked and how to read it is in docs/WORKFLOW.md.
 
     A report never holds a name, a GUID, an account or anything somebody wrote.

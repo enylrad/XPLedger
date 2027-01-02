@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Localization
+    Levelkin - Localization
     Resolves user-facing strings through the active locale with an English
     fallback. The active locale can follow the client or be forced by the user
     in the options, and can be switched at runtime.
@@ -35,7 +35,7 @@ ns.L = setmetatable({}, {
         return value or key
     end,
     __newindex = function()
-        error("XPLedger: the localization table is read-only", 2)
+        error("Levelkin: the localization table is read-only", 2)
     end,
 })
 

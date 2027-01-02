@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - German (deDE)
+    Levelkin - German (deDE)
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -182,7 +182,7 @@ ns.Locales.deDE = {
     CHAR_HINT = "Klicke auf einen Charakter, um Stufen, Herkunft und Statistik zu sehen.",
     CHAR_CURRENT = "dieser Charakter",
     CHAR_DELETE = "Löschen",
-    CHAR_DELETE_CONFIRM = "Alle XPLedger-Daten von %s löschen?",
+    CHAR_DELETE_CONFIRM = "Alle Levelkin-Daten von %s löschen?",
     CHAR_SEEN_NOW = "Jetzt",
     CHAR_SEEN_AGO = "vor %s",
 
@@ -300,7 +300,7 @@ ns.Locales.deDE = {
     STYLE_blizzard = "Blizzard (wie das Spiel)",
     STYLE_minimal = "Minimal",
     OPT_STYLE_RELOAD = "Der Stil gilt erst, wenn die Oberfläche neu geladen ist. Jetzt neu laden?",
-    RELOAD_TEXT = "XPLedger spricht diese Sprache schon. Damit auch diese Seite sie spricht, muss die Oberfläche neu geladen werden.",
+    RELOAD_TEXT = "Levelkin spricht diese Sprache schon. Damit auch diese Seite sie spricht, muss die Oberfläche neu geladen werden.",
     RELOAD_NOW = "Jetzt neu laden",
     RELOAD_LATER = "Später",
     OPT_RATE_WINDOW = "Zeitraum fürs Tempo",
@@ -373,9 +373,9 @@ ns.Locales.deDE = {
     TRANSFER_REPLACE_CONFIRM = "Du verlierst, was du von %s hast, und der Inhalt des Textes tritt an seine Stelle. Das lässt sich nicht rückgängig machen. Ersetzen?",
     TRANSFER_DONE = "Der Text wurde importiert.",
     TRANSFER_RELOAD = "Einige Optionen gelten erst, wenn die Oberfläche neu geladen ist. Jetzt neu laden?",
-    TRANSFER_PROBLEM_foreign = "Dieser Text stammt nicht von XPLedger.",
+    TRANSFER_PROBLEM_foreign = "Dieser Text stammt nicht von Levelkin.",
     TRANSFER_PROBLEM_cut = "Das Ende dieses Textes fehlt. Kopiere ihn noch einmal ganz.",
-    TRANSFER_PROBLEM_newer = "Dieser Text stammt von einer neueren Version von XPLedger. Aktualisiere das Addon und versuche es erneut.",
+    TRANSFER_PROBLEM_newer = "Dieser Text stammt von einer neueren Version von Levelkin. Aktualisiere das Addon und versuche es erneut.",
     TRANSFER_PROBLEM_damaged = "Dieser Text ist beschädigt und nicht lesbar. Es wurde nichts geändert.",
 
     -- Friends ranking options
@@ -383,7 +383,7 @@ ns.Locales.deDE = {
     OPT_RANK_SHARE = "Meinen Fortschritt teilen",
     OPT_RANK_SHARE_FULL = "Meinen Fortschritt mit Freunden teilen.",
     OPT_RANK_NOTIFY = "Melden, wenn ein Freund stirbt",
-    OPT_RANK_DESC = "Ist das eingeschaltet, siehst du deine Freunde im Reiter Charaktere. Nur deine Battle.net-Freunde, die XPLedger mit dieser Option nutzen, sehen dich, solange ihr gleichzeitig online seid.\n\nGeteilt wird für jeden Charakter: Stufe und Fortschritt, Tode, EP pro Stunde, Optimierung (Stufen pro aktiver Stunde), Zeit bis zum Aufstieg, Spielzeit, getötete Monster, Quests, Instanzen und EP nach Quelle.\n\nDie Meldungen kommen vom Haustier, wenn es zu sehen ist, sonst als Nachricht in der Mitte des Bildschirms.",
+    OPT_RANK_DESC = "Ist das eingeschaltet, siehst du deine Freunde im Reiter Charaktere. Nur deine Battle.net-Freunde, die Levelkin mit dieser Option nutzen, sehen dich, solange ihr gleichzeitig online seid.\n\nGeteilt wird für jeden Charakter: Stufe und Fortschritt, Tode, EP pro Stunde, Optimierung (Stufen pro aktiver Stunde), Zeit bis zum Aufstieg, Spielzeit, getötete Monster, Quests, Instanzen und EP nach Quelle.\n\nDie Meldungen kommen vom Haustier, wenn es zu sehen ist, sonst als Nachricht in der Mitte des Bildschirms.",
     OPT_RESET_CHAR = "Diesen Charakter zurücksetzen",
     OPT_RESET_CHAR_BUTTON = "Zurücksetzen",
     OPT_RESET_CHAR_CONFIRM = "Den Stufenverlauf dieses Charakters löschen? Das lässt sich nicht rückgängig machen. Exportiere vorher, wenn du eine Kopie behalten willst.",
@@ -574,7 +574,7 @@ ns.Locales.deDE = {
     OPT_PET_CHEER_TEST_BUTTON = "Probieren",
     OPT_PET_CHEER_HIDDEN = "Zeige erst das Haustier an, um zu hören, was es zu sagen hat.",
     OPT_PET_CHEER_DESC = "Texte in seiner Sprechblase über das, was du gerade tust: kämpfen, questen, schwimmen, angeln, tanzen, ausruhen... Der Murloc feuert dich auf Murlocisch an (mrgl!). Nihil ist ein lieber Pessimist: Es feuert dich an, indem es dich daran erinnert, dass alles in der Leere endet. Schnurrache miaut nur und hat deshalb keine.",
-    WELCOME_TITLE = "Willkommen bei XPLedger",
+    WELCOME_TITLE = "Willkommen bei Levelkin",
     WELCOME_LEAD = "Es zählt deine Erfahrung schon mit. Möchtest du beim Leveln Gesellschaft haben?",
     WELCOME_NAME_murloc = "Mrgl",
     WELCOME_NAME_void = "Nihil",

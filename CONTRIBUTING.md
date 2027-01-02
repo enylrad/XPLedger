@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in XPLedger. You can write in English or in Spanish.
+Thanks for your interest in Levelkin. You can write in English or in Spanish.
 
 ## Issues
 

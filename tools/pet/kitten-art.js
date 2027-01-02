@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - the kitten (pixel art): its gestures.
+    Levelkin - the kitten (pixel art): its gestures.
 
     A real cat: it goes on its four legs, sits and lies down, and never stands up. Each gesture has eight drawings of
     its own instead of four with one between each two, as its body changes too much from one to the next. They are made

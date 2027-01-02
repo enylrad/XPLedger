@@ -12,8 +12,8 @@ paths:
   with `ns:NewModule` and starts in `OnInitialize` and `OnLogin`. By then every file of the TOC has loaded, so nothing
   asks if a module exists. No new global: the ones that exist are listed in `.luacheckrc`, and a frame only gets a
   global name when the game needs one.
-- **A new file goes into `XPLedger.toc` in the same commit**, after what it needs. `Core/Core.lua` loads first and
-  `XPLedger.lua` last.
+- **A new file goes into `Levelkin.toc` in the same commit**, after what it needs. `Core/Core.lua` loads first and
+  `Levelkin.lua` last.
 - **One code for every flavor.** The TOC names twelve versions of the game, in four families: Retail, Forever, Classic
   Era and the Classic progression realms. An API that differs between them is called only from `Core/Compat.lua`, which
   probes for it (`if C_Thing and C_Thing.Get then`) and never branches on the flavor. Register events with
@@ -31,7 +31,7 @@ paths:
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
   message with `ns:SendMessage`, and `UI/` listens. A message is always `ns.MESSAGES.<NAME>`, never its text, and a new
   one is added to that table (`Core/Core.lua`) with what goes along with it. Logic comes with its test.
-- **What is saved outlives the version.** `XPLedgerDB` is read by every later version: a change of its shape is a
+- **What is saved outlives the version.** `LevelkinDB` is read by every later version: a change of its shape is a
   new entry in `MIGRATIONS` (`Core/Database.lua`), with a test that loads the old shape, and never a check in the module
   that reads it. Every list that grows has a named cap.
 - **What the player chooses is a preference**, described once in `Core/Preferences.lua`: its default and the values it

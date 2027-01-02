@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Runs view
+    Levelkin - Runs view
     The dungeon, delve and scenario runs of the selected character: summary
     tiles and a table of the latest ones.
 ------------------------------------------------------------------------------]]

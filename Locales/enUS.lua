@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - English (base locale)
+    Levelkin - English (base locale)
     Every key used by the addon must exist here, and every other locale has the same keys: see
     tools/checks/locales.mjs.
 ------------------------------------------------------------------------------]]
@@ -184,7 +184,7 @@ ns.Locales.enUS = {
     CHAR_HINT = "Click a character to see its levels, origin and stats.",
     CHAR_CURRENT = "this character",
     CHAR_DELETE = "Delete",
-    CHAR_DELETE_CONFIRM = "Delete all XPLedger data for %s?",
+    CHAR_DELETE_CONFIRM = "Delete all Levelkin data for %s?",
     CHAR_SEEN_NOW = "Now",
     CHAR_SEEN_AGO = "%s ago",
 
@@ -302,7 +302,7 @@ ns.Locales.enUS = {
     STYLE_blizzard = "Blizzard (game style)",
     STYLE_minimal = "Minimal",
     OPT_STYLE_RELOAD = "The interface style is applied after reloading the interface. Reload now?",
-    RELOAD_TEXT = "XPLedger already speaks this language. To read this page in it too, the interface has to be reloaded.",
+    RELOAD_TEXT = "Levelkin already speaks this language. To read this page in it too, the interface has to be reloaded.",
     RELOAD_NOW = "Reload now",
     RELOAD_LATER = "Later",
     OPT_RATE_WINDOW = "Rate window",
@@ -375,9 +375,9 @@ ns.Locales.enUS = {
     TRANSFER_REPLACE_CONFIRM = "You lose what you have of %s, and what is in the text takes its place. It cannot be undone. Replace it?",
     TRANSFER_DONE = "The text has been imported.",
     TRANSFER_RELOAD = "Some options are applied after reloading the interface. Reload now?",
-    TRANSFER_PROBLEM_foreign = "This text was not written by XPLedger.",
+    TRANSFER_PROBLEM_foreign = "This text was not written by Levelkin.",
     TRANSFER_PROBLEM_cut = "The end of this text is missing. Copy it again, whole.",
-    TRANSFER_PROBLEM_newer = "A newer version of XPLedger wrote this text. Update the addon and try again.",
+    TRANSFER_PROBLEM_newer = "A newer version of Levelkin wrote this text. Update the addon and try again.",
     TRANSFER_PROBLEM_damaged = "This text is damaged and cannot be read. Nothing was changed.",
 
     -- Friends ranking options
@@ -385,7 +385,7 @@ ns.Locales.enUS = {
     OPT_RANK_SHARE = "Share my progress",
     OPT_RANK_SHARE_FULL = "Share my progress with friends.",
     OPT_RANK_NOTIFY = "Tell me when a friend dies",
-    OPT_RANK_DESC = "Turning it on shows your friends in the Characters tab. Only your Battle.net friends who use XPLedger with this option on see you, while you are online at the same time.\n\nShared for each character: level and progress, deaths, XP per hour, optimization (levels per active hour), time to level, time played, kills, quests, runs and XP by source.\n\nNotices come from the pet when it is shown, otherwise as a message in the middle of the screen.",
+    OPT_RANK_DESC = "Turning it on shows your friends in the Characters tab. Only your Battle.net friends who use Levelkin with this option on see you, while you are online at the same time.\n\nShared for each character: level and progress, deaths, XP per hour, optimization (levels per active hour), time to level, time played, kills, quests, runs and XP by source.\n\nNotices come from the pet when it is shown, otherwise as a message in the middle of the screen.",
     OPT_RESET_CHAR = "Reset this character",
     OPT_RESET_CHAR_BUTTON = "Reset",
     OPT_RESET_CHAR_CONFIRM = "Delete the leveling history of this character? It cannot be undone. To keep a copy, export it first.",
@@ -576,7 +576,7 @@ ns.Locales.enUS = {
     OPT_PET_CHEER_TEST_BUTTON = "Try",
     OPT_PET_CHEER_HIDDEN = "Show the pet first to hear what it has to say.",
     OPT_PET_CHEER_DESC = "Text messages in its speech bubble, about what you are doing: fighting, questing, swimming, fishing, dancing, resting... The murloc cheers you on in murloc (mrgl!). Nihil is a sweet pessimist: it cheers you on by reminding you that everything ends in the Void. Purragon only meows, so it has none.",
-    WELCOME_TITLE = "Welcome to XPLedger",
+    WELCOME_TITLE = "Welcome to Levelkin",
     WELCOME_LEAD = "It is already counting your experience. Would you like some company while you level up?",
     WELCOME_NAME_murloc = "Mrgl",
     WELCOME_NAME_void = "Nihil",

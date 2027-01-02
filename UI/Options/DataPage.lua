@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Options: the page of the data
+    Levelkin - Options: the page of the data
     What is in it, one table for each section. What a line can say is in
     UI\Options.lua, which makes the page. What the data takes is the only line
     that the addon draws.
@@ -138,7 +138,7 @@ Options.DATA_SECTIONS = {
     {
         title = "OPT_SECTION_SIZE",
         help = "OPT_SIZE_DESC",
-        { template = "XPLedgerDataSizesTemplate", text = "OPT_SIZE_TOTAL", draw = DrawSizes },
+        { template = "LevelkinDataSizesTemplate", text = "OPT_SIZE_TOTAL", draw = DrawSizes },
     },
     {
         title = "OPT_SECTION_TRANSFER",

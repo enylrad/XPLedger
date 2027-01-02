@@ -6,7 +6,7 @@ local OWN_ACCOUNT = 99
 
 --- Types /xpl probe and returns what it saved of each question, the newest last.
 local function Probe(ns, question)
-    _G.SlashCmdList.XPLEDGER("probe " .. question)
+    _G.SlashCmdList.LEVELKIN("probe " .. question)
     return ns.db.dev and ns.db.dev.probe
 end
 
@@ -60,7 +60,7 @@ test("a secret value is only known to be secret", function()
         return value == "enUS"
     end
     local ns = suite.load()
-    suite.game.fire("ADDON_LOADED", "XPLedger")
+    suite.game.fire("ADDON_LOADED", "Levelkin")
     suite.game.fire("PLAYER_LOGIN")
     equal(Probe(ns, "env")[1].answers["GetLocale()"], "<secret>")
 end)

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Friends ranking: the queue
+    Levelkin - Friends ranking: the queue
     Messages wait here for their turn, so that the game does not refuse them:
       - a pending message gives way to a newer one of its kind, and U to any
         that carries the progress;

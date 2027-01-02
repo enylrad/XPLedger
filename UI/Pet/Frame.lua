@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: the frame
+    Levelkin - Pet: the frame
     Everything on the screen around the drawing: the speech bubble, the tooltip
     and the highlight of the Edit Mode, and what the mouse does. Where it is and
     what it stands on are in UI\Bar.lua.
@@ -47,7 +47,7 @@ function Pet.CreateSpeech(parent)
 end
 
 function Pet:Build()
-    local frame = CreateFrame("Button", "XPLedgerPet", UIParent)
+    local frame = CreateFrame("Button", "LevelkinPet", UIParent)
     frame:SetFrameStrata("MEDIUM")
     frame:EnableMouse(true)
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")

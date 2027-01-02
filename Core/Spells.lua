@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Spells
+    Levelkin - Spells
     Answers "which class abilities become available at this level?" using only
     what the running client knows, because no reliable per-level database
     exists for every flavor (WoW Forever changed the classes).
@@ -23,7 +23,7 @@
         a hidden tooltip and GetSpell.
       - Profession rows and hunter pet-learn rows are skipped.
 
-    Saved data: XPLedgerDB.trainerCache = {
+    Saved data: LevelkinDB.trainerCache = {
         version = CACHE_VERSION,
         [classFile] = { [raceFile] = { [spellID] = { level, cost } } },
     }

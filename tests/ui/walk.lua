@@ -9,7 +9,8 @@
 
 local readAddon, readTests, addonFiles, flavor, visit = ...
 
-local ADDON_NAME = "XPLedger"
+local ADDON_NAME = "Levelkin"
+local RANKING_PREFIX = "XPLedger" -- the old name, which the messages of the ranking keep
 local HOUR = 3600
 local FRIEND_ACCOUNT = 77
 local DEADMINES, FISHING = 36, 131474 -- the numbers of a dungeon and of a spell
@@ -89,7 +90,7 @@ local function Level(hoursAgo, xp, played)
 end
 
 if not visit.isFirst then
-    _G.XPLedgerDB = {
+    _G.LevelkinDB = {
         settings = {
             style = visit.style,
             pet = { asked = true, enabled = true, species = visit.species },
@@ -160,7 +161,7 @@ if not visit.isFirst then
         },
         records = { levels = {} },
     }
-    local saved = _G.XPLedgerDB
+    local saved = _G.LevelkinDB
     local record = saved.characters[game.key]
     for level = 1, 7 do
         record.levels[level] = Level(50 - level, 700)
@@ -190,7 +191,7 @@ end
 
 local function Type(command)
     interface.step("/xpl " .. command)
-    SlashCmdList.XPLEDGER(command)
+    SlashCmdList.LEVELKIN(command)
     interface.wait(0.5)
 end
 
@@ -298,7 +299,7 @@ end
 --- Clicks the pet some times in a row, and leaves it until it is calm.
 local function PokePet(times)
     for _ = 1, times do
-        interface.click(_G.XPLedgerPet)
+        interface.click(_G.LevelkinPet)
         interface.wait(0.5)
     end
     interface.wait(PET_REST)
@@ -313,7 +314,7 @@ end
 local function HearFromFriend(kind, level, deaths)
     local message = "4;%s;Friend-Testrealm;MAGE;%d;500;%d;9000;1200;36000;150;40;2;85;60;30;5;0;5;%d"
     message = message:format(kind, level, deaths, time())
-    game.fire("BN_CHAT_MSG_ADDON", ADDON_NAME, message, "WHISPER", FRIEND_ACCOUNT)
+    game.fire("BN_CHAT_MSG_ADDON", RANKING_PREFIX, message, "WHISPER", FRIEND_ACCOUNT)
     interface.wait(1)
 end
 
@@ -462,15 +463,15 @@ PokePet(PET_PATIENCE)
 
 interface.step("the bar, hidden under the pet")
 ns.Bar:SetShown(false)
-_G.XPLedgerPet:GetScript("OnEnter")(_G.XPLedgerPet)
-_G.XPLedgerPet:GetScript("OnLeave")(_G.XPLedgerPet)
+_G.LevelkinPet:GetScript("OnEnter")(_G.LevelkinPet)
+_G.LevelkinPet:GetScript("OnLeave")(_G.LevelkinPet)
 interface.step("the bar, as it was")
 ns.Bar:SetShown(true)
 interface.step("the pet, locked")
-interface.rightClick(_G.XPLedgerPet)
+interface.rightClick(_G.LevelkinPet)
 interface.wait(1)
 interface.step("the pet, as it was")
-interface.rightClick(_G.XPLedgerPet)
+interface.rightClick(_G.LevelkinPet)
 interface.step("the bar, twice as large")
 ns.Preferences:Set("bar.scale", 2)
 ns.Preferences:Set("bar.scale", 1)
@@ -570,7 +571,7 @@ interface.wait(2)
 interface.pressEscape()
 interface.wait(1)
 interface.step("open again")
-SlashCmdList.XPLEDGER("")
+SlashCmdList.LEVELKIN("")
 interface.wait(1)
 
 interface.step("the level")
@@ -593,7 +594,7 @@ end
 player.rested = 300
 game.fire("QUEST_ACCEPTED")
 interface.wait(3)
-local bar = _G.XPLedgerBar
+local bar = _G.LevelkinBar
 interface.step("the summary of the bar")
 bar:GetScript("OnEnter")(bar)
 interface.step("the summary of the bar, locked")
@@ -689,9 +690,9 @@ game.inInstance, game.instanceType, game.maxLevel = false, "none", usualMaxLevel
 ns.settings.pet.cheer, ns.settings.pet.cheerSeconds = false, usualCheer
 
 interface.step("a click on the bar")
-interface.click(_G.XPLedgerBar)
+interface.click(_G.LevelkinBar)
 interface.wait(1)
-interface.click(_G.XPLedgerBar)
+interface.click(_G.LevelkinBar)
 interface.wait(1)
 
 Type("config")
@@ -743,8 +744,8 @@ ns.Pet:SetSpecies("kitten")
 PokePet(CALM_CLICKS)
 game.fire("ACHIEVEMENT_EARNED")
 interface.wait(PET_REST)
-_G.XPLedgerPet:GetScript("OnEnter")(_G.XPLedgerPet)
-_G.XPLedgerPet:GetScript("OnLeave")(_G.XPLedgerPet)
+_G.LevelkinPet:GetScript("OnEnter")(_G.LevelkinPet)
+_G.LevelkinPet:GetScript("OnLeave")(_G.LevelkinPet)
 interface.step("the kitten, in the air")
 interface.withLuck(1, function() -- without a game with its ball, which sounds the same
     Jump(0.8)

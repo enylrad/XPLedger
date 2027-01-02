@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Level up summary
+    Levelkin - Level up summary
     A banner over the character shown on every level up (WoW Forever only for
     now), drawn like the game's own announcements rather than as a box:
 

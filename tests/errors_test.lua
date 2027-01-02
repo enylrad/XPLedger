@@ -18,7 +18,7 @@ local function LoginWithBrokenModule(hook)
     function after:OnLogin()
         calls[#calls + 1] = "login"
     end
-    game.fire("ADDON_LOADED", "XPLedger")
+    game.fire("ADDON_LOADED", "Levelkin")
     game.fire("PLAYER_LOGIN")
     return ns, calls
 end
@@ -86,17 +86,17 @@ end)
 
 test("without the saved data nothing starts, and the data stays as it was", function()
     for _, hook in ipairs({ "OnInitialize", "OnLogin" }) do
-        _G.XPLedgerDB = { characters = { ["Other-Testrealm"] = { level = 40 } } }
+        _G.LevelkinDB = { characters = { ["Other-Testrealm"] = { level = 40 } } }
         local ns = suite.load()
         ns.Database[hook] = Break
         local hasStarted = false
         ns:NewModule("After").OnLogin = function()
             hasStarted = true
         end
-        game.fire("ADDON_LOADED", "XPLedger")
+        game.fire("ADDON_LOADED", "Levelkin")
         game.fire("PLAYER_LOGIN")
         equal(hasStarted, false, hook)
-        equal(_G.XPLedgerDB.characters["Other-Testrealm"].level, 40)
+        equal(_G.LevelkinDB.characters["Other-Testrealm"].level, 40)
         ExpectReported(1)
         game.logout()
     end

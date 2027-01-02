@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: states
+    Levelkin - Pet: states
     Shows what the pet is doing, which picks its animation and its particles.
     Core/PetState.lua decides it, and says what every state and reaction is.
 ------------------------------------------------------------------------------]]

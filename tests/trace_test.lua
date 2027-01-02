@@ -24,7 +24,7 @@ end
 --- The entries without their moment.
 local function Entries()
     local entries = {}
-    for i, entry in ipairs(_G.XPLedgerDB.log) do
+    for i, entry in ipairs(_G.LevelkinDB.log) do
         entries[i] = entry:match("^%d+ (.+)$")
     end
     return entries
@@ -39,7 +39,7 @@ test("nothing is written until the player turns the log on", function()
     game.fire("CHAT_MSG_COMBAT_XP_GAIN", "You gain 100 experience.")
     GainTo(100)
     game.advance(600)
-    equal(_G.XPLedgerDB.log, {})
+    equal(_G.LevelkinDB.log, {})
     ns.Trace:Toggle()
     equal(Entries(), { "ON" })
     ns.Trace:Toggle()
@@ -77,18 +77,18 @@ test("the commands tell the last ten entries, and forget them all", function()
         ns.Trace:Write("LOGIN", i)
     end
     local before = #game.chat
-    _G.SlashCmdList.XPLEDGER("log")
+    _G.SlashCmdList.LEVELKIN("log")
     equal(#game.chat - before, 11, "how many there are, and ten")
     equal(game.chat[before + 2]:match("LOGIN %d+$"), "LOGIN 3")
-    _G.SlashCmdList.XPLEDGER("log clear")
-    equal(_G.XPLedgerDB.log, {})
+    _G.SlashCmdList.LEVELKIN("log clear")
+    equal(_G.LevelkinDB.log, {})
 end)
 
 test("deleting everything empties it too", function()
     local ns = StartOn()
     ns.Trace:Write("LOGIN", 1)
     ns.Database:ResetAll()
-    equal(_G.XPLedgerDB.log, {})
+    equal(_G.LevelkinDB.log, {})
 end)
 
 --------------------------------------------------------------------------------

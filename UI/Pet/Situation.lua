@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: the situation of the player
+    Levelkin - Pet: the situation of the player
     Follows what happens to the player (fights, deaths, levels, fishing, jumps,
     emotes, doing nothing) and tells it to Core/PetState.lua, which decides how
     the pet feels about it.

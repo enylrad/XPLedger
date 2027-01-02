@@ -3,7 +3,7 @@
     Links this repository into the AddOns folder of every installed WoW flavor.
 
 .DESCRIPTION
-    Creates a directory junction named XPLedger inside <WowRoot>\<flavor>\Interface\AddOns
+    Creates a directory junction named Levelkin inside <WowRoot>\<flavor>\Interface\AddOns
     for each flavor folder found (_retail_, _classic_, _classic_era_, _anniversary_,
     _classic_beta_, _ptr_, ...). Junctions do not require administrator rights and let
     the game load the working copy directly, so a /reload picks up code changes.
@@ -28,7 +28,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$addonName = "XPLedger"
+$addonName = "Levelkin"
 $source = Split-Path -Parent $PSScriptRoot
 
 if (-not (Test-Path $WowRoot)) {

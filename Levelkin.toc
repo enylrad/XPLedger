@@ -1,5 +1,5 @@
 ## Interface: 120100, 120105, 120007, 16001, 11509, 11508, 20506, 20505, 38002, 40402, 50504, 50503
-## Title: |cff4fc3f7XP|rLedger
+## Title: |cff4fc3f7Level|rkin
 ## Notes: Tracks your experience rate, estimates the time left to level up and keeps a leveling history for all your characters.
 ## Notes-esES: Controla tu ritmo de experiencia, estima el tiempo que falta para subir de nivel y guarda el historial de subida de todos tus personajes.
 ## Notes-esMX: Controla tu ritmo de experiencia, estima el tiempo que falta para subir de nivel y guarda el historial de subida de todos tus personajes.
@@ -18,11 +18,11 @@
 ## Category-deDE: Quests
 ## Category-ptBR: Missões
 ## Category-itIT: Missioni
-## IconTexture: Interface\AddOns\XPLedger\Media\Icon.tga
-## SavedVariables: XPLedgerDB
-## AddonCompartmentFunc: XPLedger_OnAddonCompartmentClick
-## AddonCompartmentFuncOnEnter: XPLedger_OnAddonCompartmentEnter
-## AddonCompartmentFuncOnLeave: XPLedger_OnAddonCompartmentLeave
+## IconTexture: Interface\AddOns\Levelkin\Media\Icon.tga
+## SavedVariables: LevelkinDB
+## AddonCompartmentFunc: Levelkin_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Levelkin_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Levelkin_OnAddonCompartmentLeave
 
 Libs\embeds.xml
 
@@ -130,4 +130,4 @@ Dev\Probe.lua
 Dev\Secrets.lua
 #@end-do-not-package@
 
-XPLedger.lua
+Levelkin.lua

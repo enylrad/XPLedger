@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Choice motion
+    Levelkin - Choice motion
     Moves the buttons of a group where one is chosen: the light of the one that
     is pointed at comes and goes, that button grows a little, and the mark of the
     chosen one goes from button to button.

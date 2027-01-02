@@ -4,7 +4,7 @@
     each test, so no test sees what another one left behind.
 ------------------------------------------------------------------------------]]
 
-local ADDON_NAME = "XPLedger"
+local ADDON_NAME = "Levelkin"
 
 local readSource, addonFiles, flavor = ...
 local traceback = debug.traceback
@@ -35,7 +35,7 @@ end
 
 --- Loads the addon and logs the character in, with `saved` as the saved variables. Returns the namespace.
 function suite.login(saved)
-    _G.XPLedgerDB = saved
+    _G.LevelkinDB = saved
     local ns = suite.load()
     suite.game.fire("ADDON_LOADED", ADDON_NAME)
     suite.game.fire("PLAYER_LOGIN")

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - French (frFR)
+    Levelkin - French (frFR)
     The marks after a space (! ? : ;) have a no-break space before them, as the texts of the client.
 ------------------------------------------------------------------------------]]
 
@@ -183,7 +183,7 @@ ns.Locales.frFR = {
     CHAR_HINT = "Cliquez sur un personnage pour voir ses niveaux, son origine et ses stats.",
     CHAR_CURRENT = "ce personnage",
     CHAR_DELETE = "Supprimer",
-    CHAR_DELETE_CONFIRM = "Supprimer toutes les données XPLedger de %s ?",
+    CHAR_DELETE_CONFIRM = "Supprimer toutes les données Levelkin de %s ?",
     CHAR_SEEN_NOW = "En ligne",
     CHAR_SEEN_AGO = "il y a %s",
 
@@ -301,7 +301,7 @@ ns.Locales.frFR = {
     STYLE_blizzard = "Blizzard (style du jeu)",
     STYLE_minimal = "Minimal",
     OPT_STYLE_RELOAD = "Le style s’applique après le rechargement de l’interface. Recharger maintenant ?",
-    RELOAD_TEXT = "XPLedger parle déjà cette langue. Pour que cette page la parle aussi, il faut recharger l’interface.",
+    RELOAD_TEXT = "Levelkin parle déjà cette langue. Pour que cette page la parle aussi, il faut recharger l’interface.",
     RELOAD_NOW = "Recharger",
     RELOAD_LATER = "Plus tard",
     OPT_RATE_WINDOW = "Période de calcul",
@@ -374,9 +374,9 @@ ns.Locales.frFR = {
     TRANSFER_REPLACE_CONFIRM = "Vous perdez ce que vous avez de %s, et le contenu du texte prend sa place. C’est irréversible. Remplacer ?",
     TRANSFER_DONE = "Le texte a été importé.",
     TRANSFER_RELOAD = "Certaines options s’appliquent après le rechargement de l’interface. Recharger maintenant ?",
-    TRANSFER_PROBLEM_foreign = "Ce texte n’a pas été écrit par XPLedger.",
+    TRANSFER_PROBLEM_foreign = "Ce texte n’a pas été écrit par Levelkin.",
     TRANSFER_PROBLEM_cut = "Il manque la fin de ce texte. Copiez-le de nouveau en entier.",
-    TRANSFER_PROBLEM_newer = "Ce texte vient d’une version plus récente de XPLedger. Mettez l’addon à jour et réessayez.",
+    TRANSFER_PROBLEM_newer = "Ce texte vient d’une version plus récente de Levelkin. Mettez l’addon à jour et réessayez.",
     TRANSFER_PROBLEM_damaged = "Ce texte est endommagé et illisible. Rien n’a été modifié.",
 
     -- Friends ranking options
@@ -384,7 +384,7 @@ ns.Locales.frFR = {
     OPT_RANK_SHARE = "Partager ma progression",
     OPT_RANK_SHARE_FULL = "Partager ma progression avec mes amis.",
     OPT_RANK_NOTIFY = "Me prévenir si un ami meurt",
-    OPT_RANK_DESC = "En l’activant, vous voyez vos amis dans l’onglet Personnages. Seuls vos contacts Battle.net qui utilisent XPLedger avec cette option activée vous voient, quand vous êtes en ligne en même temps.\n\nPartagé pour chaque personnage : niveau et progression, morts, XP par heure, optimisation (niveaux par heure d’activité), temps avant le niveau suivant, temps joué, monstres tués, quêtes, instances et XP par source.\n\nC’est la mascotte qui donne les nouvelles quand elle est affichée, sinon un message au milieu de l’écran.",
+    OPT_RANK_DESC = "En l’activant, vous voyez vos amis dans l’onglet Personnages. Seuls vos contacts Battle.net qui utilisent Levelkin avec cette option activée vous voient, quand vous êtes en ligne en même temps.\n\nPartagé pour chaque personnage : niveau et progression, morts, XP par heure, optimisation (niveaux par heure d’activité), temps avant le niveau suivant, temps joué, monstres tués, quêtes, instances et XP par source.\n\nC’est la mascotte qui donne les nouvelles quand elle est affichée, sinon un message au milieu de l’écran.",
     OPT_RESET_CHAR = "Réinitialiser ce personnage",
     OPT_RESET_CHAR_BUTTON = "Réinitialiser",
     OPT_RESET_CHAR_CONFIRM = "Supprimer l’historique de progression de ce personnage ? C’est irréversible. Pour en garder une copie, exportez-la d’abord.",
@@ -575,7 +575,7 @@ ns.Locales.frFR = {
     OPT_PET_CHEER_TEST_BUTTON = "Essayer",
     OPT_PET_CHEER_HIDDEN = "Affichez d’abord la mascotte pour entendre ce qu’elle a à dire.",
     OPT_PET_CHEER_DESC = "Des messages écrits dans sa bulle, sur ce que vous faites : combattre, faire des quêtes, nager, pêcher, danser, vous reposer... Le murloc vous encourage en murloc (mrgl !). Nihil est un doux pessimiste : il vous encourage en vous rappelant que tout finit dans le Vide. Ronragon ne fait que miauler, il n’en a donc pas.",
-    WELCOME_TITLE = "Bienvenue dans XPLedger",
+    WELCOME_TITLE = "Bienvenue dans Levelkin",
     WELCOME_LEAD = "Il compte déjà votre expérience. Un peu de compagnie pour monter de niveau ?",
     WELCOME_NAME_murloc = "Mrgl",
     WELCOME_NAME_void = "Nihil",

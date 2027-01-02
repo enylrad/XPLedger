@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Compatibility layer
+    Levelkin - Compatibility layer
     Hides the API differences between game flavors behind a small interface.
 
     Supported flavors:

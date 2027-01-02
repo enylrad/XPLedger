@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Options: the main page
+    Levelkin - Options: the main page
     What is in it, one table for each section. What a line can say is in
     UI\Options.lua, which makes the page.
 ------------------------------------------------------------------------------]]

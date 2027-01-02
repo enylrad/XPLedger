@@ -16,14 +16,15 @@ ignore = {
 -- Globals the addon defines or changes: the slash command, the entry points the TOC names
 -- (AddonCompartmentFunc...) and the tables of the game it adds entries to.
 globals = {
-    "SLASH_XPLEDGER1",
-    "SLASH_XPLEDGER2",
+    "SLASH_LEVELKIN1",
+    "SLASH_LEVELKIN2",
+    "SLASH_LEVELKIN3",
     "SlashCmdList",
     "StaticPopupDialogs",
     "UISpecialFrames",
-    "XPLedger_OnAddonCompartmentClick",
-    "XPLedger_OnAddonCompartmentEnter",
-    "XPLedger_OnAddonCompartmentLeave",
+    "Levelkin_OnAddonCompartmentClick",
+    "Levelkin_OnAddonCompartmentEnter",
+    "Levelkin_OnAddonCompartmentLeave",
 }
 
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to

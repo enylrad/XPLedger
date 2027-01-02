@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Instance runs
+    Levelkin - Instance runs
     Records every dungeon, delve or scenario run with the experience it gave.
 
     A run starts when the character enters a party or scenario instance and

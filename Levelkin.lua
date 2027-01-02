@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Bootstrap
+    Levelkin - Bootstrap
     Loaded last. Wires the saved variables, the module lifecycle and the slash
     commands together.
 ------------------------------------------------------------------------------]]
@@ -168,9 +168,10 @@ local commands = {
 -- Other names of a command.
 local ALIASES = { config = "options", amigos = "friends" }
 
-SLASH_XPLEDGER1 = "/xpl"
-SLASH_XPLEDGER2 = "/xpledger"
-SlashCmdList.XPLEDGER = function(input)
+SLASH_LEVELKIN1 = "/levelkin"
+SLASH_LEVELKIN2 = "/xpl"
+SLASH_LEVELKIN3 = "/xpledger"
+SlashCmdList.LEVELKIN = function(input)
     local command, args = strtrim(input or ""):lower():match("^(%S*)%s*(.-)$")
     local action = commands[ALIASES[command] or command] or ns.commands[command]
     if action then

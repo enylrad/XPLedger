@@ -1,5 +1,5 @@
 # Packaging metadata for the BigWigs packager (CurseForge / Wago / WoWInterface).
-package-as: XPLedger
+package-as: Levelkin
 
 manual-changelog:
   filename: CHANGELOG.md

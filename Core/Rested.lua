@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Rested experience
+    Levelkin - Rested experience
     Remembers the rested pool of every character, so the pool of the alts can
     be estimated while they are offline. It is saved each time it changes:
     some clients (Forever 1.60.1) already read every value as 0 at logout.

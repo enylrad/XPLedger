@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - History
+    Levelkin - History
     Persists the leveling history of each character:
 
       levels[n] = {

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Brazilian Portuguese (ptBR)
+    Levelkin - Brazilian Portuguese (ptBR)
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -182,7 +182,7 @@ ns.Locales.ptBR = {
     CHAR_HINT = "Clique em um personagem para ver seus níveis, origem e estatísticas.",
     CHAR_CURRENT = "este personagem",
     CHAR_DELETE = "Excluir",
-    CHAR_DELETE_CONFIRM = "Excluir todos os dados do XPLedger de %s?",
+    CHAR_DELETE_CONFIRM = "Excluir todos os dados do Levelkin de %s?",
     CHAR_SEEN_NOW = "Agora",
     CHAR_SEEN_AGO = "há %s",
 
@@ -300,7 +300,7 @@ ns.Locales.ptBR = {
     STYLE_blizzard = "Blizzard (estilo do jogo)",
     STYLE_minimal = "Minimalista",
     OPT_STYLE_RELOAD = "O estilo é aplicado depois de recarregar a interface. Recarregar agora?",
-    RELOAD_TEXT = "O XPLedger já fala este idioma. Para ler esta página nele também, é preciso recarregar a interface.",
+    RELOAD_TEXT = "O Levelkin já fala este idioma. Para ler esta página nele também, é preciso recarregar a interface.",
     RELOAD_NOW = "Recarregar agora",
     RELOAD_LATER = "Mais tarde",
     OPT_RATE_WINDOW = "Período de cálculo",
@@ -373,9 +373,9 @@ ns.Locales.ptBR = {
     TRANSFER_REPLACE_CONFIRM = "Você perde o que tem de %s, e fica o que está no texto. Não dá para desfazer. Trocar?",
     TRANSFER_DONE = "O texto foi importado.",
     TRANSFER_RELOAD = "Algumas opções só valem depois de recarregar a interface. Recarregar agora?",
-    TRANSFER_PROBLEM_foreign = "Este texto não foi escrito pelo XPLedger.",
+    TRANSFER_PROBLEM_foreign = "Este texto não foi escrito pelo Levelkin.",
     TRANSFER_PROBLEM_cut = "Falta o final deste texto. Copie de novo, inteiro.",
-    TRANSFER_PROBLEM_newer = "Este texto é de uma versão mais nova do XPLedger. Atualize o addon e tente de novo.",
+    TRANSFER_PROBLEM_newer = "Este texto é de uma versão mais nova do Levelkin. Atualize o addon e tente de novo.",
     TRANSFER_PROBLEM_damaged = "Este texto está danificado e não pode ser lido. Nada foi alterado.",
 
     -- Friends ranking options
@@ -383,7 +383,7 @@ ns.Locales.ptBR = {
     OPT_RANK_SHARE = "Compartilhar meu progresso",
     OPT_RANK_SHARE_FULL = "Compartilhar meu progresso com amigos.",
     OPT_RANK_NOTIFY = "Avisar se um amigo morrer",
-    OPT_RANK_DESC = "Ao ativar, você vê seus amigos na aba Personagens. Só veem você os amigos do Battle.net que usam o XPLedger com esta opção ativada, enquanto estão conectados ao mesmo tempo.\n\nCompartilhado de cada personagem: nível e progresso, mortes, XP por hora, otimização (níveis por hora ativa), tempo para subir, tempo jogado, abates, missões, instâncias e XP por fonte.\n\nQuem dá as notícias é a mascote, quando está visível. Se não, elas aparecem como mensagem no meio da tela.",
+    OPT_RANK_DESC = "Ao ativar, você vê seus amigos na aba Personagens. Só veem você os amigos do Battle.net que usam o Levelkin com esta opção ativada, enquanto estão conectados ao mesmo tempo.\n\nCompartilhado de cada personagem: nível e progresso, mortes, XP por hora, otimização (níveis por hora ativa), tempo para subir, tempo jogado, abates, missões, instâncias e XP por fonte.\n\nQuem dá as notícias é a mascote, quando está visível. Se não, elas aparecem como mensagem no meio da tela.",
     OPT_RESET_CHAR = "Redefinir este personagem",
     OPT_RESET_CHAR_BUTTON = "Redefinir",
     OPT_RESET_CHAR_CONFIRM = "Excluir o histórico de níveis deste personagem? Não dá para desfazer. Para guardar uma cópia, exporte antes.",
@@ -574,7 +574,7 @@ ns.Locales.ptBR = {
     OPT_PET_CHEER_TEST_BUTTON = "Testar",
     OPT_PET_CHEER_HIDDEN = "Mostre a mascote primeiro para ouvir o que ela tem a dizer.",
     OPT_PET_CHEER_DESC = "Mensagens de texto no balão dela, sobre o que você está fazendo: lutar, fazer missões, nadar, pescar, dançar, descansar... O murloc anima você em murloquês (mrgl!). Nihil é um pessimista adorável: anima você lembrando que tudo acaba no Caos. Ronragão só mia, então não tem nenhuma.",
-    WELCOME_TITLE = "Boas-vindas ao XPLedger",
+    WELCOME_TITLE = "Boas-vindas ao Levelkin",
     WELCOME_LEAD = "Ele já está contando sua experiência. Quer companhia enquanto sobe de nível?",
     WELCOME_NAME_murloc = "Mrgl",
     WELCOME_NAME_void = "Nihil",

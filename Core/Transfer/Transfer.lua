@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Transfer
+    Levelkin - Transfer
     Turns the characters and the preferences into a text that can be kept out of
     the game, or taken to another computer, and back.
 

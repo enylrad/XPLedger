@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Welcome
+    Levelkin - Welcome
     The window that who opens the addon for the first time sees once: four cards
     to choose which pet goes along, or none, the language it speaks, and the
     style of the interface. /xpl welcome opens it again.
@@ -257,7 +257,7 @@ end
 
 --- Creates the texts, the cards and the rest of what the window has. Returns them, with the window as `frame`.
 function Welcome:CreateWindow()
-    local frame = Theme:CreateBox(UIParent, "Frame", "XPLedgerWelcome")
+    local frame = Theme:CreateBox(UIParent, "Frame", "LevelkinWelcome")
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
@@ -545,7 +545,7 @@ function Welcome:Open()
     self:StopButtons()
     self.window.motion:Open()
     self.escape = self.escape
-        or ns.WindowMotion.CreateEscape("XPLedgerWelcomeEscape", function()
+        or ns.WindowMotion.CreateEscape("LevelkinWelcomeEscape", function()
             self:Close()
         end)
     self.escape:Show()

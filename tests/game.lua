@@ -397,7 +397,7 @@ _G.C_AddOnProfiler = {
         return game.cost.addons[metric] or 0
     end,
     GetAddOnMetric = function(name, metric)
-        return name == "XPLedger" and game.cost.addon[metric] or 0
+        return name == "Levelkin" and game.cost.addon[metric] or 0
     end,
 }
 
@@ -408,7 +408,7 @@ function _G.UpdateAddOnMemoryUsage()
 end
 
 function _G.GetAddOnMemoryUsage(name)
-    return name == "XPLedger" and countedKilobytes or 0
+    return name == "Levelkin" and countedKilobytes or 0
 end
 
 --------------------------------------------------------------------------------

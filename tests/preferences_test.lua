@@ -58,7 +58,7 @@ end
 test("a new player starts with the defaults, and they are saved", function()
     local ns = suite.login()
     equal(ns.settings, UntouchedSettings())
-    equal(_G.XPLedgerDB.settings, UntouchedSettings(), "what the game saves")
+    equal(_G.LevelkinDB.settings, UntouchedSettings(), "what the game saves")
 end)
 
 test("what the player chose before is loaded as it was, up to the end of each slider", function()

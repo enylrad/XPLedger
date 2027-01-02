@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Curve
+    Levelkin - Curve
     Turns the points of a graph into the ones of a smooth line. A point is a
     table with its x and its y, in pixels. UI/Graph.lua draws what comes out.
 ------------------------------------------------------------------------------]]

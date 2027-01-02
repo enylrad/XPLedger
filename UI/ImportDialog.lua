@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Import dialog
+    Levelkin - Import dialog
     Where the player pastes a text of Core\Transfer\Transfer.lua, sees what is in
     it and chooses what to bring. It is read as soon as it is pasted, and nothing
     is saved until the button is pressed.
@@ -171,7 +171,7 @@ local function DescribeOrigin()
 end
 
 local function CreateImportDialog()
-    local window = Theme:CreateDialog("XPLedgerImportDialog", WIDTH, HEIGHT)
+    local window = Theme:CreateDialog("LevelkinImportDialog", WIDTH, HEIGHT)
     Theme:SetLocalizedText(window.title, "TRANSFER_IMPORT_TITLE")
     window.lead = Theme:CreateText(window, "normal")
     window.lead:SetPoint("TOPLEFT", PADDING, LEAD_Y)

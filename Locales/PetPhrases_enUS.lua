@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - What the pets say (English). Shown as text in the speech
+    Levelkin - What the pets say (English). Shown as text in the speech
     bubble; see UI\Pet\Talk.lua for the layout of these tables.
 
     Each pet has its own personality and every line is written for it.

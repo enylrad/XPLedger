@@ -2,7 +2,7 @@
 # of GitHub. What was uploaded cannot be taken back, so nothing is until the tag passed every check. See
 # docs/RELEASING.md.
 #
-# .pkgmeta says what ships, and the X-Curse-Project-ID line of XPLedger.toc to which project of CurseForge. It needs the
+# .pkgmeta says what ships, and the X-Curse-Project-ID line of Levelkin.toc to which project of CurseForge. It needs the
 # secret CF_API_KEY of the repository: a CurseForge API token (CurseForge > account settings > API Tokens).
 name: Release
 
@@ -53,7 +53,7 @@ jobs:
       - run: npm ci
       - name: Keep only the notes of this version
         run: node tools/release-notes.mjs
-      # Zip file XPLedger-v0.3.1.zip, shown on CurseForge as "XPLedger v0.3.1". Only this step is given the secrets.
+      # Zip file Levelkin-v0.3.1.zip, shown on CurseForge as "Levelkin v0.3.1". Only this step is given the secrets.
       - name: Package and upload
         uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:

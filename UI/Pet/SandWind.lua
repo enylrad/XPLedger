@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: the whirlwind of sand
+    Levelkin - Pet: the whirlwind of sand
     What takes away the sand of the dragon and leaves the kitten in its middle:
     rings of grains, one over another, wider the higher they are. It stands up
     from the ground, and the ground is the first that it leaves.

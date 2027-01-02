@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Shapes of what is exported
+    Levelkin - Shapes of what is exported
     What a character and its records may hold in the text of Core\Transfer.lua,
     field by field. Anything else is left out, both when it goes out and when it
     comes in: the text may be damaged, or written by somebody else to do harm.

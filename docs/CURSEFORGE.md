@@ -1,8 +1,8 @@
-# 📖 XPLedger
+# 📖 Levelkin
 
-### ⏱️ How long until I level up? XPLedger knows. And it remembers every level you ever gained with it.
+### ⏱️ How long until I level up? Levelkin knows. And it remembers every level you ever gained with it.
 
-XPLedger tracks how fast you earn experience, tells you the time left to level up and keeps the **leveling history of every character on your account**. It also comes with a **pixel art pet** that lives your adventures with you, and a **ranking to compete with your friends**. 🏆
+Levelkin tracks how fast you earn experience, tells you the time left to level up and keeps the **leveling history of every character on your account**. It also comes with a **pixel art pet** that lives your adventures with you, and a **ranking to compete with your friends**. 🏆
 
 🎮 **One addon for every version:** Retail (Midnight) · WoW: Forever · Classic Era / Anniversary · Classic progression
 
@@ -42,7 +42,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 
 ### 👥 A ranking with your friends
 
-*   🏅 Compare **level, deaths, leveling speed and optimization** with your Battle.net friends who use XPLedger.
+*   🏅 Compare **level, deaths, leveling speed and optimization** with your Battle.net friends who use Levelkin.
 *   📣 Find out when one of them **levels up**... or **dies**. 😏
 *   🔐 **Off by default.** Your progress is only sent to the friends who also share theirs.
 
@@ -65,7 +65,7 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 
 ### 🎯 Goals and alerts
 
-*   🏁 Set a **level goal**, with a date if you like. XPLedger tells you how much to play per day to make it.
+*   🏁 Set a **level goal**, with a date if you like. Levelkin tells you how much to play per day to make it.
 *   ⚡ Set an **XP goal** for the session.
 *   🔔 Get an alert when you **reach a goal** or run out of rested XP.
 
@@ -111,22 +111,22 @@ Pick your companion: **Mrgl**, a murloc hatchling, **Nihil**, a little and very 
 
 ## ⚠️ Good to know
 
-*   Since Midnight, the game hides some messages from addons in combat and in instances. When that happens, XPLedger counts the XP as coming from monsters, which is nearly always right. On Retail, _Stats_ can miss some of those kills.
+*   Since Midnight, the game hides some messages from addons in combat and in instances. When that happens, Levelkin counts the XP as coming from monsters, which is nearly always right. On Retail, _Stats_ can miss some of those kills.
 *   The levels you gained before installing it have no history.
 
 ## 🐞 Found a bug? Have an idea?
 
 Tell us in the comments or on [GitHub](https://github.com/enylrad/XPLedger/issues/new/choose). Your game version and the text of the error help a lot (turn errors on with `/console scriptErrors 1`).
 
-💚 XPLedger is free and open source. Enjoy the road to max level!
+💚 Levelkin is free and open source. Enjoy the road to max level!
 
 ***
 
-# 📖 XPLedger en español
+# 📖 Levelkin en español
 
-### ⏱️ ¿Cuánto me falta para subir de nivel? XPLedger lo sabe. Y recuerda cada nivel que subes con él.
+### ⏱️ ¿Cuánto me falta para subir de nivel? Levelkin lo sabe. Y recuerda cada nivel que subes con él.
 
-XPLedger mide lo rápido que ganas experiencia, te dice cuánto falta para subir y guarda el **historial de todos los personajes de tu cuenta**. Además trae una **mascota pixel art** que vive tus aventuras contigo y un **ranking para picarte con tus amigos**. 🏆
+Levelkin mide lo rápido que ganas experiencia, te dice cuánto falta para subir y guarda el **historial de todos los personajes de tu cuenta**. Además trae una **mascota pixel art** que vive tus aventuras contigo y un **ranking para picarte con tus amigos**. 🏆
 
 🎮 **Un solo addon para todas las versiones:** Retail (Midnight) · WoW: Forever · Classic Era / Anniversary · Classic por expansiones
 
@@ -164,7 +164,7 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 
 ### 👥 Un ranking con tus amigos
 
-*   🏅 Compara **nivel, muertes, velocidad y optimización** con tus amigos de Battle.net que usen XPLedger.
+*   🏅 Compara **nivel, muertes, velocidad y optimización** con tus amigos de Battle.net que usen Levelkin.
 *   📣 Entérate cuando uno **sube de nivel**... o cuando **muere**. 😏
 *   🔐 **Desactivado de serie.** Tu progreso solo se envía a los amigos que también comparten el suyo.
 
@@ -187,7 +187,7 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 
 ### 🎯 Objetivos y avisos
 
-*   🏁 Ponte un **objetivo de nivel**, con fecha si quieres. XPLedger te dice cuánto jugar al día para llegar.
+*   🏁 Ponte un **objetivo de nivel**, con fecha si quieres. Levelkin te dice cuánto jugar al día para llegar.
 *   ⚡ Ponte un **objetivo de XP** para la sesión.
 *   🔔 Recibe un aviso al **cumplir un objetivo** o quedarte sin descanso.
 
@@ -233,11 +233,11 @@ Elige compañía: **Mrgl**, una cría de múrloc, **Nihil**, una cría del Vací
 
 ## ⚠️ Conviene saber
 
-*   Desde Midnight, el juego oculta algunos mensajes a los addons en combate y en instancias. Cuando pasa, XPLedger cuenta la XP como de enemigos, que casi siempre es lo correcto. En Retail, a _Estadísticas_ le pueden faltar algunas de esas muertes.
+*   Desde Midnight, el juego oculta algunos mensajes a los addons en combate y en instancias. Cuando pasa, Levelkin cuenta la XP como de enemigos, que casi siempre es lo correcto. En Retail, a _Estadísticas_ le pueden faltar algunas de esas muertes.
 *   Los niveles que subiste antes de instalarlo no tienen historial.
 
 ## 🐞 ¿Has visto un fallo? ¿Tienes una idea?
 
 Cuéntanoslo en los comentarios o en [GitHub](https://github.com/enylrad/XPLedger/issues/new/choose). Ayuda mucho saber tu versión del juego y el texto del error (actívalos con `/console scriptErrors 1`).
 
-💚 XPLedger es gratis y de código abierto. ¡Disfruta del camino al nivel máximo!
+💚 Levelkin es gratis y de código abierto. ¡Disfruta del camino al nivel máximo!

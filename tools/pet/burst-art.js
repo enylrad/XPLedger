@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - the burst of Void that the rage form of Nihil comes out of (pixel art).
+    Levelkin - the burst of Void that the rage form of Nihil comes out of (pixel art).
 
     A ball of night with stars opens behind it, with rays and waves, and its edge breaks in pieces as it goes away. Its
     pixels are as big as the ones of the pet. They mix with what is behind, so a drawing is an image and not letters of

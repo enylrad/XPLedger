@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Overview view
+    Levelkin - Overview view
     Live figures of the logged character: where the level is, how long the
     next one takes and in how many kills, quests or runs, the XP/hour of the
     session in time blocks and the progress over a selectable time range.

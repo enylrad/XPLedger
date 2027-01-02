@@ -71,12 +71,12 @@ test("a character at the level cap has no rested pool, also when its bar reads 0
     local ns = suite.login()
     game.logout()
     game.player.level, game.player.xp, game.player.maxXP, game.player.rested = game.maxLevel, 0, 0, 0
-    suite.login(_G.XPLedgerDB)
+    suite.login(_G.LevelkinDB)
     game.logout()
     -- Another character looks at it later.
     local capped = ns.char
     game.player.name, game.player.guid, game.player.level = "Other", "Player-1234-00000002", 10
-    equal(suite.login(_G.XPLedgerDB).Rested:Estimate(capped), nil)
+    equal(suite.login(_G.LevelkinDB).Rested:Estimate(capped), nil)
 end)
 
 test("the characters with a full pool are counted, without the ones at the cap or never measured", function()

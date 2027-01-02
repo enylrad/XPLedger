@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Theme
+    Levelkin - Theme
     Facade over the interface skins. The rest of the UI only talks to `Theme`;
     the active skin provides the actual widgets.
 
@@ -529,7 +529,7 @@ end
 local textDialog
 
 local function CreateTextDialog()
-    local dialog = Theme:CreateDialog("XPLedgerTextDialog", 560, 360)
+    local dialog = Theme:CreateDialog("LevelkinTextDialog", 560, 360)
     dialog.hint = Theme:CreateText(dialog, "muted")
     dialog.hint:SetPoint("BOTTOMLEFT", DIALOG_PADDING, 12)
     dialog.hint:SetPoint("RIGHT", -DIALOG_PADDING, 0)
@@ -559,7 +559,7 @@ end
 -- Confirmation dialog
 --------------------------------------------------------------------------------
 
-StaticPopupDialogs["XPLEDGER_CONFIRM"] = {
+StaticPopupDialogs["LEVELKIN_CONFIRM"] = {
     text = "%s",
     button1 = YES,
     button2 = NO,
@@ -576,5 +576,5 @@ StaticPopupDialogs["XPLEDGER_CONFIRM"] = {
 
 --- Shows a yes/no confirmation and runs `onAccept` when confirmed.
 function Theme:Confirm(message, onAccept)
-    StaticPopup_Show("XPLEDGER_CONFIRM", message, nil, { onAccept = onAccept })
+    StaticPopup_Show("LEVELKIN_CONFIRM", message, nil, { onAccept = onAccept })
 end

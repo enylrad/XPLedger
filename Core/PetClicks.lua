@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet clicks
+    Levelkin - Pet clicks
     Counts the clicks on the pet, and says how it takes each one. It draws
     nothing: UI/Pet/Rage.lua tells it of a click and shows the answer.
 ------------------------------------------------------------------------------]]

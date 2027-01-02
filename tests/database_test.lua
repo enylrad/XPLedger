@@ -46,10 +46,10 @@ test("every new character with the same name keeps the ones before", function()
     suite.login(SavedCharacter())
     game.player.level = 5
     game.logout()
-    suite.login(_G.XPLedgerDB)
+    suite.login(_G.LevelkinDB)
     game.logout()
     game.player.guid, game.player.level = "Player-1234-00000003", 1
-    local ns = suite.login(_G.XPLedgerDB)
+    local ns = suite.login(_G.LevelkinDB)
     equal(ns.db.characters[ARCHIVED_KEY].level, 40)
     equal(ns.db.characters[Key("Tester", " (3)")].level, 5)
     equal(ns.char.guid, "Player-1234-00000003")

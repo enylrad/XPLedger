@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Bar
+    Levelkin - Bar
     The small box that is loose on the screen: the level at the left and, at its
     right, the time to level up and how far the level is, over the experience
     bar. The pet stands on it, when there is one, and the two move together.
@@ -88,7 +88,7 @@ function Bar.CreateBox(parent, frameType, name)
 end
 
 function Bar:Build()
-    local anchor = CreateFrame("Frame", "XPLedgerAnchor", UIParent)
+    local anchor = CreateFrame("Frame", "LevelkinAnchor", UIParent)
     anchor:SetFrameStrata("MEDIUM")
     anchor:SetClampedToScreen(true)
     anchor:SetMovable(true)
@@ -102,7 +102,7 @@ end
 
 --- Creates the box that stands on the anchor. The one of a style that is tried later has no name, which is taken.
 function Bar:CreateOwnBox()
-    local frame = Bar.CreateBox(self.anchor, "Button", not self.frame and "XPLedgerBar" or nil)
+    local frame = Bar.CreateBox(self.anchor, "Button", not self.frame and "LevelkinBar" or nil)
     frame:SetPoint("CENTER")
     frame:EnableMouse(true)
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")

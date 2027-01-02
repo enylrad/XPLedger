@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Friends ranking: the figures
+    Levelkin - Friends ranking: the figures
     What is compared of a character: its progress, pace, efficiency, runs and
     where its experience comes from. They are read from the game and from what
     the addon has recorded, for the messages and for the rows of the ranking.

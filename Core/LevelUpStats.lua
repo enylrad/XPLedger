@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Level up stats
+    Levelkin - Level up stats
     Works out what the character gained on each level up: health, power,
     talent points and the five primary stats.
 

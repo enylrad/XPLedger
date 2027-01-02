@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - what the kitten is made of (pixel art).
+    Levelkin - what the kitten is made of (pixel art).
 
     Its parts and how each one is put on a drawing: legs, tail, trunk, seat, collar and head. tools/pet/kitten-art.js
     makes its gestures with them. A part keeps its size in every gesture, and only where it points changes.
@@ -37,7 +37,7 @@ const PALETTE = {
     y: [200, 144, 44, 255],  // gold, shade
     L: [240, 240, 236, 255], // trace of its claws
     X: [196, 190, 196, 255], // mouse
-    C: [79, 195, 247, 255],  // party blue (the XPLedger accent)
+    C: [79, 195, 247, 255],  // party blue (the Levelkin accent)
     Q: [255, 111, 181, 255], // party pink
     F: [132, 186, 220, 255], // fish, and pale blue
     f: [74, 118, 160, 255],  // its fins

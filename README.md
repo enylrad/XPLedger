@@ -1,6 +1,6 @@
-# XPLedger
+# Levelkin
 
-Experience and leveling manager for World of Warcraft. XPLedger watches how fast you earn
+Experience and leveling manager for World of Warcraft. Levelkin watches how fast you earn
 experience, estimates the time left to level up and keeps a leveling history for every
 character on your account.
 
@@ -11,8 +11,8 @@ Supports **Retail (Midnight)**, **WoW: Forever**, **Classic Era / Anniversary** 
 ## Install
 
 Get it from [CurseForge](https://www.curseforge.com/wow/addons/xpledger) with any addon manager, or download the zip of the
-[latest release](https://github.com/enylrad/XPLedger/releases/latest) and unpack its `XPLedger` folder into
-`Interface\AddOns` of your game. Then type `/xpl`.
+[latest release](https://github.com/enylrad/XPLedger/releases/latest) and unpack its `Levelkin` folder into
+`Interface\AddOns` of your game. Then type `/levelkin`, or `/xpl`.
 
 Found a bug or have an idea? [Open an issue](https://github.com/enylrad/XPLedger/issues/new/choose). To work on the
 addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -56,7 +56,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - The list at the top of the window chooses the character that the tabs show. The statistics,
     the zones and the prey can also be the ones of the whole account, and then each best names the
     character that holds it.
-- **Friends ranking** (optional, off by default): your Battle.net friends who use XPLedger
+- **Friends ranking** (optional, off by default): your Battle.net friends who use Levelkin
   with sharing on see each other in the *Characters* tab, and can be told when one of them dies
   ("Luis just died") or levels up ("Luis reached level 30"). The data travels hidden over
   Battle.net and only reaches the friends who share. To find them, the addon asks your
@@ -132,7 +132,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Command | Action |
 | --- | --- |
-| `/xpl` | Open or close the main window |
+| `/xpl`, or `/levelkin` | Open or close the main window |
 | `/xpl options` | Open the options |
 | `/xpl lock` / `/xpl unlock` | Lock or unlock the bar |
 | `/xpl show` / `/xpl hide` | Show or hide the bar |
@@ -180,7 +180,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 ### Known limitations
 
 - Since Midnight, chat payloads can be hidden from addons while in combat or in instances.
-  XPLedger never reads them in that case: experience gained in or right after combat is
+  Levelkin never reads them in that case: experience gained in or right after combat is
   counted as monsters, which is correct for nearly every case.
 - Since Midnight the kill message is often hidden in combat and in instances, so the
   creature ranking of the *Origin* tab misses those kills on Retail. The when/where/prey
@@ -239,12 +239,12 @@ and the tests, in Lua 5.1 and against a made-up game: `npm run test:core` tests 
 The hooks in `.githooks` run the formatter and the linter on each commit and every check on each push, and
 CI runs them again on every pull request.
 
-To try a build in the game before it is published, download the `XPLedger` artifact of the pull request's CI
+To try a build in the game before it is published, download the `Levelkin` artifact of the pull request's CI
 run: it is the addon packaged as a release would be.
 
 ### Structure
 
-`XPLedger.toc` lists every file in the order the game loads it.
+`Levelkin.toc` lists every file in the order the game loads it.
 
 ```
 Core/     namespace, events and message bus, localization, compatibility layer, database,
@@ -279,11 +279,11 @@ register both in the TOC, with its `Notes` and `Category`, add its code to `ns.A
 
 ## License
 
-Copyright (C) 2026-2027 enylrad and the contributors of XPLedger.
+Copyright (C) 2026-2027 enylrad and the contributors of Levelkin.
 
 The addon is free software, the drawings of its pets included, under the GNU Lesser General Public License v3.0
 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for the GNU GPL v3 they build on. The
 libraries in `Libs/` belong to their own authors.
 
 World of Warcraft, its murlocs and the rest of its world belong to Blizzard Entertainment, and this license does not
-cover them. XPLedger is made by players: Blizzard neither makes it nor endorses it.
+cover them. Levelkin is made by players: Blizzard neither makes it nor endorses it.

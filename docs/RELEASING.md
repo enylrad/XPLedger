@@ -11,7 +11,7 @@ notes of 0.6.0 tell everything again, because who never had a beta reads only th
 
 ## Each version
 
-1. **Version**, on a `release/<version>` branch from `develop`. In `XPLedger.toc`, raise `## Version:`: the middle
+1. **Version**, on a `release/<version>` branch from `develop`. In `Levelkin.toc`, raise `## Version:`: the middle
    number (`0.5.1` → `0.6.0`) for something new, the last one (`0.5.1` → `0.5.2`) for fixes only. It is what players see
    in the options.
 2. **Notes.** Add the version at the top of `CHANGELOG.md`, twice: `## [version] - date` in English and
@@ -25,7 +25,7 @@ notes of 0.6.0 tell everything again, because who never had a beta reads only th
 5. **Commit** `chore(release): <version>` and open a pull request into `develop`. `npm run check` refuses a version on
    which the TOC and the changelog disagree, one written neither like `0.6.0` nor like `0.6.0-beta.1`, and notes that
    miss a language.
-6. **The owner tries the build in the game**: the `XPLedger` artifact of that pull request's CI run is the addon exactly
+6. **The owner tries the build in the game**: the `Levelkin` artifact of that pull request's CI run is the addon exactly
    as it would be published. See [WORKFLOW.md](WORKFLOW.md).
 7. **Into `master`.** Once it is merged:
    ```shell
@@ -35,7 +35,7 @@ notes of 0.6.0 tell everything again, because who never had a beta reads only th
 8. **Tag**, when the owner says so, on the merge commit of `master`:
    ```shell
    git fetch origin && git switch master && git pull
-   git tag -a v<version> -m "XPLedger <version>" && git push origin v<version>
+   git tag -a v<version> -m "Levelkin <version>" && git push origin v<version>
    ```
    The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
    `master`, that does not match the TOC and the changelog, or whose TOC has no `## X-Curse-Project-ID: <number>` line,

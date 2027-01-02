@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Data broker and addon compartment
+    Levelkin - Data broker and addon compartment
     Publishes a LibDataBroker feed (Titan Panel, ElvUI, Bazooka, ChocolateBar...)
     and handles the addon compartment entry of mainline-API clients (the
     compartment callbacks are declared in the TOC).
@@ -80,16 +80,16 @@ end
 -- Addon compartment (globals referenced from the TOC)
 --------------------------------------------------------------------------------
 
-function XPLedger_OnAddonCompartmentClick(_, buttonName)
+function Levelkin_OnAddonCompartmentClick(_, buttonName)
     HandleClick(buttonName)
 end
 
-function XPLedger_OnAddonCompartmentEnter(_, menuButton)
+function Levelkin_OnAddonCompartmentEnter(_, menuButton)
     GameTooltip:SetOwner(menuButton, "ANCHOR_LEFT")
     ns.SummaryTooltip:Fill(GameTooltip, false)
     GameTooltip:Show()
 end
 
-function XPLedger_OnAddonCompartmentLeave()
+function Levelkin_OnAddonCompartmentLeave()
     GameTooltip:Hide()
 end

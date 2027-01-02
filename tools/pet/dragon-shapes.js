@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - what the sand dragon is made of (pixel art): its colors, its shapes and how each one takes the light.
+    Levelkin - what the sand dragon is made of (pixel art): its colors, its shapes and how each one takes the light.
 
     Its contour is not black. It is the tone of what it goes round, darker, so that it looks made of sand.
 */
