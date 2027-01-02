@@ -853,6 +853,10 @@ ns.PetPhrases.ptBR = {
             box = "...miu?",
             sneeze = "ATCHIM!",
             shadow = "Ronrommm...",
+            -- In its rage, until it is itself again.
+            hiss = "FFFFF!",
+            roar = "MRRRAAAUUU!",
+            calm = "...miu?",
         },
     },
     ----------------------------------------------- Void hatchling, unfiltered

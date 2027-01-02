@@ -597,6 +597,7 @@ ns.Locales.ptBR = {
     PET_STATE_boss = "Chefe vencido!",
     PET_STATE_gasp = "Sem ar!",
     PET_STATE_rage = "Horror do Caos",
+    PET_STATE_dragon = "Dragão de areia",
     PET_STATE_sorry = "Desculpa por isso...",
     PET_STATE_level = "Ganhou uma estrela!",
     PET_STATE_groom = "Tomando banho",
