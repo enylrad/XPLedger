@@ -3,8 +3,7 @@
     Fills any GameTooltip-like object with the current experience summary: the
     bar of the level, and then what is left of it, the pace, the experience that
     is still to be added and the session, each under its title.
-    Shared by the launcher, the pet, the data broker feed and the addon
-    compartment.
+    Shared by the bar, the data broker feed and the addon compartment.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -105,7 +104,7 @@ end
 
 --- Adds the summary lines to a tooltip.
 --- @param tooltip table GameTooltip or compatible object
---- @param hints boolean include the mouse usage hints of the launcher
+--- @param hints boolean include the mouse usage hints of the bar
 function SummaryTooltip:Fill(tooltip, hints)
     local estimate = ns.Tracker:GetEstimate()
     TooltipParts.AddHead(tooltip, "XPLedger", L["TOOLTIP_LEVEL"]:format(estimate.level))
@@ -115,7 +114,7 @@ function SummaryTooltip:Fill(tooltip, hints)
     elseif estimate.atMaxLevel or estimate.blocked then
         AddNote(tooltip, L["TOOLTIP_MAX_LEVEL"])
     else
-        TooltipParts.AddXPBar(tooltip, ns.Launcher.GetBarValues(estimate))
+        TooltipParts.AddXPBar(tooltip, ns.Bar.GetValues(estimate))
         local xp = ("%s / %s"):format(ns.FormatInteger(estimate.xp), ns.FormatInteger(estimate.maxXP))
         Theme.AddPair(tooltip, xp, ("%.1f%%"):format(estimate.progress * 100))
         AddToLevel(tooltip, estimate)
@@ -126,6 +125,6 @@ function SummaryTooltip:Fill(tooltip, hints)
 
     if hints then
         tooltip:AddLine(" ")
-        AddNote(tooltip, L[ns.Launcher:IsLocked() and "TOOLTIP_HINTS_LOCKED" or "TOOLTIP_HINTS"])
+        AddNote(tooltip, L[ns.Bar:IsLocked() and "TOOLTIP_HINTS_LOCKED" or "TOOLTIP_HINTS"])
     end
 end

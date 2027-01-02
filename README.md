@@ -18,10 +18,10 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
-- **Shortcut**: a small box with your level, the time to level (or progress, XP/hour or
-  remaining XP), two more figures beside it, and an XP bar with the rested overlay and, in
-  gold, the experience of the completed quests waiting to be turned in.
-  - Drag it anywhere. **Right-click** to lock or unlock its position.
+- **Bar**: a small box with your level, the time to level, your progress, and an XP bar with the
+  rested overlay and, in gold, the experience of the completed quests waiting to be turned in.
+  The pet stands on it, if you want one.
+  - Drag it anywhere, and the pet goes with it. **Right-click** to lock or unlock its position.
   - **Left-click** opens the main window. Hover for a detailed summary, with the bar of the
     level on top: what is left of it in time, kills, quests and runs, your pace, the rested and
     quest experience that is not added yet, and the session.
@@ -100,15 +100,12 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     or `/roar`.
   - When nothing happens it yawns, juggles fish or scratches its head, and it gets nervous
     when the level bar is almost full. Purragon also washes itself, and catches a star when you level up.
-  - It stands on a plinth that shows your experience: the level, a bar and a text (time to
-    level, progress, XP/hour or remaining XP), and a second figure under a large pet. Each part
-    can be turned off. It can also open the main window on click and show the experience
-    summary in its tooltip, so it can replace the shortcut. Unlike the shortcut it stays at the
-    level cap (optional), without the plinth.
+  - It stands on the bar, and the two move and lock together. Unlike the bar it stays at the
+    level cap (optional), and it also stays if you hide the bar.
   - Drag it anywhere (or move it from Edit Mode on Retail). It has its own page in the
     options with an animated preview.
 - **Options** in the game's AddOns settings: language, interface style, rate window, idle
-  threshold, shortcut, level up summary, goals and alerts, friends ranking, pet and data reset.
+  threshold, bar, level up summary, goals and alerts, friends ranking, pet and data reset.
   Its two pages have the game's own controls, its search and its button for the defaults, and
   explain the options when you point at them.
 - **Two interface styles**
@@ -126,16 +123,16 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 | --- | --- |
 | `/xpl` | Open or close the main window |
 | `/xpl options` | Open the options |
-| `/xpl lock` / `/xpl unlock` | Lock or unlock the shortcut |
-| `/xpl show` / `/xpl hide` | Show or hide the shortcut |
-| `/xpl reset` | Move the shortcut back to the center |
+| `/xpl lock` / `/xpl unlock` | Lock or unlock the bar |
+| `/xpl show` / `/xpl hide` | Show or hide the bar |
+| `/xpl reset` | Move the bar back to the center |
 | `/xpl goal <level> [days]` | Set a level goal, optionally with a deadline |
 | `/xpl goal session <xp>` | Set an experience goal per session (`0` turns it off) |
 | `/xpl goal` / `/xpl goal clear` | Show or remove the level goal |
 | `/xpl session` | Summary of the current session |
 | `/xpl export [runs]` | Copy your levels (or runs) as CSV |
 | `/xpl pet` | Show or hide the pet |
-| `/xpl pet reset` / `/xpl pet demo` | Move the pet back to its place, or play every animation |
+| `/xpl pet demo` | Play every animation of the pet |
 | `/xpl notices` | Show some notices, with sample data |
 | `/xpl levelup` / `/xpl levelup demo` | Preview the level up summary, with your level or with sample data |
 | `/xpl friends` | Diagnostics of the friends ranking: who shares, and what was sent, received and dropped |
@@ -165,7 +162,7 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Characters**: a new character with the name of a deleted one starts from zero, and the history
   of the old one is kept as "Name (2)".
 - **Level cap**: at the maximum level the addon goes passive. Nothing new is recorded and the
-  shortcut and the Data Broker feed are hidden, but `/xpl` still opens the panel with the
+  bar and the Data Broker feed are hidden, but `/xpl` still opens the panel with the
   leveling history of the character and the rested experience of the alts.
 
 ### Known limitations
@@ -245,9 +242,9 @@ Core/     namespace, events and message bus, localization, compatibility layer, 
           what each level up gives (stats, class abilities, recommended zones), CSV export,
           easing and curves, what the pet is doing
 Locales/  enUS (base) and esES (also used for esMX), and what the pets say
-UI/       theme facade, skins (Blizzard, Minimal), launcher, notices, tooltip,
+UI/       theme facade, skins (Blizzard, Minimal), bar, notices, tooltip,
           graph widget, level-up summary, main panel, views (overview, levels, characters, sources,
-          runs, stats, records, friends), pets (sprite, rage form and what flies around it, effects, plinth,
+          runs, stats, records, friends), pets (sprite, rage form and what flies around it, effects,
           speech, clicks and rage, states, frame, situation of the player), options (main page, page of the pet), data broker
 Dev/      the probe, which asks the game what it answers, and what the pet hides. It is not packaged
 Media/    pet sprite sheets (generated by tools/pet) and the line of the graphs (by tools/graph)

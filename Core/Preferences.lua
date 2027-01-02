@@ -44,22 +44,15 @@ local PREFERENCES = {
     ["alerts.milestones"] = { default = true }, -- every 10 levels
     ["alerts.sound"] = { default = true },
 
-    ["launcher.shown"] = { default = true },
-    ["launcher.locked"] = { default = false },
-    ["launcher.perCharacter"] = { default = false },
-    ["launcher.scale"] = { default = 1, min = 0.6, max = 2, step = 0.05 },
-    ["launcher.alpha"] = { default = 1, min = 0.2, max = 1, step = 0.05 },
-    ["launcher.textMode"] = { default = "eta", choices = { "eta", "percent", "rate", "remaining" } },
+    ["bar.shown"] = { default = true },
+    ["bar.locked"] = { default = false }, -- this and the next one are also for the pet, which stands on it
+    ["bar.perCharacter"] = { default = false }, -- each character has its own position
+    ["bar.scale"] = { default = 1, min = 0.6, max = 2, step = 0.05 },
+    ["bar.alpha"] = { default = 1, min = 0.2, max = 1, step = 0.05 },
 
     ["pet.enabled"] = { default = false },
-    ["pet.locked"] = { default = false },
     ["pet.scale"] = { default = 2, min = 1, max = 4, step = 0.5 }, -- screen pixels per sprite pixel
-    ["pet.bar"] = { default = true }, -- experience bar under the pet
-    ["pet.textMode"] = { default = "eta", choices = { "none", "eta", "percent", "rate", "remaining" } }, -- under it
-    ["pet.badge"] = { default = true }, -- level under the pet
-    ["pet.clickAction"] = { default = "poke", choices = { "poke", "panel" } }, -- say hello, or open the window
-    ["pet.summaryTooltip"] = { default = false }, -- experience summary in the tooltip
-    ["pet.showAtMaxLevel"] = { default = true }, -- keep the pet at the level cap (the shortcut hides)
+    ["pet.showAtMaxLevel"] = { default = true }, -- keep the pet at the level cap (the bar hides)
     ["pet.species"] = { default = "murloc", choices = { "murloc", "void", "kitten" } }, -- as in UI\Pet\Sprite.lua
     ["pet.cheer"] = { default = false }, -- says a cheering line now and then
     ["pet.cheerSeconds"] = { -- time between cheers

@@ -1,18 +1,17 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet
     Optional pixel art companion (a murloc hatchling, Nihil, a Void hatchling, or
-    Purragon, a kitten) that keeps the player company, reacts to what happens in
-    game, can show the experience bar and, when asked, cheers the player on (see
-    Talk).
+    Purragon, a kitten) that stands on the bar (see UI\Bar.lua), keeps the player
+    company, reacts to what happens in game and, when asked, cheers the player on
+    (see Talk).
 
     Settings (settings.pet): enabled, asked, species ("murloc", "void" or
-    "kitten"), locked, scale, position, bar, textMode, badge, clickAction ("poke"
-    or "panel"), summaryTooltip, showAtMaxLevel (unlike the shortcut, the pet
-    stays at the level cap), and the ones of what it says (see Talk): cheer,
-    cheerSeconds, locale, harsh and deathCount.
+    "kitten"), scale, showAtMaxLevel (unlike the bar, the pet stays at the level
+    cap), and the ones of what it says (see Talk): cheer, cheerSeconds, locale,
+    harsh and deathCount.
 
-      Left-click   say hello, or open the main window (clickAction)
-      Right-click  lock / unlock the position
+      Left-click   say hello
+      Right-click  lock / unlock the position, which is the one of the bar
       Drag         move (when unlocked, or in Edit Mode on Retail)
 
     The rest of the module is in the files that load after this one, which add
@@ -23,8 +22,7 @@
       States     shows what the pet is doing, which Core/PetState.lua decides
       Frame      the bubble and the tooltip around it, and the mouse
       Situation  what happens to the player, told to Core/PetState.lua
-    Sprite and Effects draw it, Plinth shows the experience under it, and Talk
-    is what it says: they load before.
+    Sprite and Effects draw it, and Talk is what it says: they load before.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -33,8 +31,6 @@ local Pet = ns:NewModule("Pet")
 local Compat = ns.Compat
 local PetSprite = ns.PetSprite
 local PetState = ns.PetState
-
-local DEFAULT_POSITION = { "CENTER", "CENTER", 0, -150 }
 
 local POLL_INTERVAL = 0.25 -- seconds between checks of the player's situation
 local INTRO_DELAY = 3 -- seconds after login before asking about the pet
@@ -47,10 +43,6 @@ Pet.EVENT_SPEECH = 3 -- seconds in the bubble of a line about what happens to th
 --------------------------------------------------------------------------------
 -- Helpers
 --------------------------------------------------------------------------------
-
-function Pet:IsLocked()
-    return ns.settings.pet.locked
-end
 
 local function GetLevel()
     local _, _, level = ns.Tracker:GetSnapshot()
@@ -183,17 +175,12 @@ end
 -- Settings and visibility
 --------------------------------------------------------------------------------
 
-function Pet:ApplyPosition()
-    local position = ns.settings.pet.position or DEFAULT_POSITION
-    self.frame:ClearAllPoints()
-    self.frame:SetPoint(position[1], UIParent, position[2], position[3], position[4])
-end
-
 function Pet:UpdateVisibility()
     local settings = ns.settings.pet
     local wanted = settings.enabled and (settings.showAtMaxLevel or not Compat.IsAtMaxLevel())
     local shown = wanted or PetState.demo ~= nil
     self.frame:SetShown(shown)
+    ns.Bar:SetRider(shown and self.frame or nil)
     self.frame.selection:SetShown(shown and self.editing == true)
     if not shown then
         -- Nothing updates it while it is hidden, so it would come back in the middle of its rage.
@@ -231,7 +218,6 @@ function Pet:ApplySettings()
     local size = PetSprite.SIZE * ns.settings.pet.scale
     self.frame:SetSize(size, size)
     self.offset = nil
-    self:ApplyPosition()
     self:UpdateVisibility()
     self:Refresh()
     self:UpdateExperience(true)
@@ -247,22 +233,6 @@ function Pet:SetEnabled(enabled)
     else
         ns:Print(ns.L["PET_HIDDEN"])
     end
-end
-
---- Locks or unlocks the position, with visual and chat feedback.
-function Pet:SetLocked(locked)
-    ns.Preferences:Set("pet.locked", locked)
-    if self.frame then
-        self.frame.flash:Play()
-        self:RefreshTooltip()
-    end
-    ns:Print(locked and ns.L["PET_LOCKED"] or ns.L["PET_UNLOCKED"])
-end
-
-function Pet:ResetPosition()
-    ns.settings.pet.position = nil
-    self:ApplyPosition()
-    ns:Print(ns.L["PET_POSITION_RESET"])
 end
 
 --------------------------------------------------------------------------------

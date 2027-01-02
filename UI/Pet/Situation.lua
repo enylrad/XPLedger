@@ -325,15 +325,9 @@ function Pet:RegisterEvents()
     ns:RegisterMessage(ns.MESSAGES.STATE_CHANGED, function()
         self:UpdateExperience()
     end)
-    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
-        self:UpdateExperience(true)
-    end)
     ns:RegisterMessage(ns.MESSAGES.TICK, function()
         if self.frame:IsShown() then
             self:UpdateExperience()
-            if ns.settings.pet.summaryTooltip then
-                self:RefreshTooltip()
-            end
         end
     end)
     ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()

@@ -1,7 +1,7 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
---- What the table of settings holds for a player who never changed anything, in the shape that 0.5.2 saved.
+--- What the table of settings holds for a player who never changed anything.
 local function UntouchedSettings()
     return {
         locale = "auto",
@@ -17,17 +17,11 @@ local function UntouchedSettings()
         levelUpParts = { portrait = true, stats = true, spells = true, zones = true },
         goals = { sessionXP = 0 },
         alerts = { rested = true, goals = true, milestones = true, sound = true },
-        launcher = { shown = true, locked = false, perCharacter = false, scale = 1, alpha = 1, textMode = "eta" },
+        bar = { shown = true, locked = false, perCharacter = false, scale = 1, alpha = 1 },
         pet = {
             enabled = false,
             asked = false,
-            locked = false,
             scale = 2,
-            bar = true,
-            textMode = "eta",
-            badge = true,
-            clickAction = "poke",
-            summaryTooltip = false,
             showAtMaxLevel = true,
             species = "murloc",
             cheer = false,
@@ -61,7 +55,7 @@ end
 -- Loading
 --------------------------------------------------------------------------------
 
-test("a new player starts with the defaults, saved where they always were", function()
+test("a new player starts with the defaults, and they are saved", function()
     local ns = suite.login()
     equal(ns.settings, UntouchedSettings())
     equal(_G.XPLedgerDB.settings, UntouchedSettings(), "what the game saves")
@@ -72,19 +66,18 @@ test("what the player chose before is loaded as it was, up to the end of each sl
         local chosen = UntouchedSettings()
         chosen.style, chosen.rateWindow, chosen.afkThreshold, chosen.dingSummary = "minimal", 60, 1, false
         chosen.levelUpScale = 24 * 0.05 -- what the slider saves for 1.2, and a bit more than it
-        chosen.launcher.alpha, chosen.launcher.textMode = 4 * 0.05, "remaining"
-        chosen.launcher.position = { "TOP", "TOP", 10, -20 }
+        chosen.bar.alpha, chosen.bar.shown = 4 * 0.05, false
+        chosen.bar.position = { "TOP", "TOP", 10, -20 }
         chosen.pet.cheerSeconds, chosen.pet.species, chosen.pet.asked = 1800, "void", true
-        chosen.pet.position = { "CENTER", "CENTER", 0, -150 }
         chosen.goals.sessionXP, chosen.panel.tab = 5000, "levels"
         return chosen
     end
-    equal(suite.login({ schema = 5, settings = Choose() }).settings, Choose())
+    equal(suite.login({ schema = 6, settings = Choose() }).settings, Choose())
 end)
 
 test("a damaged value goes back to its default, and the ones beside it stay", function()
     local ns = suite.login({
-        schema = 5,
+        schema = 6,
         settings = {
             locale = {},
             style = "neon",
@@ -93,21 +86,21 @@ test("a damaged value goes back to its default, and the ones beside it stay", fu
             dingSummary = 1,
             silentPlayed = false,
             alerts = "all",
-            launcher = { scale = 0, alpha = 0.5, textMode = false },
+            bar = { scale = 0, alpha = 0.5, locked = "no" },
             pet = { scale = -2, cheerSeconds = 21, species = "dragon", enabled = true, asked = true },
         },
     })
     local expected = UntouchedSettings()
     expected.silentPlayed = false
-    expected.launcher.alpha = 0.5
+    expected.bar.alpha = 0.5
     expected.pet.enabled, expected.pet.asked = true, true
     equal(ns.settings, expected)
 end)
 
 test("the addon speaks the language that was chosen from the start", function()
-    equal(suite.login({ schema = 5, settings = { locale = "esES" } }).activeLocale, "esES")
+    equal(suite.login({ schema = 6, settings = { locale = "esES" } }).activeLocale, "esES")
     game.logout()
-    equal(suite.login({ schema = 5, settings = { locale = "xxXX" } }).activeLocale, "enUS", "a damaged one")
+    equal(suite.login({ schema = 6, settings = { locale = "xxXX" } }).activeLocale, "enUS", "a damaged one")
 end)
 
 --------------------------------------------------------------------------------
@@ -132,10 +125,10 @@ test("a value that the preference does not take changes nothing", function()
     for _, attempt in ipairs({
         { "pet.scale", 4.5 },
         { "pet.scale", "3" },
-        { "launcher.alpha", 0 },
-        { "launcher.alpha", 0 / 0 },
+        { "bar.alpha", 0 },
+        { "bar.alpha", 0 / 0 },
         { "style", "neon" },
-        { "launcher.textMode", "none" },
+        { "pet.species", "dragon" },
         { "pet.cheerSeconds", 25 },
         { "ranking.enabled", 1 },
         { "ranking.enabled", nil },
@@ -148,7 +141,7 @@ end)
 
 test("a path that is not a preference is an error, also for what the addon remembers by itself", function()
     local ns = suite.login()
-    for _, path in ipairs({ "pet.size", "pet", "panel.tab", "goals.sessionXP", "pet.position" }) do
+    for _, path in ipairs({ "pet.size", "pet", "panel.tab", "goals.sessionXP", "bar.position" }) do
         equal({ pcall(ns.Preferences.Get, ns.Preferences, path) == false, path }, { true, path })
         equal({ pcall(ns.Preferences.Set, ns.Preferences, path, 1) == false, path }, { true, path })
     end
@@ -156,6 +149,6 @@ end)
 
 test("the values of a preference are known, for who shows it", function()
     local ns = suite.login()
-    equal({ ns.Preferences:GetRange("launcher.scale") }, { 0.6, 2, 0.05 })
-    equal(ns.Preferences:GetChoices("pet.textMode"), { "none", "eta", "percent", "rate", "remaining" })
+    equal({ ns.Preferences:GetRange("bar.scale") }, { 0.6, 2, 0.05 })
+    equal(ns.Preferences:GetChoices("pet.species"), { "murloc", "void", "kitten" })
 end)

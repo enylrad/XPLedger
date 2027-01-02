@@ -44,30 +44,30 @@ Options.MAIN_SECTIONS = {
         { path = "silentPlayed", text = "OPT_PLAYED_SILENT", fullText = "OPT_PLAYED_SILENT_FULL" },
     },
     {
-        title = "OPT_SECTION_LAUNCHER",
+        title = "OPT_SECTION_BAR",
+        help = "OPT_BAR_DESC",
         {
-            path = "launcher.shown",
-            text = "OPT_LAUNCHER_SHOW",
+            path = "bar.shown",
+            text = "OPT_BAR_SHOW",
             change = function(isShown)
-                ns.Launcher:SetShown(isShown)
+                ns.Bar:SetShown(isShown)
             end,
         },
         {
-            path = "launcher.locked",
-            text = "OPT_LAUNCHER_LOCK",
+            path = "bar.locked",
+            text = "OPT_BAR_LOCK",
             change = function(isLocked)
-                ns.Launcher:SetLocked(isLocked)
+                ns.Bar:SetLocked(isLocked)
             end,
         },
-        { path = "launcher.perCharacter", text = "OPT_LAUNCHER_PER_CHAR" },
-        { path = "launcher.textMode", text = "OPT_LAUNCHER_TEXT", prefix = "TEXT_MODE_" },
-        { path = "launcher.scale", text = "OPT_LAUNCHER_SCALE", isPercent = true },
-        { path = "launcher.alpha", text = "OPT_LAUNCHER_ALPHA", isPercent = true },
+        { path = "bar.perCharacter", text = "OPT_BAR_PER_CHAR" },
+        { path = "bar.scale", text = "OPT_BAR_SCALE", isPercent = true },
+        { path = "bar.alpha", text = "OPT_BAR_ALPHA", isPercent = true },
         {
             text = "OPT_RESET_POSITION",
             button = "OPT_RESET_POSITION_BUTTON",
             click = function()
-                ns.Launcher:ResetPosition()
+                ns.Bar:ResetPosition()
             end,
         },
     },

@@ -79,7 +79,7 @@ local function DrawXPBar()
     xpBar:SetProgress(xpBar.progress, xpBar.restedEnd, xpBar.questEnd)
 end
 
---- Adds the experience bar of a level, with the values of Launcher.GetBarValues. The last two may be missing.
+--- Adds the experience bar of a level, with the values of Bar.GetValues. The last two may be missing.
 function TooltipParts.AddXPBar(tooltip, progress, restedEnd, questEnd)
     if not HasBars(tooltip) then
         return

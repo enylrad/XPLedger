@@ -249,10 +249,10 @@ function Overview:RefreshLevel(estimate)
     if isAtCap then
         self.xpMotion:Set(1, 1, 1)
     else
-        self.xpMotion:Set(ns.Launcher.GetBarValues(estimate))
+        self.xpMotion:Set(ns.Bar.GetValues(estimate))
     end
     if isAtCap or estimate.disabled then
-        self.xp:SetText(L[isAtCap and "LAUNCHER_MAX_LEVEL" or "TOOLTIP_XP_DISABLED"])
+        self.xp:SetText(L[isAtCap and "BAR_MAX_LEVEL" or "TOOLTIP_XP_DISABLED"])
         self.percent:SetText("")
         self.legend:SetText("")
         self.remaining:SetText("")
@@ -304,7 +304,7 @@ function Overview:RefreshStats()
     local estimate = ns.Tracker:GetEstimate()
     local rate = estimate.rate or estimate.sessionRate
     if IsAtCap(estimate) then
-        self.tiles[1].value:SetText(L["LAUNCHER_MAX_LEVEL"])
+        self.tiles[1].value:SetText(L["BAR_MAX_LEVEL"])
     else
         self.tiles[1].value:SetText(ns.FormatDuration(estimate.eta))
     end

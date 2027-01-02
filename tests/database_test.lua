@@ -181,7 +181,7 @@ end)
 -- Data of earlier versions
 --------------------------------------------------------------------------------
 
-local SCHEMA = 5 -- the number of the last migration
+local SCHEMA = 6 -- the number of the last migration
 
 test("the group code of 0.4.0 goes, and what the player chose for the ranking stays", function()
     local saved = SavedCharacter()
@@ -195,12 +195,68 @@ test("the group code of 0.4.0 goes, and what the player chose for the ranking st
     equal(ns.db.schema, SCHEMA)
 end)
 
-test("the pet says the time left in a new account, and nothing if that was saved", function()
-    equal(suite.login().settings.pet.textMode, "eta")
-    game.logout()
+--- Loads what 0.5.2 saved of the two boxes of the screen, and returns what there is of the bar, the addon and its data.
+local function JoinBars(launcher, pet, launcherPosition)
     local saved = SavedCharacter()
-    saved.settings = { pet = { textMode = "none" } }
-    equal(suite.login(saved).settings.pet.textMode, "none")
+    saved.schema, saved.settings = 5, { launcher = launcher, pet = pet }
+    saved.characters[KEY].launcherPosition = launcherPosition
+    local ns = suite.login(saved)
+    game.logout()
+    equal({ ns.settings.launcher, ns.char.launcherPosition }, {}, "what nothing reads any more")
+    return ns.settings.bar, ns
+end
+
+test("without a pet, the bar takes the place of the shortcut and what the player chose for it", function()
+    local launcher = { shown = false, locked = true, perCharacter = true, scale = 1, alpha = 0.5, textMode = "rate" }
+    launcher.position = { "CENTER", "CENTER", 10, -220 }
+    equal((JoinBars(launcher, { enabled = false, position = { "TOP", "TOP", 1, 2 } })), {
+        shown = false,
+        locked = true,
+        perCharacter = true,
+        scale = 1,
+        alpha = 0.5,
+        position = { "CENTER", "CENTER", 10, -220 },
+    })
+end)
+
+test("the bar has its middle where the one of the shortcut was, in any corner and scale", function()
+    -- The shortcut measured 204 x 54 and the bar 150 x 34: its edges are 27 and 10 from the ones it had.
+    local corner = { "BOTTOMRIGHT", "BOTTOMRIGHT", -100, 50 }
+    equal(JoinBars({ position = corner }).position, { "BOTTOMRIGHT", "BOTTOMRIGHT", -127, 60 })
+    equal(JoinBars({ position = { "TOPLEFT", "TOPLEFT", 8, -4 } }).position, { "TOPLEFT", "TOPLEFT", 35, -14 })
+    -- At twice its size, its offsets counted twice as much.
+    equal(JoinBars({ scale = 2, position = corner }).position, { "BOTTOMRIGHT", "BOTTOMRIGHT", -254, 120 })
+    local _, ns = JoinBars({ perCharacter = true }, nil, corner)
+    equal(ns.char.barPosition, { "BOTTOMRIGHT", "BOTTOMRIGHT", -127, 60 }, "of one character")
+end)
+
+test("with a pet, the bar is right under it, as large as the one it had, and the shortcut goes", function()
+    local launcher = { shown = false, locked = false, perCharacter = true, scale = 2, alpha = 0.2 }
+    local pet = { enabled = true, locked = true, scale = 2, position = { "CENTER", "CENTER", 30, 100 } }
+    local bar, ns = JoinBars(launcher, pet, { "TOP", "TOP", 0, 0 })
+    -- The middle of a pet of 64 is 32 over its feet, and the one of the bar 17 under them.
+    local expected = { shown = true, locked = true, perCharacter = false, scale = 1, alpha = 1 }
+    expected.position = { "CENTER", "CENTER", 30, 51 }
+    equal(bar, expected)
+    equal({ ns.settings.pet.enabled, ns.settings.pet.locked, ns.settings.pet.position }, { true })
+    equal(ns.char.barPosition, nil)
+    equal(JoinBars(launcher, { enabled = true, scale = 4 }).position, { "CENTER", "CENTER", 0, -231 }, "never moved")
+    local corner = { enabled = true, scale = 2, position = { "BOTTOMLEFT", "BOTTOMLEFT", 100, 80 } }
+    equal(JoinBars(launcher, corner).position, { "BOTTOMLEFT", "BOTTOMLEFT", 57, 46 })
+end)
+
+test("a pet that had nothing under it goes on without the bar", function()
+    local function IsBarShown(badge, textMode)
+        return JoinBars({}, { enabled = true, bar = false, badge = badge, textMode = textMode }).shown
+    end
+    equal({ IsBarShown(false, "none"), IsBarShown(true, "none"), IsBarShown(false, "eta") }, { false, true, true })
+end)
+
+test("a damaged position is as if nothing was moved", function()
+    for _, position in ipairs({ false, {}, { "CENTER", "CENTER", "0", 0 }, { "CENTER" } }) do
+        equal(JoinBars({ position = position, scale = "big" }, {}, position).position, nil)
+        equal(JoinBars({}, { enabled = true, position = position }).position, { "CENTER", "CENTER", 0, -199 })
+    end
 end)
 
 test("the window opens where it was left, although that tab is now inside another one", function()
@@ -265,7 +321,10 @@ test("data without its number is taken as the oldest, and its character is not l
 end)
 
 test("damaged data loads all the same", function()
-    for _, damaged in ipairs({ { settings = 1, trainerCache = 1 }, { settings = { ranking = 1 } } }) do
+    for _, damaged in ipairs({
+        { settings = 1, trainerCache = 1 },
+        { settings = { ranking = 1, launcher = 1, pet = 1 } },
+    }) do
         local saved = SavedCharacter()
         saved.schema, saved.settings, saved.trainerCache = 1, damaged.settings, damaged.trainerCache
         local ns = suite.login(saved)

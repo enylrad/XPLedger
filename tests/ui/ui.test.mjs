@@ -12,9 +12,8 @@ function callsIn(calls, step) {
     return calls.slice(start + 1, end);
 }
 
-// Where the texts of the pet are: in the plinth under it, and in the bubble over it.
-const PLINTH = 'XPLedgerPet/Frame1';
-const BUBBLE = 'XPLedgerPet/Frame2';
+const BAR = 'XPLedgerBar';
+const BUBBLE = 'XPLedgerPet/Frame1'; // where the pet says things
 const PET = 'XPLedgerPet/Texture1'; // its drawing
 const SHADOW = 'XPLedgerPet/Texture2'; // on the ground, under it
 
@@ -38,16 +37,8 @@ const defaultPetOptions = ({ hasPet }) => [
     'Companion | Murloc hatchling',
     'XPLedgerPetPreviewTemplate | [drawing]',
     'Size | 2x',
-    'Lock position | no',
     'Also show at the level cap | yes',
-    'Reset position | [Reset]',
     'Play animations | [Play]',
-    '# Experience',
-    'Experience bar | yes',
-    'Level | yes',
-    'Text under the pet | Time to level',
-    'Left-click | Talk to it',
-    'Summary in the tooltip | no',
     '# What it says',
     'Language of its messages | Same as the addon',
     'Unfiltered Nihil | no (dimmed)',
@@ -67,11 +58,10 @@ function defaultOptions({ isSharing, hasPet }) {
         'Rate window | 15 min',
         'Idle threshold | 5 min',
         'Read /played silently | yes',
-        '# Shortcut',
-        'Show shortcut | yes',
+        '# Bar',
+        'Show bar | yes',
         'Lock position | no',
         'Save position per character | no',
-        'Main text | Time to level',
         'Scale | 100%',
         'Opacity | 100%',
         'Reset position | [Reset]',
@@ -194,7 +184,7 @@ for (const flavor of FLAVORS) {
             test('the page on the screen follows what changes out of it, and is told of nothing else', () => {
                 const told = (list, step) => callsIn(list, step).filter((call) => call.startsWith('Settings.NotifyUpdate'));
                 const opened = calls.slice(calls.indexOf('## a change out of the options'));
-                assert.deepEqual(told(opened, '/xpl lock'), ['Settings.NotifyUpdate XPLedger_launcher.locked']);
+                assert.deepEqual(told(opened, '/xpl lock'), ['Settings.NotifyUpdate XPLedger_bar.locked']);
                 assert.deepEqual(told(calls, 'the options, one by one'), []);
                 const counted = callsIn(calls, 'a friend, with the options open');
                 assert.ok(counted.includes('Settings.SetText Friends sharing: 1'));
@@ -518,11 +508,6 @@ for (const flavor of FLAVORS) {
                 assertSays(petSaysIn(calls, 'the pet, without a filter'), readVoices('esES').unfiltered);
             });
 
-            test('a click on the pet opens or closes the window when the player asks for that', () => {
-                const done = callsIn(calls, 'the pet, with the window on a click');
-                assert.equal(done.filter((call) => /^XPLedgerMainPanel:(Show|Hide)$/.test(call)).length, 1);
-            });
-
             test('the window goes away little by little with Escape, and comes back the same way', () => {
                 const changes = (step) => callsIn(calls, step).filter((call) => /^XPLedgerMainPanel:(Show|Hide|SetAlpha)/.test(call));
                 const alphas = (step) => changes(step).flatMap((call) => /SetAlpha (.+)/.exec(call)?.[1] ?? []).map(Number);
@@ -557,7 +542,7 @@ for (const flavor of FLAVORS) {
             });
 
             test('the experience bar fills up to what was gained, and to its end before another level', { skip: visit.includes('Minimal') }, () => {
-                const values = callsIn(calls, 'experience').flatMap((call) => /^XPLedgerLauncher\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).map(Number);
+                const values = callsIn(calls, 'experience').flatMap((call) => /^XPLedgerBar\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).map(Number);
                 const drops = values.flatMap((value, i) => (i > 0 && value < values[i - 1] ? [[values[i - 1], value]] : []));
                 assert.ok(new Set(values).size > 20, 'it takes its time');
                 assert.notEqual(drops.length, 0);
@@ -567,9 +552,9 @@ for (const flavor of FLAVORS) {
                 }
             });
 
-            test('the shortcut shows the level of the new one once its bar is full', { skip: visit.includes('Minimal') }, () => {
-                const told = callsIn(calls, 'experience').filter((call) => call.startsWith('XPLedgerLauncher/'));
-                const levels = told.flatMap((call, i) => (call.startsWith('XPLedgerLauncher/Frame1/FontString1:SetText ') ? [[Number(call.split(' ').at(-1)), i]] : []));
+            test('the bar shows the level of the new one once its bar is full', { skip: visit.includes('Minimal') }, () => {
+                const told = callsIn(calls, 'experience').filter((call) => call.startsWith(`${BAR}/`));
+                const levels = told.flatMap((call, i) => (call.startsWith(`${BAR}/Frame1/FontString1:SetText `) ? [[Number(call.split(' ').at(-1)), i]] : []));
                 const rises = levels.filter(([level], i) => i > 0 && level > levels[i - 1][0]);
                 assert.deepEqual(rises.map(([level]) => level), [11, 12, 13]);
                 for (const [, at] of rises) {
@@ -578,17 +563,18 @@ for (const flavor of FLAVORS) {
                 }
             });
 
-            test('the shortcut has the figure that the player chose, what it is and two others', () => {
-                const textsIn = (step) => [2, 4, 1, 3].map((text) => callsIn(calls, step).findLast((call) => call.startsWith(`XPLedgerLauncher/FontString${text}:SetText `)).split(':SetText ')[1]);
-                assert.deepEqual(textsIn('the shortcut: eta').slice(1, 3), ['to level up', '36.0%']);
-                assert.deepEqual(textsIn('the shortcut: percent').slice(0, 2), ['36.0%', 'of the level']);
-                assert.deepEqual(textsIn('the shortcut: rate').slice(1, 3), ['pace', '36.0%']);
-                assert.deepEqual(textsIn('the shortcut: remaining').slice(0, 3), ['640 XP', 'to level up', '36.0%']);
-                assert.ok(callsIn(calls, 'the experience, turned off').includes('XPLedgerLauncher/FontString2:SetText XP turned off'));
+            test('the bar has the time to level up and how far the level is, with or without the pet', () => {
+                const textsIn = (step) => [2, 1].map((text) => callsIn(calls, step).findLast((call) => call.startsWith(`${BAR}/FontString${text}:SetText `))?.split(':SetText ')[1]);
+                assert.match(textsIn('the summary of the bar, locked')[0], /^\d+s$/);
+                assert.equal(textsIn('the summary of the bar, locked')[1], '36.0%');
+                assert.ok(callsIn(calls, 'the experience, turned off').includes(`${BAR}/FontString2:SetText XP turned off`));
+                if (visit !== 'first login') {
+                    assert.deepEqual(textsIn('without the pet'), textsIn('with the pet again'));
+                }
             });
 
             test('the summary goes from what is left of the level to the session, each part under its title', () => {
-                const told = callsIn(calls, 'the summary of the shortcut').map(withoutMarks);
+                const told = callsIn(calls, 'the summary of the bar').map(withoutMarks);
                 const lines = told.flatMap((call) => /^GameTooltip:Add(?:Double)?Line (.+?)(?: [\d.]+){3}(?: 1 1 1| true)?$/.exec(call)?.[1] ?? []);
                 const titles = ['To level up', 'Pace per hour', 'Not added yet', 'Session'];
                 assert.deepEqual(lines.filter((line) => titles.includes(line)), titles);
@@ -597,56 +583,50 @@ for (const flavor of FLAVORS) {
                 assert.ok(lines.includes('Rested 300 (30%)'));
                 assert.ok(lines.includes('Ready to turn in (1) 250  > 61%'));
                 assert.equal(lines.at(-1), 'Click: details · Right: lock · Drag: move');
-                assert.ok(callsIn(calls, 'the summary of the shortcut, locked').some((call) => call.includes('Right: unlock')));
+                assert.ok(callsIn(calls, 'the summary of the bar, locked').some((call) => call.includes('Right: unlock')));
             });
 
             test('the summary has a bar, but in a tooltip that is not of the game', () => {
                 const countBars = (step) => callsIn(calls, step).filter((call) => call.startsWith('GameTooltip_InsertFrame ')).length;
-                assert.equal(countBars('the summary of the shortcut'), 1);
+                assert.equal(countBars('the summary of the bar'), 1);
                 assert.equal(countBars('the summary in a tooltip that is not of the game'), 0);
                 assert.ok(callsIn(calls, 'the summary in a tooltip that is not of the game').includes('foreign Experience 640'));
             });
 
-            test('the plinth of the pet shows the level of the new one once its bar is full', { skip: visit === 'first login' }, () => {
-                const told = callsIn(calls, 'experience').filter((call) => call.startsWith(PLINTH));
-                const levels = told.flatMap((call, i) => (call.startsWith(`${PLINTH}/Frame1/FontString1:SetText `) ? [[Number(call.split(' ').at(-1)), i]] : []));
-                const rises = levels.filter(([level], i) => i > 0 && level > levels[i - 1][0]);
-                assert.deepEqual(rises.map(([level]) => level), [11, 12, 13]);
-                if (!visit.includes('Minimal')) {
-                    for (const [, at] of rises) {
-                        const [last] = told.slice(0, at).flatMap((call) => /\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).slice(-1);
-                        assert.ok(Number(last) > 0.98, `the bar was at ${last}`);
-                    }
+            test('the pet stands on the bar, and stays there when it is hidden', { skip: visit === 'first login' }, () => {
+                const stands = 'XPLedgerPet:SetPoint BOTTOM XPLedgerAnchor TOP';
+                for (const step of ['the bar, hidden under the pet', 'the bar, as it was', 'with the pet again']) {
+                    assert.equal(callsIn(calls, step).findLast((call) => call.startsWith('XPLedgerPet:SetPoint ')), stands);
                 }
+                assert.ok(callsIn(calls, 'the bar, hidden under the pet').includes(`${BAR}:SetShown false`));
+                const clamp = (step) => callsIn(calls, step).findLast((call) => call.startsWith('XPLedgerAnchor:SetClampRectInsets '));
+                assert.match(clamp('with the pet again'), / 64 0$/);
+                assert.match(clamp('without the pet'), / 0 0$/);
             });
 
-            test('the plinth is as large as the parts that the player wants', { skip: visit === 'first login' }, () => {
-                const last = (name, method) => callsIn(calls, `the plinth: ${name}`).findLast((call) => call.startsWith(`${PLINTH}:${method} `))?.split(' ').slice(1);
-                const sizeOf = (name) => last(name, 'SetSize').map(Number);
-                const [width, height] = sizeOf('everything');
-                const [levelWidth, levelHeight] = sizeOf('only the level');
-                assert.deepEqual([levelWidth, levelHeight], [height, height]);
-                assert.ok(width > levelWidth);
-                assert.ok(sizeOf('only the bar')[1] < sizeOf('only the text')[1]);
-                assert.ok(sizeOf('only the text')[1] < height);
-                assert.ok(sizeOf('a large pet')[0] > width);
-                assert.deepEqual(last('nothing', 'SetShown'), ['false']);
-                assert.deepEqual(last('everything', 'SetShown'), ['true']);
+            test('a right click on the pet locks the bar too, and what is dragged is the two of them', { skip: visit === 'first login' }, () => {
+                const saidIn = (step) => callsIn(calls, step).some((call) => call.includes('Bar locked.'));
+                assert.ok(saidIn('the pet, locked'));
+                const moved = callsIn(calls, 'moving things').filter((call) => call.endsWith(':StartMoving'));
+                assert.ok(moved.includes('XPLedgerAnchor:StartMoving'));
+                assert.ok(!moved.some((call) => call.startsWith('XPLedgerPet') || call.startsWith(BAR)));
             });
 
-            test('a second figure is only under a large pet', { skip: visit === 'first login' }, () => {
-                const secondIn = (name) => callsIn(calls, `the plinth: ${name}`).findLast((call) => call.startsWith(`${PLINTH}/FontString2:SetText`));
-                assert.equal(secondIn('everything'), `${PLINTH}/FontString2:SetText `);
-                assert.match(secondIn('a large pet'), /SetText .+/);
+            test('a click on the bar opens the window', () => {
+                assert.ok(callsIn(calls, 'a click on the bar').includes('XPLedgerMainPanel:Show'));
             });
 
-            test('the plinth goes away at the level cap, and says that the experience is turned off', { skip: visit === 'first login' }, () => {
-                const plinthIn = (step) => callsIn(calls, step).filter((call) => call.startsWith(`${PLINTH}:SetShown`)).at(-1);
-                assert.equal(plinthIn('almost the next level'), `${PLINTH}:SetShown true`);
-                assert.equal(plinthIn('the level cap'), `${PLINTH}:SetShown false`);
-                const turnedOff = callsIn(calls, 'the experience, turned off');
-                assert.ok(turnedOff.includes(`${PLINTH}:SetShown true`));
-                assert.ok(turnedOff.includes(`${PLINTH}/FontString1:SetText XP turned off`));
+            test('the bar grows from its middle, and what is kept on the screen grows with it', () => {
+                const sizes = callsIn(calls, 'the bar, twice as large').flatMap((call) => /^XPLedgerAnchor:SetSize (.+)/.exec(call)?.[1] ?? []);
+                const [[width, height], [usualWidth, usualHeight]] = sizes.map((size) => size.split(' ').map(Number));
+                assert.deepEqual([width, height], [usualWidth * 2, usualHeight * 2]);
+            });
+
+            test('the bar goes away at the level cap, and says that the experience is turned off', () => {
+                const shownIn = (step) => callsIn(calls, step).findLast((call) => call.startsWith(`${BAR}:SetShown`));
+                assert.equal(shownIn('almost the next level'), `${BAR}:SetShown true`);
+                assert.equal(shownIn('the level cap'), `${BAR}:SetShown false`);
+                assert.equal(shownIn('the experience, turned off'), `${BAR}:SetShown true`);
             });
 
             test('the line under the tabs ends at the chosen one, and stays there', { skip: !isFlat }, () => {
