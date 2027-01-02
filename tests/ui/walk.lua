@@ -18,6 +18,7 @@ local PET_REST = 15 -- seconds without clicks that leave the pet calm, and its r
 local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
 local CALM_CLICKS = 3 -- the ones that any pet takes well
 local LONG_LIST = 12 -- more than any list shows at once, so that the wheel moves them all
+local PREVIEW_WAIT = 7 -- seconds in which the preview of the pet changes its state two times
 local WHEEL_TURNS = 7 -- more than any list has out of sight, so that the wheel gets to both ends
 
 local VISITS = {
@@ -38,7 +39,11 @@ LoadFile(readTests, "tests/ui/options.lua", interface, interface.record)
 
 local ns = {}
 for path in addonFiles:gmatch("[^\n]+") do
-    LoadFile(readAddon, path, ADDON_NAME, ns)
+    if path:match("%.xml$") then
+        interface.loadTemplates(readAddon(path))
+    else
+        LoadFile(readAddon, path, ADDON_NAME, ns)
+    end
 end
 local L = ns.L
 
@@ -516,6 +521,26 @@ if interface.hasOptions() then
     interface.step("a friend, with the options open")
     interface.setOption(L["OPT_RANK_SHARE"], true)
     HearFromFriend("D", 23, 6)
+    local petPage = L["OPT_SECTION_PET"]
+    if interface.hasOptions(petPage) then
+        interface.step("the preview of the pet")
+        interface.wait(PREVIEW_WAIT)
+        interface.step("the preview of another pet")
+        interface.setOption(L["OPT_PET_SPECIES"], L["PET_SPECIES_void"])
+        interface.step("the options, with another pet")
+        Type("options")
+        interface.step("the buttons of the pet")
+        interface.pressOption(L["OPT_RESET_POSITION"], petPage)
+        interface.pressOption(L["OPT_PET_CHEER_TEST"])
+        interface.setOption(L["OPT_PET_SHOW"], true)
+        interface.pressOption(L["OPT_PET_CHEER_TEST"])
+        interface.step("the animations of the pet")
+        interface.pressOption(L["OPT_PET_DEMO"])
+        interface.step("how often the pet cheers")
+        interface.setOption(L["OPT_PET_CHEER"], true)
+        interface.setOption(L["OPT_PET_CHEER_INTERVAL"], 1)
+        Type("options")
+    end
     interface.step("the options, in another language")
     interface.setOption(L["OPT_LANGUAGE"], "Español")
     interface.step("the options, in the language of before")

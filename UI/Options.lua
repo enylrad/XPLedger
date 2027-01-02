@@ -4,21 +4,15 @@
     controls and gives it its search and its button for the defaults. A client
     without them has no page, only the commands.
 
-    Each page is a file of UI\Options, which loads after this one:
-      MainPage  what is in the page of the addon, as a list
-      PetPage   the page of the pet, under it, still with the widgets of the addon
+    What is in each page is a list, in a file of UI\Options that loads after this
+    one: MainPage for the one of the addon, and PetPage for the one under it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local Options = ns:NewModule("Options")
-local Theme = ns.Theme
 local L = ns.L
 
-Options.COLUMN_X = { 16, 330 }
-Options.COLUMN_WIDTH = 280
-
-local DISABLED_ALPHA = 0.4
 local PREFIX = "XPLedger_" -- the game wants a name for each setting that no other addon has
 local RELOAD = "XPLEDGER_RELOAD"
 local PERCENT = 100
@@ -27,32 +21,54 @@ local HELP_SEPARATOR = "\n\n"
 --------------------------------------------------------------------------------
 -- The lines of a page of the game
 --
--- A section has its `title`, perhaps a `help`, and its lines, which are of two
+-- A section has its `title`, perhaps a `help`, and its lines, which are of three
 -- kinds. The texts are keys of Locales\.
 --   A preference, by its `path`. What it takes, in Core\Preferences.lua, says
---   which control it has: a list, where the text of each choice is `prefix` and
---   its value, a slider, whose number says `describe`, or a box to check.
+--   which control it has: a list, a slider, whose value says `describe`, or a box
+--   to check.
+--     prefix     makes it a list, where the text of each choice is this and its
+--                value. Without it, a slider goes over the choices
+--     others     the choices with another text, by their value
 --     isPercent  a part of 1, which the player sees as a percentage
 --     change     saves it, when that is more than to save it
 --   A `button`, with what it does in `click`. With `count`, the text of the line
 --   takes that number.
--- Both can have:
---     fullText   what does not fit in the line, which cuts a long text
---     help       the explanation, after it
---     parent     the path of the preference that has to be on
+--   One that the addon draws, in the frame of a `template`, which has its height.
+--   `draw` gets it each time it comes into view.
+-- The first two can have:
+--     fullText      what does not fit in the line, which cuts a long text
+--     help          the explanation, after it
+--     describeMore  returns one more text for the end, or nil, each time it is read
+--     parent        the path of the preference that has to be on
+--     condition     what is asked of that preference, when it is not to be on. The
+--                   line is then not drawn as a part of it
 --------------------------------------------------------------------------------
 
 local told = {} -- the value of each preference as the game shows it, by its path
-local preferenceLines = {} -- in the order of the page
+local preferenceLines = {} -- in the order of the pages
 local rows = {} -- what the game calls an initializer, by the path of its preference
 local countRows = {} -- the ones whose text has a number
 
---- The sliders of the game go over whole percents, which have no rounding errors.
+--- The choices that a slider goes over, if it is not over numbers.
+local function GetSteps(line)
+    return not line.prefix and ns.Preferences:GetChoices(line.path) or nil
+end
+
+--- The sliders of the game go over whole percents, which have no rounding errors, or over the position of each choice.
 local function ToShown(line, value)
+    for position, choice in ipairs(GetSteps(line) or {}) do
+        if choice == value then
+            return position
+        end
+    end
     return line.isPercent and ns.Percent(value) or value
 end
 
 local function ToSaved(line, shown)
+    local steps = GetSteps(line)
+    if steps then
+        return steps[ns.Round(shown)]
+    end
     return line.isPercent and ns.Round(shown) / PERCENT or shown
 end
 
@@ -60,8 +76,15 @@ local function GetShown(line)
     return ToShown(line, ns.Preferences:Get(line.path))
 end
 
---- What the game says when the player points at a line.
-local function GetHelp(line)
+--- Returns true if the preference that a line depends on lets it work.
+local function IsAllowed(line)
+    if line.condition then
+        return line.condition()
+    end
+    return not line.parent or ns.Preferences:Get(line.parent)
+end
+
+local function WriteHelp(line)
     local texts = {}
     if line.fullText then
         texts[#texts + 1] = L[line.fullText]
@@ -69,7 +92,20 @@ local function GetHelp(line)
     if line.help then
         texts[#texts + 1] = L[line.help]
     end
+    if line.describeMore then
+        texts[#texts + 1] = line.describeMore()
+    end
     return #texts > 0 and table.concat(texts, HELP_SEPARATOR) or nil
+end
+
+--- What the game says when the player points at a line: a text, or what it has to ask for it each time.
+local function GetHelp(line)
+    if line.describeMore then
+        return function()
+            return WriteHelp(line)
+        end
+    end
+    return WriteHelp(line)
 end
 
 --- Returns what gives the game the choices of a list, in this order.
@@ -77,15 +113,24 @@ local function ListChoices(line)
     return function()
         local list = Settings.CreateControlTextContainer()
         for _, choice in ipairs(ns.Preferences:GetChoices(line.path)) do
-            list:Add(choice, L[line.prefix .. choice])
+            list:Add(choice, L[line.others and line.others[choice] or line.prefix .. choice])
         end
         return list:GetData()
     end
 end
 
-local function CreateSliderRange(line)
+--- The lowest and the highest value of a slider, and the step between two of them, as they are shown.
+local function GetShownRange(line)
+    local steps = GetSteps(line)
+    if steps then
+        return 1, #steps, 1
+    end
     local lowest, highest, step = ns.Preferences:GetRange(line.path)
-    local range = Settings.CreateSliderOptions(ToShown(line, lowest), ToShown(line, highest), ToShown(line, step))
+    return ToShown(line, lowest), ToShown(line, highest), ToShown(line, step)
+end
+
+local function CreateSliderRange(line)
+    local range = Settings.CreateSliderOptions(GetShownRange(line))
     local describe = line.describe or ns.FormatPercent
     range:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(shown)
         return describe(ToSaved(line, shown))
@@ -131,7 +176,7 @@ local function AddButton(layout, line)
     end
     local function Click()
         -- Classic Era leaves the button working in a line that is dimmed.
-        if not line.parent or ns.Preferences:Get(line.parent) then
+        if IsAllowed(line) then
             line.click()
         end
     end
@@ -145,15 +190,35 @@ local function AddButton(layout, line)
     return row
 end
 
+local function AddDrawing(layout, line)
+    local row = Settings.CreatePanelInitializer(line.template, {})
+    function row:InitFrame(frame)
+        line.draw(frame)
+    end
+    row:AddSearchTags(L[line.text])
+    layout:AddInitializer(row)
+end
+
+local function IsNotInside()
+    return false
+end
+
 local function AddLine(category, layout, line)
+    if line.draw then
+        AddDrawing(layout, line)
+        return
+    end
     local row = line.path and AddPreference(category, line) or AddButton(layout, line)
     if line.fullText then
         row:AddSearchTags(L[line.fullText])
     end
     if line.parent then
         row:SetParentInitializer(rows[line.parent], function()
-            return ns.Preferences:Get(line.parent)
+            return IsAllowed(line)
         end)
+        if line.condition then
+            row.IsParentInitializerInLayout = IsNotInside -- the game asks for it to indent the line
+        end
     end
 end
 
@@ -217,149 +282,8 @@ function Options:OfferReload()
 end
 
 --------------------------------------------------------------------------------
--- Shared by the page of the pet
---------------------------------------------------------------------------------
-
---- Returns the function that reads a preference, for a widget.
-function Options.Getter(path)
-    return function()
-        return ns.Preferences:Get(path)
-    end
-end
-
---- Returns the function that changes a preference, for a widget. `onChange` gets the new value.
-function Options.Setter(path, onChange)
-    return function(value)
-        ns.Preferences:Set(path, value)
-        if onChange then
-            onChange(value)
-        end
-    end
-end
-
---- Returns the function that lists the choices of a preference, for a dropdown. The text of each one is `prefix` and
---- its value, or the one that `others` gives for it.
-function Options.Choices(path, prefix, others)
-    return function()
-        local entries = {}
-        for i, choice in ipairs(ns.Preferences:GetChoices(path)) do
-            entries[i] = { value = choice, label = L[others and others[choice] or prefix .. choice] }
-        end
-        return entries
-    end
-end
-
-function Options.CreateCheckbox(parent, key, path, onChange)
-    return Theme:CreateCheckbox(parent, key, Options.Getter(path), Options.Setter(path, onChange))
-end
-
-function Options.CreateSlider(parent, key, path, formatter, onChange)
-    local lowest, highest, step = ns.Preferences:GetRange(path)
-    local read, change = Options.Getter(path), Options.Setter(path, onChange)
-    return Theme:CreateSlider(parent, key, lowest, highest, step, formatter, read, change)
-end
-
---- The title of a section, with a line under it.
-function Options.SectionTitle(parent, key, x, y)
-    local title = Theme:CreateText(parent, "accent")
-    title:SetPoint("TOPLEFT", x, y)
-    Theme:SetLocalizedText(title, key)
-    local line = Theme:CreateTexture(parent, Theme.colors.border)
-    line:SetPoint("TOPLEFT", x, y - 18)
-    line:SetSize(Options.COLUMN_WIDTH, 1)
-    return title
-end
-
---- A text of the options, in the language of the addon.
-function Options.Caption(parent, key, x, y, role)
-    local caption = Theme:CreateText(parent, role or "label")
-    caption:SetPoint("TOPLEFT", x, y)
-    Theme:SetLocalizedText(caption, key)
-    return caption
-end
-
---- Dims a widget that has no effect now.
-function Options.SetDimmed(widget, dimmed)
-    widget:SetAlpha(dimmed and DISABLED_ALPHA or 1)
-end
-
---- Re-reads every setting into the widgets (the values can change elsewhere,
---- for example with a right-click on the pet).
-function Options:Refresh()
-    for _, widget in pairs(self.petWidgets or {}) do
-        if widget.Refresh then
-            widget:Refresh()
-        end
-    end
-end
-
---------------------------------------------------------------------------------
 -- Registration
 --------------------------------------------------------------------------------
-
---- Gives a settings page a vertical scroll: the widgets are built inside a
---- scroll child, so a page taller than the settings window is not cut off.
-local function CreateScrollPage(page)
-    local scroll = CreateFrame("ScrollFrame", nil, page, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 0, -4)
-    scroll:SetPoint("BOTTOMRIGHT", -28, 4)
-    local content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(1, 1)
-    scroll:SetScrollChild(content)
-    scroll:SetScript("OnSizeChanged", function(_, width)
-        content:SetWidth(width)
-    end)
-    -- Open dropdown menus would stay behind while the page moves.
-    scroll:HookScript("OnVerticalScroll", function()
-        Theme:CloseMenus()
-    end)
-    page.scroll = scroll
-    return content
-end
-
---- Sizes the scroll child to its lowest visible element.
-local function FitContent(content)
-    local top = content:GetTop()
-    if not top then
-        return
-    end
-    local lowest = top
-    local function Check(...)
-        for i = 1, select("#", ...) do
-            local object = select(i, ...)
-            local bottom = object:IsShown() and object:GetBottom()
-            if bottom and bottom < lowest then
-                lowest = bottom
-            end
-        end
-    end
-    Check(content:GetChildren())
-    Check(content:GetRegions())
-    content:SetHeight(math.max(1, top - lowest + 16))
-end
-
---- Creates a settings page that builds its widgets on first show.
-local function CreatePage(name, build, isBuilt)
-    local page = CreateFrame("Frame")
-    page.name = name
-    page:Hide()
-    local content = CreateScrollPage(page)
-    page:SetScript("OnShow", function()
-        content:SetWidth(page.scroll:GetWidth())
-        if not isBuilt() then
-            build(content)
-        end
-        Options:Refresh()
-        -- Positions are only known once the frame is laid out.
-        C_Timer.After(0, function()
-            FitContent(content)
-        end)
-    end)
-    page:SetScript("OnHide", function()
-        Theme:CloseMenus()
-    end)
-    return page
-end
 
 function Options:OnLogin()
     if not ns.Compat.HasNativeOptions() then
@@ -369,26 +293,12 @@ function Options:OnLogin()
     local category, layout = Settings.RegisterVerticalLayoutCategory(ns.title)
     AddSections(category, layout, self.MAIN_SECTIONS)
 
-    local petName = L["OPT_SECTION_PET"]
-    local petPanel = CreatePage(petName, function(content)
-        self:BuildPetPanel(content)
-    end, function()
-        return self.petWidgets ~= nil
-    end)
-    Settings.RegisterCanvasLayoutSubcategory(category, petPanel, petName)
+    local petCategory, petLayout = Settings.RegisterVerticalLayoutSubcategory(category, L["OPT_SECTION_PET"])
+    AddSections(petCategory, petLayout, self.PET_SECTIONS)
     Settings.RegisterAddOnCategory(category)
     self.category = category
 
-    local function RefreshIfShown()
-        if petPanel:IsShown() then
-            self:Refresh()
-        end
-    end
-    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()
-        TellChanges()
-        RefreshIfShown()
-    end)
-    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, RefreshIfShown)
+    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, TellChanges)
     ns:RegisterMessage(ns.MESSAGES.RANKING_CHANGED, UpdateCounts)
     ns:RegisterMessage(ns.MESSAGES.DATA_RESET, UpdateCounts)
 end

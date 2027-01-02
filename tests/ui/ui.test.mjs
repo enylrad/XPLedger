@@ -22,8 +22,34 @@ function optionsIn(calls, step) {
     return callsIn(opened, '/xpl options').flatMap((call) => /^option (.+)/.exec(call)?.[1] ?? []);
 }
 
-/** The page of the options as it is in a new character, but for what the player chose to share. */
-function defaultOptions({ isSharing }) {
+/** The page of the pet as it is in a new character, but for the pet, which can be on the screen. */
+const defaultPetOptions = ({ hasPet }) => [
+    '# Appearance',
+    `Show pet | ${hasPet ? 'yes' : 'no'}`,
+    'Companion | Murloc hatchling',
+    'XPLedgerPetPreviewTemplate | [drawing]',
+    'Size | 2x',
+    'Lock position | no',
+    'Also show at the level cap | yes',
+    'Reset position | [Reset]',
+    'Play animations | [Play]',
+    '# Experience',
+    'Experience bar | yes',
+    'Level | yes',
+    'Text under the pet | Time to level',
+    'Left-click | Talk to it',
+    'Summary in the tooltip | no',
+    '# What it says',
+    'Language of its messages | Same as the addon',
+    'Unfiltered Nihil | no (dimmed)',
+    'Say how often you have died | yes',
+    'Cheer me on now and then | no',
+    '- Every | 5 min (dimmed)',
+    'Try a message | [Try]',
+];
+
+/** The pages of the options as they are in a new character, but for what the player chose to share and the pet. */
+function defaultOptions({ isSharing, hasPet }) {
     const whenSharing = isSharing ? '' : ' (dimmed)';
     return [
         '# General · ?',
@@ -62,6 +88,7 @@ function defaultOptions({ isSharing }) {
         `- Friends sharing: ${isSharing ? 1 : 0} | [Open Friends]${whenSharing}`,
         '# Data',
         'Reset this character | [Reset]',
+        ...defaultPetOptions({ hasPet }),
     ];
 }
 
@@ -117,12 +144,12 @@ for (const flavor of FLAVORS) {
             test('the page of the options has each one with its value, and the defaults bring them back', () => {
                 const withoutCharacters = (lines) => lines.filter((line) => !line.startsWith('Characters tracked: '));
                 const before = optionsIn(calls, 'the options, as they were');
-                assert.equal(before.length, defaultOptions({ isSharing: true }).length + 1);
+                assert.equal(before.length, defaultOptions({ isSharing: true, hasPet: true }).length + 1);
                 if (!visit.includes('Minimal')) {
-                    assert.deepEqual(withoutCharacters(before), defaultOptions({ isSharing: true }));
+                    assert.deepEqual(withoutCharacters(before), defaultOptions({ isSharing: true, hasPet: true }));
                 }
                 const after = optionsIn(calls, 'the options, by default');
-                assert.deepEqual(withoutCharacters(after), defaultOptions({ isSharing: false }));
+                assert.deepEqual(withoutCharacters(after), defaultOptions({ isSharing: false, hasPet: false }));
             });
 
             test('every option changes, and the ones that depend on another are dimmed when it is off', () => {
@@ -130,7 +157,9 @@ for (const flavor of FLAVORS) {
                 const after = optionsIn(calls, 'the options, changed');
                 const same = after.filter((line, i) => line === before[i]);
                 assert.deepEqual(same.filter((line) => !line.startsWith('#') && !line.includes('| [')), []);
-                assert.ok(after.filter((line) => line.startsWith('- ')).every((line) => line.endsWith(' (dimmed)')));
+                // What the pet says now and then is the only one that was off, so its line is not dimmed any more.
+                const inside = after.filter((line) => line.startsWith('- '));
+                assert.deepEqual(inside.filter((line) => !line.endsWith(' (dimmed)')), ['- Every | 5 min']);
                 const opened = callsIn(calls, 'a dimmed button').filter((call) => call.endsWith('MainPanel:Show'));
                 assert.deepEqual(opened, []);
             });
@@ -151,6 +180,35 @@ for (const flavor of FLAVORS) {
                 assert.deepEqual(told(calls, 'the options, one by one'), []);
                 const counted = callsIn(calls, 'a friend, with the options open');
                 assert.ok(counted.includes('Settings.SetText Friends sharing: 1'));
+            });
+
+            test('the preview of the pet goes through its states, with the species that is chosen', () => {
+                const waited = callsIn(calls, 'the preview of the pet');
+                const states = waited.flatMap((call) => /^UIParent\/.+:SetText (Partying!|Fighting!)$/.exec(call)?.[1] ?? []);
+                assert.deepEqual(states, ['Partying!', 'Fighting!']);
+                const changed = callsIn(calls, 'the preview of another pet');
+                const isPreview = (call) => call.startsWith('UIParent/') && /:SetTexture .*Void /.test(call);
+                assert.ok(changed.some(isPreview), changed.join('\n'));
+            });
+
+            test('the voice without a filter is for the pet that has one, and says who it was made for', () => {
+                const lineOf = (step) => optionsIn(calls, step).find((line) => line.startsWith('Unfiltered Nihil'));
+                assert.equal(lineOf('the options, by default'), 'Unfiltered Nihil | no (dimmed)');
+                assert.equal(lineOf('the options, with another pet'), 'Unfiltered Nihil | no');
+                const helpIn = (step) => {
+                    const shown = callsIn(calls.slice(calls.indexOf(`## ${step}`)), '/xpl options');
+                    return shown[shown.findIndex((call) => call.startsWith('option Unfiltered Nihil')) + 1];
+                };
+                assert.ok(!helpIn('the options, by default').includes('Made for'));
+                assert.match(helpIn('the options, with another pet'), /Only for Nihil\.\\n\\n\|cff\w{6}Made for .+\|r \|T/);
+            });
+
+            test('the buttons of the pet do what they say, and the time between two cheers is the chosen one', () => {
+                const pressed = callsIn(calls, 'the buttons of the pet');
+                assert.ok(pressed.some((call) => call.includes('Show the pet first')));
+                assert.notEqual(petSaysIn(calls, 'the buttons of the pet').length, 0);
+                assert.notEqual(petSaysIn(calls, 'the animations of the pet').length, 0);
+                assert.ok(optionsIn(calls, 'how often the pet cheers').includes('- Every | 20 s'));
             });
 
             test('a change of language offers to reload, until the page has the chosen one', () => {
@@ -412,23 +470,9 @@ for (const flavor of FLAVORS) {
                 assert.deepEqual(told('/xpl not a command'), told('/xpl help'));
             });
 
-            // The template of the game that moves the other sliders is not here to turn them.
-            const isOwnSlider = visit.includes('Classic') || visit.includes('Minimal');
-            test('the wheel moves a slider to the end of its range, and saves it', { skip: !isOwnSlider }, () => {
-                const valuesOf = (label, list) => {
-                    const holder = calls.findLast((call) => call.endsWith(`:SetText ${label}`)).split('FontString')[0];
-                    const ownCalls = list.filter((call) => call.startsWith(holder));
-                    return ownCalls.flatMap((call) => /:SetText (\d[\d.]*)/.exec(call)?.[1] ?? []).map(Number);
-                };
-                const moved = callsIn(calls, '/xpl options');
-                const reopened = calls.slice(calls.lastIndexOf('## /xpl options'));
-                assert.equal(Math.min(...valuesOf('Size', moved)), 1);
-                assert.equal(valuesOf('Size', moved).at(-1), 4);
-                assert.equal(valuesOf('Size', reopened)[0], 4);
-            });
-
-            test('a list of the options opens outside the page, where its clicks get to it', { skip: !isOwnSlider }, () => {
-                const opened = callsIn(calls, '/xpl options').filter((call) => call.endsWith(':SetPoint TOPLEFT 4 -4'));
+            const hasOwnLists = visit.includes('Classic') || visit.includes('Minimal');
+            test('a list of the addon opens outside its page, where its clicks get to it', { skip: !hasOwnLists }, () => {
+                const opened = calls.filter((call) => call.endsWith(':SetPoint TOPLEFT 4 -4'));
                 assert.notEqual(opened.length, 0);
                 assert.deepEqual(opened.filter((call) => !/^UIParent\/Frame\d+\/Button1:/.test(call)), []);
             });

@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_SharedXML/UI.xsd">
+    <!-- The line of the options with the preview of the pet. The game takes its height from here, and a name that no
+         other addon has keeps its frames apart from theirs. UI\Options\PetPage.lua draws what is inside. -->
+    <Frame name="XPLedgerPetPreviewTemplate" virtual="true">
+        <Size x="600" y="170"/>
+    </Frame>
+</Ui>

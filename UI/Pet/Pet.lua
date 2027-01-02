@@ -82,8 +82,8 @@ function Pet:GetPixel()
     return ns.settings.pet.scale
 end
 
--- Dedication of a species' unfiltered voice (see UI\Pet\Talk.lua), shown
--- under its checkbox in the options (a locale key).
+-- Dedication of a species' unfiltered voice (see UI\Pet\Talk.lua), at the end
+-- of its help in the options (a locale key).
 Pet.DEDICATIONS = {
     void = "PET_DEDICATION_void",
 }

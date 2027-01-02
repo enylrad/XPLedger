@@ -16,7 +16,7 @@ local LETTER_WIDTH = 6
 local SCREEN_WIDTH, SCREEN_HEIGHT = 1920, 1080
 local RANDOM_SEED, RANDOM_FACTOR, RANDOM_RANGE = 7, 16807, 2147483647
 
-local interface = { calls = {} }
+local interface = { calls = {}, templates = {} } -- the templates are the ones that the files of the addon make
 local widgets = {} -- in the order they were created
 local states = {} -- what the game knows of each widget, apart from what the addon hangs on it
 
@@ -38,12 +38,10 @@ local TEMPLATES = {
         methods = { "SetCustomOnMouseUpHandler", "SetFillToInterior" },
         parts = { { "Icon" } },
     },
-    MinimalSliderWithSteppersTemplate = { methods = { "Init", "RegisterCallback" } },
     TooltipBackdropTemplate = {
         methods = { "SetBackdropColor", "SetBackdropBorderColor" },
         parts = { { "NineSlice", "SetBorderColor" } },
     },
-    UICheckButtonTemplate = { parts = { { "Text" } } },
     WowStyle1DropdownTemplate = { methods = { "SetupMenu", "GenerateMenu" } },
 }
 
@@ -87,6 +85,13 @@ interface.record = Record
 --- Writes down where the walk is, to find a call by it.
 function interface.step(name)
     Record("##", name)
+end
+
+--- Reads the templates of an XML of the addon. Nothing else of it is looked at.
+function interface.loadTemplates(source)
+    for name in source:gmatch('name="([%w_]+)" virtual="true"') do
+        interface.templates[name] = true
+    end
 end
 
 --------------------------------------------------------------------------------
@@ -165,7 +170,6 @@ for _, name in ipairs({
     "SetClampedToScreen",
     "SetClipsChildren",
     "SetDontSavePosition",
-    "SetHitRectInsets",
     "SetMovable",
     "SetToplevel",
     "StartMoving",
@@ -175,13 +179,11 @@ for _, name in ipairs({
     "RegisterForClicks",
     "SetEnabled",
     "SetMinMaxValues",
-    "SetObeyStepOnDrag",
     "SetOrientation",
     "SetScrollChild",
     "SetStatusBarColor",
     "SetStatusBarTexture",
     "SetThumbTexture",
-    "SetValueStep",
     -- Animations.
     "IsPlaying",
     "Play",
@@ -375,13 +377,6 @@ end
 
 function methods.GetValue(self)
     return states[self].Value or 0
-end
-
---- The modern slider tells its changes to a callback, which gets its owner first.
-function templateMethods.RegisterCallback(self, event, callback, owner)
-    states[self].scripts[event] = function(_, value)
-        callback(owner, value)
-    end
 end
 
 --- The modern menu is made by a function of the addon each time it opens.
