@@ -7,13 +7,14 @@ const require = createRequire(import.meta.url);
 const { PAD, Canvas } = require('./murloc-art.js');
 const { PALETTE } = require('./dragon-shapes.js');
 const { drawWing, drawHead } = require('./dragon-parts.js');
+const { WIDTH, HEIGHT, FRAMES, draw } = require('./dragon-art.js');
 
-const SIZE = 85;
+const LOOSE_GRAINS = 1; // what may fly out of a cell
 const POSE = { headX: 45, headY: 40, look: 0, jaw: 0, wing: 0, open: 1, lid: 0.2, mood: 'loom' };
 
 /** How many pixels of each color `draw(figure)` leaves. */
 function countColors(draw) {
-    const figure = new Canvas(PAD, SIZE);
+    const figure = new Canvas(PAD, WIDTH);
     draw(figure);
     const counts = {};
     figure.each((x, y, color) => {
@@ -47,4 +48,22 @@ test('the far wing is darker than the near one, and both come apart in grains', 
     assert.ok(near.w > 0 && !near.N, 'the near one');
     assert.ok(far.N > 0 && !far.w, 'the far one');
     assert.notDeepEqual(wing(-1, 1), near, 'its sand does not run');
+});
+
+test('it rises from a heap of sand, nothing of it is cut by its cell, and a heap is left', () => {
+    const drawn = Array.from({ length: FRAMES }, (_, frame) => {
+        let count = 0;
+        let cut = 0;
+        draw(frame).each((x, y, color) => {
+            if (color !== '.') {
+                count++;
+                cut += x < 0 || y < 0 || x >= WIDTH || y >= HEIGHT ? 1 : 0;
+            }
+        });
+        assert.ok(cut <= LOOSE_GRAINS, `drawing ${frame}: ${cut} pixels`);
+        return count;
+    });
+    const largest = Math.max(...drawn);
+    assert.ok(drawn[0] > 0 && drawn[0] < largest / 3, 'the first one is not a heap');
+    assert.ok(drawn.at(-1) > 0 && drawn.at(-1) < largest / 3, 'the last one is not a heap');
 });
