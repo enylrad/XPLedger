@@ -272,35 +272,53 @@ function History:GetCharacterStats(record)
     return stats
 end
 
+--- The levels that a record completed and whose time is known, in order, as { level, played }.
+local function CompletedLevels(record)
+    local completed = {}
+    for level, entry in pairs(record.levels or {}) do
+        local played = entry.playedEnd and History:GetLevelPlayed(record, level)
+        if played then
+            completed[#completed + 1] = { level = level, played = played }
+        end
+    end
+    table.sort(completed, function(first, second)
+        return first.level < second.level
+    end)
+    return completed
+end
+
+--- Average played of the `count` completed levels that end at the one in place `last`, or nil.
+local function AveragePlayed(completed, last, count)
+    local first = math.max(1, last - count + 1)
+    local sum = 0
+    for i = first, last do
+        sum = sum + completed[i].played
+    end
+    return last >= first and sum / (last - first + 1) or nil
+end
+
 --- Recent pace of a record: the last completed level ({ level, played }),
 --- the average played of the levels before it and the average of the last
 --- `count` completed levels (5 by default). Any of them may be nil.
 function History:GetRecentPace(record, count)
     count = count or RECENT_LEVELS
-    local levels = {}
-    for level in pairs(record.levels or {}) do
-        levels[#levels + 1] = level
-    end
-    table.sort(levels)
+    local completed = CompletedLevels(record)
+    return completed[#completed],
+        AveragePlayed(completed, #completed - 1, count),
+        AveragePlayed(completed, #completed, count)
+end
 
-    local completed = {}
-    for _, level in ipairs(levels) do
-        local entry = record.levels[level]
-        local played = entry.playedEnd and self:GetLevelPlayed(record, level)
-        if played then
-            completed[#completed + 1] = { level = level, played = played }
+--- Returns how many seconds more (negative: less) than the average of the five completed levels before it a level took.
+--- Nil if it is not completed or is the first one.
+function History:CompareWithAverage(record, level)
+    local completed = CompletedLevels(record)
+    for i, entry in ipairs(completed) do
+        if entry.level == level then
+            local average = AveragePlayed(completed, i - 1, RECENT_LEVELS)
+            return average and entry.played - average
         end
     end
-    local last = completed[#completed]
-    local sum, previousCount = 0, 0
-    for i = #completed - 1, math.max(1, #completed - count), -1 do
-        sum, previousCount = sum + completed[i].played, previousCount + 1
-    end
-    local recentSum, recentCount = 0, 0
-    for i = #completed, math.max(1, #completed - count + 1), -1 do
-        recentSum, recentCount = recentSum + completed[i].played, recentCount + 1
-    end
-    return last, previousCount > 0 and sum / previousCount or nil, recentCount > 0 and recentSum / recentCount or nil
+    return nil
 end
 
 --------------------------------------------------------------------------------

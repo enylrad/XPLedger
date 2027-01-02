@@ -7,6 +7,7 @@
 local _, ns = ...
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
 local L = ns.L
 
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
@@ -55,11 +56,6 @@ local function HolderName(key)
         return ns.MainPanel.FormatCharacterName(record)
     end
     return key and key:match("^[^-]+") or "?"
-end
-
-local function AddHolder(tooltip, entry)
-    Theme.AddPair(tooltip, L["RECORDS_HOLDER"], HolderName(entry.key))
-    Theme.AddPair(tooltip, L["RUNS_COL_DATE"], ns.FormatDate(entry.at))
 end
 
 --- Writes the goal of a level: its title, what is left of it, how far it is and what it takes.
@@ -163,13 +159,10 @@ local function CreateRecord(content, kind, index)
     tile.note:SetPoint("BOTTOMLEFT", PADDING, NOTE_BOTTOM)
     tile.note:SetPoint("RIGHT", -PADDING, 0)
     tile.tooltip = function(tooltip)
-        local muted, entry = Theme.colors.muted, ns.Records:Get()[kind]
-        tooltip:AddLine(L["RECORD_KIND_" .. kind .. "_DESC"], muted[1], muted[2], muted[3], true)
-        if entry then
-            if entry.name then
-                Theme.AddPair(tooltip, L["RUNS_COL_NAME"], entry.name)
-            end
-            AddHolder(tooltip, entry)
+        local entry = ns.Records:Get()[kind]
+        TooltipParts.AddNote(tooltip, L["RECORD_KIND_" .. kind .. "_DESC"])
+        if entry and entry.name then
+            Theme.AddPair(tooltip, L["RUNS_COL_NAME"], entry.name)
         end
     end
     return tile
@@ -196,8 +189,8 @@ function Records:Build(content)
     self.levels:SetPoint("TOPLEFT", RIGHT_COLUMN, LEVELS_TOP)
     self.levels.scroll:AddThumb(self.levels.list)
     self.levels.tooltip = function(tooltip, entry)
-        tooltip:AddLine(L["LEVEL_SHORT"]:format(entry.level), 1, 1, 1)
-        AddHolder(tooltip, entry)
+        TooltipParts.AddHead(tooltip, L["TOOLTIP_LEVEL"]:format(entry.level), HolderName(entry.key))
+        Theme.AddPair(tooltip, L["RUNS_COL_DATE"], ns.FormatDate(entry.at))
     end
 end
 

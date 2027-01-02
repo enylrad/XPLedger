@@ -63,6 +63,22 @@ test("a finished level is compared with the one before, when both are known", fu
     equal({ ns.History:CompareLevel(5) }, {}, "unknown")
 end)
 
+test("a level is compared with the five completed ones before it, whatever is not known", function()
+    local ns = suite.login()
+    local record = { levels = {} }
+    local times = { [3] = 9000, [4] = 1000, [5] = 2000, [6] = 3000, [7] = 4000, [9] = 5000, [10] = 3600 }
+    for level, played in pairs(times) do
+        record.levels[level] = { playedStart = 0, playedEnd = played }
+    end
+    record.levels[8] = { playedStart = 0, endedAt = 1 } -- nobody knows what it took
+    record.levels[11] = { playedStart = 0 } -- in progress
+    equal(ns.History:CompareWithAverage(record, 10), 600, "slower than 3000, without the level 3")
+    equal(ns.History:CompareWithAverage(record, 4), -8000, "faster than the only one before")
+    equal(ns.History:CompareWithAverage(record, 3), nil, "the first one")
+    equal(ns.History:CompareWithAverage(record, 8), nil, "unknown")
+    equal(ns.History:CompareWithAverage(record, 11), nil, "in progress")
+end)
+
 test("how far a level is comes from the last time it was seen, if it is of that level", function()
     local ns = suite.login()
     local function FractionOf(record)

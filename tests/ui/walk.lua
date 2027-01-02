@@ -145,6 +145,7 @@ if not visit.isFirst then
                         Westfall = { xp = 4000, kills = 20, quests = 10, active = 2 * HOUR },
                         Durotar = { xp = 1000, kills = 30, quests = 2, active = HOUR },
                     },
+                    weekday = { [1] = { xp = 5000, active = 2.5 * HOUR } },
                     mobs = { Boar = { kills = 30, xp = 600 }, Wolf = { kills = 15, xp = 900 } },
                     quests = {
                         { title = "The Lost Map", xp = 800, level = 20, at = now - HOUR },
@@ -444,10 +445,15 @@ if not visit.isFirst then
     ns.settings.panel.sourcesScope = "level"
     interface.step("the sources of a level")
     OpenView("ORIGIN", "SOURCES")
-    for _, view in ipairs({ "ZONES", "PREY", "RUNS" }) do
+    -- Each view with a text that only one of its rows has: the experience of Westfall, the kills of the wolves...
+    for _, place in ipairs({ { "ZONES", "4,000" }, { "PREY", "15" }, { "RUNS", "Uldaman" } }) do
+        local view, text = unpack(place)
         interface.step("another character, " .. view)
         OpenView("ORIGIN", view)
         interface.wait(1)
+        interface.step("the details of a row, " .. view)
+        interface.pointAt(text)
+        interface.pointAt(nil)
     end
     interface.step("another character, FIGURES")
     OpenView("STATS", "FIGURES")
