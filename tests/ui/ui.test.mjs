@@ -663,6 +663,12 @@ for (const flavor of FLAVORS) {
                 assert.equal(told.filter((call) => call.startsWith('GameTooltip:AddDoubleLine Monsters 100%')).length, 2);
             });
 
+            test('the details of a row tell what the row does not', comparing, () => {
+                const linesOf = (view) => callsIn(calls, `the details of a row, ${view}`).flatMap((call) => /^GameTooltip:Add(?:Double)?Line (.+?)(?: [\d.]+){3}(?: 1 1 1| true)?$/.exec(withoutMarks(call))?.[1].trim() || []);
+                assert.deepEqual(linesOf('CHARACTERS').slice(0, 3), ['Other-Testrealm Level 20', 'Rested', 'Stored 1,500 XP']);
+                assert.deepEqual(linesOf('FRIENDS').slice(0, 5), ['Friend-Testrealm Level 22', 'Level progress 50%', 'XP / hour 9.0k', 'Deaths 5', 'Click to compare']);
+            });
+
             test('the sources of a level go from the one that gave the most, and the ones that gave nothing apart', comparing, () => {
                 const calledWith = (method) => callsIn(calls, 'the sources of a level').flatMap((call) => new RegExp(`^XPLedgerMainPanel.*:${method} (.+)`).exec(call)?.[1] ?? []);
                 const told = calledWith('SetText').join(', ');

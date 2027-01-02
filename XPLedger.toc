@@ -61,6 +61,7 @@ UI\ListMotion.lua
 UI\Table.lua
 UI\MarkMotion.lua
 UI\Notices.lua
+UI\TooltipParts.lua
 UI\Tooltip.lua
 UI\Launcher.lua
 UI\Pet\Sprite.lua

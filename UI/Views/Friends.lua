@@ -9,6 +9,7 @@
 local _, ns = ...
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
 local L = ns.L
 
 local Friends = { id = "friends", label = "PAGE_FRIENDS" }
@@ -156,11 +157,20 @@ function Friends:CreateTable(content)
     ranking.scroll:AddThumb(ranking.list)
     ranking.titles[VALUE_TITLE]:SetWidth(columns[BAR].width + columns[BAR + 1].width)
     ranking.tooltip = function(tooltip, entry)
-        local muted = Theme.colors.muted
-        tooltip:AddLine(DisplayName(entry, true))
-        tooltip:AddLine(L[entry.mine and "RANK_TOOLTIP_MINE" or "RANK_TOOLTIP_FRIEND"], muted[1], muted[2], muted[3])
+        local sort = ns.settings.panel.rankingSort
+        TooltipParts.AddHead(tooltip, DisplayName(entry, true), L["TOOLTIP_LEVEL"]:format(entry.level or 0))
+        if entry.progress then
+            TooltipParts.AddLevelProgress(tooltip, entry.progress / ns.Ranking.PROGRESS_SCALE)
+        end
+        -- The row already has the one that gives the order.
+        if sort ~= "rate" and entry.rate then
+            Theme.AddPair(tooltip, L["STATS_COL_RATE"], ns.FormatNumber(entry.rate))
+        end
+        if sort ~= "deaths" then
+            Theme.AddPair(tooltip, L["RANK_SORT_DEATHS"], ns.FormatInteger(entry.deaths))
+        end
         if not entry.current then
-            tooltip:AddLine(L["RANK_CLICK_HINT"], muted[1], muted[2], muted[3])
+            TooltipParts.AddNote(tooltip, L["RANK_CLICK_HINT"])
         end
     end
     ranking.onClick = function(entry)

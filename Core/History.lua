@@ -357,6 +357,21 @@ function History:GetProgressAt(record, moment)
     return values[1]
 end
 
+--- Returns the part (0 to 1) that a record has done of its level, or nil if it is not known.
+function History:GetLevelFraction(record)
+    if record == ns.char then
+        local xp, maxXP = ns.Tracker:GetSnapshot()
+        return xp and maxXP and maxXP > 0 and xp / maxXP or nil
+    end
+    local samples = type(record.samples) == "table" and record.samples
+    local values = samples and samples.v
+    local progress = values and ns.SafeNumber(values[#values])
+    if not progress or not record.level or math.floor(progress) ~= record.level then
+        return nil
+    end
+    return progress - record.level
+end
+
 --------------------------------------------------------------------------------
 -- Level up summary
 --------------------------------------------------------------------------------

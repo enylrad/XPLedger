@@ -8,6 +8,7 @@
 local _, ns = ...
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
 local L = ns.L
 
 local Characters = { id = "characters", label = "PAGE_CHARACTERS", followsSelection = true }
@@ -69,19 +70,26 @@ local function FormatRow(entry)
         FormatLastSeen(record)
 end
 
+--- Tells how far the level of a character is, and its rested experience.
 local function AddDetails(tooltip, entry)
-    local record, muted = entry.record, Theme.colors.muted
-    tooltip:AddLine(ns.MainPanel.FormatCharacterName(record, true))
-    local pool, fraction, fullIn, resting = ns.Rested:Estimate(record)
+    local record = entry.record
+    local name = ns.MainPanel.FormatCharacterName(record, true)
+    local pool, restedFraction, fullIn, resting = ns.Rested:Estimate(record)
+    local fraction = not record.atMaxLevel and ns.History:GetLevelFraction(record)
+    TooltipParts.AddHead(tooltip, name, record.level and L["TOOLTIP_LEVEL"]:format(record.level))
+    if fraction then
+        TooltipParts.AddLevelProgress(tooltip, fraction, restedFraction)
+    end
     if not pool then
-        tooltip:AddLine(L["RESTED_UNKNOWN"], muted[1], muted[2], muted[3], true)
+        TooltipParts.AddNote(tooltip, L["RESTED_UNKNOWN"])
         return
     end
-    Theme.AddPair(tooltip, L["TOOLTIP_RESTED"], ("%s (%s)"):format(ns.FormatInteger(pool), ns.FormatPercent(fraction)))
+    TooltipParts.AddTitle(tooltip, L["CHAR_COL_RESTED"])
+    Theme.AddPair(tooltip, L["RESTED_STORED"], L["SESSION_XP"]:format(ns.FormatInteger(pool)))
     Theme.AddPair(tooltip, L["RESTED_FULL_IN"], fullIn == 0 and L["RESTED_FULL"] or ns.FormatDuration(fullIn))
-    tooltip:AddLine(resting and L["RESTED_IN_INN"] or L["RESTED_OUTSIDE"], muted[1], muted[2], muted[3], true)
+    TooltipParts.AddNote(tooltip, resting and L["RESTED_IN_INN"] or L["RESTED_OUTSIDE"])
     if record ~= ns.char then
-        tooltip:AddLine(L["RESTED_ESTIMATED"], muted[1], muted[2], muted[3], true)
+        TooltipParts.AddNote(tooltip, L["RESTED_ESTIMATED"])
     end
 end
 

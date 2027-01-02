@@ -13,59 +13,13 @@ local SummaryTooltip = {}
 ns.SummaryTooltip = SummaryTooltip
 
 local Theme = ns.Theme
+local TooltipParts = ns.TooltipParts
+local AddNote = TooltipParts.AddNote
 local L = ns.L
-
-local BAR_WIDTH, BAR_HEIGHT, BAR_MARGIN = 246, 10, 3 -- its least width: it is as wide as the tooltip
-local TOOLTIP_PADDING = 10 -- from the side of a tooltip of the game to its texts
-
---------------------------------------------------------------------------------
--- The bar
---------------------------------------------------------------------------------
-
-local bar
-
-local function DrawBar()
-    bar:SetProgress(bar.progress, bar.restedEnd, bar.questEnd)
-end
-
-local function CreateBar(tooltip)
-    bar = Theme:CreateXPBar(tooltip, true)
-    bar:SetHeight(BAR_HEIGHT)
-    -- The game sets the width of a tooltip after its last line.
-    bar:SetScript("OnSizeChanged", DrawBar)
-    -- The next thing that the tooltip shows is not ours.
-    bar:SetScript("OnHide", bar.ClearAllPoints)
-end
-
---- Adds the bar as one more line. What another addon gives may not be a tooltip of the game, and then it has no bar.
-local function AddBar(tooltip, estimate)
-    if not (GameTooltip_InsertFrame and tooltip.GetCustomLineSpacing and tooltip:GetName()) then
-        return
-    end
-    if not bar then
-        CreateBar(tooltip)
-    end
-    bar.progress, bar.restedEnd, bar.questEnd = ns.Launcher.GetBarValues(estimate)
-    bar:SetWidth(BAR_WIDTH)
-    GameTooltip_InsertFrame(tooltip, bar, BAR_MARGIN)
-    bar:SetPoint("RIGHT", tooltip, -TOOLTIP_PADDING, 0)
-    DrawBar()
-end
 
 --------------------------------------------------------------------------------
 -- The parts
 --------------------------------------------------------------------------------
-
-local function AddNote(tooltip, text, color)
-    color = color or Theme.colors.muted
-    tooltip:AddLine(text, color[1], color[2], color[3], true)
-end
-
-local function AddTitle(tooltip, key)
-    local accent = Theme.colors.accent
-    tooltip:AddLine(" ")
-    tooltip:AddLine(L[key], accent[1], accent[2], accent[3])
-end
 
 local function FormatCount(count)
     return count and ns.FormatInteger(count) or L["DURATION_UNKNOWN"]
@@ -82,7 +36,7 @@ end
 
 --- What is left of the level, and what it takes.
 local function AddToLevel(tooltip, estimate)
-    AddTitle(tooltip, "TOOLTIP_TO_LEVEL")
+    TooltipParts.AddTitle(tooltip, L["TOOLTIP_TO_LEVEL"])
     Theme.AddPair(tooltip, L["TOOLTIP_TIME"], ns.FormatDuration(estimate.eta))
     Theme.AddPair(tooltip, L["TOOLTIP_XP"], ns.FormatInteger(estimate.remaining))
     local kills, quests, runs = estimate.killsToLevel, estimate.questsToLevel, estimate.runsToLevel
@@ -98,7 +52,7 @@ local function AddToLevel(tooltip, estimate)
 end
 
 local function AddPace(tooltip, estimate)
-    AddTitle(tooltip, "TOOLTIP_RATE")
+    TooltipParts.AddTitle(tooltip, L["TOOLTIP_RATE"])
     Theme.AddPair(tooltip, L["TOOLTIP_WINDOW"]:format(estimate.windowMinutes), FormatPace(estimate.rate))
     Theme.AddPair(tooltip, L["TOOLTIP_SESSION"], FormatPace(estimate.sessionRate))
 end
@@ -111,7 +65,7 @@ local function AddPending(tooltip, estimate)
     if estimate.rested <= 0 and readyXP <= 0 and logXP <= 0 and not isFilling then
         return
     end
-    AddTitle(tooltip, "TOOLTIP_PENDING")
+    TooltipParts.AddTitle(tooltip, L["TOOLTIP_PENDING"])
     if estimate.rested > 0 then
         Theme.AddPair(tooltip, L["TOOLTIP_RESTED"], FormatPart(estimate.rested, maxXP))
     end
@@ -136,7 +90,7 @@ local function AddPending(tooltip, estimate)
 end
 
 local function AddSession(tooltip, estimate)
-    AddTitle(tooltip, "TOOLTIP_SESSION")
+    TooltipParts.AddTitle(tooltip, L["TOOLTIP_SESSION"])
     Theme.AddPair(tooltip, L["TOOLTIP_XP"], ns.FormatInteger(estimate.sessionXP))
     Theme.AddPair(tooltip, L["TOOLTIP_TIME"], ns.FormatDuration(estimate.sessionTime))
     local levelPlayed = ns.History:GetLevelPlayed(ns.char, estimate.level)
@@ -153,17 +107,15 @@ end
 --- @param tooltip table GameTooltip or compatible object
 --- @param hints boolean include the mouse usage hints of the launcher
 function SummaryTooltip:Fill(tooltip, hints)
-    local accent = Theme.colors.accent
     local estimate = ns.Tracker:GetEstimate()
-    local level = L["TOOLTIP_LEVEL"]:format(estimate.level)
-    tooltip:AddDoubleLine("XPLedger", level, accent[1], accent[2], accent[3], 1, 1, 1)
+    TooltipParts.AddHead(tooltip, "XPLedger", L["TOOLTIP_LEVEL"]:format(estimate.level))
 
     if estimate.disabled then
         AddNote(tooltip, L["TOOLTIP_XP_DISABLED"])
     elseif estimate.atMaxLevel or estimate.blocked then
         AddNote(tooltip, L["TOOLTIP_MAX_LEVEL"])
     else
-        AddBar(tooltip, estimate)
+        TooltipParts.AddXPBar(tooltip, ns.Launcher.GetBarValues(estimate))
         local xp = ("%s / %s"):format(ns.FormatInteger(estimate.xp), ns.FormatInteger(estimate.maxXP))
         Theme.AddPair(tooltip, xp, ("%.1f%%"):format(estimate.progress * 100))
         AddToLevel(tooltip, estimate)
