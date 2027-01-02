@@ -14,6 +14,9 @@ ns.title = "XPLedger"
 -- Expose the namespace globally for debugging (/dump XPLedger).
 _G.XPLedger = ns
 
+-- Commands of /xpl that a file adds by itself, as functions by their name. The rest are in XPLedger.lua.
+ns.commands = {}
+
 --------------------------------------------------------------------------------
 -- Errors
 --------------------------------------------------------------------------------
