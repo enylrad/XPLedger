@@ -286,4 +286,4 @@ function draw(frame) {
 
 const compose = (frame) => new Canvas(0, WIDTH).draw(draw(frame));
 
-module.exports = { WIDTH, HEIGHT, FRAMES, PALETTE, draw, compose };
+module.exports = { WIDTH, HEIGHT, FRAMES, PALETTE, draw, compose, drawHeap };

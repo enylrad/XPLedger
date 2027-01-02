@@ -52,11 +52,12 @@ local SHADOW_SIZE, MOUNT_SHADOW_SIZE = 14, 20 -- how wide it is seen
 -- The part of its size and its strength that it loses with each pixel that the pet goes up, and the most that it loses.
 local SHADOW_LOSS, MAX_SHADOW_LOSS = 0.05, 0.5
 
--- Species with a rage form, and the sheets of it and of its burst (see
+-- Species with a rage form, and the sheets of it and of its burst, if it has one (see
 -- UI\Pet\Giant.lua). Their own sheet has the `rage` animation, which leads to
 -- it.
 PetSprite.RAGE_FORMS = {
     void = { form = "VoidRage", burst = "VoidBurst" },
+    kitten = { form = "SandRage" },
 }
 
 local SHARED_ANIMATIONS = {
@@ -171,6 +172,8 @@ local KITTEN_ANIMATIONS = {
     shadow = { row = 23, fps = 5, loopFrom = 17, sequence = {
         4, 4, 4, 44, 44, 45, 46, 47, 48, 47, 48, 47, 48, 49, 49, 49, 50, 50, 50, 50,
     } },
+    -- The hourglass that it turns into, until it breaks.
+    rage = { row = 30, fps = 4, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, loopFrom = 8 },
     swat = { row = 29, fps = 9, sequence = { 3, 4, 3, 4, 5, 6, 7, 8, 8, 4, 3, 4, 3 } },
 }
 for _, animation in pairs(KITTEN_ANIMATIONS) do

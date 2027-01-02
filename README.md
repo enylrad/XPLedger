@@ -193,8 +193,8 @@ Then `/reload` in game after each change. Enable Lua errors with `/console scrip
 
 The pets' sprite sheets (`Media/Pet/*.tga`) are generated from code. Edit the drawing and the poses
 in `tools/pet/murloc-art.js`, `tools/pet/void-art.js` or `tools/pet/kitten-art.js`, or the rage form of Nihil
-and its burst in `tools/pet/rage-art.js` and `tools/pet/burst-art.js`, and rebuild them with Node (no
-dependencies). The script also writes `tools/pet/preview.png`, and one more for each large sheet, to review the
+and its burst in `tools/pet/rage-art.js` and `tools/pet/burst-art.js`, or the sand dragon and what goes around
+it in `tools/pet/dragon-art.js` and `tools/pet/sand-art.js`, and rebuild them with Node (no dependencies). The script also writes `tools/pet/preview.png`, and one more for each large sheet, to review the
 result:
 
 ```powershell
