@@ -272,6 +272,16 @@ const STROKES = [
     [320, 220, 235, 335], [300, 240, 260, 310], [280, 265, 285, 285], [250, 295, 310, 255],
 ];
 
+/** Where the legs are at a moment of that turn, from 0 to 1, which may be between two of them. */
+function strokeAt(moment) {
+    const place = moment * STROKES.length;
+    const from = STROKES[Math.floor(place)];
+    const to = STROKES[(Math.floor(place) + 1) % STROKES.length];
+    return from.map((degrees, leg) => degrees + (to[leg] - degrees) * (place % 1));
+}
+
+const DIVES = 6; // its drawings, the ones that are left in the sheet. The last two are the first ones again
+
 const CONFETTI = [
     [[4, 12], [28, 8]], [[5, 14], [27, 11]], [[5, 17], [28, 14]], [[3, 20], [26, 16]],
     [[6, 8], [27, 13]], [[4, 10], [28, 15]], [[6, 13], [28, 17]], [[3, 16], [29, 6]],
@@ -593,6 +603,26 @@ const GESTURES = {
         });
     },
 
+    /** Under the water with its cheeks full and air to spare, paddling as a dog does. */
+    dive(kitten, i) {
+        const step = i % DIVES;
+        const swing = Math.sin(step / DIVES * Math.PI * 2);
+        standing(kitten, {
+            y: [0, 0, 1, 1, 1, 0][step] - 4,
+            hx: -0.5,
+            hy: 2,
+            chest: 1,
+            legs: strokeAt(step / DIVES),
+            tail: [110 + swing * 8, -3, -10 + swing * 6],
+            head: {
+                eyes: step === 4 ? 'closed' : 'open',
+                ears: step === 2 ? ['twitch', 'up'] : 'up',
+                mouth: 'puff',
+                puffed: true,
+            },
+        });
+    },
+
     boss(kitten, i) {
         const { deep, coin, head, flying } = BOSS[i];
         things.chestLid(kitten);
@@ -805,7 +835,7 @@ function draw(gesture, i) {
 }
 
 //------------------------------------------------------------------------------
-// The sheet. Two gestures that share a drawing have it once: the 272 would not fit, and 240 are different.
+// The sheet. Two gestures that share a drawing have it once: the 280 would not fit, and 246 are different.
 //------------------------------------------------------------------------------
 
 // The ones with eight drawings of their own come first, so each one is a row. The rest go on one after another, next to
@@ -814,9 +844,14 @@ const SHEET_ORDER = [
     'idle', 'happy', 'party', 'swim', 'victory', 'ghost', 'revive', 'rest', 'dance', 'wave', 'fish', 'eat', 'juggle',
     'jump', 'walk', 'ride', 'gasp', 'boss', 'level', 'sneeze', 'turn', 'box',
     'relief', 'panic', 'groom', 'sleep', 'hiss', 'dead', 'fight', 'yawn', 'scratch', 'excited', 'shadow', 'swat',
+    'dive',
 ];
 
-/** The drawings of the sheet, in the order of its cells, and the cells of each gesture, from 0. */
+// The first drawings fill the rows over the hourglass. The ones after them go in the last row, past the icons.
+const CELLS_BEFORE_GLASS = 240;
+const CELLS_PAST_ICONS = 250;
+
+/** The drawings of the sheet by their cell, some of them without one, and the cells of each gesture, from 0. */
 function layOut() {
     const drawings = [];
     const cells = {};
@@ -826,8 +861,10 @@ function layOut() {
             const drawing = new Canvas().draw(draw(gesture, i));
             const key = drawing.px.join('');
             if (!cellOf.has(key)) {
-                cellOf.set(key, drawings.length);
-                drawings.push(drawing);
+                const isPast = cellOf.size >= CELLS_BEFORE_GLASS;
+                const cell = isPast ? CELLS_PAST_ICONS + cellOf.size - CELLS_BEFORE_GLASS : cellOf.size;
+                cellOf.set(key, cell);
+                drawings[cell] = drawing;
             }
             return cellOf.get(key);
         });

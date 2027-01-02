@@ -209,14 +209,14 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual(played.slice(-2), turns.slice(-2));
                 });
 
-                test('the pet walks, rides, swims and gasps with the player, and does not jump off its mount', () => {
+                test('the pet walks, rides, swims, dives and gasps with the player, and does not jump off its mount', () => {
                     const rowsOf = (step) => callsIn(calls, step)
                         .filter((call) => call.startsWith(`${PET}:SetTexCoord`))
                         .map((call) => Number(call.split(' ')[3]) * 32);
-                    const [idle, walk, ride, swim, gasp] = [0, 25, 26, 4, 27]; // rows of the sheet
+                    const [idle, walk, ride, swim, dive, gasp] = [0, 25, 26, 4, 29, 27]; // rows of the sheet
                     // It looks at the player some times each second, so it is idle for a moment.
                     const shown = rowsOf('the pet, on the way');
-                    assert.deepEqual(shown.filter((row, i) => row !== shown[i - 1]), [idle, walk, ride, swim, gasp]);
+                    assert.deepEqual(shown.filter((row, i) => row !== shown[i - 1]), [idle, walk, ride, swim, dive, gasp]);
                     assert.equal(rowsOf('the pet, at its place').at(-1), idle);
                 });
 
@@ -400,6 +400,21 @@ for (const flavor of FLAVORS) {
                 assert.notEqual(hello, -1);
                 const bubble = told[hello].split('/FontString')[0];
                 assert.ok(told.indexOf(`${bubble}:Hide`) > hello);
+            });
+
+            test('the button that is pointed at grows a little, and comes back', { skip: visit !== 'first login' }, () => {
+                const scales = callsIn(calls, 'the card of a pet, pointed at').flatMap((call) => /^XPLedgerWelcome\/Button\d+:SetScale (.+)/.exec(call)?.[1] ?? []).map(Number);
+                assert.ok(scales.some((scale) => scale > 1 && scale < 1.03), 'it grows little by little');
+                assert.equal(Math.max(...scales), 1.035);
+                assert.equal(scales.at(-1), 1);
+            });
+
+            test('the mark of the welcome goes from one pet to the other, and stays there', { skip: visit !== 'first login' }, () => {
+                const moved = callsIn(calls, 'one pet, and then another').filter((call) => /^XPLedgerWelcome\/Frame\d+:Set(AllPoints|Point CENTER XPLedgerWelcome TOPLEFT)/.test(call));
+                const way = moved.flatMap((call) => / TOPLEFT ([\d.]+)/.exec(call)?.[1] ?? []).map(Number);
+                assert.ok(way.length > 3, 'it takes some frames');
+                assert.deepEqual(way, [...way].sort((one, other) => one - other));
+                assert.match(moved.at(-1), /:SetAllPoints XPLedgerWelcome\/Button\d+$/);
             });
 
             test('Nihil is chosen with the voice that the player ticks', { skip: visit !== 'first login' }, () => {

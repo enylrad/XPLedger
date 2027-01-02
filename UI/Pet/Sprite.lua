@@ -45,7 +45,7 @@ PetSprite.SHEETS = {
 -- Species with a shadow on the ground. It is apart from their drawings, so that it stays there when they move.
 local HAS_SHADOW = { murloc = true, void = true }
 -- Where nothing casts it: in the water, as a ghost, and in the rage form, which draws its own.
-local WITHOUT_SHADOW = { swim = true, gasp = true, ghost = true, rage = true }
+local WITHOUT_SHADOW = { swim = true, dive = true, gasp = true, ghost = true, rage = true }
 -- In sprite pixels. It is drawn next to the icons, in the last row (SHADOW in tools/pet/murloc-art.js).
 local SHADOW_WIDTH, SHADOW_HEIGHT = 20, 2
 local SHADOW_SIZE, MOUNT_SHADOW_SIZE = 14, 20 -- how wide it is seen
@@ -87,6 +87,7 @@ local SHARED_ANIMATIONS = {
     ride = { row = 26, fps = 5, sequence = { 1, 2, 3, 4 } },
     gasp = { row = 27, fps = 8, sequence = { 1, 2, 3, 4 } },
     boss = { row = 28, fps = 6, sequence = { 1, 2, 3, 2, 3, 4 } },
+    dive = { row = 29, fps = 3.5, sequence = { 1, 2, 3, 4 } },
     -- Crushed into a ball of Void, on the way into the rage form.
     rage = { row = 22, fps = 6, sequence = { 1, 2, 3, 4 }, loopFrom = 4, isAbrupt = true },
 }
@@ -116,6 +117,7 @@ end
 local TINTS = {
     ghost = { 0.6, 0.85, 1, 0.55 },
     gasp = { 0.78, 0.9, 1, 1 },
+    dive = { 0.87, 0.95, 1, 1 },
 }
 local NO_TINT = { 1, 1, 1, 1 }
 
@@ -176,6 +178,7 @@ local KITTEN_ANIMATIONS = {
     rage = { row = 30, fps = 4, sequence = { 1, 2, 3, 4, 5, 6, 7, 8 }, loopFrom = 8 },
     shake = { row = 27, fps = 14, sequence = { 5, 6 } }, -- the end of `scratch`, to shake the sand off
     swat = { row = 29, fps = 9, sequence = { 3, 4, 3, 4, 5, 6, 7, 8, 8, 4, 3, 4, 3 } },
+    dive = { row = 31, fps = 4.5, sequence = { 3, 4, 5, 6, 7, 8 } }, -- beside the icons
 }
 for _, animation in pairs(KITTEN_ANIMATIONS) do
     animation.isAbrupt = true
@@ -187,6 +190,7 @@ local SPECIES_ANIMATIONS = {
     murloc = SHARED_ANIMATIONS,
     void = setmetatable({
         scratch = { row = 19, fps = 9, sequence = { 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4 } },
+        dive = { row = 29, fps = 3, sequence = { 1, 2, 3, 4 } },
         -- Back from its rage form.
         sorry = { row = 24, fps = 7, sequence = { 1, 1, 1, 1, 2, 2, 2, 2, 3, 4 }, loopFrom = 9 },
     }, { __index = SHARED_ANIMATIONS }),

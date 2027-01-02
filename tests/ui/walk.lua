@@ -20,6 +20,7 @@ local CHEER_WAIT = 30 -- seconds in which the pet cheers, when it does as often 
 local RECENT_DEED = 130 -- and in which it stops talking about the last kill, quest or dance
 local PET_PATIENCE = 20 -- clicks in a row, more than any pet takes
 local CALM_CLICKS = 3 -- the ones that any pet takes well
+local KITTEN_LEFT = 340 -- pixels: where its card is in the welcome, as nothing is laid out here
 local LONG_LIST = 12 -- more than any list shows at once, so that the wheel moves them all
 local PET_DEMO_STEP = 2 -- seconds of each state in the demo of the pet
 local PREVIEW_WAIT = 7 -- seconds in which the preview of the pet changes its state two times
@@ -339,6 +340,13 @@ if visit.isFirst then
     card:GetScript("OnEnter")(card)
     interface.wait(3)
     card:GetScript("OnLeave")(card)
+    interface.wait(1)
+    interface.step("one pet, and then another")
+    Press(L["WELCOME_NAME_murloc"])
+    interface.wait(1)
+    interface.putAt(interface.find(L["WELCOME_NAME_kitten"]).slot, KITTEN_LEFT)
+    Press(L["WELCOME_NAME_kitten"])
+    interface.wait(1)
     interface.step("the voice without a filter, ticked")
     Press(L["WELCOME_UNFILTERED"])
     interface.step("the language of the pet, chosen")
@@ -420,6 +428,8 @@ game.player.mounted = true
 interface.wait(1)
 Jump(0.8)
 game.player.mounted, game.player.swimming = false, true
+interface.wait(1)
+game.player.breath = { left = 50, whole = 60 }
 interface.wait(1)
 game.player.breath = { left = 10, whole = 60 }
 interface.wait(1)
