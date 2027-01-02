@@ -10,8 +10,7 @@ Thumbs.db
 *.zip
 
 # Generated preview of the pet sprites (tools/pet/build-pets.js)
-tools/pet/preview.png
-tools/pet/preview-rage.png
+tools/pet/preview*.png
 
 # Tools installed by tools/setup.ps1 and by npm
 tools/bin/

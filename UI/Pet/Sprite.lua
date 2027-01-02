@@ -38,10 +38,11 @@ PetSprite.SHEETS = {
     void = "Void",
 }
 
--- Species with a rage form, and the sheet of it (see UI\Pet\Giant.lua). Their
--- own sheet has the `rage` animation, which leads to it.
+-- Species with a rage form, and the sheets of it and of its burst (see
+-- UI\Pet\Giant.lua). Their own sheet has the `rage` animation, which leads to
+-- it.
 PetSprite.RAGE_FORMS = {
-    void = "VoidRage",
+    void = { form = "VoidRage", burst = "VoidBurst" },
 }
 
 local ANIMATIONS = {
@@ -117,8 +118,8 @@ local Sprite = {}
 Sprite.__index = Sprite
 
 --- A texture for a sheet, with crisp pixels.
-function PetSprite.CreateTexture(parent)
-    local texture = parent:CreateTexture(nil, "ARTWORK")
+function PetSprite.CreateTexture(parent, layer)
+    local texture = parent:CreateTexture(nil, layer)
     if texture.SetSnapToPixelGrid then
         texture:SetSnapToPixelGrid(false)
         texture:SetTexelSnappingBias(0)
@@ -129,7 +130,7 @@ end
 --- Creates an animated companion filling `parent`.
 function PetSprite.Create(parent)
     local sprite = setmetatable({ parent = parent, elapsed = 0, step = 1, scale = 1, x = 0, y = 0 }, Sprite)
-    sprite.texture = PetSprite.CreateTexture(parent)
+    sprite.texture = PetSprite.CreateTexture(parent, "ARTWORK")
     sprite:SetOffset(0, 0)
     sprite:SetSpecies("murloc")
     sprite:SetAnimation("idle")
@@ -141,8 +142,9 @@ function PetSprite.GetTexture(species)
     return TEXTURE_DIR .. (PetSprite.SHEETS[species] or PetSprite.SHEETS.murloc)
 end
 
-function PetSprite.GetRageTexture(species)
-    return TEXTURE_DIR .. PetSprite.RAGE_FORMS[species]
+--- Path of a sheet of the rage form of a species: "form" or "burst".
+function PetSprite.GetRageTexture(species, sheet)
+    return TEXTURE_DIR .. PetSprite.RAGE_FORMS[species][sheet]
 end
 
 function Sprite:SetSpecies(species)

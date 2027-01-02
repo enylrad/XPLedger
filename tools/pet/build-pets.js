@@ -5,10 +5,11 @@
       node tools/pet/build-pets.js [--rows=6-11] [--scale=5]
 
     Writes Media/Pet/<Species>.tga (256x1024, uncompressed 32-bit TGA that the
-    game can load) for the murloc and the Void hatchling, Media/Pet/VoidRage.tga
-    (1024x512) for the rage form of the second one, and two images to review the
-    art: tools/pet/preview.png, every sheet of a species enlarged on a
-    checkerboard, and tools/pet/preview-rage.png.
+    game can load) for the murloc and the Void hatchling, and the two sheets of
+    the rage form of the second one (1024x512): Media/Pet/VoidRage.tga and
+    Media/Pet/VoidBurst.tga. Also some images to review the art:
+    tools/pet/preview.png, every sheet of a species enlarged on a checkerboard,
+    and tools/pet/preview-<Sheet>.png for each of the others.
 */
 
 const fs = require('fs');
@@ -18,6 +19,7 @@ const { encodeTGA } = require('../tga');
 const murloc = require('./murloc-art');
 const voidling = require('./void-art');
 const rage = require('./rage-art');
+const burst = require('./burst-art');
 
 const { SIZE, ICONS } = murloc;
 
@@ -45,9 +47,9 @@ const ROWS = 32;
 const WIDTH = SIZE * COLUMNS;
 const HEIGHT = SIZE * ROWS;
 const COLLAPSE_ROW = 22; // see the sheet layout in murloc-art.js
-// The sheet of the rage form. UI/Pet/Giant.lua has the same numbers.
-const RAGE_WIDTH = 1024;
-const RAGE_HEIGHT = 512;
+// The sheets with drawings larger than a cell. UI/Pet/Giant.lua has the same numbers.
+const LARGE_WIDTH = 1024;
+const LARGE_HEIGHT = 512;
 // Preview options: --rows=6-11 shows only those rows, --scale=5 the zoom.
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/^--/, '').split('=')));
 const [firstRow, lastRow] = (args.rows || `0-${COLLAPSE_ROW}`).split('-').map(Number);
@@ -106,25 +108,42 @@ function renderSheet(species) {
     return rgba;
 }
 
-/** Renders the rage form, all its drawings one after another. */
-function renderRage() {
-    const rgba = Buffer.alloc(RAGE_WIDTH * RAGE_HEIGHT * 4);
-    const perRow = Math.floor(RAGE_WIDTH / rage.WIDTH);
-    for (let frame = 0; frame < rage.FRAMES; frame++) {
-        const left = (frame % perRow) * rage.WIDTH;
-        const top = Math.floor(frame / perRow) * rage.HEIGHT;
-        const cell = { left, top, width: rage.WIDTH, height: rage.HEIGHT };
-        drawCanvas(rgba, RAGE_WIDTH, cell, rage.compose(frame), rage.PALETTE);
+/** Renders the drawings of a large sheet, one after another. `draw(rgba, cell, frame)` puts one in its cell. */
+function renderLarge(art, draw) {
+    const rgba = Buffer.alloc(LARGE_WIDTH * LARGE_HEIGHT * 4);
+    const perRow = Math.floor(LARGE_WIDTH / art.WIDTH);
+    for (let frame = 0; frame < art.FRAMES; frame++) {
+        const left = (frame % perRow) * art.WIDTH;
+        const top = Math.floor(frame / perRow) * art.HEIGHT;
+        draw(rgba, { left, top, width: art.WIDTH, height: art.HEIGHT }, frame);
     }
     return rgba;
 }
+
+function drawRage(rgba, cell, frame) {
+    drawCanvas(rgba, LARGE_WIDTH, cell, rage.compose(frame), rage.PALETTE);
+}
+
+function drawBurst(rgba, { left, top, width, height }, frame) {
+    const drawing = burst.compose(frame);
+    for (let y = 0; y < height; y++) {
+        drawing.copy(rgba, ((top + y) * LARGE_WIDTH + left) * 4, y * width * 4, (y + 1) * width * 4);
+    }
+}
+
+const LARGE = [
+    { file: 'VoidRage', art: rage, draw: drawRage },
+    { file: 'VoidBurst', art: burst, draw: drawBurst },
+];
 
 // Every image of Media/Pet.
 const IMAGES = [
     ...SPECIES.map((species) => ({
         file: species.file, width: WIDTH, height: HEIGHT, render: () => renderSheet(species),
     })),
-    { file: 'VoidRage', width: RAGE_WIDTH, height: RAGE_HEIGHT, render: renderRage },
+    ...LARGE.map(({ file, art, draw }) => ({
+        file, width: LARGE_WIDTH, height: LARGE_HEIGHT, render: () => renderLarge(art, draw),
+    })),
 ];
 
 const CRC_TABLE = (() => {
@@ -219,11 +238,13 @@ function writeImages() {
         write(path.join(mediaDir, `${file}.tga`), encodeTGA(drawn[i], width, height));
     });
     write(path.join(__dirname, 'preview.png'), renderPreview(drawn.slice(0, SPECIES.length)));
-    write(path.join(__dirname, 'preview-rage.png'), encodePNG(drawn[SPECIES.length], RAGE_WIDTH, RAGE_HEIGHT));
+    IMAGES.slice(SPECIES.length).forEach(({ file, width, height }, i) => {
+        write(path.join(__dirname, `preview-${file}.png`), encodePNG(drawn[SPECIES.length + i], width, height));
+    });
 }
 
 if (require.main === module) {
     writeImages();
 }
 
-module.exports = { SPECIES, IMAGES };
+module.exports = { SPECIES, LARGE, IMAGES };

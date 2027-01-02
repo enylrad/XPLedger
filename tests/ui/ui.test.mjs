@@ -194,6 +194,18 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual(played.filter((call, i) => played.indexOf(call) === i), turns);
                     assert.deepEqual(played.slice(-2), turns.slice(-2));
                 });
+
+                test('the burst opens behind the rage form, and goes away before it does', () => {
+                    const shown = callsIn(calls, 'the pet');
+                    const sheet = shown.find((call) => call.includes('VoidBurst'));
+                    assert.ok(sheet, 'the sheet of the burst is not loaded');
+                    const burst = sheet.slice(0, sheet.indexOf(':SetTexture'));
+                    const giant = shown.find((call) => call.includes('VoidRage')).split(':')[0];
+                    const last = shown.lastIndexOf(`${burst}:Show`);
+                    assert.notEqual(last, -1, 'the burst is not shown');
+                    assert.ok(shown.indexOf(`${burst}:Hide`, last) < shown.lastIndexOf(`${giant}:Show`));
+                    assert.ok(calls.includes('XPLedgerPet:CreateTexture nil BACKGROUND'));
+                });
             }
 
             test('the preview of the pet goes through its states, with the species that is chosen', () => {

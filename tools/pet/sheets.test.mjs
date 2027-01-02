@@ -9,7 +9,7 @@ import { Lua } from 'wasmoon-lua5.1';
 import { ADDON_NAME, readText, repositoryRoot } from '../checks/lib.mjs';
 
 const require = createRequire(import.meta.url);
-const { SPECIES, IMAGES } = require('./build-pets.js');
+const { SPECIES, LARGE, IMAGES } = require('./build-pets.js');
 const { encodeTGA } = require('../tga.js');
 const rage = require('./rage-art.js');
 
@@ -55,11 +55,18 @@ async function readFrames() {
                     end
                 end
             end
-            for _, sheet in pairs(PetSprite.RAGE_FORMS) do
-                local giant = PetGiant.Create(parent)
-                for frame = 0, PetGiant.FRAMES - 1 do
-                    giant:Show((frame + 0.5) / PetGiant.FPS, 1, 0)
-                    lines[#lines + 1] = table.concat({ sheet, frame, 0, "", shown }, " ")
+            for _, sheets in pairs(PetSprite.RAGE_FORMS) do
+                for _, drawing in ipairs({ PetGiant.FORM, PetGiant.BURST }) do
+                    local giant = PetGiant.Create(parent, drawing)
+                    local time, frame = 0, 0
+                    while frame < drawing.frames do
+                        if drawing.getFrame(time) == frame then
+                            giant:Show(time, 1, 0)
+                            lines[#lines + 1] = table.concat({ sheets[drawing.sheet], frame, 0, "", shown }, " ")
+                            frame = frame + 1
+                        end
+                        time = time + 0.01
+                    end
                 end
             end
             return table.concat(lines, "\\n")
@@ -116,22 +123,23 @@ for (const species of SPECIES) {
     });
 }
 
-test('the addon cuts the rage form where it was drawn', () => {
-    const { width, height } = IMAGES.find((image) => image.file === 'VoidRage');
-    const own = frames.filter((frame) => frame.sheet === 'VoidRage');
-    assert.equal(own.length, rage.FRAMES);
-    const perRow = Math.floor(width / rage.WIDTH);
-    own.forEach(({ left, right, top, bottom }, i) => {
-        const x = (i % perRow) * rage.WIDTH;
-        const y = Math.floor(i / perRow) * rage.HEIGHT;
-        const cut = [left * width, right * width, top * height, bottom * height];
-        assert.deepEqual(cut, [x, x + rage.WIDTH, y, y + rage.HEIGHT]);
+for (const { file, art } of LARGE) {
+    test(`the addon cuts each large drawing where it was drawn: ${file}`, () => {
+        const { width, height } = IMAGES.find((image) => image.file === file);
+        const own = frames.filter((frame) => frame.sheet === file);
+        assert.equal(own.length, art.FRAMES);
+        const perRow = Math.floor(width / art.WIDTH);
+        assert.ok(Math.ceil(art.FRAMES / perRow) * art.HEIGHT <= height, 'the drawings do not fit in the sheet');
+        own.forEach(({ left, right, top, bottom }, i) => {
+            const x = (i % perRow) * art.WIDTH;
+            const y = Math.floor(i / perRow) * art.HEIGHT;
+            const cut = [left * width, right * width, top * height, bottom * height];
+            assert.deepEqual(cut, [x, x + art.WIDTH, y, y + art.HEIGHT]);
+        });
     });
-});
+}
 
-test('every drawing of the rage form fits in its cell and in the sheet', () => {
-    const { width, height } = IMAGES.find((image) => image.file === 'VoidRage');
-    assert.ok(Math.ceil(rage.FRAMES / Math.floor(width / rage.WIDTH)) * rage.HEIGHT <= height);
+test('every drawing of the rage form fits in its cell', () => {
     for (let frame = 0; frame < rage.FRAMES; frame++) {
         rage.compose(frame).each((x, y, color) => {
             assert.ok(color === '.' || y < rage.HEIGHT, `drawing ${frame}, pixel ${x}, ${y}`);
