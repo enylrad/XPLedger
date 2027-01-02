@@ -181,7 +181,7 @@ end)
 -- Data of earlier versions
 --------------------------------------------------------------------------------
 
-local SCHEMA = 4 -- the number of the last migration
+local SCHEMA = 5 -- the number of the last migration
 
 test("the group code of 0.4.0 goes, and what the player chose for the ranking stays", function()
     local saved = SavedCharacter()
@@ -220,6 +220,15 @@ test("the window opens where it was left, although that tab is now inside anothe
     equal(OpensOn({ tab = "stats", statsPage = "where" }), { "origin", { origin = "zones" } })
     equal(OpensOn({ tab = "stats", statsPage = "prey" }), { "origin", { origin = "prey" } })
     equal(OpensOn({ tab = "friends" }), { "characters", { characters = "friends" } })
+end)
+
+test("the choice of being told about the records goes, and the records and the other alerts stay", function()
+    local saved = SavedCharacter()
+    saved.schema, saved.settings = 4, { alerts = { records = false, goals = false } }
+    saved.records = { bestRun = { value = 800, key = KEY, at = 1, name = "Run" } }
+    local ns = suite.login(saved)
+    equal(ns.settings.alerts, { rested = true, goals = false, milestones = true, sound = true })
+    equal(ns.db.records.bestRun.value, 800)
 end)
 
 test("what the trainers taught is kept from any published version", function()

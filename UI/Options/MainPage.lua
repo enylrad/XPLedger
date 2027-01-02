@@ -97,7 +97,6 @@ Options.MAIN_SECTIONS = {
         title = "OPT_SECTION_ALERTS",
         { path = "alerts.rested", text = "OPT_ALERT_RESTED", fullText = "OPT_ALERT_RESTED_FULL" },
         { path = "alerts.goals", text = "OPT_ALERT_GOALS", help = "OPT_GOALS_DESC" },
-        { path = "alerts.records", text = "OPT_ALERT_RECORDS" },
         { path = "alerts.milestones", text = "OPT_ALERT_MILESTONES" },
         { path = "alerts.sound", text = "OPT_ALERT_SOUND", fullText = "OPT_ALERT_SOUND_FULL" },
         { path = "sessionSummary", text = "OPT_SESSION_SUMMARY", fullText = "OPT_SESSION_SUMMARY_FULL" },

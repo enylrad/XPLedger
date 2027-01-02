@@ -62,11 +62,11 @@ Pick your companion: **Mrgl**, a murloc hatchling, or **Nihil**, a little and ve
 | 🔎 **Stats**         | 40+ statistics: best day, streaks, goals, and the records of your account              |
 | 🧙 **Characters**    | All your characters, with their played time and rested XP, and the ranking with friends |
 
-### 🎯 Goals, records and alerts
+### 🎯 Goals and alerts
 
 *   🏁 Set a **level goal**, with a date if you like. XPLedger tells you how much to play per day to make it.
 *   ⚡ Set an **XP goal** for the session.
-*   🔔 Get an alert when you reach a goal, **beat a record** or run out of rested XP.
+*   🔔 Get an alert when you **reach a goal** or run out of rested XP.
 
 ### 🎨 Made to fit in
 
@@ -183,11 +183,11 @@ Elige compañía: **Mrgl**, una cría de múrloc, o **Nihil**, una cría del Vac
 | 🔎 **Estadísticas**  | Más de 40: mejor día, rachas, objetivos y los récords de tu cuenta                         |
 | 🧙 **Personajes**    | Todos tus personajes, con su tiempo jugado y su descanso, y el ranking con tus amigos      |
 
-### 🎯 Objetivos, récords y avisos
+### 🎯 Objetivos y avisos
 
 *   🏁 Ponte un **objetivo de nivel**, con fecha si quieres. XPLedger te dice cuánto jugar al día para llegar.
 *   ⚡ Ponte un **objetivo de XP** para la sesión.
-*   🔔 Recibe un aviso al cumplir un objetivo, **batir un récord** o quedarte sin descanso.
+*   🔔 Recibe un aviso al **cumplir un objetivo** o quedarte sin descanso.
 
 ### 🎨 Hecho para encajar
 

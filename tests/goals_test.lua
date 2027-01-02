@@ -43,31 +43,25 @@ test("an alert that is turned off is not shown anywhere", function()
     local alerts = ListenToAlerts(ns)
     game.chat = {}
     ns.Goals:Alert("goals", "Goal", { id = "goal" })
-    ns.Goals:Alert("records", "Record", { id = "record" })
-    equal(alerts, { { id = "record" } })
+    ns.Goals:Alert("rested", "Rested", { id = "rested" })
+    equal(alerts, { { id = "rested" } })
     equal(#game.chat, 1)
 end)
 
-test("a record that is beaten is told, and the first one is not", function()
+test("a record that is beaten is kept, and nobody is told", function()
     local ns = suite.login()
     local alerts = ListenToAlerts(ns)
-    ns.Records:CheckRun({ name = "First", startedAt = 0, endedAt = 1800, xp = 300 })
-    equal(alerts, {}, "the first one")
-    ns.Records:CheckRun({ name = "Worse", startedAt = 0, endedAt = 1800, xp = 200 })
-    equal(alerts, {}, "a worse one")
-    ns.Records:CheckRun({ name = "Better", startedAt = 0, endedAt = 1800, xp = 400 })
-    equal(alerts, { { id = "record", title = "New record: best run", text = "800/h", previous = "600" } })
-end)
-
-test("the fastest time of a level tells the one it had before", function()
-    local ns = suite.login()
-    local alerts = ListenToAlerts(ns)
-    ns.char.levels[7] = { playedStart = 0, playedEnd = 5400 }
-    ns.Records:CheckLevel(7)
-    equal(alerts, {}, "the first one")
-    ns.char.levels[7] = { playedStart = 0, playedEnd = 3600 }
-    ns.Records:CheckLevel(7)
-    equal(alerts, { { id = "record", title = "New record: level 7", text = "1h 0m", previous = "1h 30m" } })
+    game.chat = {}
+    for _, xp in ipairs({ 300, 400, 200 }) do
+        ns.Records:CheckRun({ name = "Run of " .. xp, startedAt = 0, endedAt = 1800, xp = xp })
+    end
+    for _, played in ipairs({ 5400, 3600, 4500 }) do
+        ns.char.levels[7] = { playedStart = 0, playedEnd = played }
+        ns.Records:CheckLevel(7)
+    end
+    local records = ns.Records:Get()
+    equal({ records.bestRun.name, records.bestRun.value, records.levels[7].value }, { "Run of 400", 800, 3600 })
+    equal({ alerts, game.chat }, { {}, {} })
 end)
 
 local DAY = 86400

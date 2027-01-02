@@ -41,7 +41,6 @@ local HALO = "Interface\\Buttons\\UI-ActionButton-Border"
 local ICONS = {
     goal = "Interface\\Icons\\Ability_Hunter_MasterMarksman",
     session = "Interface\\Icons\\INV_Misc_PocketWatch_01",
-    record = "Interface\\Icons\\INV_Crown_01",
     rested = "Interface\\Icons\\Spell_Nature_Sleep",
     friendlevel = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend",
     frienddeath = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
@@ -163,15 +162,7 @@ local function Open(notice)
     local light = Theme.colors[LIGHTS[notice.id] or "accent"]
     box.halo:SetVertexColor(light[1], light[2], light[3])
     box.title:SetText(notice.title)
-    local text = notice.text or ""
-    if notice.previous then
-        text = ("%s %s· %s|r"):format(
-            text,
-            Theme.Hex(Theme.colors.muted),
-            ns.L["NOTICE_PREVIOUS"]:format(notice.previous)
-        )
-    end
-    box.text:SetText(text)
+    box.text:SetText(notice.text or "")
     local textWidth = math.max(box.title:GetStringWidth(), box.text:GetStringWidth())
     box:SetWidth(math.max(WIDTH, box.textLeft + textWidth + TEXT_GAP))
     box.age = last and math.min(0, last.age - TURN_TIME) or 0
@@ -237,7 +228,7 @@ local function PlayAlertSound()
 end
 
 -- What /xpl notices shows.
-local DEMO_XP, DEMO_PREVIOUS = 48200, 41900
+local DEMO_XP, DEMO_TIME = 50000, 102 * ns.MINUTE
 local DEMO_MARGIN = 2 * ns.DAY + 4 * ns.HOUR
 local DEMO_LEVELS = 2 -- that the friend is ahead
 
@@ -246,10 +237,9 @@ function Notices:Demo()
     local L = ns.L
     local level = ns.char.level
     self:Show({
-        id = "record",
-        title = L["NOTICE_RECORD_HOUR"],
-        text = L["SESSION_XP"]:format(ns.FormatInteger(DEMO_XP)),
-        previous = ns.FormatInteger(DEMO_PREVIOUS),
+        id = "session",
+        title = L["NOTICE_SESSION_GOAL"],
+        text = L["NOTICE_XP_IN"]:format(ns.FormatInteger(DEMO_XP), ns.FormatDuration(DEMO_TIME)),
     })
     self:Show({
         id = "goal",

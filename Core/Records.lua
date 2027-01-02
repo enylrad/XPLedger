@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Records
-    Account-wide personal bests, announced when they are beaten, plus a
-    milestone message every 10 levels.
+    Account-wide personal bests, which the records page shows, plus a
+    milestone message every 10 levels. Nothing tells that one was beaten: most
+    of them grow with the level, so they would do it all the time.
 
     XPLedgerDB.records = {
         levels      = { [level] = { value = played, key, at } },  fastest level
@@ -37,35 +38,20 @@ local function Store()
 end
 
 --- Saves `value` as the record of `kind` when it beats the current one.
---- Lower is better when `lowerIsBetter` is set. Returns the previous record
---- when it was beaten (nil when it is the first value).
+--- Lower is better when `lowerIsBetter` is set.
 local function Submit(container, kind, value, lowerIsBetter, extra)
     local current = container[kind]
     local better = not current
         or (lowerIsBetter and value < current.value)
         or (not lowerIsBetter and value > current.value)
     if not better then
-        return false
+        return
     end
     local entry = { value = value, key = ns.charKey, at = time() }
     for field, data in pairs(extra or {}) do
         entry[field] = data
     end
     container[kind] = entry
-    return true, current
-end
-
---- Announces a beaten record, with the value that it has now and the one of the `previous` record as they are written.
---- `message` is for the chat. First values are stored silently.
-local function Announce(previous, message, title, value, previousValue)
-    if previous then
-        ns.Goals:Alert("records", message, {
-            id = "record",
-            title = title,
-            text = value,
-            previous = previousValue,
-        })
-    end
 end
 
 --------------------------------------------------------------------------------
@@ -78,66 +64,27 @@ function Records:CheckLevel(level)
         return
     end
     local played = ns.History:GetLevelPlayed(ns.char, level)
-    if not played or played <= 0 then
-        return
-    end
-    local beaten, previous = Submit(Store().levels, level, played, true)
-    if beaten then
-        local value, previousValue = ns.FormatDuration(played), ns.FormatDuration(previous and previous.value)
-        Announce(
-            previous,
-            ns.L["RECORD_LEVEL"]:format(level, value, previousValue),
-            ns.L["NOTICE_RECORD_LEVEL"]:format(level),
-            value,
-            previousValue
-        )
+    if played and played > 0 then
+        Submit(Store().levels, level, played, true)
     end
 end
 
 function Records:CheckSession()
-    local L = ns.L
-    local records = Store()
     local tracker = ns.Tracker
-    local session = tracker:GetSession()
-
     local rate, active = tracker:GetSessionRate()
     if rate and active >= MIN_SESSION_ACTIVE then
-        local beaten, previous = Submit(records, "sessionRate", rate)
-        -- Announce once per session; later improvements are stored quietly.
-        if beaten and not session.rateRecordAnnounced then
-            session.rateRecordAnnounced = true
-            local value, previousValue = ns.FormatNumber(rate), ns.FormatNumber(previous and previous.value)
-            Announce(
-                previous,
-                L["RECORD_SESSION_RATE"]:format(value, previousValue),
-                L["NOTICE_RECORD_SESSION"],
-                L["RATE_PER_HOUR"]:format(value),
-                previousValue
-            )
-        end
+        Submit(Store(), "sessionRate", rate)
     end
 
-    if time() - session.startedAt >= ns.HOUR then
+    if time() - tracker:GetSession().startedAt >= ns.HOUR then
         local _, _, xp = tracker:GetWindowRate(ns.HOUR)
         if xp and xp > 0 then
-            local beaten, previous = Submit(records, "bestHour", xp)
-            if beaten and not session.hourRecordAnnounced then
-                session.hourRecordAnnounced = true
-                local value, previousValue = ns.FormatInteger(xp), ns.FormatInteger(previous and previous.value)
-                Announce(
-                    previous,
-                    L["RECORD_BEST_HOUR"]:format(value, previousValue),
-                    L["NOTICE_RECORD_HOUR"],
-                    L["SESSION_XP"]:format(value),
-                    previousValue
-                )
-            end
+            Submit(Store(), "bestHour", xp)
         end
     end
 end
 
 function Records:CheckGain(gain)
-    -- Rewards grow with the level, so this one is kept without announcing it.
     if gain.action then
         Submit(Store(), "biggestGain", gain.action)
     end
@@ -153,19 +100,8 @@ function Records:CheckRun(run)
         return
     end
     local rate = ns.Runs:GetRate(run)
-    if not rate then
-        return
-    end
-    local beaten, previous = Submit(Store(), "bestRun", rate, false, { name = run.name })
-    if beaten then
-        local value, previousValue = ns.FormatNumber(rate), ns.FormatNumber(previous and previous.value)
-        Announce(
-            previous,
-            ns.L["RECORD_RUN"]:format(run.name or "?", value, previousValue),
-            ns.L["NOTICE_RECORD_RUN"],
-            ns.L["RATE_PER_HOUR"]:format(value),
-            previousValue
-        )
+    if rate then
+        Submit(Store(), "bestRun", rate, false, { name = run.name })
     end
 end
 

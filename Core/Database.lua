@@ -143,6 +143,16 @@ local MIGRATIONS = {
             panel.runsMode, panel.statsPage = nil, nil
         end,
     },
+    {
+        -- The records that were beaten were told up to 0.5.2.
+        version = 5,
+        run = function(db)
+            local alerts = type(db.settings) == "table" and db.settings.alerts
+            if type(alerts) == "table" then
+                alerts.records = nil
+            end
+        end,
+    },
 }
 
 local function Migrate(db)
