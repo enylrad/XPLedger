@@ -155,6 +155,14 @@ Options.DATA_SECTIONS = {
             end,
         },
         { text = "OPT_EXPORT", help = "OPT_EXPORT_DESC", button = "OPT_EXPORT_BUTTON", click = Export },
+        {
+            text = "OPT_IMPORT",
+            help = "OPT_IMPORT_DESC",
+            button = "OPT_IMPORT_BUTTON",
+            click = function()
+                ns.ImportDialog:Open()
+            end,
+        },
     },
     {
         title = "OPT_SECTION_DELETE",

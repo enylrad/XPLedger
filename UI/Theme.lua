@@ -470,15 +470,17 @@ function Theme:GetMenuBlocker()
 end
 
 --------------------------------------------------------------------------------
--- Text dialog (copy and paste)
+-- Dialogs
 --------------------------------------------------------------------------------
 
-local textDialog
+local DIALOG_PADDING = 14
+local TEXT_WIDTH = 500
 
-local function CreateTextDialog()
-    Theme:FixStyle()
-    local dialog = Theme:CreatePanel(UIParent, "menu", "Frame", "XPLedgerTextDialog")
-    dialog:SetSize(560, 360)
+--- Creates a window that is dragged and closes with Escape, hidden and with its title empty, in `title`.
+function Theme:CreateDialog(name, width, height)
+    self:FixStyle()
+    local dialog = self:CreatePanel(UIParent, "menu", "Frame", name)
+    dialog:SetSize(width, height)
     dialog:SetPoint("CENTER")
     dialog:SetFrameStrata("DIALOG")
     dialog:SetToplevel(true)
@@ -491,38 +493,52 @@ local function CreateTextDialog()
     dialog:Hide()
     tinsert(UISpecialFrames, dialog:GetName())
 
-    dialog.title = Theme:CreateText(dialog, "heading")
-    dialog.title:SetPoint("TOPLEFT", 14, -12)
+    dialog.title = self:CreateText(dialog, "heading")
+    dialog.title:SetPoint("TOPLEFT", DIALOG_PADDING, -12)
 
     local close = CreateFrame("Button", nil, dialog, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -2, -2)
+    return dialog
+end
 
-    dialog.hint = Theme:CreateText(dialog, "muted")
-    dialog.hint:SetPoint("BOTTOMLEFT", 14, 12)
-    dialog.hint:SetPoint("RIGHT", -14, 0)
-    dialog.hint:SetWordWrap(true)
-
-    local scroll = CreateFrame("ScrollFrame", "XPLedgerTextDialogScroll", dialog, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 14, -36)
-    scroll:SetPoint("BOTTOMRIGHT", -32, 48)
+--- Creates the box of a dialog for a long text, with its scroll bar.
+--- @param onChange function called with the box when the player changes the text
+function Theme.CreateTextBox(dialog, top, bottom, onChange)
+    local scroll = CreateFrame("ScrollFrame", dialog:GetName() .. "Scroll", dialog, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", DIALOG_PADDING, top)
+    scroll:SetPoint("BOTTOMRIGHT", -32, bottom)
 
     local editBox = CreateFrame("EditBox", nil, scroll)
     editBox:SetMultiLine(true)
     editBox:SetAutoFocus(false)
     editBox:SetFontObject(ChatFontNormal or GameFontHighlightSmall)
-    editBox:SetWidth(500)
+    editBox:SetWidth(TEXT_WIDTH)
     editBox:SetScript("OnEscapePressed", function()
         dialog:Hide()
     end)
-    -- Read only: any edit restores the exported text.
     editBox:SetScript("OnTextChanged", function(self, userInput)
         if userInput then
-            self:SetText(dialog.text or "")
-            self:HighlightText()
+            onChange(self)
         end
     end)
     scroll:SetScrollChild(editBox)
-    dialog.editBox = editBox
+    editBox.scroll = scroll
+    return editBox
+end
+
+local textDialog
+
+local function CreateTextDialog()
+    local dialog = Theme:CreateDialog("XPLedgerTextDialog", 560, 360)
+    dialog.hint = Theme:CreateText(dialog, "muted")
+    dialog.hint:SetPoint("BOTTOMLEFT", DIALOG_PADDING, 12)
+    dialog.hint:SetPoint("RIGHT", -DIALOG_PADDING, 0)
+    dialog.hint:SetWordWrap(true)
+    -- Read only: any edit restores the exported text.
+    dialog.editBox = Theme.CreateTextBox(dialog, -36, 48, function(editBox)
+        editBox:SetText(dialog.text or "")
+        editBox:HighlightText()
+    end)
     return dialog
 end
 

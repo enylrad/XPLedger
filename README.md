@@ -116,7 +116,9 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
   explain the options when you point at them.
 - **Your data**: a page of the options shows how much each character takes, copies them and
   your options as a text, to keep it or to take it to another computer, and deletes what you no
-  longer want. Your friends never go in that text.
+  longer want. Your friends never go in that text. It also brings a text in: it shows what is in
+  it, and you choose character by character. What you have is never replaced without asking, and
+  the characters of another version of the game are not mixed with yours.
 - **Two interface styles**
   - *Blizzard* (default): built from the game's own templates, fonts and art, so the addon
     looks native in every client: Retail frames on Retail, Forever's art on Forever (the tabs are
