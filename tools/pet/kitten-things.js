@@ -69,6 +69,39 @@ function barrel(kitten, y) {
     }));
 }
 
+/** One that it wears upside down, with a slot for its eyes. Its edges are `left`, `right`, and the floor. */
+const WORN = { left: 7, right: 28, height: 15, floor: 30, tape: [17, 19], slot: [11, 25], eyes: [13, 20] };
+// Where each paw is, and the part of the step in which it is.
+const WORN_PAWS = [[12, 0], [16, 0.5], [20, 0.5], [24, 0]];
+
+/**
+ * The kitten under its box. `rise` is how far the box is from the ground, `step` the moment of its paws from 0 to 1, or
+ * nothing when it is still, `look` where its eyes look and `wag` how much its tail turns.
+ */
+function wornBox(kitten, { rise = 0, step, look = 0, isShut = false, wag = 0 }) {
+    const top = WORN.floor - WORN.height - rise;
+    const bottom = WORN.floor - rise;
+    kitten.tail(8, bottom - 2, 150 + wag, -6, -16);
+    if (step !== undefined) {
+        WORN_PAWS.forEach(([x, late]) => {
+            const moment = (step + late) * Math.PI * 2;
+            kitten.paw(x + Math.cos(moment) * 1.6, 29.3 - Math.max(0, Math.sin(moment)) * 1.4, 1.9, 1.6);
+        });
+    }
+    kitten.layer((canvas) => {
+        fill(canvas, [WORN.left, WORN.right], [top, bottom], (x, y) => {
+            if (y === top || x === WORN.left) {
+                return 'e';
+            }
+            return y === bottom || x === WORN.right ? 'd' : 'w';
+        });
+        fill(canvas, WORN.tape, [top, top + 3], 'e');
+        fill(canvas, WORN.slot, [top + 5, top + 9], 'P');
+    });
+    const eye = isShut ? ['....', '....', 'IIII'] : ['.II.', 'IPPI', 'IPPI', '.II.'];
+    WORN.eyes.forEach((x) => stamp(kitten.figure, eye, x + look, top + 5));
+}
+
 /** The box where it hides, with its corners of steel. */
 function crate(kitten) {
     kitten.layer((canvas) => {
@@ -211,5 +244,5 @@ function dragonShadow(kitten, moment) {
 }
 
 module.exports = {
-    bag, barrel, crate, chestLid, chestGold, chestFront, water, flame, smoke, catShadow, dragonShadow,
+    bag, barrel, crate, wornBox, chestLid, chestGold, chestFront, water, flame, smoke, catShadow, dragonShadow,
 };

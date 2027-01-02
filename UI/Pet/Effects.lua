@@ -68,10 +68,11 @@ local TRAIL_SPEED, RUSH_SPEED = 34, 26
 local DUST_COLOR = { 0.85, 0.81, 0.68 }
 local FEET, STEP_SPEED, STEP_LIFE = 8, 14, 0.45 -- from the middle to the side
 local MIDDLE = PetSprite.SIZE / 2
+local SMOKE_HEIGHT, SMOKE_START, SMOKE_SPEED, SMOKE_LIFE = 13, 4, 18, 0.7 -- it opens from the middle of the pet
 
 -- How much of its life a particle takes to go out: the rest of it, times this.
 local FADE = 2
-local FADES = { confetti = 3, trail = 0.9, step = 1, kick = 1, wind = 0.9 }
+local FADES = { confetti = 3, trail = 0.9, step = 1, kick = 1, wind = 0.9, smoke = 0.9 }
 
 local function Random(low, high)
     return low + math.random() * (high - low)
@@ -182,6 +183,15 @@ function Effects:Spawn(kind)
         particle.x, particle.y = MIDDLE + side * (FEET + Random(0, 3)), Random(1, 3)
         particle.vx, particle.vy = side * STEP_SPEED, 7
         particle.life = STEP_LIFE
+    elseif kind == "smoke" then
+        local angle, speed = particle.phase, Random(0.4, 1) * SMOKE_SPEED
+        local aside, up = math.cos(angle), math.sin(angle)
+        region:SetVertexColor(DUST_COLOR[1], DUST_COLOR[2], DUST_COLOR[3], 1)
+        particle.size = Random(3, 5)
+        particle.growth = (1 - particle.size) / SMOKE_LIFE
+        particle.x, particle.y = MIDDLE + aside * SMOKE_START, SMOKE_HEIGHT + up * SMOKE_START
+        particle.vx, particle.vy = aside * speed, up * speed
+        particle.life = SMOKE_LIFE
     elseif kind == "wind" then
         region:SetVertexColor(1, 0.96, 0.88, 1)
         particle.size, particle.thickness = Random(4, 6), 0.5

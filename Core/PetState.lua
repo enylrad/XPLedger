@@ -17,6 +17,7 @@
       dive          under the water, with air left
       swim          swimming, with all the air or while it comes back
       ride          on a mount, on a flight path or flying
+      sneak, hide   in stealth, moving and still
       run           on foot, and faster than usual
       walk          moving
       dance         from the emote until the player moves
@@ -26,8 +27,9 @@
       idle
 
     Facts about the player, which UI/Pet keeps up to date: fishing, swimming,
-    diving, breathless, riding, running, moving, afk, resting and excited. `rush` is how much it runs, from 0 to 1,
-    and `demo` the state that /xpl pet demo shows instead of any other.
+    diving, breathless, riding, stealthed, running, moving, afk, resting and
+    excited. `rush` is how much it runs, from 0 to 1, and `demo` the state that
+    /xpl pet demo shows instead of any other.
     The ones that only change here: dead, ghost, inCombat, lowHealth, dancing and
     reaction (the last one that started, see React).
 ------------------------------------------------------------------------------]]
@@ -134,9 +136,10 @@ function PetState:UpdateMovement()
     self:UpdateBreath()
     self.swimming = Compat.IsSwimming()
     self.riding = Compat.IsRiding()
+    self.stealthed = Compat.IsStealthed()
     self.moving = Compat.IsMoving()
     self:UpdatePace()
-    if self.moving or self.riding or self.swimming then
+    if self.moving or self.riding or self.swimming or self.stealthed then
         self.dancing = false
     end
 end
@@ -178,6 +181,8 @@ function PetState:Resolve(ignoreReactions)
         return "swim"
     elseif self.riding then
         return "ride"
+    elseif self.stealthed then
+        return self.moving and "sneak" or "hide"
     elseif self.running then
         return "run"
     elseif self.moving then
@@ -243,7 +248,7 @@ end
 --- Dances with the player, until they move. Returns whether it does.
 function PetState:Dance()
     self:UpdateMovement()
-    if self:IsDown() or self.inCombat or self.moving or self.riding or self.swimming then
+    if self:IsDown() or self.inCombat or self.moving or self.riding or self.swimming or self.stealthed then
         return false
     end
     -- It takes the place of another emote.
@@ -316,7 +321,8 @@ function PetState:UpdateJump()
     -- Without the key, the fall does not cut anything short but a fidget.
     local isFree = not self:IsReacting() or self.reaction.priority == FIDGET_PRIORITY
     local isLong = self.fallingSince ~= nil and now - self.fallingSince >= LONG_FALL
-    if not (hasPressed or isFree and isLong) or IsCarried() then
+    -- Hidden, it would come out of its hiding place at each jump.
+    if not (hasPressed or isFree and isLong) or IsCarried() or self.stealthed then
         return false
     end
     self.jumpPressedAt = nil

@@ -199,6 +199,11 @@ function Compat.GetSpeed()
     return ns.SafeNumber(speed)
 end
 
+--- Returns true while the player is in stealth, also the one of a druid on the prowl.
+function Compat.IsStealthed()
+    return IsTrue(IsStealthed and IsStealthed())
+end
+
 --- Returns true while something carries the player: a mount, a flight path or wings of its own.
 function Compat.IsRiding()
     return IsTrue(IsMounted and IsMounted()) or IsTrue(UnitOnTaxi and UnitOnTaxi("player")) or Compat.IsFlying()

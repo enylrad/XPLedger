@@ -307,6 +307,14 @@ const EYES = {
         'KWWWWK',
         '.KKKK.',
     ],
+    lookRight: [
+        '.KKKK.',
+        'KWWWWK',
+        'KWWPPK',
+        'KWWPPK',
+        'KWWWWK',
+        '.KKKK.',
+    ],
     // Looking down, at the experience bar.
     down: [
         '.KKKK.',
@@ -383,7 +391,7 @@ const EYES = {
 };
 
 // Eyes that look the same way on both sides instead of being mirrored.
-const UNMIRRORED_EYES = { look: true, spiral: true };
+const UNMIRRORED_EYES = { look: true, lookRight: true, spiral: true };
 
 const CRESTS = {
     small: symmetric([
