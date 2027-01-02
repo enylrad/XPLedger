@@ -9,7 +9,7 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **German, Portuguese and Italian**, one after another. The pets speak them too. How a language is
+- **Portuguese and Italian**, one after the other. The pets speak them too. How a language is
   added is in the [README](../README.md#structure).
 - **The name of the addon is thought again**, last of all. Another name must not lose what the players have saved under
   this one.

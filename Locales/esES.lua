@@ -41,6 +41,7 @@ ns.Locales.esES = {
     LANGUAGE_enUS = "English",
     LANGUAGE_esES = "Español",
     LANGUAGE_frFR = "Français",
+    LANGUAGE_deDE = "Deutsch",
 
     -- Experience sources
     SOURCE_mob = "Enemigos",

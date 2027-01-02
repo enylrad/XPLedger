@@ -87,6 +87,8 @@ test("texts follow the language of the game, and English where there is none", f
     equal(suite.load().activeLocale, "esES")
     game.locale = "frFR"
     equal(suite.load().activeLocale, "frFR")
+    game.locale = "deDE"
+    equal(suite.load().activeLocale, "deDE")
     game.locale = "koKR"
     equal(suite.load().activeLocale, "enUS")
 end)
