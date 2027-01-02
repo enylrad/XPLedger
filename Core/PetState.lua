@@ -37,7 +37,7 @@ local Compat = ns.Compat
 
 local OUTCOME_DELAY = 1 -- seconds: the experience of the last kill arrives after the fight
 local LOW_HEALTH = 0.3 -- panic below this health fraction
-local LITTLE_BREATH = 20 -- seconds of air left, enough to come up
+local LITTLE_BREATH = 0.25 -- the part of the air that is left. How long it lasts depends on the game
 -- A jump is followed until the player lands.
 local JUMP_WAIT = 0.5 -- seconds that the game has to tell that the key made the player jump
 local LONG_FALL = 0.4 -- seconds in the air without the key, more than the bumps of a path
@@ -89,10 +89,21 @@ function PetState:Start()
     self.resting = Compat.IsResting()
 end
 
+--- It gasps while the last of the air runs out, and not while it comes back. At the end, or when the bar stands still,
+--- nothing changes.
+function PetState:UpdateBreath()
+    local breath, before = Compat.GetBreath(), self.breath
+    self.breath = breath
+    if not breath then
+        self.breathless = false
+    elseif breath ~= before then
+        self.breathless = breath <= LITTLE_BREATH and breath < (before or 1)
+    end
+end
+
 --- Reads how the player goes, which no event tells in every game.
 function PetState:UpdateMovement()
-    local breath = Compat.GetBreathLeft()
-    self.breathless = breath ~= nil and breath <= LITTLE_BREATH
+    self:UpdateBreath()
     self.swimming = Compat.IsSwimming()
     self.riding = Compat.IsRiding()
     self.moving = Compat.IsMoving()

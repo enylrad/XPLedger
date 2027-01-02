@@ -53,7 +53,7 @@ local game = {
         swimming = false,
         submerged = false,
         falling = false,
-        breath = nil, -- the bar of air: { left, scale, paused }, in seconds. It goes down with a scale of -1
+        breath = nil, -- the bar of air: { left, whole }, in seconds
         moving = false,
         mounted = false,
         flying = false, -- on a mount or with wings of its own
@@ -264,7 +264,7 @@ function _G.GetMirrorTimerInfo(index)
     if index ~= 2 or not breath then
         return "UNKNOWN", 0, 0, 0, 0, "", 0
     end
-    return "BREATH", breath.left * 1000, 180000, breath.scale or -1, breath.paused or 0, "Breath", 0
+    return "BREATH", breath.left * 1000, breath.whole * 1000, -1, 0, "Breath", 0
 end
 
 function _G.GetMirrorTimerProgress(timer)
