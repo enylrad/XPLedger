@@ -36,7 +36,7 @@ read_globals = {
     "C_XMLUtil", "ChatFontNormal", "ChatTypeInfo", "Constants", "CreateColor", "CreateFrame",
     "CreateSettingsButtonInitializer", "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME", "DoEmote",
     "EditModeManagerFrame", "Enum", "EventRegistry", "GameFontHighlightSmall", "GameLimitedMode_IsActive",
-    "GameTooltip", "GetBuildInfo", "GetCursorPosition", "GetInstanceInfo", "GetLocale",
+    "GameTooltip", "GameTooltip_InsertFrame", "GetBuildInfo", "GetCursorPosition", "GetInstanceInfo", "GetLocale",
     "GetMaxLevelForPlayerExpansion", "GetMaxPlayerLevel", "GetNormalizedRealmName", "GetNumQuestLogEntries",
     "GetNumTrainerServices", "GetQuestLogRewardXP", "GetQuestLogSelection", "GetQuestLogTitle", "GetRealZoneText",
     "GetRealmName", "GetRestrictedAccountData", "GetServerTime", "GetSpellInfo", "GetStatistic", "GetTime",

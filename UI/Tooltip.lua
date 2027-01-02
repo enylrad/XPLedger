@@ -1,7 +1,10 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Summary tooltip
-    Fills any GameTooltip-like object with the current experience summary.
-    Shared by the launcher, the data broker feed and the addon compartment.
+    Fills any GameTooltip-like object with the current experience summary: the
+    bar of the level, and then what is left of it, the pace, the experience that
+    is still to be added and the session, each under its title.
+    Shared by the launcher, the pet, the data broker feed and the addon
+    compartment.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -9,109 +12,168 @@ local _, ns = ...
 local SummaryTooltip = {}
 ns.SummaryTooltip = SummaryTooltip
 
-local function Percent(part, whole)
-    if not whole or whole <= 0 then
-        return 0
-    end
-    return part / whole * 100
+local Theme = ns.Theme
+local L = ns.L
+
+local BAR_WIDTH, BAR_HEIGHT, BAR_MARGIN = 246, 10, 3 -- its least width: it is as wide as the tooltip
+local TOOLTIP_PADDING = 10 -- from the side of a tooltip of the game to its texts
+
+--------------------------------------------------------------------------------
+-- The bar
+--------------------------------------------------------------------------------
+
+local bar
+
+local function DrawBar()
+    bar:SetProgress(bar.progress, bar.restedEnd, bar.questEnd)
 end
+
+local function CreateBar(tooltip)
+    bar = Theme:CreateXPBar(tooltip, true)
+    bar:SetHeight(BAR_HEIGHT)
+    -- The game sets the width of a tooltip after its last line.
+    bar:SetScript("OnSizeChanged", DrawBar)
+    -- The next thing that the tooltip shows is not ours.
+    bar:SetScript("OnHide", bar.ClearAllPoints)
+end
+
+--- Adds the bar as one more line. What another addon gives may not be a tooltip of the game, and then it has no bar.
+local function AddBar(tooltip, estimate)
+    if not (GameTooltip_InsertFrame and tooltip.GetCustomLineSpacing and tooltip:GetName()) then
+        return
+    end
+    if not bar then
+        CreateBar(tooltip)
+    end
+    bar.progress, bar.restedEnd, bar.questEnd = ns.Launcher.GetBarValues(estimate)
+    bar:SetWidth(BAR_WIDTH)
+    GameTooltip_InsertFrame(tooltip, bar, BAR_MARGIN)
+    bar:SetPoint("RIGHT", tooltip, -TOOLTIP_PADDING, 0)
+    DrawBar()
+end
+
+--------------------------------------------------------------------------------
+-- The parts
+--------------------------------------------------------------------------------
+
+local function AddNote(tooltip, text, color)
+    color = color or Theme.colors.muted
+    tooltip:AddLine(text, color[1], color[2], color[3], true)
+end
+
+local function AddTitle(tooltip, key)
+    local accent = Theme.colors.accent
+    tooltip:AddLine(" ")
+    tooltip:AddLine(L[key], accent[1], accent[2], accent[3])
+end
+
+local function FormatCount(count)
+    return count and ns.FormatInteger(count) or L["DURATION_UNKNOWN"]
+end
+
+local function FormatPace(rate)
+    return rate and ns.FormatNumber(rate) or L["DURATION_UNKNOWN"]
+end
+
+--- An amount of experience with the part of the level that it is: "21,250 (25%)".
+local function FormatPart(xp, maxXP)
+    return ("%s (%s)"):format(ns.FormatInteger(xp), ns.FormatPercent(maxXP > 0 and xp / maxXP or 0))
+end
+
+--- What is left of the level, and what it takes.
+local function AddToLevel(tooltip, estimate)
+    AddTitle(tooltip, "TOOLTIP_TO_LEVEL")
+    Theme.AddPair(tooltip, L["TOOLTIP_TIME"], ns.FormatDuration(estimate.eta))
+    Theme.AddPair(tooltip, L["TOOLTIP_XP"], ns.FormatInteger(estimate.remaining))
+    local kills, quests, runs = estimate.killsToLevel, estimate.questsToLevel, estimate.runsToLevel
+    if kills or quests or runs then
+        local ways = ("%s / %s / %s"):format(FormatCount(kills), FormatCount(quests), FormatCount(runs))
+        Theme.AddPair(tooltip, L["TOOLTIP_WAYS"], ways)
+    end
+    if not estimate.eta then
+        AddNote(tooltip, L["TOOLTIP_NO_DATA"])
+    elseif estimate.idle then
+        AddNote(tooltip, L["TOOLTIP_IDLE"], Theme.colors.warning)
+    end
+end
+
+local function AddPace(tooltip, estimate)
+    AddTitle(tooltip, "TOOLTIP_RATE")
+    Theme.AddPair(tooltip, L["TOOLTIP_WINDOW"]:format(estimate.windowMinutes), FormatPace(estimate.rate))
+    Theme.AddPair(tooltip, L["TOOLTIP_SESSION"], FormatPace(estimate.sessionRate))
+end
+
+--- The experience that the bar does not have yet: the rested bonus and the quests. Without any, it has no title either.
+local function AddPending(tooltip, estimate)
+    local maxXP, readyXP, logXP = estimate.maxXP, estimate.questReadyXP or 0, estimate.questLogXP or 0
+    local _, _, fullIn, resting = ns.Rested:Estimate(ns.char)
+    local isFilling = resting and fullIn ~= nil
+    if estimate.rested <= 0 and readyXP <= 0 and logXP <= 0 and not isFilling then
+        return
+    end
+    AddTitle(tooltip, "TOOLTIP_PENDING")
+    if estimate.rested > 0 then
+        Theme.AddPair(tooltip, L["TOOLTIP_RESTED"], FormatPart(estimate.rested, maxXP))
+    end
+    if isFilling then
+        Theme.AddPair(tooltip, L["RESTED_FULL_IN"], fullIn == 0 and L["RESTED_FULL"] or ns.FormatDuration(fullIn))
+    end
+    if readyXP > 0 and maxXP > 0 then
+        local after = (estimate.xp + readyXP) / maxXP
+        Theme.AddPair(
+            tooltip,
+            L["TOOLTIP_QUESTS_READY"]:format(estimate.questReadyCount),
+            ("%s  %s>|r %s"):format(
+                ns.FormatInteger(readyXP),
+                Theme.Hex(Theme.colors.accent),
+                after >= 1 and L["TOOLTIP_QUESTS_LEVEL_UP"] or ns.FormatPercent(after)
+            )
+        )
+    end
+    if logXP > 0 then
+        Theme.AddPair(tooltip, L["TOOLTIP_QUESTS_LOG"]:format(estimate.questLogCount), FormatPart(logXP, maxXP))
+    end
+end
+
+local function AddSession(tooltip, estimate)
+    AddTitle(tooltip, "TOOLTIP_SESSION")
+    Theme.AddPair(tooltip, L["TOOLTIP_XP"], ns.FormatInteger(estimate.sessionXP))
+    Theme.AddPair(tooltip, L["TOOLTIP_TIME"], ns.FormatDuration(estimate.sessionTime))
+    local levelPlayed = ns.History:GetLevelPlayed(ns.char, estimate.level)
+    if levelPlayed then
+        Theme.AddPair(tooltip, L["TOOLTIP_LEVEL_TIME"], ns.FormatDuration(levelPlayed))
+    end
+end
+
+--------------------------------------------------------------------------------
+-- The summary
+--------------------------------------------------------------------------------
 
 --- Adds the summary lines to a tooltip.
 --- @param tooltip table GameTooltip or compatible object
 --- @param hints boolean include the mouse usage hints of the launcher
 function SummaryTooltip:Fill(tooltip, hints)
-    local L, Theme = ns.L, ns.Theme
-    local muted, accent = Theme.colors.muted, Theme.colors.accent
+    local accent = Theme.colors.accent
     local estimate = ns.Tracker:GetEstimate()
-
-    tooltip:AddLine("XPLedger", accent[1], accent[2], accent[3])
-    tooltip:AddLine(L["TOOLTIP_LEVEL"]:format(estimate.level), 1, 1, 1)
+    local level = L["TOOLTIP_LEVEL"]:format(estimate.level)
+    tooltip:AddDoubleLine("XPLedger", level, accent[1], accent[2], accent[3], 1, 1, 1)
 
     if estimate.disabled then
-        tooltip:AddLine(L["TOOLTIP_XP_DISABLED"], muted[1], muted[2], muted[3])
+        AddNote(tooltip, L["TOOLTIP_XP_DISABLED"])
     elseif estimate.atMaxLevel or estimate.blocked then
-        tooltip:AddLine(L["TOOLTIP_MAX_LEVEL"], muted[1], muted[2], muted[3])
+        AddNote(tooltip, L["TOOLTIP_MAX_LEVEL"])
     else
-        local function Row(label, value)
-            Theme.AddPair(tooltip, label, value)
-        end
-
-        Row(
-            L["TOOLTIP_XP"],
-            ("%s / %s (%.1f%%)"):format(
-                ns.FormatInteger(estimate.xp),
-                ns.FormatInteger(estimate.maxXP),
-                estimate.progress * 100
-            )
-        )
-        Row(L["TOOLTIP_REMAINING"], ns.FormatInteger(estimate.remaining))
-        if estimate.rested > 0 then
-            Row(
-                L["TOOLTIP_RESTED"],
-                ("%s (%.0f%%)"):format(ns.FormatInteger(estimate.rested), Percent(estimate.rested, estimate.maxXP))
-            )
-        end
-        if (estimate.questReadyXP or 0) > 0 and estimate.maxXP > 0 then
-            local after = (estimate.xp + estimate.questReadyXP) / estimate.maxXP * 100
-            local value = after >= 100 and L["TOOLTIP_QUESTS_LEVEL_UP"] or ("%.0f%%"):format(after)
-            Row(
-                L["TOOLTIP_QUESTS_READY"]:format(estimate.questReadyCount),
-                ("%s  %s %s"):format(ns.FormatInteger(estimate.questReadyXP), "|cffffd100>|r", value)
-            )
-        end
-        if (estimate.questLogXP or 0) > 0 then
-            Row(
-                L["TOOLTIP_QUESTS_LOG"]:format(estimate.questLogCount),
-                ("%s (%.0f%%)"):format(
-                    ns.FormatInteger(estimate.questLogXP),
-                    Percent(estimate.questLogXP, estimate.maxXP)
-                )
-            )
-        end
-        local _, _, fullIn, resting = ns.Rested:Estimate(ns.char)
-        if resting and fullIn then
-            Row(L["RESTED_FULL_IN"], fullIn == 0 and L["RESTED_FULL"] or ns.FormatDuration(fullIn))
-        end
-
-        tooltip:AddLine(" ")
-        local window = L["WINDOW_LAST_MINUTES"]:format(estimate.windowMinutes)
-        Row(L["TOOLTIP_RATE"]:format(window), estimate.rate and ns.FormatNumber(estimate.rate) or L["DURATION_UNKNOWN"])
-        local sessionRate = estimate.sessionRate and ns.FormatNumber(estimate.sessionRate) or L["DURATION_UNKNOWN"]
-        Row(L["TOOLTIP_RATE_SESSION"], sessionRate)
-        Row(L["TOOLTIP_ETA"], ns.FormatDuration(estimate.eta))
-        if estimate.killsToLevel then
-            Row(L["TOOLTIP_KILLS_TO_LEVEL"], ns.FormatInteger(estimate.killsToLevel))
-        end
-        if estimate.questsToLevel then
-            Row(L["TOOLTIP_QUESTS_TO_LEVEL"], ns.FormatInteger(estimate.questsToLevel))
-        end
-        if estimate.runsToLevel then
-            Row(L["TOOLTIP_RUNS_TO_LEVEL"], ns.FormatInteger(estimate.runsToLevel))
-        end
-        if not estimate.eta then
-            tooltip:AddLine(L["TOOLTIP_NO_DATA"], muted[1], muted[2], muted[3], true)
-        elseif estimate.idle then
-            local warning = Theme.colors.warning
-            tooltip:AddLine(L["TOOLTIP_IDLE"], warning[1], warning[2], warning[3], true)
-        end
-
-        tooltip:AddLine(" ")
-        Row(L["TOOLTIP_SESSION_XP"], ns.FormatInteger(estimate.sessionXP))
-        Row(L["TOOLTIP_SESSION_TIME"], ns.FormatDuration(estimate.sessionTime))
-        local levelPlayed = ns.History:GetLevelPlayed(ns.char, estimate.level)
-        if levelPlayed then
-            Row(L["TOOLTIP_LEVEL_TIME"], ns.FormatDuration(levelPlayed))
-        end
+        AddBar(tooltip, estimate)
+        local xp = ("%s / %s"):format(ns.FormatInteger(estimate.xp), ns.FormatInteger(estimate.maxXP))
+        Theme.AddPair(tooltip, xp, ("%.1f%%"):format(estimate.progress * 100))
+        AddToLevel(tooltip, estimate)
+        AddPace(tooltip, estimate)
+        AddPending(tooltip, estimate)
+        AddSession(tooltip, estimate)
     end
 
     if hints then
         tooltip:AddLine(" ")
-        tooltip:AddLine(L["TOOLTIP_HINT_CLICK"], muted[1], muted[2], muted[3])
-        if ns.Launcher:IsLocked() then
-            tooltip:AddLine(L["TOOLTIP_HINT_UNLOCK"], muted[1], muted[2], muted[3])
-        else
-            tooltip:AddLine(L["TOOLTIP_HINT_LOCK"], muted[1], muted[2], muted[3])
-            tooltip:AddLine(L["TOOLTIP_HINT_DRAG"], muted[1], muted[2], muted[3])
-        end
+        AddNote(tooltip, L[ns.Launcher:IsLocked() and "TOOLTIP_HINTS_LOCKED" or "TOOLTIP_HINTS"])
     end
 end

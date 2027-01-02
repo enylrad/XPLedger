@@ -9,13 +9,13 @@
       minimal   flat self-drawn look
 
     Skin contract (every function is called with `self` = Theme):
-      palette, metrics                     colors and launcher/window sizes
+      palette                              colors
       CreateText(parent, role, justify)    roles: level, title, heading, normal,
                                            value, label, muted, small, accent
       CreateHeading(parent, key)           the title of a part of a page: a frame
                                            that takes its width from the caller
       CreatePanel(parent, variant, frameType, name)
-                                           variants: launcher, tile, menu
+                                           variants: tile, menu
       SetHighlight(panel, enabled)         hover feedback of a panel
       AddStripe(row)                       what is behind every other row of a table,
                                            which it returns
@@ -37,7 +37,7 @@
       CreateXPBar(parent, isLarge)         a large one has a frame, and keeps its
                                            color while the character is rested.
                                            bar:SetStopped(isStopped) turns it gray
-      CreateBox(parent)                    the box of what is loose on the screen.
+      CreateBox(parent, frameType, name)   the box of what is loose on the screen.
                                            Returns it and the width of its lines
       AddLevelBoxArt(frame)                the small box of a level, inside that one
 
@@ -83,8 +83,8 @@ function Theme:RegisterSkin(id, skin)
 end
 
 --- Activates a skin: copies its widget functions onto Theme and adopts its
---- palette and metrics. Unknown ids fall back to the Blizzard skin (or to
---- the Minimal one if, for any reason, the Blizzard skin is not loaded).
+--- palette. Unknown ids fall back to the Blizzard skin (or to the Minimal one
+--- if, for any reason, the Blizzard skin is not loaded).
 function Theme:Init(style)
     local id = self.skins[style] and style or (self.skins.blizzard and "blizzard" or "minimal")
     local skin = self.skins[id]
@@ -95,7 +95,6 @@ function Theme:Init(style)
     end
     self.style = id
     self.colors = skin.palette
-    self.metrics = skin.metrics
 end
 
 --- The first module of the interface: the skin is active before any other one creates a frame.

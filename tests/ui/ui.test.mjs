@@ -371,6 +371,46 @@ for (const flavor of FLAVORS) {
                 }
             });
 
+            test('the shortcut shows the level of the new one once its bar is full', { skip: visit.includes('Minimal') }, () => {
+                const told = callsIn(calls, 'experience').filter((call) => call.startsWith('XPLedgerLauncher/'));
+                const levels = told.flatMap((call, i) => (call.startsWith('XPLedgerLauncher/Frame1/FontString1:SetText ') ? [[Number(call.split(' ').at(-1)), i]] : []));
+                const rises = levels.filter(([level], i) => i > 0 && level > levels[i - 1][0]);
+                assert.deepEqual(rises.map(([level]) => level), [11, 12, 13]);
+                for (const [, at] of rises) {
+                    const [last] = told.slice(0, at).flatMap((call) => /\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).slice(-1);
+                    assert.ok(Number(last) > 0.98, `the bar was at ${last}`);
+                }
+            });
+
+            test('the shortcut has the figure that the player chose, what it is and two others', () => {
+                const textsIn = (step) => [2, 4, 1, 3].map((text) => callsIn(calls, step).findLast((call) => call.startsWith(`XPLedgerLauncher/FontString${text}:SetText `)).split(':SetText ')[1]);
+                assert.deepEqual(textsIn('the shortcut: eta').slice(1, 3), ['to level up', '36.0%']);
+                assert.deepEqual(textsIn('the shortcut: percent').slice(0, 2), ['36.0%', 'of the level']);
+                assert.deepEqual(textsIn('the shortcut: rate').slice(1, 3), ['pace', '36.0%']);
+                assert.deepEqual(textsIn('the shortcut: remaining').slice(0, 3), ['640 XP', 'to level up', '36.0%']);
+                assert.ok(callsIn(calls, 'the experience, turned off').includes('XPLedgerLauncher/FontString2:SetText XP turned off'));
+            });
+
+            test('the summary goes from what is left of the level to the session, each part under its title', () => {
+                const told = callsIn(calls, 'the summary of the shortcut').map(withoutMarks);
+                const lines = told.flatMap((call) => /^GameTooltip:Add(?:Double)?Line (.+?)(?: [\d.]+){3}(?: 1 1 1| true)?$/.exec(call)?.[1] ?? []);
+                const titles = ['To level up', 'Pace per hour', 'Not added yet', 'Session'];
+                assert.deepEqual(lines.filter((line) => titles.includes(line)), titles);
+                assert.ok(lines.includes('360 / 1,000 36.0%'));
+                assert.ok(lines.includes('Experience 640'));
+                assert.ok(lines.includes('Rested 300 (30%)'));
+                assert.ok(lines.includes('Ready to turn in (1) 250  > 61%'));
+                assert.equal(lines.at(-1), 'Click: details · Right: lock · Drag: move');
+                assert.ok(callsIn(calls, 'the summary of the shortcut, locked').some((call) => call.includes('Right: unlock')));
+            });
+
+            test('the summary has a bar, but in a tooltip that is not of the game', () => {
+                const countBars = (step) => callsIn(calls, step).filter((call) => call.startsWith('GameTooltip_InsertFrame ')).length;
+                assert.equal(countBars('the summary of the shortcut'), 1);
+                assert.equal(countBars('the summary in a tooltip that is not of the game'), 0);
+                assert.ok(callsIn(calls, 'the summary in a tooltip that is not of the game').includes('foreign Experience 640'));
+            });
+
             test('the plinth of the pet shows the level of the new one once its bar is full', { skip: visit === 'first login' }, () => {
                 const told = callsIn(calls, 'experience').filter((call) => call.startsWith(PLINTH));
                 const levels = told.flatMap((call, i) => (call.startsWith(`${PLINTH}/Frame1/FontString1:SetText `) ? [[Number(call.split(' ').at(-1)), i]] : []));
