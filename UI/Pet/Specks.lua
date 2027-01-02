@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: specks
+    Levelkin - Pet: specks
     The small squares that fly around a pet in its rage. What there is of each
     one is in the cast of its species (UI\Pet\VoidSpecks.lua and SandSpecks.lua):
       kinds       how each kind begins: a function that gets a new speck, and

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Friends view
+    Levelkin - Friends view
     The friends ranking (see Ranking): the account's characters and the
     Battle.net friends who share, in the order of what the player chooses.
     Clicking a row compares it, figure by figure, with the character that is

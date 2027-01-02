@@ -1,10 +1,10 @@
 # Contributing
 
-Thanks for your interest in XPLedger. You can write in English or in Spanish.
+Thanks for your interest in Levelkin. You can write in English or in Spanish.
 
 ## Issues
 
-If something doesn't work or you have an idea, [open an issue](https://github.com/enylrad/XPLedger/issues/new/choose)
+If something doesn't work or you have an idea, [open an issue](https://github.com/enylrad/Levelkin/issues/new/choose)
 with one of the two forms. Anybody who sees this repository sees its issues: **never post data of a real person**, yours
 included. The name of a character or a friend counts, so hide it in the screenshots.
 

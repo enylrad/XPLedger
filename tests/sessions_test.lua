@@ -47,7 +47,7 @@ test("a finished session takes the place of the oldest one when there are thirty
     game.advance(60)
     game.logout()
     game.advance(HOUR)
-    ns = suite.login(_G.XPLedgerDB)
+    ns = suite.login(_G.LevelkinDB)
     local sessions = ns.char.sessions
     equal({ #sessions, sessions[1].xp, sessions[29].xp, sessions[30].xp }, { 30, 2, 30, 500 })
 end)

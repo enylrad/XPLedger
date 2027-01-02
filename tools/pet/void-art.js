@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - Nihil, the Void hatchling companion (pixel art).
+    Levelkin - Nihil, the Void hatchling companion (pixel art).
 
     A round, deep violet little Void creature with starry specks inside, two
     tiny horns, big shiny eyes, wispy tendril arms and three tendrils instead

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Statistics
+    Levelkin - Statistics
     Collects when, where and from what each character earns its experience,
     and aggregates every statistic shown by the Stats view, for one character
     or for the whole account.

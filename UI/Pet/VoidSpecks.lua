@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: the specks of Void
+    Levelkin - Pet: the specks of Void
     What flies around Nihil in its rage (UI\Pet\VoidRage.lua): the night that
     falls into it in a spiral, the sparks, stars and smoke of the burst, the
     light that goes up around it, and the stones and waves of its strikes.

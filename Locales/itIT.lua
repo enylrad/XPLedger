@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Italian (itIT)
+    Levelkin - Italian (itIT)
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -182,7 +182,7 @@ ns.Locales.itIT = {
     CHAR_HINT = "Fai clic su un personaggio per vederne livelli, origine e statistiche.",
     CHAR_CURRENT = "questo personaggio",
     CHAR_DELETE = "Elimina",
-    CHAR_DELETE_CONFIRM = "Eliminare tutti i dati di XPLedger di %s?",
+    CHAR_DELETE_CONFIRM = "Eliminare tutti i dati di Levelkin di %s?",
     CHAR_SEEN_NOW = "Ora",
     CHAR_SEEN_AGO = "%s fa",
 
@@ -300,7 +300,7 @@ ns.Locales.itIT = {
     STYLE_blizzard = "Blizzard (come il gioco)",
     STYLE_minimal = "Minimale",
     OPT_STYLE_RELOAD = "Lo stile si applica dopo aver ricaricato l’interfaccia. Ricaricarla ora?",
-    RELOAD_TEXT = "XPLedger parla già questa lingua. Per leggerci anche questa pagina, bisogna ricaricare l’interfaccia.",
+    RELOAD_TEXT = "Levelkin parla già questa lingua. Per leggerci anche questa pagina, bisogna ricaricare l’interfaccia.",
     RELOAD_NOW = "Ricarica ora",
     RELOAD_LATER = "Più tardi",
     OPT_RATE_WINDOW = "Periodo di calcolo",
@@ -373,9 +373,9 @@ ns.Locales.itIT = {
     TRANSFER_REPLACE_CONFIRM = "Perdi quello che hai di %s e al suo posto resta il contenuto del testo. Non si può annullare. Sostituire?",
     TRANSFER_DONE = "Il testo è stato importato.",
     TRANSFER_RELOAD = "Alcune opzioni si applicano dopo aver ricaricato l’interfaccia. Ricaricare ora?",
-    TRANSFER_PROBLEM_foreign = "Questo testo non è stato scritto da XPLedger.",
+    TRANSFER_PROBLEM_foreign = "Questo testo non è stato scritto da Levelkin.",
     TRANSFER_PROBLEM_cut = "Manca la fine di questo testo. Copialo di nuovo per intero.",
-    TRANSFER_PROBLEM_newer = "Questo testo viene da una versione più recente di XPLedger. Aggiorna l’addon e riprova.",
+    TRANSFER_PROBLEM_newer = "Questo testo viene da una versione più recente di Levelkin. Aggiorna l’addon e riprova.",
     TRANSFER_PROBLEM_damaged = "Questo testo è danneggiato e non si può leggere. Non è stato cambiato nulla.",
 
     -- Friends ranking options
@@ -383,7 +383,7 @@ ns.Locales.itIT = {
     OPT_RANK_SHARE = "Condividi i miei progressi",
     OPT_RANK_SHARE_FULL = "Condividi i miei progressi con gli amici.",
     OPT_RANK_NOTIFY = "Avvisa se muore un amico",
-    OPT_RANK_DESC = "Se la attivi, vedi i tuoi amici nella scheda Personaggi. Ti vedono solo gli amici di Battle.net che usano XPLedger con questa opzione attiva, mentre siete in linea allo stesso momento.\n\nDi ogni personaggio si condividono: livello e progresso, morti, PE all’ora, ottimizzazione (livelli per ora attiva), tempo per salire, tempo giocato, uccisioni, missioni, istanze e PE per fonte.\n\nLe notizie le dà la mascotte, quando si vede. Altrimenti appaiono come messaggio al centro dello schermo.",
+    OPT_RANK_DESC = "Se la attivi, vedi i tuoi amici nella scheda Personaggi. Ti vedono solo gli amici di Battle.net che usano Levelkin con questa opzione attiva, mentre siete in linea allo stesso momento.\n\nDi ogni personaggio si condividono: livello e progresso, morti, PE all’ora, ottimizzazione (livelli per ora attiva), tempo per salire, tempo giocato, uccisioni, missioni, istanze e PE per fonte.\n\nLe notizie le dà la mascotte, quando si vede. Altrimenti appaiono come messaggio al centro dello schermo.",
     OPT_RESET_CHAR = "Azzera questo personaggio",
     OPT_RESET_CHAR_BUTTON = "Azzera",
     OPT_RESET_CHAR_CONFIRM = "Eliminare la cronologia dei livelli di questo personaggio? Non si può annullare. Per conservarne una copia, esportala prima.",
@@ -574,7 +574,7 @@ ns.Locales.itIT = {
     OPT_PET_CHEER_TEST_BUTTON = "Prova",
     OPT_PET_CHEER_HIDDEN = "Mostra prima la mascotte per sentire cosa ha da dire.",
     OPT_PET_CHEER_DESC = "Messaggi nel suo fumetto su quello che stai facendo: combattere, fare missioni, nuotare, pescare, ballare, riposare... Il murloc ti incoraggia in murlocchese (mrgl!). Nihil è un adorabile pessimista: ti incoraggia ricordandoti che tutto finisce nel Vuoto. Fusadrago miagola e basta, perciò non ne ha.",
-    WELCOME_TITLE = "Ecco XPLedger",
+    WELCOME_TITLE = "Ecco Levelkin",
     WELCOME_LEAD = "Sta già contando la tua esperienza. Vuoi compagnia mentre sali di livello?",
     WELCOME_NAME_murloc = "Mrgl",
     WELCOME_NAME_void = "Nihil",

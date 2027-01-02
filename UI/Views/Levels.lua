@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Levels view
+    Levelkin - Levels view
     What each level took to the selected character:
       - tiles (current level, recent pace, total, comparison)
       - a bar for each level, beside the one of another character if the

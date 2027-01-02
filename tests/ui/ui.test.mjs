@@ -12,10 +12,10 @@ function callsIn(calls, step) {
     return calls.slice(start + 1, end === -1 ? calls.length : end);
 }
 
-const BAR = 'XPLedgerBar';
-const BUBBLE = 'XPLedgerPet/Frame2'; // where the pet says things
-const PET = 'XPLedgerPet/Texture1'; // its drawing
-const SHADOW = 'XPLedgerPet/Texture2'; // on the ground, under it
+const BAR = 'LevelkinBar';
+const BUBBLE = 'LevelkinPet/Frame2'; // where the pet says things
+const PET = 'LevelkinPet/Texture1'; // its drawing
+const SHADOW = 'LevelkinPet/Texture2'; // on the ground, under it
 
 /** What a notice is asked in one step of the walk: what it says, and where it is, shown or hidden. */
 function noticesIn(calls, step) {
@@ -35,7 +35,7 @@ const defaultPetOptions = ({ hasPet }) => [
     '# Appearance',
     `Show pet | ${hasPet ? 'yes' : 'no'}`,
     'Companion | Murloc hatchling',
-    'XPLedgerPetPreviewTemplate | [drawing]',
+    'LevelkinPetPreviewTemplate | [drawing]',
     'Size | 2x',
     'Also show at the level cap | yes',
     'Play animations | [Play]',
@@ -86,7 +86,7 @@ function defaultOptions({ isSharing, hasPet }) {
         `- Friends sharing: ${isSharing ? 1 : 0} | [Open Friends]${whenSharing}`,
         ...defaultPetOptions({ hasPet }),
         '# What it takes',
-        'XPLedgerDataSizesTemplate | [drawing]',
+        'LevelkinDataSizesTemplate | [drawing]',
         '# Export and import',
         'What to export | All characters and the options',
         'Copy it as text | [Export]',
@@ -191,7 +191,7 @@ for (const flavor of FLAVORS) {
             test('the page on the screen follows what changes out of it, and is told of nothing else', () => {
                 const told = (list, step) => callsIn(list, step).filter((call) => call.startsWith('Settings.NotifyUpdate'));
                 const opened = calls.slice(calls.indexOf('## a change out of the options'));
-                assert.deepEqual(told(opened, '/xpl lock'), ['Settings.NotifyUpdate XPLedger_bar.locked']);
+                assert.deepEqual(told(opened, '/xpl lock'), ['Settings.NotifyUpdate Levelkin_bar.locked']);
                 assert.deepEqual(told(calls, 'the options, one by one'), []);
                 const counted = callsIn(calls, 'a friend, with the options open');
                 assert.ok(counted.includes('Settings.SetText Friends sharing: 1'));
@@ -261,14 +261,14 @@ for (const flavor of FLAVORS) {
                     const back = shown.lastIndexOf(`${PET}:SetShown true`);
                     const first = shown.findIndex(isGesture);
                     assert.ok(back !== -1 && first > back, `it comes back at ${back}, and the gesture starts at ${first}`);
-                    const speech = shown.findIndex((call, i) => i > first && /^XPLedgerPet\/.*:SetText ./.test(call));
+                    const speech = shown.findIndex((call, i) => i > first && /^LevelkinPet\/.*:SetText ./.test(call));
                     assert.ok(speech > first, 'it says nothing');
                 });
 
                 test('the Void flies around the rage form, and nothing of it is left at the end', () => {
                     const isShown = new Map();
                     callsIn(calls, 'the pet').forEach((call) => {
-                        const [, texture, what] = /^(XPLedgerPet\/Texture\d+):(Show|Hide|SetShown \w+)$/.exec(call) ?? [];
+                        const [, texture, what] = /^(LevelkinPet\/Texture\d+):(Show|Hide|SetShown \w+)$/.exec(call) ?? [];
                         if (texture && texture !== PET && texture !== SHADOW) {
                             isShown.set(texture, what === 'Show' || what === 'SetShown true');
                         }
@@ -286,7 +286,7 @@ for (const flavor of FLAVORS) {
                     const last = shown.lastIndexOf(`${burst}:Show`);
                     assert.notEqual(last, -1, 'the burst is not shown');
                     assert.ok(shown.indexOf(`${burst}:Hide`, last) < shown.lastIndexOf(`${giant}:Show`));
-                    assert.ok(calls.includes('XPLedgerPet:CreateTexture nil BACKGROUND'));
+                    assert.ok(calls.includes('LevelkinPet:CreateTexture nil BACKGROUND'));
                 });
             }
 
@@ -334,8 +334,8 @@ for (const flavor of FLAVORS) {
             test('a change of language offers to reload, until the page has the chosen one', () => {
                 const windows = (step) => callsIn(calls, step).filter((call) => /^(StaticPopup_|ReloadUI)/.test(call));
                 const [offered] = windows('the options, in another language');
-                assert.match(offered, /^StaticPopup_Show XPLEDGER_RELOAD XPLedger ya habla este idioma\./);
-                assert.deepEqual(windows('the options, in the language of before'), ['StaticPopup_Hide XPLEDGER_RELOAD']);
+                assert.match(offered, /^StaticPopup_Show LEVELKIN_RELOAD Levelkin ya habla este idioma\./);
+                assert.deepEqual(windows('the options, in the language of before'), ['StaticPopup_Hide LEVELKIN_RELOAD']);
                 assert.ok(windows('the options, reloaded').includes('ReloadUI'));
             });
 
@@ -386,9 +386,9 @@ for (const flavor of FLAVORS) {
             });
 
             // What the button that closes the welcome says at the end of a step.
-            const startOf = (step) => callsIn(calls, step).findLast((call) => /^XPLedgerWelcome\/.*:SetText (Choose one|Start with)/.test(call));
+            const startOf = (step) => callsIn(calls, step).findLast((call) => /^LevelkinWelcome\/.*:SetText (Choose one|Start with)/.test(call));
             test('only the first login opens the welcome, where nothing is chosen yet', () => {
-                const shown = callsIn(calls, 'login').filter((call) => call.startsWith('XPLedgerWelcome:Show'));
+                const shown = callsIn(calls, 'login').filter((call) => call.startsWith('LevelkinWelcome:Show'));
                 assert.equal(shown.length, visit === 'first login' ? 1 : 0);
                 if (shown.length) {
                     assert.match(startOf('login'), /SetText Choose one$/);
@@ -401,7 +401,7 @@ for (const flavor of FLAVORS) {
             });
 
             test('a pet of the welcome waves when it is pointed at, and then calms down', { skip: visit !== 'first login' }, () => {
-                const told = callsIn(calls, 'the card of a pet, pointed at').filter((call) => call.startsWith('XPLedgerWelcome/'));
+                const told = callsIn(calls, 'the card of a pet, pointed at').filter((call) => call.startsWith('LevelkinWelcome/'));
                 const hello = told.findIndex((call) => call.endsWith(':SetText Hello. The Void greets you too.'));
                 assert.notEqual(hello, -1);
                 const bubble = told[hello].split('/FontString')[0];
@@ -409,31 +409,31 @@ for (const flavor of FLAVORS) {
             });
 
             test('the button that is pointed at grows a little, and comes back', { skip: visit !== 'first login' }, () => {
-                const scales = callsIn(calls, 'the card of a pet, pointed at').flatMap((call) => /^XPLedgerWelcome\/Button\d+:SetScale (.+)/.exec(call)?.[1] ?? []).map(Number);
+                const scales = callsIn(calls, 'the card of a pet, pointed at').flatMap((call) => /^LevelkinWelcome\/Button\d+:SetScale (.+)/.exec(call)?.[1] ?? []).map(Number);
                 assert.ok(scales.some((scale) => scale > 1 && scale < 1.03), 'it grows little by little');
                 assert.equal(Math.max(...scales), 1.035);
                 assert.equal(scales.at(-1), 1);
             });
 
             test('the mark of the welcome goes from one pet to the other, and stays there', { skip: visit !== 'first login' }, () => {
-                const moved = callsIn(calls, 'one pet, and then another').filter((call) => /^XPLedgerWelcome\/Frame\d+:Set(AllPoints|Point CENTER XPLedgerWelcome TOPLEFT)/.test(call));
+                const moved = callsIn(calls, 'one pet, and then another').filter((call) => /^LevelkinWelcome\/Frame\d+:Set(AllPoints|Point CENTER LevelkinWelcome TOPLEFT)/.test(call));
                 const way = moved.flatMap((call) => / TOPLEFT ([\d.]+)/.exec(call)?.[1] ?? []).map(Number);
                 assert.ok(way.length > 3, 'it takes some frames');
                 assert.deepEqual(way, [...way].sort((one, other) => one - other));
-                assert.match(moved.at(-1), /:SetAllPoints XPLedgerWelcome\/Button\d+$/);
+                assert.match(moved.at(-1), /:SetAllPoints LevelkinWelcome\/Button\d+$/);
             });
 
             test('Nihil is chosen with the voice that the player ticks', { skip: visit !== 'first login' }, () => {
                 const ticked = callsIn(calls, 'the voice without a filter, ticked');
                 assert.ok(ticked.some((call) => call.endsWith(':SetText You chose me. Your first mistake today.')));
                 assert.match(startOf('the voice without a filter, ticked'), /SetText Start with Nihil$/);
-                assert.ok(callsIn(calls, 'the welcome, with the unfiltered pet').includes('XPLedgerPet:SetShown true'));
+                assert.ok(callsIn(calls, 'the welcome, with the unfiltered pet').includes('LevelkinPet:SetShown true'));
             });
 
             test('the welcome can take the pet away, and bring another one', { skip: visit !== 'first login' }, () => {
-                const petIn = (step) => callsIn(calls, step).findLast((call) => call.startsWith('XPLedgerPet:SetShown'));
-                assert.equal(petIn('the welcome, with no pet'), 'XPLedgerPet:SetShown false');
-                assert.equal(petIn('the welcome, with the murloc'), 'XPLedgerPet:SetShown true');
+                const petIn = (step) => callsIn(calls, step).findLast((call) => call.startsWith('LevelkinPet:SetShown'));
+                assert.equal(petIn('the welcome, with no pet'), 'LevelkinPet:SetShown false');
+                assert.equal(petIn('the welcome, with the murloc'), 'LevelkinPet:SetShown true');
             });
 
             test('the pet of the welcome says hello in the language that is chosen for it', { skip: visit !== 'first login' }, () => {
@@ -444,7 +444,7 @@ for (const flavor of FLAVORS) {
             });
 
             test('the pets of the welcome are called as in the language that is chosen for them', { skip: visit !== 'first login' }, () => {
-                const saidIn = (step) => callsIn(calls, step).filter((call) => call.startsWith('XPLedgerWelcome')).map((call) => call.split(':SetText ')[1]);
+                const saidIn = (step) => callsIn(calls, step).filter((call) => call.startsWith('LevelkinWelcome')).map((call) => call.split(':SetText ')[1]);
                 assert.ok(saidIn('the language of the pet, chosen').includes('Ronragon'));
                 assert.ok(!saidIn('the language of the pet, chosen').includes('Sans mascotte'), 'no pet is not a name');
                 assert.ok(saidIn('the language of the kitten, chosen').includes('Start with Fusadrago'));
@@ -452,14 +452,14 @@ for (const flavor of FLAVORS) {
             });
 
             test('the language waits while nobody would speak it', { skip: visit !== 'first login' }, () => {
-                const enabledIn = (step) => callsIn(calls, step).flatMap((call) => /^XPLedgerWelcome\/Frame\d+\/Button\d+:SetEnabled (.+)/.exec(call)?.[1] ?? []);
+                const enabledIn = (step) => callsIn(calls, step).flatMap((call) => /^LevelkinWelcome\/Frame\d+\/Button\d+:SetEnabled (.+)/.exec(call)?.[1] ?? []);
                 assert.equal(enabledIn('the language of the pet, chosen').at(-1), 'true');
                 assert.equal(enabledIn('the welcome, with no pet').at(-1), 'false');
             });
 
             test('a style shows at once in the first welcome, and goes away with Escape', { skip: visit !== 'first login' }, () => {
                 const tried = callsIn(calls, 'the other style, tried');
-                assert.ok(tried.indexOf('XPLedgerWelcome:Show') > tried.indexOf('XPLedgerWelcome:Hide'));
+                assert.ok(tried.indexOf('LevelkinWelcome:Show') > tried.indexOf('LevelkinWelcome:Hide'));
                 assert.ok(tried.includes(`${BAR}:Hide`));
                 assert.ok(tried.every((call) => !call.includes('The interface will reload')));
                 assert.ok(callsIn(calls, 'the welcome, closed with Escape').includes(`${BAR}:SetShown true`));
@@ -474,8 +474,8 @@ for (const flavor of FLAVORS) {
 
             test('with the main window drawn, a style waits for the reload, and tells it before', { skip: visit !== 'first login' }, () => {
                 const late = callsIn(calls, 'the other style, late');
-                assert.ok(late.some((call) => call.startsWith('XPLedgerWelcome/') && call.includes('The interface will reload')));
-                assert.ok(!late.includes('XPLedgerWelcome:Hide') && !late.includes('ReloadUI'));
+                assert.ok(late.some((call) => call.startsWith('LevelkinWelcome/') && call.includes('The interface will reload')));
+                assert.ok(!late.includes('LevelkinWelcome:Hide') && !late.includes('ReloadUI'));
                 assert.ok(callsIn(calls, 'the late style, chosen').includes('ReloadUI'));
             });
 
@@ -489,7 +489,7 @@ for (const flavor of FLAVORS) {
 
             test('the pet tells about a friend, and the screen does when the pet is hidden', () => {
                 const withPet = callsIn(calls, 'friend, with the pet');
-                assert.ok(withPet.some((call) => /^XPLedgerPet.*:SetText .*Friend/.test(call)));
+                assert.ok(withPet.some((call) => /^LevelkinPet.*:SetText .*Friend/.test(call)));
                 assert.deepEqual(onScreen('friend, with the pet'), []);
                 const [death, deaths, level, own] = onScreen('friend, without the pet');
                 assert.match(death, /Friend(-Testrealm)?\|r just died$/); // Forever says the realm
@@ -570,7 +570,7 @@ for (const flavor of FLAVORS) {
                 const done = callsIn(calls, 'the kitten');
                 const said = petSaysIn(calls, 'the kitten');
                 assertSays(said, readVoices('enUS').usual.split('kitten = {')[1]);
-                const clicks = done.flatMap((call, i) => (call === 'click XPLedgerPet' ? [i] : []));
+                const clicks = done.flatMap((call, i) => (call === 'click LevelkinPet' ? [i] : []));
                 assert.equal(clicks.length, 3);
                 clicks.forEach((click, i) => {
                     const answer = done.slice(click, clicks[i + 1]).find((call) => call.startsWith(BUBBLE) && call.includes(':SetText '));
@@ -604,7 +604,7 @@ for (const flavor of FLAVORS) {
                 const sounds = ['FFFFF!', 'MRRROOOWWW!', '...mew?'];
                 assert.deepEqual(said.slice(said.indexOf(sounds[0])).slice(0, 3), sounds);
                 const hiss = shown.findIndex((call) => call.endsWith(`:SetText ${sounds[0]}`));
-                assert.equal(shown.slice(0, hiss).filter((call) => call === 'click XPLedgerPet').length, 16);
+                assert.equal(shown.slice(0, hiss).filter((call) => call === 'click LevelkinPet').length, 16);
                 // Each of its drawings comes and goes, and then the kitten is there.
                 const large = shown.filter((call) => call.includes('SandRage')).map((call) => call.split(':')[0]);
                 assert.equal(new Set(large).size, 4, 'the ball, the dragon, the heap and the kitten of sand');
@@ -640,20 +640,20 @@ for (const flavor of FLAVORS) {
             });
 
             test('the window goes away little by little with Escape, and comes back the same way', () => {
-                const changes = (step) => callsIn(calls, step).filter((call) => /^XPLedgerMainPanel:(Show|Hide|SetAlpha)/.test(call));
+                const changes = (step) => callsIn(calls, step).filter((call) => /^LevelkinMainPanel:(Show|Hide|SetAlpha)/.test(call));
                 const alphas = (step) => changes(step).flatMap((call) => /SetAlpha (.+)/.exec(call)?.[1] ?? []).map(Number);
                 const [closing, opening] = [alphas('escape'), alphas('open again')];
-                assert.equal(changes('escape').at(-1), 'XPLedgerMainPanel:Hide');
+                assert.equal(changes('escape').at(-1), 'LevelkinMainPanel:Hide');
                 assert.equal(closing.at(-1), 0);
                 assert.ok(closing.some((alpha) => alpha > 0 && alpha < 1));
-                assert.deepEqual(changes('open again').slice(0, 2), ['XPLedgerMainPanel:SetAlpha 0', 'XPLedgerMainPanel:Show']);
+                assert.deepEqual(changes('open again').slice(0, 2), ['LevelkinMainPanel:SetAlpha 0', 'LevelkinMainPanel:Show']);
                 assert.equal(opening.at(-1), 1);
                 assert.ok(opening.some((alpha) => alpha > 0 && alpha < 1));
             });
 
             test('the light of a table goes from row to row without jumping, and goes out', () => {
                 const told = callsIn(calls, 'from row to row');
-                const light = /^(XPLedgerMainPanel.*):SetPoint TOPLEFT 0 /.exec(told.find((call) => /:SetPoint TOPLEFT 0 /.test(call)))[1];
+                const light = /^(LevelkinMainPanel.*):SetPoint TOPLEFT 0 /.exec(told.find((call) => /:SetPoint TOPLEFT 0 /.test(call)))[1];
                 const own = told.filter((call) => call.startsWith(`${light}:`));
                 const tops = own.flatMap((call) => /SetPoint TOPLEFT 0 (.+)/.exec(call)?.[1] ?? []).map(Number);
                 const [first, last] = [tops[0], Math.round(tops.at(-1))];
@@ -665,7 +665,7 @@ for (const flavor of FLAVORS) {
             test('a list slides to the next entry with the wheel, and ends with whole rows', { skip: visit === 'first login' }, () => {
                 const rowHeight = 36;
                 const told = callsIn(calls, 'the wheel');
-                const tops = told.flatMap((call) => /^XPLedgerMainPanel.*Button1:SetPoint TOPLEFT 0 (.+)/.exec(call)?.[1] ?? []).map(Number);
+                const tops = told.flatMap((call) => /^LevelkinMainPanel.*Button1:SetPoint TOPLEFT 0 (.+)/.exec(call)?.[1] ?? []).map(Number);
                 assert.ok(tops.length > 2);
                 assert.ok(tops.slice(0, -1).every((top) => top > 0 && top < rowHeight), 'it is on its way');
                 assert.deepEqual(tops.slice(0, -1), tops.slice(0, -1).toSorted((one, other) => one - other));
@@ -673,7 +673,7 @@ for (const flavor of FLAVORS) {
             });
 
             test('the experience bar fills up to what was gained, and to its end before another level', { skip: visit.includes('Minimal') }, () => {
-                const values = callsIn(calls, 'experience').flatMap((call) => /^XPLedgerBar\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).map(Number);
+                const values = callsIn(calls, 'experience').flatMap((call) => /^LevelkinBar\/StatusBar1\/StatusBar2:SetValue (.+)/.exec(call)?.[1] ?? []).map(Number);
                 const drops = values.flatMap((value, i) => (i > 0 && value < values[i - 1] ? [[values[i - 1], value]] : []));
                 assert.ok(new Set(values).size > 20, 'it takes its time');
                 assert.notEqual(drops.length, 0);
@@ -725,12 +725,12 @@ for (const flavor of FLAVORS) {
             });
 
             test('the pet stands on the bar, and stays there when it is hidden', { skip: visit === 'first login' }, () => {
-                const stands = 'XPLedgerPet:SetPoint BOTTOM XPLedgerAnchor TOP';
+                const stands = 'LevelkinPet:SetPoint BOTTOM LevelkinAnchor TOP';
                 for (const step of ['the bar, hidden under the pet', 'the bar, as it was', 'with the pet again']) {
-                    assert.equal(callsIn(calls, step).findLast((call) => call.startsWith('XPLedgerPet:SetPoint ')), stands);
+                    assert.equal(callsIn(calls, step).findLast((call) => call.startsWith('LevelkinPet:SetPoint ')), stands);
                 }
                 assert.ok(callsIn(calls, 'the bar, hidden under the pet').includes(`${BAR}:SetShown false`));
-                const clamp = (step) => callsIn(calls, step).findLast((call) => call.startsWith('XPLedgerAnchor:SetClampRectInsets '));
+                const clamp = (step) => callsIn(calls, step).findLast((call) => call.startsWith('LevelkinAnchor:SetClampRectInsets '));
                 assert.match(clamp('with the pet again'), / 64 0$/);
                 assert.match(clamp('without the pet'), / 0 0$/);
             });
@@ -739,16 +739,16 @@ for (const flavor of FLAVORS) {
                 const saidIn = (step) => callsIn(calls, step).some((call) => call.includes('Bar locked.'));
                 assert.ok(saidIn('the pet, locked'));
                 const moved = callsIn(calls, 'moving things').filter((call) => call.endsWith(':StartMoving'));
-                assert.ok(moved.includes('XPLedgerAnchor:StartMoving'));
-                assert.ok(!moved.some((call) => call.startsWith('XPLedgerPet') || call.startsWith(BAR)));
+                assert.ok(moved.includes('LevelkinAnchor:StartMoving'));
+                assert.ok(!moved.some((call) => call.startsWith('LevelkinPet') || call.startsWith(BAR)));
             });
 
             test('a click on the bar opens the window', () => {
-                assert.ok(callsIn(calls, 'a click on the bar').includes('XPLedgerMainPanel:Show'));
+                assert.ok(callsIn(calls, 'a click on the bar').includes('LevelkinMainPanel:Show'));
             });
 
             test('the bar grows from its middle, and what is kept on the screen grows with it', () => {
-                const sizes = callsIn(calls, 'the bar, twice as large').flatMap((call) => /^XPLedgerAnchor:SetSize (.+)/.exec(call)?.[1] ?? []);
+                const sizes = callsIn(calls, 'the bar, twice as large').flatMap((call) => /^LevelkinAnchor:SetSize (.+)/.exec(call)?.[1] ?? []);
                 const [[width, height], [usualWidth, usualHeight]] = sizes.map((size) => size.split(' ').map(Number));
                 assert.deepEqual([width, height], [usualWidth * 2, usualHeight * 2]);
             });
@@ -762,14 +762,14 @@ for (const flavor of FLAVORS) {
 
             test('the line under the tabs ends at the chosen one, and stays there', { skip: !isFlat }, () => {
                 const told = callsIn(calls, 'escape');
-                const [, line] = /^(XPLedgerMainPanel\/Frame\d+):SetPoint TOPLEFT XPLedgerMainPanel /.exec(told.find((call) => /^XPLedgerMainPanel\/Frame\d+:SetPoint TOPLEFT XPLedgerMainPanel /.test(call)));
+                const [, line] = /^(LevelkinMainPanel\/Frame\d+):SetPoint TOPLEFT LevelkinMainPanel /.exec(told.find((call) => /^LevelkinMainPanel\/Frame\d+:SetPoint TOPLEFT LevelkinMainPanel /.test(call)));
                 const own = told.filter((call) => call.startsWith(`${line}:`));
-                const tab = told.find((call) => /^click XPLedgerMainPanel\/Button\d+$/.test(call)).replace('click ', '');
+                const tab = told.find((call) => /^click LevelkinMainPanel\/Button\d+$/.test(call)).replace('click ', '');
                 assert.deepEqual(own.slice(-2), [`${line}:SetAllPoints ${tab}`, `${line}:SetShown true`]);
             });
 
             test('a light goes to the tab that is chosen, and goes out', { skip: !visit.startsWith('Blizzard') && visit !== 'first login' }, () => {
-                const art = calls.find((call) => /^XPLedgerMainPanel.*:SetTexture Interface\\Buttons\\UI-Common-MouseHilight$/.test(call));
+                const art = calls.find((call) => /^LevelkinMainPanel.*:SetTexture Interface\\Buttons\\UI-Common-MouseHilight$/.test(call));
                 if (visit === 'Blizzard style of Classic') {
                     assert.equal(art, undefined, 'its tabs have a line that stays');
                     return;
@@ -786,7 +786,7 @@ for (const flavor of FLAVORS) {
                 const sizesOf = (step) => {
                     const sizes = new Map();
                     for (const call of callsIn(calls, step)) {
-                        const [, bar, size] = /^(XPLedgerMainPanel.*Texture\d+:Set(?:Width|Height)) (.+)/.exec(call) ?? [];
+                        const [, bar, size] = /^(LevelkinMainPanel.*Texture\d+:Set(?:Width|Height)) (.+)/.exec(call) ?? [];
                         if (bar) sizes.set(bar, [...(sizes.get(bar) ?? []), Number(size)]);
                     }
                     // The experience bar is where it has to be from the start.
@@ -802,7 +802,7 @@ for (const flavor of FLAVORS) {
 
             test('the first page says how far the next level is, and in how many kills', () => {
                 const told = (step) => {
-                    const texts = callsIn(calls, step).flatMap((call) => /^XPLedgerMainPanel.*:SetText (.*)/.exec(call)?.[1] ?? []);
+                    const texts = callsIn(calls, step).flatMap((call) => /^LevelkinMainPanel.*:SetText (.*)/.exec(call)?.[1] ?? []);
                     return texts.map((text) => text.replaceAll(/\|T.*?\|t /g, ''));
                 };
                 const says = (step, expected) => assert.deepEqual(expected.filter((text) => !told(step).includes(text)), [], step);
@@ -841,7 +841,7 @@ for (const flavor of FLAVORS) {
             });
 
             test('the levels are compared with the ones of another character', comparing, () => {
-                const told = callsIn(calls, 'against another character').flatMap((call) => /^(XPLedgerMainPanel.*\/)FontString\d+:SetText (.+)/.exec(call)?.slice(1) ?? []);
+                const told = callsIn(calls, 'against another character').flatMap((call) => /^(LevelkinMainPanel.*\/)FontString\d+:SetText (.+)/.exec(call)?.slice(1) ?? []);
                 const rows = new Map();
                 for (let i = 0; i < told.length; i += 2) {
                     rows.set(told[i], [...(rows.get(told[i]) ?? []), withoutMarks(told[i + 1])]);
@@ -860,7 +860,7 @@ for (const flavor of FLAVORS) {
 
             test('a level that ended is not in progress, also if nobody knows what it took', comparing, () => {
                 const told = callsIn(calls, 'against another character');
-                const rowsInProgress = told.filter((call) => /^XPLedgerMainPanel.*:SetText In progress$/.test(call));
+                const rowsInProgress = told.filter((call) => /^LevelkinMainPanel.*:SetText In progress$/.test(call));
                 assert.equal(new Set(rowsInProgress).size, 1);
             });
 
@@ -883,7 +883,7 @@ for (const flavor of FLAVORS) {
             });
 
             test('the sources of a level go from the one that gave the most, and the ones that gave nothing apart', comparing, () => {
-                const calledWith = (method) => callsIn(calls, 'the sources of a level').flatMap((call) => new RegExp(`^XPLedgerMainPanel.*:${method} (.+)`).exec(call)?.[1] ?? []);
+                const calledWith = (method) => callsIn(calls, 'the sources of a level').flatMap((call) => new RegExp(`^LevelkinMainPanel.*:${method} (.+)`).exec(call)?.[1] ?? []);
                 const told = calledWith('SetText').join(', ');
                 assert.match(told, /XP on this level, 1,000, 5, 6, 150, /);
                 assert.match(told, /Quests, 60%, 600, Monsters, 30%, 300, Exploration, 10%, 100, No experience: Pet battles, Other, /);
@@ -894,7 +894,7 @@ for (const flavor of FLAVORS) {
             const rowsIn = (step) => {
                 const rows = new Map();
                 for (const call of callsIn(calls, step)) {
-                    const [, row, cell, value] = /^(XPLedgerMainPanel.*)\/((?:FontString|Texture)\d+):(?:SetText|SetWidth) (.+)/.exec(call) ?? [];
+                    const [, row, cell, value] = /^(LevelkinMainPanel.*)\/((?:FontString|Texture)\d+):(?:SetText|SetWidth) (.+)/.exec(call) ?? [];
                     if (row) rows.set(row, { ...rows.get(row), [cell]: withoutMarks(value) });
                 }
                 return [...rows.values()].map((cells) => Object.entries(cells).sort(([one], [other]) => one.localeCompare(other)).map(([, value]) => value).join(', '));
@@ -929,7 +929,7 @@ for (const flavor of FLAVORS) {
             test('each figure is beside its name, and the sources that gave something are in the legend', comparing, () => {
                 const told = callsIn(calls, 'another character, FIGURES').map(withoutMarks);
                 const figure = (label) => {
-                    const row = calls.find((call) => call.startsWith('XPLedgerMainPanel') && call.endsWith(`/FontString1:SetText ${label}`)).split('/FontString1')[0];
+                    const row = calls.find((call) => call.startsWith('LevelkinMainPanel') && call.endsWith(`/FontString1:SetText ${label}`)).split('/FontString1')[0];
                     return told.findLast((call) => call.startsWith(`${row}/FontString2:SetText `))?.split(':SetText ')[1];
                 };
                 assert.equal(figure('Levels completed'), '2');
@@ -991,7 +991,7 @@ for (const flavor of FLAVORS) {
 
             test('a text that cannot be read says why, and saves nothing', () => {
                 const told = (step) => callsIn(calls, step).join('\n');
-                assert.match(told('a text of something else, pasted'), /This text was not written by XPLedger\./);
+                assert.match(told('a text of something else, pasted'), /This text was not written by Levelkin\./);
                 assert.match(told('a part of a text, pasted'), /The end of this text is missing\./);
                 assert.match(told('a text of another game, pasted'), /This text is from Classic and you are in/);
                 assert.doesNotMatch(told('nothing of it, imported'), /The text has been imported|StaticPopup_Show/);

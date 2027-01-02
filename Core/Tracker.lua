@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Tracker
+    Levelkin - Tracker
     Turns PLAYER_XP_UPDATE snapshots into individual experience gains and
     computes the experience rate and the time left to level up.
 

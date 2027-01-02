@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Motion
+    Levelkin - Motion
     Moves what is seen of the main window. What the player does never waits for
     it: a click counts at once, and a number is the new one from the first frame.
 

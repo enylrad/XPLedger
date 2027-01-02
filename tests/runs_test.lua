@@ -20,7 +20,7 @@ end
 
 local function Reload()
     game.logout()
-    local ns = suite.login(_G.XPLedgerDB)
+    local ns = suite.login(_G.LevelkinDB)
     game.fire("PLAYER_ENTERING_WORLD", false, true)
     return ns
 end

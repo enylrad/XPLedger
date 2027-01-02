@@ -1,10 +1,10 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Database
-    Owns the account-wide saved variable XPLedgerDB: defaults, schema
+    Levelkin - Database
+    Owns the account-wide saved variable LevelkinDB: defaults, schema
     migrations and character record management.
 
     Layout:
-      XPLedgerDB = {
+      LevelkinDB = {
           schema     = <number>,          -- of the last migration it went through, see MIGRATIONS
           settings   = { ... see Preferences, and DEFAULT_STATE ... },
           records    = { ... see Records ... },
@@ -261,11 +261,22 @@ end
 -- Lifecycle
 --------------------------------------------------------------------------------
 
+--- What was saved when the addon was called XPLedger, or nil. The game gives it to the addon of the folder Legacy,
+--- which loads before. Only what has a `schema` is ours: another addon uses the same name. It is a copy, so the
+--- original stays as it was.
+local function CopyOfOldName()
+    local old = _G.XPLedgerDB
+    if type(old) ~= "table" or type(old.schema) ~= "number" then
+        return nil
+    end
+    return ns.DeepCopy(old)
+end
+
 function Database:OnInitialize()
-    local db = _G.XPLedgerDB
+    local db = _G.LevelkinDB
     if type(db) ~= "table" then
-        db = { schema = MIGRATIONS[#MIGRATIONS].version }
-        _G.XPLedgerDB = db
+        db = CopyOfOldName() or { schema = MIGRATIONS[#MIGRATIONS].version }
+        _G.LevelkinDB = db
     end
 
     Database.Migrate(db)

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: the rage of the kitten
+    Levelkin - Pet: the rage of the kitten
     It hisses, is crushed into a ball of sand, and the ball opens into an
     hourglass. When its sand runs out it breaks, and a dragon of sand breathes
     fire twice and falls apart. A whirlwind takes the sand away and leaves the

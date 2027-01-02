@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - the wings and the head of the sand dragon (pixel art), made of the shapes of tools/pet/dragon-shapes.js.
+    Levelkin - the wings and the head of the sand dragon (pixel art), made of the shapes of tools/pet/dragon-shapes.js.
 
     Each one follows a pose, which has:
       headX, headY  where its head is

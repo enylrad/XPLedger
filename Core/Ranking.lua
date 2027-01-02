@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Friends ranking
+    Levelkin - Friends ranking
     Optional (settings.ranking.enabled, off by default): Battle.net friends
-    who run XPLedger with sharing on see each other's progress in a ranking
+    who run Levelkin with sharing on see each other's progress in a ranking
     (Friends view): level and level progress, deaths, XP/hour,
     optimization (levels per active hour), time to level, time played,
     kills, quests, runs and the share of experience of each source. They
@@ -25,7 +25,7 @@
     without peers.
 
     Stored for the whole account:
-      XPLedgerDB.ranking = {
+      LevelkinDB.ranking = {
           members = { ["Name-Realm"] = { class, level, progress, deaths, rate,
                       eta, played, kills, quests, runs, efficiency,
                       shareMob, shareQuest, shareExploration,
@@ -48,7 +48,9 @@ local _, ns = ...
 
 local Ranking = ns:NewModule("Ranking")
 
-Ranking.PREFIX = "XPLedger" -- of every message, so that the game hands them to the addon
+-- Of every message, so that the game hands them to the addon. It is the old name of the addon, and it stays: with
+-- another one, friends with different versions would not see each other.
+Ranking.PREFIX = "XPLedger"
 
 local LOGIN_DELAY = 8 -- seconds after login before saying hello
 local FRESH_NOTICE = 120 -- older deaths and level ups update the ranking silently

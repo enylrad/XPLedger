@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Export
+    Levelkin - Export
     Turns the leveling history and the runs of a character into CSV text that
     can be copied out of the game and pasted into a spreadsheet.
 ------------------------------------------------------------------------------]]

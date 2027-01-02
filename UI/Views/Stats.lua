@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Views of the statistics
+    Levelkin - Views of the statistics
     Dozens of leveling statistics of the selected character or of the whole
     account, in four views:
       Figures   what the history adds up to (levels, sessions, runs...)

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: the specks of sand
+    Levelkin - Pet: the specks of sand
     What flies around the kitten in its rage: the sand of the ground that rises
     and falls into the ball, what the hourglass throws when it breaks, the fire
     of the dragon, and the sand that the whirlwind takes away.

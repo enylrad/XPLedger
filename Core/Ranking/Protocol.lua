@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Friends ranking: the messages
+    Levelkin - Friends ranking: the messages
     What a message says and how it is written and read. They are one line of `;`
     separated fields:
 

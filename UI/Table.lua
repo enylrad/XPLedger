@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Table
+    Levelkin - Table
     A table with the titles of its columns over rows that light up, slide with
     the wheel (see UI\ListMotion.lua) and can tell more in a tooltip.
 

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Records view
+    Levelkin - Records view
     The goals, each with how far it is, the records of the account and the
     fastest time of every level.
 ------------------------------------------------------------------------------]]

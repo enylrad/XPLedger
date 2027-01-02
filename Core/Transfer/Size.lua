@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Transfer: how much the data takes
+    Levelkin - Transfer: how much the data takes
     An addon cannot read its own file, so it goes through what it has in memory
     and counts the letters that the game will write. It is close, not exact.
 ------------------------------------------------------------------------------]]

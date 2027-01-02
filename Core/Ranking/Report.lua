@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Friends ranking: the report
+    Levelkin - Friends ranking: the report
     Counters of what is sent, received and refused, and `/xpl friends`, which
     prints them to find out why nothing arrives.
 ------------------------------------------------------------------------------]]

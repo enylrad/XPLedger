@@ -1,11 +1,11 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Deaths
+    Levelkin - Deaths
     Counts every death of each character, also at the level cap (unlike
     stats.deaths, which only counts deaths while leveling, see Stats).
 
     The game's own statistic (Statistics > Deaths > Total deaths, see
     Compat.GetTotalDeathsStatistic) wins when the client has it: it also knows
-    the deaths from before XPLedger was installed. The addon's own count is
+    the deaths from before Levelkin was installed. The addon's own count is
     the fallback for clients without statistics.
 
     Stored in the character record:

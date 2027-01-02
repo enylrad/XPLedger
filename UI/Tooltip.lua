@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Summary tooltip
+    Levelkin - Summary tooltip
     Fills any GameTooltip-like object with the current experience summary: the
     bar of the level, and then what is left of it, the pace, the experience that
     is still to be added and the session, each under its title.
@@ -107,7 +107,7 @@ end
 --- @param hints boolean include the mouse usage hints of the bar
 function SummaryTooltip:Fill(tooltip, hints)
     local estimate = ns.Tracker:GetEstimate()
-    TooltipParts.AddHead(tooltip, "XPLedger", L["TOOLTIP_LEVEL"]:format(estimate.level))
+    TooltipParts.AddHead(tooltip, "Levelkin", L["TOOLTIP_LEVEL"]:format(estimate.level))
 
     if estimate.disabled then
         AddNote(tooltip, L["TOOLTIP_XP_DISABLED"])

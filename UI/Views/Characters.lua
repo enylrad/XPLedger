@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Characters view
+    Levelkin - Characters view
     What the characters of the account add up to, and a table with all of them.
     Selecting a row does the same as choosing it at the top of the window: the
     views with followsSelection inspect it.

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Blizzard skin (default)
+    Levelkin - Blizzard skin (default)
     Native look: frames are built from the client's own templates, font
     objects and art, so the addon automatically matches the game it runs in
     (Retail's modern frames, Forever's art, Classic's dialogs).
@@ -278,7 +278,7 @@ function Skin:CreateHeading(parent, key)
 end
 
 function Skin:BrandTitle()
-    return "XPLedger"
+    return "Levelkin"
 end
 
 --------------------------------------------------------------------------------

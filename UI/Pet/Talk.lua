@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet talk
+    Levelkin - Pet talk
     What the companion says, as text in its speech bubble (there is no audio).
     Every species has its own way of talking, registered by the
     Locales\PetPhrases_<locale>.lua files in ns.PetPhrases[locale][species]:

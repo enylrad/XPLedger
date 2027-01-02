@@ -1,6 +1,6 @@
 'use strict';
 /*
-    Builds the sprite sheets of the XPLedger companions.
+    Builds the sprite sheets of the Levelkin companions.
 
       node tools/pet/build-pets.js [--rows=6-11] [--scale=5]
 

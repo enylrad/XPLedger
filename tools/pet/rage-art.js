@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - the rage form of Nihil (pixel art), and how it gets there.
+    Levelkin - the rage form of Nihil (pixel art), and how it gets there.
 
     The same little Void, more than twice as large and as dark as the night: gold rings on its horns and arms, and eyes
     that are two holes to the Void. Its pixels are as big as the ones of the small one, so each drawing is larger than

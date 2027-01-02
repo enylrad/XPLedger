@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - Murloc companion pixel art.
+    Levelkin - Murloc companion pixel art.
 
     Every frame is composed from simple shapes (shaded ellipses and capsules)
     plus a few hand drawn stamps (eyes, fins, hats, props). Each part is drawn
@@ -53,7 +53,7 @@ const PALETTE = {
     s: [118, 128, 142, 255], // steel shade
     w: [140, 92, 46, 255],   // wood
     Y: [244, 200, 76, 255],  // gold / party yellow / stars
-    C: [79, 195, 247, 255],  // party blue (the XPLedger accent)
+    C: [79, 195, 247, 255],  // party blue (the Levelkin accent)
     Q: [255, 111, 181, 255], // party pink
     F: [128, 180, 216, 255], // fish
     f: [72, 114, 152, 255],  // fish fins

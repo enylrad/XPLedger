@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Friends ranking: the rows
+    Levelkin - Friends ranking: the rows
     What the Friends view shows: the characters of the account, from the local
     records, and the friends who share, from their last message.
 ------------------------------------------------------------------------------]]

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Sources view
+    Levelkin - Sources view
     Where the experience of the selected character came from, on the current
     level or on all of them:
       - tiles (experience, kills, quests, rested bonus)

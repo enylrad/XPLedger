@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Graph widget
+    Levelkin - Graph widget
     Lightweight chart drawn with plain textures and Line objects (available on
     every supported client). Supports:
 

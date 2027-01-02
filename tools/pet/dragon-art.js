@@ -1,6 +1,6 @@
 'use strict';
 /*
-    XPLedger - the sand dragon (pixel art), what the kitten turns into when it has had enough.
+    Levelkin - the sand dragon (pixel art), what the kitten turns into when it has had enough.
 
     A dragon of time, made of sand: it rises from a heap, roars, breathes fire twice and falls apart. It is still the
     kitten, with its stripes, its collar and its bell, green eyes, white paws and the tip of its tail. Its pixels are as

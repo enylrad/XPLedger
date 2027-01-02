@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Goals and alerts
+    Levelkin - Goals and alerts
     A level goal per character (optionally with a deadline), an experience
     goal per session and the alerts of the addon.
 

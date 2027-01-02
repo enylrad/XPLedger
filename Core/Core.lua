@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Core
+    Levelkin - Core
     Addon namespace, event dispatching, internal message bus and shared helpers.
 
     Every other file receives the same private namespace table (`ns`) through
@@ -9,12 +9,12 @@
 local ADDON_NAME, ns = ...
 
 ns.name = ADDON_NAME
-ns.title = "XPLedger"
+ns.title = "Levelkin"
 
--- Expose the namespace globally for debugging (/dump XPLedger).
-_G.XPLedger = ns
+-- Expose the namespace globally for debugging (/dump Levelkin).
+_G.Levelkin = ns
 
--- Commands of /xpl that a file adds by itself, as functions by their name. The rest are in XPLedger.lua.
+-- Commands of /xpl that a file adds by itself, as functions by their name. The rest are in Levelkin.lua.
 ns.commands = {}
 
 --------------------------------------------------------------------------------
@@ -205,7 +205,7 @@ end
 -- Output
 --------------------------------------------------------------------------------
 
-local CHAT_PREFIX = "|cff4fc3f7XPLedger|r: "
+local CHAT_PREFIX = "|cff4fc3f7Levelkin|r: "
 
 --- Prints a message to the default chat frame with the addon prefix.
 function ns:Print(message, ...)

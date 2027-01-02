@@ -1,7 +1,7 @@
 {
-  "name": "xpledger",
+  "name": "levelkin",
   "private": true,
-  "description": "Development checks for the XPLedger addon. Nothing here ships to players.",
+  "description": "Development checks for the Levelkin addon. Nothing here ships to players.",
   "scripts": {
     "lint": "node tools/checks/lint.mjs",
     "format": "stylua .",

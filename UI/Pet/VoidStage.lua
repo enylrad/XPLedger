@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: what the rage form has around it
+    Levelkin - Pet: what the rage form has around it
     The crystals of Void that turn around it, in front of it and behind, and the
     cracks that open in the ground where it strikes. UI\Pet\VoidRage.lua says when.
 

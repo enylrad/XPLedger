@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Zones
+    Levelkin - Zones
     Recommends leveling zones for a level, filtered by the player's faction.
 
     Level ranges, best source first:

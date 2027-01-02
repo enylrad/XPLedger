@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet
+    Levelkin - Pet
     Optional pixel art companion (a murloc hatchling, Nihil, a Void hatchling, or
     Purragon, a kitten) that stands on the bar (see UI\Bar.lua), keeps the player
     company, reacts to what happens in game and, when asked, cheers the player on

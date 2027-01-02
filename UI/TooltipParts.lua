@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - What the tooltips are made of
+    Levelkin - What the tooltips are made of
     A tooltip has a head, a bar if there is a part of something to show, and
     its lines, in groups under a title when they are of more than one thing.
     It tells what is not already beside the pointer. Theme.AddPair adds the

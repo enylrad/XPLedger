@@ -16,7 +16,7 @@ async function run(code) {
             local ns = { Theme = { WHITE = "white" } }
             function ns.Round(value) return math.floor(value + 0.5) end
             for path in files:gmatch("%S+") do
-                assert(loadstring(readSource(path), "@" .. path))("XPLedger", ns)
+                assert(loadstring(readSource(path), "@" .. path))("Levelkin", ns)
             end
             local textures = {}
             local frame = { IsShown = function() return true end }

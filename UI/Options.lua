@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Options
+    Levelkin - Options
     In Options > AddOns of the game, which draws the main page with its own
     controls and gives it its search and its button for the defaults. A client
     without them has no page, only the commands.
@@ -14,8 +14,8 @@ local _, ns = ...
 local Options = ns:NewModule("Options")
 local L = ns.L
 
-local PREFIX = "XPLedger_" -- the game wants a name for each setting that no other addon has
-local RELOAD = "XPLEDGER_RELOAD"
+local PREFIX = "Levelkin_" -- the game wants a name for each setting that no other addon has
+local RELOAD = "LEVELKIN_RELOAD"
 local PERCENT = 100
 local HELP_SEPARATOR = "\n\n"
 

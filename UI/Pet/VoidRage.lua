@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: the rage of Nihil
+    Levelkin - Pet: the rage of Nihil
     It turns into a horror of the Void. UI\Pet\Rage.lua says when, and what a
     rage has to have.
 ------------------------------------------------------------------------------]]

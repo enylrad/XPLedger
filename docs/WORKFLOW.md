@@ -47,7 +47,7 @@ Nothing here can run the game, so no check replaces this. What the game answered
   of each.
 - `/xpl pet demo` and `/xpl levelup demo` show the pet and the level-up notice without waiting for them.
   `/xpl welcome` opens what a new player sees.
-- To try exactly what would be published, download the `XPLedger` artifact of the pull request's CI run and unpack it
+- To try exactly what would be published, download the `Levelkin` artifact of the pull request's CI run and unpack it
   into `Interface\AddOns`, in place of the link.
 
 ## Seeing what the pet hides
@@ -66,8 +66,8 @@ packager leaves it out, and it speaks only English.
 | `/xpl probe xp` | For ten minutes, what comes with each gain and each level, and when the bar, the level and the rested pool change. Kill, hand in a quest, discover a zone and level up |
 | `/xpl probe friends` | For ten minutes, whether the messages of the ranking could go out, with one every five seconds to the own account and none to a friend. Go into an instance and fight a boss meanwhile. It also says whether the names of the friends online come with a surname and a realm |
 
-Asking again what is still being watched starts it over. The last 40 reports are in `XPLedgerDB.dev`, in
-`WTF\Account\<account>\SavedVariables\XPLedger.lua` of the game, after a `/reload` or a logout. Each one says the client
+Asking again what is still being watched starts it over. The last 40 reports are in `LevelkinDB.dev`, in
+`WTF\Account\<account>\SavedVariables\Levelkin.lua` of the game, after a `/reload` or a logout. Each one says the client
 and where it was asked, and holds no name, GUID, account or text that somebody wrote: of those, only the length. Each
 line of a watch has the seconds since its start, and `order` says what the values at its end are.
 
@@ -84,7 +84,7 @@ a player who reports a fault can turn it on too.
 | `/xpl log` | Tells what the addon takes of the processor and of the memory, and shows the last ten lines |
 | `/xpl log clear` | Empties it |
 
-The last 3,000 lines are in `XPLedgerDB.log`, in the same file as the reports of the probe, after a `/reload`. Each one
+The last 3,000 lines are in `LevelkinDB.log`, in the same file as the reports of the probe, after a `/reload`. Each one
 has the moment, in epoch seconds, what happened and its values, which `WORDS` explains in that file. It holds no name of
 a player, a creature or a place.
 

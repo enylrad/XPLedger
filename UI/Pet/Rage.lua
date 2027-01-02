@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet: clicks and rage
+    Levelkin - Pet: clicks and rage
     What a click does to the pet. The first ones get a cheer; clicked over and
     over it gets annoyed, line after line, and a species with a rage form ends
     up turning into it.

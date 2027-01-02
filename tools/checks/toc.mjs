@@ -15,6 +15,9 @@ const MAX_TOC_LINE_LENGTH = 1024;
 /** Languages the product speaks besides English. Each needs its own description and category in the TOC. */
 const TRANSLATED_LOCALES = ['esES', 'esMX', 'frFR', 'deDE', 'ptBR', 'itIT'];
 const TRANSLATED_TAGS = ['Notes', 'Category'];
+/** The addon that only has what was saved with the old name. The game and the players see it beside this one. */
+const LEGACY_TOC_FILE = 'Legacy/XPLedger.toc';
+const SHARED_TAGS = ['Interface', 'Version'];
 /** The tools of the developer. The packager leaves out the folder (.pkgmeta) and the lines between these marks. */
 const DEVELOPER_FOLDER = 'Dev';
 const [UNPACKAGED_START, UNPACKAGED_END] = ['#@do-not-package@', '#@end-do-not-package@'];
@@ -130,6 +133,18 @@ for (const tag of TRANSLATED_TAGS) {
 for (const version of (tags.get('Interface') ?? '').split(',')) {
     if (!/^\d{5,6}$/.test(version.trim())) {
         report.problem(`${TOC_FILE}: "${version.trim()}" in "## Interface:" is not a game version such as 120100.`);
+    }
+}
+
+const legacyToc = readText(LEGACY_TOC_FILE);
+for (const tag of SHARED_TAGS) {
+    if (!legacyToc.split(/\r?\n/).includes(`## ${tag}: ${tags.get(tag)}`)) {
+        report.problem(`${LEGACY_TOC_FILE}: "## ${tag}:" is not the one of ${TOC_FILE}.`);
+    }
+}
+for (const locale of TRANSLATED_LOCALES) {
+    if (!legacyToc.includes(`## Notes-${locale}: `)) {
+        report.problem(`${LEGACY_TOC_FILE}: "## Notes-${locale}:" is missing.`);
     }
 }
 

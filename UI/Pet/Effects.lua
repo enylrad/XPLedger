@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Pet effects
+    Levelkin - Pet effects
     Small particle system around the pet: confetti, sparkles, bubbles and
     the pixel art icons stored in the last row of the sprite sheets (hearts,
     music notes, stars, "!" and "Z"). The rage form has its own, in

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - Session summaries
+    Levelkin - Session summaries
     Archives a short summary of every finished session and prints the last
     one at login. /xpl session prints the current session compared with the
     previous one.

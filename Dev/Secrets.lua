@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    XPLedger - What the pet hides (developer tool, never packaged)
+    Levelkin - What the pet hides (developer tool, never packaged)
     /xpl secret
     The kitten lets see what it really is only with luck (SECRETS in
     UI/Pet/Situation.lua), and the demo does not show it. This shows it at
