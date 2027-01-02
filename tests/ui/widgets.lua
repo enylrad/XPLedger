@@ -200,6 +200,7 @@ for _, name in ipairs({
     -- Tooltips.
     "AddDoubleLine",
     "AddLine",
+    "GetCustomLineSpacing",
     "IsOwned",
     "SetOwner",
 }) do
@@ -499,6 +500,15 @@ local function RecordGlobals(names)
         end
     end
 end
+
+--- Puts a frame in a tooltip, until the tooltip has other lines.
+function _G.GameTooltip_InsertFrame(tooltip, frame, padding)
+    Record("GameTooltip_InsertFrame", tooltip, frame, padding)
+    frame:SetParent(tooltip)
+    frame:ClearAllPoints()
+    frame:Show()
+end
+
 RecordGlobals({ "PlaySound", "RaidNotice_AddMessage", "SetPortraitTexture", "DoEmote", "JumpOrAscendStart" })
 
 local writeInChat = _G.DEFAULT_CHAT_FRAME.AddMessage

@@ -72,11 +72,7 @@ function Plinth:Update(estimate)
     self:SetTexts(estimate, hasText and settings.textMode, isStopped)
     self:Place(settings.badge, settings.bar, hasText)
 
-    local progress, restedEnd, questEnd = ns.Launcher.GetBarValues(estimate)
-    if isStopped then
-        restedEnd, questEnd = progress, progress
-    end
-    self.motion:Set(progress, restedEnd, questEnd)
+    self.motion:Set(ns.Launcher.GetBarValues(estimate, isStopped))
     self.levelNumber = estimate.level
     if not self.motion:IsFilling() then
         self:ShowLevel()
@@ -103,7 +99,7 @@ end
 function Plinth:SetTexts(estimate, mode, isStopped)
     local text, secondText = "", ""
     if mode and isStopped then
-        text = ns.L["PET_XP_DISABLED"]
+        text = ns.L["LAUNCHER_XP_DISABLED"]
     elseif mode then
         text = ns.Launcher.BuildTexts(estimate, mode)
         if self.pet:GetWidth() >= WIDE_PET then

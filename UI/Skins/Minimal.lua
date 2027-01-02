@@ -39,10 +39,6 @@ Skin.palette = {
     boxEdge = { 1, 1, 1, 0.14 },
 }
 
-Skin.metrics = {
-    launcher = { width = 172, height = 38, inset = 0, barHeight = 3 },
-}
-
 -- Font size and palette color of every text role.
 local ROLES = {
     level = { 22, "accent" },
@@ -119,7 +115,6 @@ function Skin:CreateText(parent, role, justify, layer)
 end
 
 local PANEL_COLORS = {
-    launcher = { "background", "border" },
     tile = { "surface", "border" },
     menu = { { 0.07, 0.08, 0.10, 0.98 }, { 1, 1, 1, 0.15 } },
 }
@@ -372,7 +367,6 @@ function Skin:AddRim() end
 
 function Skin:CreateXPBar(parent)
     local bar = CreateFrame("Frame", nil, parent)
-    bar:SetHeight(Theme.metrics.launcher.barHeight)
 
     local track = Theme:CreateTexture(bar, Theme.colors.track, "ARTWORK", 0)
     track:SetAllPoints()
@@ -419,8 +413,8 @@ end
 
 local BOX_LINE = 1 -- width of the line that Flat draws
 
-function Skin:CreateBox(parent)
-    local frame = CreateFrame("Frame", nil, parent)
+function Skin:CreateBox(parent, frameType, name)
+    local frame = CreateFrame(frameType or "Frame", name, parent)
     Flat(frame, Theme.colors.box, Theme.colors.boxEdge)
     return frame, BOX_LINE
 end
