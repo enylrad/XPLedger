@@ -66,3 +66,13 @@ A `/reload` at the end saves the reports.
   the ones of Nihil and 25% of the ones of its rage form have more than three. A BLP with a palette loses nothing in
   those three, because none has more than 26 colors. The burst mixes with what is behind it and has many more. What is
   not known is whether every flavor draws it as sharp as now, and whether it saves memory or only disk.
+- **A pose of its own for the pet when the player flies.** Today it rides its mount in the same way on the ground and in
+  the air. The game tells them apart in two ways, which were only read and not tried:
+  - `IsFlying`, which the addon already asks, is true only in the air. It is the better one: the pet would change as the
+    player takes off. A flight path is told apart, by `UnitOnTaxi`.
+  - `C_MountJournal` gives the type of each mount (`mountTypeID`: 230 for most of the ground, 248 for most that fly,
+    402 and 424 for skyriding) and which one is active. A flying mount on the ground would look as if it flew, and the
+    list of types grows with the game. In the Classic games it was not checked that it answers.
+
+  Nihil has a free row in its sheet. The murloc and the kitten would need an image of their own, as theirs are full. To
+  be seen first: whether `IsFlying` answers the same with skyriding, when gliding and in the form of a druid.
