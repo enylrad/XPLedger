@@ -38,6 +38,7 @@ const PALETTE = {
     K: [24, 38, 31, 255],    // outline
     G: [95, 174, 78, 255],   // skin
     g: [58, 124, 62, 255],   // skin shade
+    q: [35, 74, 46, 255],    // skin where a limb crosses the body
     h: [146, 212, 106, 255], // skin highlight
     B: [222, 222, 160, 255], // belly
     b: [184, 190, 120, 255], // belly shade
@@ -69,9 +70,13 @@ const PALETTE = {
     J: [160, 136, 70, 255],  // skin of the turtle, shade
 };
 
+const SKIN = 'GghBb';
+
 //------------------------------------------------------------------------------
 // Canvas
 //------------------------------------------------------------------------------
+
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 class Canvas {
     /** A size x size canvas (SIZE by default) that also accepts `pad` pixels on every side. */
@@ -126,7 +131,7 @@ class Canvas {
             if (pixel !== '.') {
                 return;
             }
-            const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ox, oy]) => {
+            const near = SIDES.some(([ox, oy]) => {
                 const neighbour = this.get(x + ox, y + oy);
                 return neighbour !== '.' && neighbour !== color;
             });
@@ -611,6 +616,12 @@ const LEGS = {
 };
 
 
+// How far from where an arm is born its own line is only a shade, and the lines under it too.
+const ARM_JOINT = 3.2;
+const SHOULDER = 5.2;
+// Under the middle of the head.
+const CHIN = 3;
+const NECK = 5;
 const WATER_LINE = 30; // where the float of the rod rests
 
 /** Direction of an arm, of length 1: a name of ARMS, or what `between` found halfway. */
@@ -679,16 +690,52 @@ function drawPool(out, moment) {
     }
 }
 
-/** What puts one part on a figure, over the ones before it and with its own contour. */
+/**
+ * What puts one part on a figure, over the ones before it and with its own contour. `lineAt(x, y)` is the color of the
+ * contour where it is over the skin. Without it, it is black.
+ */
 function layersOf(figure) {
-    return (draw, shade = true) => {
+    return (draw, shade = true, lineAt = null) => {
         const canvas = new Canvas(PAD);
         draw(canvas);
         if (shade) {
             canvas.autoshade();
         }
-        figure.draw(canvas.outline());
+        canvas.outline();
+        if (lineAt) {
+            canvas.each((x, y, color) => {
+                if (color === 'K' && SKIN.includes(figure.get(x, y))) {
+                    canvas.set(x, y, lineAt(x, y));
+                }
+            });
+        }
+        figure.draw(canvas);
     };
+}
+
+/** How far the middle of a pixel is from a point. */
+const distanceTo = ([fromX, fromY], x, y) => Math.hypot(x + 0.5 - fromX, y + 0.5 - fromY);
+
+/** Where the black lines of a figure are. */
+function linesOf(figure) {
+    const lines = [];
+    figure.each((x, y, color) => {
+        if (color === 'K') {
+            lines.push([x, y]);
+        }
+    });
+    return lines;
+}
+
+/** Changes the color of the lines that are still black, except on the edge of the figure. Null leaves one as it is. */
+function soften(figure, lines, colorAt) {
+    lines.forEach(([x, y]) => {
+        const isEdge = SIDES.some(([ox, oy]) => figure.get(x + ox, y + oy) === '.');
+        const color = figure.get(x, y) === 'K' && !isEdge && colorAt(x, y);
+        if (color) {
+            figure.set(x, y, color);
+        }
+    });
 }
 
 /** What a list of four values that goes round is at a moment, which may be between two of them. */
@@ -758,7 +805,7 @@ function drawFigure(shape, pose) {
                 }
             }
         }
-    }, false);
+    }, false, () => 'q');
 
     // Fins behind the head.
     const swing = pose.fins || 0;
@@ -772,6 +819,8 @@ function drawFigure(shape, pose) {
 
     // Head.
     layer((canvas) => ellipse(canvas, cx, cy, shape.head.rx, shape.head.ry, roundShade('G', 'g', 'h')), false);
+
+    const lines = linesOf(figure);
 
     // Face. Turned to a side, the eye that is further is narrower.
     const eyesName = pose.eyes || 'open';
@@ -813,7 +862,11 @@ function drawFigure(shape, pose) {
     }
 
     // Arms, and what the right hand holds.
-    const drawArm = (from, to) => layer((canvas) => capsule(canvas, ...from, ...to, shape.arm.radius, 'G'));
+    const drawArm = (from, to) => layer(
+        (canvas) => capsule(canvas, ...from, ...to, shape.arm.radius, 'G'),
+        true,
+        (x, y) => (distanceTo(from, x, y) < ARM_JOINT ? 'g' : 'q'),
+    );
     const shoulderY = body.cy + shape.shoulder.dy;
     if (pose.rod !== undefined) {
         drawFishing(figure, layer, pose, {
@@ -839,6 +892,14 @@ function drawFigure(shape, pose) {
         }, false);
     }
     [left, right].forEach((arm) => drawArm(arm.from, arm.to));
+    // The arms, the body and the head are one skin at the shoulders. The chin keeps its line, for the face.
+    soften(figure, lines, (x, y) => {
+        if (y >= cy + CHIN && [left, right].some((arm) => distanceTo(arm.from, x, y) < SHOULDER)) {
+            return 'g';
+        }
+        const isHead = Math.hypot((x + 0.5 - cx) / (shape.head.rx + 1), (y + 0.5 - cy) / (shape.head.ry + 1)) <= 1;
+        return isHead || y < cy + NECK ? null : 'q';
+    });
     if (pose.prop) {
         const rows = PROPS[pose.prop];
         const grip = pose.prop === 'mug' ? 3 : 2; // rows of it under the hand
