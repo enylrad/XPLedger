@@ -2,7 +2,7 @@
     XPLedger - Views of the statistics
     Dozens of leveling statistics of the selected character or of the whole
     account, in four views:
-      Figures   tiles built from the history (levels, sessions, runs...)
+      Figures   what the history adds up to (levels, sessions, runs...)
       When      experience per weekday and per hour, days played, streaks
       Zones     experience per zone
       Prey      most killed creatures and best rewarded quests
@@ -18,8 +18,6 @@ local L = ns.L
 local CONTENT_WIDTH = ns.MainPanel.CONTENT_WIDTH
 local TILE_GAP = 8
 local TILE_HEIGHT = 48
-local TILE_COLUMNS = 4
-local SUMMARY_ROWS = 5
 local COLUMN_GAP = 16
 local COLUMN_WIDTH = (CONTENT_WIDTH - COLUMN_GAP) / 2
 
@@ -29,7 +27,18 @@ local TABLE_TOP, ZONE_ROWS, ZONE_ROW_HEIGHT = -60, 10, 28
 local PREY_HEADING_TOP, PREY_TABLE_TOP, PREY_ROWS, PREY_ROW_HEIGHT = -58, -92, 8, 26
 local LIVE_REFRESH_SECONDS = 30 -- the running session keeps growing without gains
 
-local TILE_WIDTH = (CONTENT_WIDTH - TILE_GAP * (TILE_COLUMNS - 1)) / TILE_COLUMNS
+-- A group of Figures: a heading, and a row for each figure.
+local GROUP_ROW_HEIGHT, GROUP_GAP = 20, 7
+local GROUP_COLUMNS = {
+    { x = 8, width = 150, justify = "LEFT", role = "muted" },
+    { x = 160, width = 174, justify = "RIGHT", role = "normal" },
+}
+local SOURCES_TOP, SOURCES_HEIGHT, SOURCES_GAP = 6, 16, 5 -- the bar under the last heading, and its legend
+local SWATCH_SIZE, LEGEND_SPACE = 8, "   "
+
+-- The graphs and the tiles of When, from the top of the page.
+local GRAPH_TOP, GRAPH_HEIGHT = -36, 176
+local DAY_TILES_TOP, STREAK_TILES_TOP = -232, -288
 
 --------------------------------------------------------------------------------
 -- Formatting helpers
@@ -87,217 +96,228 @@ local function HolderTooltip(entry, extra)
 end
 
 --------------------------------------------------------------------------------
--- Summary catalog: { label, function(data) return value, tooltip end }
+-- The figures, in the groups of each side of the page. A figure is { label, function(data) return value, tooltip end }
 --------------------------------------------------------------------------------
 
-local SUMMARY = {
+local LEFT_GROUPS = {
     {
-        "STATS_XP_TOTAL",
-        function(data)
-            return ns.FormatInteger(data.xp)
-        end,
-    },
-    {
-        "STATS_PLAYED",
-        function(data)
-            return ns.FormatDuration(data.totalPlayed > 0 and data.totalPlayed or nil)
-        end,
-    },
-    {
-        "STATS_LEVELS_DONE",
-        function(data)
-            return ns.FormatInteger(data.completed)
-        end,
-    },
-    {
-        "STATS_LEVEL_AVERAGE",
-        function(data)
-            return ns.FormatDuration(data.averageLevel)
-        end,
-    },
-    {
-        "STATS_LEVEL_FASTEST",
-        function(data)
-            local entry = data.fastest
-            if not entry then
-                return UNKNOWN()
-            end
-            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(entry.level), ns.FormatDuration(entry.value)),
-                HolderTooltip(entry)
-        end,
-    },
-    {
-        "STATS_LEVEL_SLOWEST",
-        function(data)
-            local entry = data.slowest
-            if not entry then
-                return UNKNOWN()
-            end
-            return ("%s · %s"):format(L["LEVEL_SHORT"]:format(entry.level), ns.FormatDuration(entry.value)),
-                HolderTooltip(entry)
-        end,
-    },
-    {
-        "STATS_RATE_AVERAGE",
-        function(data)
-            return Rate(data.averageRate)
-        end,
-    },
-    {
-        "STATS_SESSION_BEST",
-        function(data)
-            local entry = data.bestSession
-            if not entry then
-                return UNKNOWN()
-            end
-            return Rate(entry.value),
-                HolderTooltip(entry, function(tooltip)
-                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
-                end)
-        end,
-    },
-    {
-        "STATS_SESSION_LONGEST",
-        function(data)
-            local entry = data.longestSession
-            if not entry then
-                return UNKNOWN()
-            end
-            return ns.FormatDuration(entry.value),
-                HolderTooltip(entry, function(tooltip)
-                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
-                end)
-        end,
-    },
-    {
-        "STATS_SESSIONS",
-        function(data)
-            return ns.FormatInteger(data.sessions)
-        end,
-    },
-    {
-        "STATS_SESSION_AVERAGE",
-        function(data)
-            return ns.FormatDuration(data.averageSession)
-        end,
-    },
-    {
-        "STATS_BIGGEST_GAIN",
-        function(data)
-            local entry = data.biggestGain
-            if not entry then
-                return UNKNOWN()
-            end
-            return ns.FormatInteger(entry.value),
-                HolderTooltip(entry, function(tooltip)
-                    Theme.AddPair(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (entry.source or "other")])
-                    Theme.AddPair(tooltip, L["STATS_LEVEL"], entry.level or "?")
-                    Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at, true))
-                end)
-        end,
-    },
-    {
-        "STATS_RESTED_SHARE",
-        function(data)
-            return Percent(data.restedShare)
-        end,
-    },
-    {
-        "STATS_DEATHS",
-        function(data)
-            return ns.FormatInteger(data.deaths)
-        end,
-    },
-    {
-        "STATS_DEADLIEST",
-        function(data)
-            local entry = data.deadliest
-            if not entry then
-                return UNKNOWN()
-            end
-            return L["STATS_DEADLIEST_VALUE"]:format(entry.level, entry.value), HolderTooltip(entry)
-        end,
-    },
-    {
-        "STATS_KILLS",
-        function(data)
-            return ns.FormatInteger(data.kills)
-        end,
-    },
-    {
-        "STATS_QUESTS",
-        function(data)
-            return ns.FormatInteger(data.quests)
-        end,
-    },
-    {
-        "STATS_KILL_AVERAGE",
-        function(data)
-            return Rate(data.averageKill)
-        end,
-    },
-    {
-        "STATS_QUEST_AVERAGE",
-        function(data)
-            return Rate(data.averageQuest)
-        end,
-    },
-    {
-        "STATS_RUNS",
-        function(data)
-            return ns.FormatInteger(data.runs)
-        end,
-    },
-    {
-        "STATS_RUN_FAVORITE",
-        function(data)
-            local entry = data.favoriteRun
-            if not entry then
-                return UNKNOWN()
-            end
-            return entry.name,
-                function(tooltip)
-                    Theme.AddPair(tooltip, L["STATS_TIMES"], ns.FormatInteger(entry.count))
+        title = "TAB_LEVELS",
+        {
+            "STATS_PLAYED",
+            function(data)
+                return ns.FormatDuration(data.totalPlayed > 0 and data.totalPlayed or nil)
+            end,
+        },
+        {
+            "STATS_LEVELS_DONE",
+            function(data)
+                return ns.FormatInteger(data.completed)
+            end,
+        },
+        {
+            "STATS_LEVEL_AVERAGE",
+            function(data)
+                return ns.FormatDuration(data.averageLevel)
+            end,
+        },
+        {
+            "STATS_LEVEL_FASTEST",
+            function(data)
+                local entry = data.fastest
+                if not entry then
+                    return UNKNOWN()
                 end
-        end,
+                return ("%s · %s"):format(L["LEVEL_SHORT"]:format(entry.level), ns.FormatDuration(entry.value)),
+                    HolderTooltip(entry)
+            end,
+        },
+        {
+            "STATS_LEVEL_SLOWEST",
+            function(data)
+                local entry = data.slowest
+                if not entry then
+                    return UNKNOWN()
+                end
+                return ("%s · %s"):format(L["LEVEL_SHORT"]:format(entry.level), ns.FormatDuration(entry.value)),
+                    HolderTooltip(entry)
+            end,
+        },
     },
     {
-        "STATS_RUN_BEST",
-        function(data)
-            local entry = data.bestRun
-            if not entry then
-                return UNKNOWN()
-            end
-            return ("%s · %s"):format(Rate(entry.value), entry.name or "?"), HolderTooltip(entry)
-        end,
+        title = "STATS_SESSIONS",
+        {
+            "STATS_SESSIONS",
+            function(data)
+                return ns.FormatInteger(data.sessions)
+            end,
+        },
+        {
+            "STATS_SESSION_AVERAGE",
+            function(data)
+                return ns.FormatDuration(data.averageSession)
+            end,
+        },
+        {
+            "STATS_SESSION_LONGEST",
+            function(data)
+                local entry = data.longestSession
+                if not entry then
+                    return UNKNOWN()
+                end
+                return ns.FormatDuration(entry.value),
+                    HolderTooltip(entry, function(tooltip)
+                        Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
+                    end)
+            end,
+        },
+        {
+            "STATS_SESSION_BEST",
+            function(data)
+                local entry = data.bestSession
+                if not entry then
+                    return UNKNOWN()
+                end
+                return L["RATE_PER_HOUR"]:format(Rate(entry.value)),
+                    HolderTooltip(entry, function(tooltip)
+                        Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at))
+                    end)
+            end,
+        },
     },
     {
-        "STATS_INSTANCE_SHARE",
-        function(data)
-            return Percent(data.instanceShare)
-        end,
+        title = "PAGE_RUNS",
+        {
+            "STATS_RUNS_DONE",
+            function(data)
+                return ns.FormatInteger(data.runs)
+            end,
+        },
+        {
+            "STATS_RUN_FAVORITE",
+            function(data)
+                local entry = data.favoriteRun
+                if not entry then
+                    return UNKNOWN()
+                end
+                return entry.name,
+                    function(tooltip)
+                        Theme.AddPair(tooltip, L["STATS_TIMES"], ns.FormatInteger(entry.count))
+                    end
+            end,
+        },
+        {
+            "STATS_RUN_BEST",
+            function(data)
+                local entry = data.bestRun
+                if not entry then
+                    return UNKNOWN()
+                end
+                return ("%s · %s"):format(Rate(entry.value), entry.name or "?"), HolderTooltip(entry)
+            end,
+        },
+        {
+            "STATS_INSTANCE_SHARE",
+            function(data)
+                return Percent(data.instanceShare)
+            end,
+        },
+    },
+}
+local RIGHT_GROUPS = {
+    {
+        title = "STATS_GROUP_XP",
+        {
+            "STATS_XP_TOTAL",
+            function(data)
+                return ns.FormatInteger(data.xp)
+            end,
+        },
+        {
+            "STATS_RATE_AVERAGE",
+            function(data)
+                return Rate(data.averageRate)
+            end,
+        },
+        {
+            "STATS_BIGGEST_GAIN",
+            function(data)
+                local entry = data.biggestGain
+                if not entry then
+                    return UNKNOWN()
+                end
+                return ns.FormatInteger(entry.value),
+                    HolderTooltip(entry, function(tooltip)
+                        Theme.AddPair(tooltip, L["STATS_SOURCE"], L["SOURCE_" .. (entry.source or "other")])
+                        Theme.AddPair(tooltip, L["STATS_LEVEL"], entry.level or "?")
+                        Theme.AddPair(tooltip, L["STATS_DATE"], ns.FormatDate(entry.at, true))
+                    end)
+            end,
+        },
+        {
+            "STATS_RESTED_SHARE",
+            function(data)
+                return Percent(data.restedShare)
+            end,
+        },
+        {
+            "STATS_TOP_SOURCE",
+            function(data)
+                local entry = data.topSource
+                if not entry then
+                    return UNKNOWN()
+                end
+                return ("%s · %s"):format(L["SOURCE_" .. entry.source], Percent(entry.share))
+            end,
+        },
     },
     {
-        "STATS_TOP_SOURCE",
-        function(data)
-            local entry = data.topSource
-            if not entry then
-                return UNKNOWN()
-            end
-            return ("%s · %s"):format(L["SOURCE_" .. entry.source], Percent(entry.share))
-        end,
+        title = "STATS_GROUP_COMBAT",
+        {
+            "STATS_KILLS",
+            function(data)
+                return ns.FormatInteger(data.kills)
+            end,
+        },
+        {
+            "STATS_KILL_AVERAGE",
+            function(data)
+                return Rate(data.averageKill)
+            end,
+        },
+        {
+            "STATS_QUESTS",
+            function(data)
+                return ns.FormatInteger(data.quests)
+            end,
+        },
+        {
+            "STATS_QUEST_AVERAGE",
+            function(data)
+                return Rate(data.averageQuest)
+            end,
+        },
+        {
+            "STATS_DEATHS",
+            function(data)
+                return ns.FormatInteger(data.deaths)
+            end,
+        },
+        {
+            "STATS_DEADLIEST",
+            function(data)
+                local entry = data.deadliest
+                if not entry then
+                    return UNKNOWN()
+                end
+                return L["STATS_DEADLIEST_VALUE"]:format(entry.level, entry.value), HolderTooltip(entry)
+            end,
+        },
     },
 }
 
 --------------------------------------------------------------------------------
 -- Building blocks
 --------------------------------------------------------------------------------
-
-local function CreateTile(parent, label)
-    local tile = Theme:CreateStat(parent, label)
-    tile:SetWidth(TILE_WIDTH)
-    return tile
-end
 
 local function SetTile(tile, value, tooltip)
     tile.value:SetText(value or UNKNOWN())
@@ -335,71 +355,66 @@ local When = CreateView("when", "PAGE_WHEN")
 local Zones = CreateView("zones", "PAGE_ZONES")
 local Prey = CreateView("prey", "PAGE_PREY")
 
-function Figures:Build(page)
-    self.summaryOffset = 0
-    self.summaryTiles = {}
-    for index, entry in ipairs(SUMMARY) do
-        self.summaryTiles[index] = CreateTile(page, entry[1])
-    end
-    page:EnableMouseWheel(true)
-    page:SetScript("OnMouseWheel", function(_, delta)
-        local rowCount = math.ceil(#SUMMARY / TILE_COLUMNS)
-        self.summaryOffset = ns.Clamp(self.summaryOffset - delta, 0, math.max(0, rowCount - SUMMARY_ROWS))
-        self:LayoutSummary()
-    end)
-    self.summaryHint = Theme:CreateText(page, "muted")
-    self.summaryHint:SetPoint("BOTTOMLEFT", 0, 6)
-    Theme:SetLocalizedText(self.summaryHint, "STATS_SUMMARY_HINT")
+--- Creates the heading of a part of the page, at the left half or at the right one.
+local function CreateSideHeading(page, titleKey, left, top)
+    local heading = Theme:CreateHeading(page, titleKey)
+    heading:SetPoint("TOPLEFT", left, top)
+    heading:SetWidth(COLUMN_WIDTH)
 end
 
---- Places the visible rows of summary tiles (the wheel scrolls by rows).
-function Figures:LayoutSummary()
-    for index, tile in ipairs(self.summaryTiles) do
-        local row = math.floor((index - 1) / TILE_COLUMNS) - self.summaryOffset
-        local column = (index - 1) % TILE_COLUMNS
-        tile:ClearAllPoints()
-        if row >= 0 and row < SUMMARY_ROWS then
-            tile:SetPoint("TOPLEFT", column * (TILE_WIDTH + TILE_GAP), -row * (TILE_HEIGHT + TILE_GAP))
-            tile:Show()
-        else
-            tile:Hide()
+--- Creates the groups of a side, one under another, and adds their rows to `rows`. Returns where the next one goes.
+local function CreateGroups(page, groups, left, rows)
+    local top = 0
+    for _, group in ipairs(groups) do
+        CreateSideHeading(page, group.title, left, top)
+        top = top - Theme.HEADING_HEIGHT
+        local list = CreateFrame("Frame", nil, page)
+        list:SetPoint("TOPLEFT", left, top)
+        list:SetSize(COLUMN_WIDTH, #group * GROUP_ROW_HEIGHT)
+        for index, figure in ipairs(group) do
+            local row = Theme:CreateRow("Frame", list, GROUP_ROW_HEIGHT, index)
+            Theme:AddRowCells(row, GROUP_COLUMNS)
+            row.label, row.value = unpack(row.cells)
+            Theme:SetLocalizedText(row.label, figure[1])
+            row.read = figure[2]
+            Theme:AttachTileTooltip(row)
+            ns.RowLight.Add(row)
+            rows[#rows + 1] = row
         end
+        top = top - #group * GROUP_ROW_HEIGHT - GROUP_GAP
     end
+    return top
+end
+
+function Figures:Build(page)
+    self.rows = {}
+    CreateGroups(page, LEFT_GROUPS, 0, self.rows)
+    local left = COLUMN_WIDTH + COLUMN_GAP
+    local top = CreateGroups(page, RIGHT_GROUPS, left, self.rows)
+
+    CreateSideHeading(page, "STATS_GROUP_SOURCES", left, top)
+    self.sources = Theme:CreateSourceBar(page, COLUMN_WIDTH, SOURCES_HEIGHT)
+    self.sources:SetPoint("TOPLEFT", left, top - Theme.HEADING_HEIGHT - SOURCES_TOP)
+    self.legend = Theme:CreateText(page, "muted")
+    self.legend:SetPoint("TOPLEFT", self.sources, "BOTTOMLEFT", 0, -SOURCES_GAP)
+    self.legend:SetWidth(COLUMN_WIDTH)
 end
 
 function When:Build(page)
-    local half = (CONTENT_WIDTH - 16) / 2
-
-    local weekdayTitle = Theme:CreateText(page, "heading")
-    weekdayTitle:SetPoint("TOPLEFT", 0, 0)
-    Theme:SetLocalizedText(weekdayTitle, "STATS_GRAPH_WEEKDAY")
-    self.weekdayGraph = ns.Graph:Create(page)
-    self.weekdayGraph:SetPoint("TOPLEFT", 0, -18)
-    self.weekdayGraph:SetSize(half, 150)
-
-    local hourTitle = Theme:CreateText(page, "heading")
-    hourTitle:SetPoint("TOPLEFT", half + 16, 0)
-    Theme:SetLocalizedText(hourTitle, "STATS_GRAPH_HOUR")
-    self.hourGraph = ns.Graph:Create(page)
-    self.hourGraph:SetPoint("TOPLEFT", half + 16, -18)
-    self.hourGraph:SetSize(half, 150)
-
-    self.whenTiles = {}
-    for index, key in ipairs({
-        "STATS_BEST_WEEKDAY",
-        "STATS_BEST_HOUR",
-        "STATS_BEST_DAY",
-        "STATS_DAYS_PLAYED",
-        "STATS_STREAK_LONGEST",
-        "STATS_STREAK_CURRENT",
-        "STATS_NIGHT_SHARE",
-        "STATS_DAY_AVERAGE",
-    }) do
-        local tile = CreateTile(page, key)
-        local row, column = math.floor((index - 1) / TILE_COLUMNS), (index - 1) % TILE_COLUMNS
-        tile:SetPoint("TOPLEFT", column * (TILE_WIDTH + TILE_GAP), -176 - row * (TILE_HEIGHT + TILE_GAP))
-        self.whenTiles[index] = tile
+    local function AddGraph(titleKey, left)
+        CreateSideHeading(page, titleKey, left, 0)
+        local graph = ns.Graph:Create(page)
+        graph:SetPoint("TOPLEFT", left, GRAPH_TOP)
+        graph:SetSize(COLUMN_WIDTH, GRAPH_HEIGHT)
+        return graph
     end
+    self.weekdayGraph = AddGraph("STATS_GRAPH_WEEKDAY", 0)
+    self.hourGraph = AddGraph("STATS_GRAPH_HOUR", COLUMN_WIDTH + COLUMN_GAP)
+
+    local best = { "STATS_BEST_WEEKDAY", "STATS_BEST_HOUR", "STATS_BEST_DAY", "STATS_DAY_AVERAGE" }
+    local streaks = { "STATS_DAYS_PLAYED", "STATS_STREAK_LONGEST", "STATS_STREAK_CURRENT", "STATS_NIGHT_SHARE" }
+    self.bestTiles = ns.MainPanel.CreateTiles(page, best, DAY_TILES_TOP)
+    self.streakTiles = ns.MainPanel.CreateTiles(page, streaks, STREAK_TILES_TOP)
 end
 
 function Zones:Build(page)
@@ -424,9 +439,7 @@ end
 
 --- Creates a table under its heading, in the half of the page that starts at `left`.
 local function CreatePreyTable(page, titleKey, columns, left)
-    local heading = Theme:CreateHeading(page, titleKey)
-    heading:SetPoint("TOPLEFT", left, PREY_HEADING_TOP)
-    heading:SetWidth(COLUMN_WIDTH)
+    CreateSideHeading(page, titleKey, left, PREY_HEADING_TOP)
     local list = ns.Table.New(page, columns, COLUMN_WIDTH - THUMB_ROOM, PREY_ROWS, PREY_ROW_HEIGHT)
     list:SetPoint("TOPLEFT", left, PREY_TABLE_TOP)
     list.scroll:AddThumb(list.list)
@@ -481,35 +494,33 @@ end
 --------------------------------------------------------------------------------
 
 function Figures:Show(data)
-    for index, entry in ipairs(SUMMARY) do
-        SetTile(self.summaryTiles[index], entry[2](data))
+    for _, row in ipairs(self.rows) do
+        SetTile(row, row.read(data))
     end
-    self:LayoutSummary()
+    self.sources:SetSources(data.sources)
+    local legend = {}
+    for _, source in ipairs(ns.Sources.SOURCES) do
+        if (data.sources[source] or 0) > 0 then
+            legend[#legend + 1] = Theme.Swatch(Theme.sourceColors[source], SWATCH_SIZE) .. " " .. L["SOURCE_" .. source]
+        end
+    end
+    self.legend:SetText(#legend > 0 and table.concat(legend, LEGEND_SPACE) or L["SOURCES_EMPTY"])
 end
 
-local function BarGroups(buckets, first, last, label)
+--- A bar for each day or hour. The best one stands out.
+local function BarGroups(buckets, first, last, label, best)
     local groups = {}
-    local accent = Theme.colors.accent
     for key = first, last do
         local bucket = buckets[key] or { xp = 0, active = 0 }
         groups[#groups + 1] = {
             label = label(key),
-            stacks = { { { value = bucket.xp, color = accent } } },
+            stacks = { { { value = bucket.xp, color = Theme.colors[key == best and "accent" or "plotLow"] } } },
             key = key,
             xp = bucket.xp,
             active = bucket.active,
         }
     end
     return groups
-end
-
-local function HasXP(buckets)
-    for _, bucket in pairs(buckets) do
-        if bucket.xp > 0 then
-            return true
-        end
-    end
-    return false
 end
 
 function When:Show(data)
@@ -523,33 +534,31 @@ function When:Show(data)
             end
         end
     end
+    local bestWeekday, bestHour, bestDay = data.bestWeekday, data.bestHour, data.bestDay
     self.weekdayGraph:SetData({
         kind = "bars",
-        groups = HasXP(data.weekday) and BarGroups(data.weekday, 1, 7, function(day)
+        groups = bestWeekday and BarGroups(data.weekday, 1, 7, function(day)
             return L["STATS_WEEKDAY_SHORT_" .. day]
-        end) or {},
+        end, bestWeekday.weekday),
         emptyText = L["STATS_NO_DATA"],
         tooltip = BucketTooltip(WeekdayName),
     })
     self.hourGraph:SetData({
         kind = "bars",
-        groups = HasXP(data.hour) and BarGroups(data.hour, 0, 23, tostring) or {},
+        groups = bestHour and BarGroups(data.hour, 0, 23, tostring, bestHour.hour),
         emptyText = L["STATS_NO_DATA"],
         tooltip = BucketTooltip(HourRange),
     })
 
-    local tiles = self.whenTiles
-    SetTile(tiles[1], data.bestWeekday and WeekdayName(data.bestWeekday.weekday))
-    SetTile(tiles[2], data.bestHour and HourRange(data.bestHour.hour))
-    SetTile(
-        tiles[3],
-        data.bestDay and ("%s · %s"):format(ns.Stats.FormatDay(data.bestDay.day), ns.FormatNumber(data.bestDay.xp))
-    )
-    SetTile(tiles[4], ns.FormatInteger(data.daysPlayed))
-    SetTile(tiles[5], L["STATS_DAYS_VALUE"]:format(data.longestStreak))
-    SetTile(tiles[6], L["STATS_DAYS_VALUE"]:format(data.currentStreak))
-    SetTile(tiles[7], Percent(data.nightShare))
-    SetTile(tiles[8], data.averageDay and ns.FormatNumber(data.averageDay))
+    local best, streaks = self.bestTiles, self.streakTiles
+    SetTile(best[1], bestWeekday and WeekdayName(bestWeekday.weekday))
+    SetTile(best[2], bestHour and HourRange(bestHour.hour))
+    SetTile(best[3], bestDay and ("%s · %s"):format(ns.Stats.FormatDay(bestDay.day), ns.FormatNumber(bestDay.xp)))
+    SetTile(best[4], data.averageDay and ns.FormatNumber(data.averageDay))
+    SetTile(streaks[1], ns.FormatInteger(data.daysPlayed))
+    SetTile(streaks[2], L["STATS_DAYS_VALUE"]:format(data.longestStreak))
+    SetTile(streaks[3], L["STATS_DAYS_VALUE"]:format(data.currentStreak))
+    SetTile(streaks[4], Percent(data.nightShare))
 end
 
 function Zones:Show(data)
@@ -600,7 +609,6 @@ end
 
 -- Shared with the Friends view.
 ns.StatsBlocks = {
-    CreateTile = CreateTile,
     SetTile = SetTile,
     TILE_HEIGHT = TILE_HEIGHT,
     TILE_GAP = TILE_GAP,

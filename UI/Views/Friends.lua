@@ -208,7 +208,7 @@ function Friends:Build(content)
     self.tiles = {}
     local tileWidth = (CONTENT_WIDTH - Blocks.TILE_GAP * (DETAIL_COLUMNS - 1)) / DETAIL_COLUMNS
     for index, detail in ipairs(DETAILS) do
-        local tile = Blocks.CreateTile(content, detail[1])
+        local tile = Theme:CreateStat(content, detail[1])
         tile:SetWidth(tileWidth)
         local column = (index - 1) % DETAIL_COLUMNS
         local row = math.floor((index - 1) / DETAIL_COLUMNS)

@@ -112,6 +112,13 @@ if not visit.isFirst then
                 class = "MAGE",
                 level = 20,
                 lastSeen = now - HOUR,
+                totals = {
+                    xp = 2700,
+                    kills = 5,
+                    quests = 6,
+                    sources = { mob = 810, quest = 1620, exploration = 270 },
+                    contexts = { world = 2700 },
+                },
                 levels = {
                     [8] = Level(90, 800, 2 * HOUR),
                     [9] = Level(80, 900, HOUR / 2),
@@ -406,6 +413,8 @@ if not visit.isFirst then
         OpenView("ORIGIN", view)
         interface.wait(1)
     end
+    interface.step("another character, FIGURES")
+    OpenView("STATS", "FIGURES")
     interface.step("the first character again")
     ns.MainPanel:SetViewedKey(game.key)
 end

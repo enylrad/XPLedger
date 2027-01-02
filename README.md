@@ -37,10 +37,10 @@ addon, see [CONTRIBUTING.md](CONTRIBUTING.md).
     delves), *Zones* (XP, kills, quests and XP/hour of each one), *Prey* (most killed creatures and
     best rewarded quests) and *Runs* (every dungeon, delve and scenario run with its duration, XP
     and XP/hour, and the best one in green).
-  - *Stats*: over forty statistics, in three pages. *Figures* (fastest and slowest level, best and
-    longest session, deaths, rested share, most repeated instance...), *When* (XP per weekday and
-    per hour, best day, streaks) and *Records* (the level goal and the account records: fastest
-    time of every level, best session, best hour, biggest gain, best run).
+  - *Stats*: over forty statistics, in three pages. *Figures* (levels, sessions, instances,
+    experience, combat and quests, each in its group), *When* (XP per weekday and per hour, with
+    the best one marked, best day, streaks) and *Records* (the level goal and the account
+    records: fastest time of every level, best session, best hour, biggest gain, best run).
   - *Characters*: every tracked character with level, played time, average time per
     level, estimated rested experience (it keeps growing while offline) and when it was
     last seen. Export a character's levels as CSV. While sharing is on, a second page, *Friends*,
