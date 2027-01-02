@@ -3,6 +3,7 @@
 ## Notes: Tracks your experience rate, estimates the time left to level up and keeps a leveling history for all your characters.
 ## Notes-esES: Controla tu ritmo de experiencia, estima el tiempo que falta para subir de nivel y guarda el historial de subida de todos tus personajes.
 ## Notes-esMX: Controla tu ritmo de experiencia, estima el tiempo que falta para subir de nivel y guarda el historial de subida de todos tus personajes.
+## Notes-frFR: Suit votre rythme d’expérience, estime le temps avant le niveau suivant et garde l’historique de progression de tous vos personnages.
 ## Author: enylrad
 ## Version: 0.5.2
 ## X-Curse-Project-ID: 1723925
@@ -10,6 +11,7 @@
 ## Category-enUS: Quests
 ## Category-esES: Misiones
 ## Category-esMX: Misiones
+## Category-frFR: Quêtes
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## SavedVariables: XPLedgerDB
 ## AddonCompartmentFunc: XPLedger_OnAddonCompartmentClick
@@ -22,8 +24,10 @@ Core\Core.lua
 
 Locales\enUS.lua
 Locales\esES.lua
+Locales\frFR.lua
 Locales\PetPhrases_enUS.lua
 Locales\PetPhrases_esES.lua
+Locales\PetPhrases_frFR.lua
 Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua

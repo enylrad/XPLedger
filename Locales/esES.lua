@@ -40,6 +40,7 @@ ns.Locales.esES = {
     LANGUAGE_auto = "Automático (idioma del juego)",
     LANGUAGE_enUS = "English",
     LANGUAGE_esES = "Español",
+    LANGUAGE_frFR = "Français",
 
     -- Experience sources
     SOURCE_mob = "Enemigos",

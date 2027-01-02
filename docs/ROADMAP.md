@@ -9,7 +9,7 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **French, German, Portuguese and Italian**, one after another. The pets speak them too, apart from Nihil without its
+- **German, Portuguese and Italian**, one after another. The pets speak them too, apart from Nihil without its
   filter, which stays in English and Spanish. How a language is added is in the [README](../README.md#structure).
 - **A welcome screen**, towards the end, for who opens the addon for the first time: whether they want a pet, and which
   one. Who wants none goes on without it. It takes the place of the question with yes and no that the game asks today,
