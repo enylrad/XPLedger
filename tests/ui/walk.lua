@@ -373,7 +373,7 @@ interface.wait(1)
 Jump(0.8)
 game.player.mounted, game.player.swimming = false, true
 interface.wait(1)
-game.player.breath = { left = 10 }
+game.player.breath = { left = 10, whole = 60 }
 interface.wait(1)
 game.player.moving, game.player.swimming, game.player.breath = false, false, nil
 interface.step("the pet, in the air")
@@ -671,7 +671,7 @@ interface.step("the kitten, in the air")
 Jump(0.8)
 Jump(0.8)
 interface.step("the kitten, without air")
-game.player.swimming, game.player.breath = true, { left = 10 }
+game.player.swimming, game.player.breath = true, { left = 10, whole = 60 }
 interface.wait(1)
 game.player.swimming, game.player.breath = false, nil
 interface.step("a friend, with the kitten")

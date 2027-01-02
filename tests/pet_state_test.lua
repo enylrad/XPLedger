@@ -78,20 +78,28 @@ test("it swims on the water and under it", function()
     equal((state:Resolve()), "idle")
 end)
 
-test("it only gasps while the last seconds of air run out", function()
-    local state = NewPetState()
-    game.player.submerged = true
-    for _, case in ipairs({
-        { nil, "swim", "without a bar" },
-        { { left = 60 }, "swim", "with plenty of air" },
-        { { left = 20 }, "gasp", "with little air" },
-        { { left = 0 }, "gasp", "without air" },
-        { { left = 5, scale = 10 }, "swim", "while the air comes back" },
-        { { left = 5, paused = 1 }, "swim", "while the bar stands still" },
-    }) do
-        game.player.breath = case[1]
-        state:UpdateMovement()
-        equal((state:Resolve()), case[2], case[3])
+test("it gasps while the last quarter of the air runs out, however long it lasts", function()
+    for _, whole in ipairs({ 60, 180 }) do
+        local state = NewPetState()
+        game.player.submerged = true
+        for _, case in ipairs({
+            { nil, "swim", "without a bar" },
+            { 1, "swim", "full" },
+            { 0.3, "swim", "with enough" },
+            { 0.25, "gasp", "the last quarter" },
+            { 0.1, "gasp", "with little" },
+            { 0.1, "gasp", "while the bar stands still" },
+            { 0, "gasp", "at the end" },
+            { 0, "gasp", "while the player drowns" },
+            { 0.1, "swim", "while it comes back" },
+            { 0.2, "swim", "while it still comes back" },
+            { 0.15, "gasp", "down again" },
+            { nil, "swim", "once the bar is gone" },
+        }) do
+            game.player.breath = case[1] and { left = case[1] * whole, whole = whole }
+            state:UpdateMovement()
+            equal((state:Resolve()), case[2], case[3])
+        end
     end
 end)
 
