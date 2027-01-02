@@ -639,6 +639,7 @@ ns.Locales.esES = {
     PET_STATE_walk = "En marcha",
     PET_STATE_run = "Corriendo",
     PET_STATE_sneak = "En sigilo",
+    PET_STATE_dash = "En sigilo y a toda prisa",
     PET_STATE_hide = "Escondiéndose",
     PET_STATE_ride = "De viaje",
     PET_STATE_boss = "¡Jefe vencido!",

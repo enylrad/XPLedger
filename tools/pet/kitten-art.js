@@ -329,6 +329,19 @@ const GESTURES = {
         things.wornBox(kitten, { look: [0, -2, -2, 0, 0, 2, 2, 0][i], isShut: i === 4, wag: sway(i) * 6 });
     },
 
+    /** In a hurry it gallops, with the box on its back. */
+    dash(kitten, i) {
+        const { y, legs, chest } = GALLOP[i];
+        const up = Math.round(-y * 1.3);
+        const hip = 26.4 - up * 0.5;
+        kitten.tail(8.5, 22 - up, 138 + sway(i) * 6, -12, 4);
+        kitten.leg(11, hip, legs[1], true);
+        kitten.leg(22.5, hip, legs[3], true);
+        kitten.leg(9.5, hip, legs[0]);
+        kitten.leg(21, hip, legs[2]);
+        things.tiltedBox(kitten, { bottom: 26 - up, tilt: chest * 0.09 });
+    },
+
     jump: (kitten, i) => standing(kitten, JUMP[i]),
 
     /** It rubs itself against the edge of the screen and kneads the ground. */

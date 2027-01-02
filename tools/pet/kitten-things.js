@@ -74,6 +74,8 @@ const WORN = { left: 7, right: 28, height: 15, floor: 30, tape: [17, 19], slot: 
 // Where each paw is, and the part of the step in which it is.
 const WORN_PAWS = [[12, 0], [16, 0.5], [20, 0.5], [24, 0]];
 
+const WIDE_EYE = ['.II.', 'IPPI', 'IPPI', '.II.'];
+
 /**
  * The kitten under its box. `rise` is how far the box is from the ground, `step` the moment of its paws from 0 to 1, or
  * nothing when it is still, `look` where its eyes look and `wag` how much its tail turns.
@@ -98,8 +100,31 @@ function wornBox(kitten, { rise = 0, step, look = 0, isShut = false, wag = 0 }) 
         fill(canvas, WORN.tape, [top, top + 3], 'e');
         fill(canvas, WORN.slot, [top + 5, top + 9], 'P');
     });
-    const eye = isShut ? ['....', '....', 'IIII'] : ['.II.', 'IPPI', 'IPPI', '.II.'];
+    const eye = isShut ? ['....', '....', 'IIII'] : WIDE_EYE;
     WORN.eyes.forEach((x) => stamp(kitten.figure, eye, x + look, top + 5));
+}
+
+/** The same one on its back. `tilt` is how many rows its front goes down for each column. */
+function tiltedBox(kitten, { bottom, tilt }) {
+    const height = WORN.height - 1;
+    const top = bottom - height;
+    const lowAt = (x) => Math.round((x - 17.5) * tilt);
+    kitten.layer((canvas) => {
+        fill(canvas, [WORN.left, WORN.right], [top - 4, bottom + 4], (x, y) => {
+            const row = y - lowAt(x) - top;
+            if (row < 0 || row > height) {
+                return '.';
+            }
+            if (row >= 5 && row <= 9 && x >= 12 && x <= 26) {
+                return 'P';
+            }
+            if (row === 0 || x === WORN.left || (row < 4 && x >= WORN.tape[0] && x <= WORN.tape[1])) {
+                return 'e';
+            }
+            return row === height || x === WORN.right ? 'd' : 'w';
+        });
+    });
+    [15, 22].forEach((x) => stamp(kitten.figure, WIDE_EYE, x, top + 5 + lowAt(x + 1)));
 }
 
 /** The box where it hides, with its corners of steel. */
@@ -244,5 +269,6 @@ function dragonShadow(kitten, moment) {
 }
 
 module.exports = {
-    bag, barrel, crate, wornBox, chestLid, chestGold, chestFront, water, flame, smoke, catShadow, dragonShadow,
+    bag, barrel, crate, wornBox, tiltedBox, chestLid, chestGold, chestFront, water, flame, smoke, catShadow,
+    dragonShadow,
 };

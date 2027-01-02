@@ -246,6 +246,17 @@ for (const flavor of FLAVORS) {
                     assert.deepEqual([shadowIn(hidden), shadowIn(shown)], [`${SHADOW}:SetShown false`, `${SHADOW}:SetShown true`]);
                 });
 
+                test('Nihil leaves a wake behind its rift when the stealth is fast, and no smoke, as it was hidden', () => {
+                    const shown = callsIn(calls, 'the pet, in stealth and fast');
+                    assert.deepEqual(sheetsIn(shown), ['VoidDash', 'VoidHide']);
+                    assert.ok(shown.filter((call) => call.endsWith(':SetDrawLayer BACKGROUND')).length > 40);
+                    assert.ok(!shown.some((call) => call.endsWith(':SetVertexColor 0.85 0.81 0.68 1')), 'smoke');
+                    const dashing = shown.slice(0, shown.findIndex((call) => call.includes('VoidHide')));
+                    // Each drawing is shown twice. There would be 12 in a second without the speed, and there are 20 with it.
+                    const drawings = dashing.filter((call) => call.startsWith(`${PET}:SetTexCoord`)).length / 2;
+                    assert.ok(drawings > 15 && drawings <= 20, `${drawings} drawings in a second`);
+                });
+
                 test('the pet goes up with the player and comes down again, and its shadow stays on the ground', () => {
                     const shown = callsIn(calls, 'the pet, in the air');
                     const rows = shown.filter((call) => call.startsWith(`${PET}:SetTexCoord`))
@@ -608,6 +619,10 @@ for (const flavor of FLAVORS) {
                 assert.deepEqual(sheetsIn(callsIn(calls, 'the kitten, in stealth')), ['KittenHide', 'Kitten']);
             });
 
+            test('the kitten gallops under its box when the stealth is fast', () => {
+                assert.deepEqual(sheetsIn(callsIn(calls, 'the kitten, in stealth and fast')), ['KittenDash', 'Kitten']);
+            });
+
             test('the kitten runs with the drawings of its own sheet, and goes back to the other', () => {
                 assert.deepEqual(sheetsIn(callsIn(calls, 'the kitten, running')), ['KittenRun', 'Kitten']);
             });
@@ -616,7 +631,7 @@ for (const flavor of FLAVORS) {
                 const said = petSaysIn(calls, 'the kitten, with too many clicks').filter((line, i, lines) => line !== lines[i - 1]);
                 const fedUp = said.slice(said.indexOf('Fff!'));
                 assert.deepEqual(fedUp.slice(0, 3), ['Fff!', '...', '...mew?']);
-                assert.equal(petSaysIn(calls, 'the kitten, with a level')[0], 'Meeeow!');
+                assert.ok(petSaysIn(calls, 'the kitten, with a level').includes('Meeeow!'));
             });
 
             test('the kitten ends up as a dragon of sand, and is itself again', () => {

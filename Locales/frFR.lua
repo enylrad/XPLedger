@@ -640,6 +640,7 @@ ns.Locales.frFR = {
     PET_STATE_walk = "En route",
     PET_STATE_run = "En courant",
     PET_STATE_sneak = "En douce",
+    PET_STATE_dash = "File en douce",
     PET_STATE_hide = "Se cache",
     PET_STATE_ride = "En selle",
     PET_STATE_boss = "Boss vaincu !",

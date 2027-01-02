@@ -17,6 +17,7 @@
       dive          under the water, with air left
       swim          swimming, with all the air or while it comes back
       ride          on a mount, on a flight path or flying
+      dash          in stealth, and faster than usual
       sneak, hide   in stealth, moving and still
       run           on foot, and faster than usual
       walk          moving
@@ -182,7 +183,10 @@ function PetState:Resolve(ignoreReactions)
     elseif self.riding then
         return "ride"
     elseif self.stealthed then
-        return self.moving and "sneak" or "hide"
+        if not self.moving then
+            return "hide"
+        end
+        return self.running and "dash" or "sneak"
     elseif self.running then
         return "run"
     elseif self.moving then

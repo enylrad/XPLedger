@@ -192,6 +192,7 @@ function Pet:UpdateMovement()
     local wasBreathless = PetState.breathless
     PetState:UpdateMovement()
     self.effects:SetRush(PetState.rush)
+    self.sprite:SetRush(PetState.rush)
     if PetState.breathless and not wasBreathless then
         self:Say(ns.PetTalk:Event("gasp"), Pet.EVENT_SPEECH)
     end
