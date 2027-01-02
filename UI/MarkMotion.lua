@@ -42,21 +42,13 @@ function TabMark.New(window, tab)
     return self
 end
 
---- Where a tab is in the window: its left, its top, its width and its height.
-function TabMark:Measure(tab)
-    local left, top = self.window:GetLeft(), self.window:GetTop()
-    if left and tab:GetLeft() then
-        return tab:GetLeft() - left, tab:GetTop() - top, tab:GetWidth(), tab:GetHeight()
-    end
-end
-
 --- Goes to a tab, from the last one if the player sees it.
 function TabMark:Go(tab, isSeen)
     if tab == self.tab then
         return
     end
     if self.tab and isSeen and not self.driver:IsShown() then
-        self.x, self.y, self.width, self.height = self:Measure(self.tab)
+        self.x, self.y, self.width, self.height = Motion.Measure(self.window, self.tab)
     end
     self.tab, self.light = tab, 1
     if self.x and isSeen then
@@ -79,11 +71,8 @@ end
 
 function TabMark:Update(elapsed)
     elapsed = math.min(elapsed, Motion.LONGEST_FRAME)
-    local x, y, width, height = self:Measure(self.tab)
-    local part = Easing.Approach(elapsed, Motion.TRAVEL_EASE)
-    self.x, self.y = self.x + (x - self.x) * part, self.y + (y - self.y) * part
-    self.width = self.width + (width - self.width) * part
-    self.height = self.height + (height - self.height) * part
+    local x, y, width, height = Motion.Measure(self.window, self.tab)
+    Motion.Travel(self, Easing.Approach(elapsed, Motion.TRAVEL_EASE), x, y, width, height)
     self.frame:ClearAllPoints()
     self.frame:SetPoint("TOPLEFT", self.window, "TOPLEFT", self.x, self.y)
     self.frame:SetSize(self.width, self.height)
