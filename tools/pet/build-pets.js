@@ -27,7 +27,7 @@ const { SIZE, ICONS } = murloc;
 // for the preview. A new species is more than a drawing: it also needs its
 // own phrases, written for its personality, in every locale (see "Adding a
 // new pet" in UI/Pet/Talk.lua). `collapse` is only for a species with a rage
-// form: the drawings that lead to it.
+// form: the drawings that lead to it, and `crystal` is what turns around it.
 // `between(from, to)` gives the pose halfway between two, and `betweenOf(row)`
 // the pairs that have one.
 const SPECIES = [
@@ -38,7 +38,7 @@ const SPECIES = [
     {
         file: 'Void', palette: voidling.PALETTE, compose: voidling.compose, animations: voidling.ANIMATIONS,
         between: voidling.between, betweenOf: voidling.betweenOf,
-        collapse: rage.COLLAPSE,
+        collapse: rage.COLLAPSE, crystal: rage.CRYSTAL,
     },
 ];
 
@@ -47,12 +47,13 @@ const ROWS = 32;
 const WIDTH = SIZE * COLUMNS;
 const HEIGHT = SIZE * ROWS;
 const COLLAPSE_ROW = 22; // see the sheet layout in murloc-art.js
+const CRYSTAL_ROW = 23;
 // The sheets with drawings larger than a cell. UI/Pet/Giant.lua has the same numbers.
 const LARGE_WIDTH = 1024;
 const LARGE_HEIGHT = 512;
 // Preview options: --rows=6-11 shows only those rows, --scale=5 the zoom.
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/^--/, '').split('=')));
-const [firstRow, lastRow] = (args.rows || `0-${COLLAPSE_ROW}`).split('-').map(Number);
+const [firstRow, lastRow] = (args.rows || `0-${CRYSTAL_ROW}`).split('-').map(Number);
 const PREVIEW_SCALE = Number(args.scale) || 3;
 
 const root = path.resolve(__dirname, '..', '..');
@@ -83,6 +84,11 @@ function putPixel(rgba, sheetWidth, x, y, color, palette) {
 /** Renders one species into an RGBA buffer (top-left origin). */
 function renderSheet(species) {
     const rgba = Buffer.alloc(WIDTH * HEIGHT * 4);
+    const drawRows = (rows, left, top, palette) => {
+        rows.forEach((row, y) => row.split('').forEach((color, x) => {
+            putPixel(rgba, WIDTH, left + x, top + y, color, palette);
+        }));
+    };
     const drawCell = (row, column, canvas) => {
         const cell = { left: column * SIZE, top: row * SIZE, width: SIZE, height: SIZE };
         drawCanvas(rgba, WIDTH, cell, canvas, species.palette);
@@ -96,14 +102,13 @@ function renderSheet(species) {
         frames.forEach((pose, column) => drawCell(row, column, species.compose(pose)));
     });
     (species.collapse || []).forEach((draw, column) => drawCell(COLLAPSE_ROW, column, draw()));
+    drawRows(species.crystal || [], 0, CRYSTAL_ROW * SIZE, species.palette);
     // Effect icons, the same on every sheet (always in the murloc colors).
     const perRow = SIZE / ICON_SIZE;
     ICONS.forEach((rows, index) => {
         const left = (index % perRow) * ICON_SIZE;
         const top = ICON_ROW * SIZE + Math.floor(index / perRow) * ICON_SIZE;
-        rows.forEach((row, y) => row.split('').forEach((color, x) => {
-            putPixel(rgba, WIDTH, left + x, top + y, color, murloc.PALETTE);
-        }));
+        drawRows(rows, left, top, murloc.PALETTE);
     });
     return rgba;
 }

@@ -40,6 +40,7 @@ function Pet:Build()
     end
     self.effects = ns.PetEffects.Create(frame, GetPixel)
     self.specks = ns.PetVoidSpecks.Create(frame, GetPixel)
+    self.stage = ns.PetVoidStage.Create(frame, GetPixel)
 
     self.plinth = ns.PetPlinth.Create(frame)
 

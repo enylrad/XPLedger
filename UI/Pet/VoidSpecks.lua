@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Pet: the specks of Void of the rage form
     What flies around Nihil while it turns (UI\Pet\Rage.lua): the night that
-    falls into it in a spiral, the sparks, stars and smoke of the burst, and the
-    light that goes up around it.
+    falls into it in a spiral, the sparks, stars and smoke of the burst, the
+    light that goes up around it, and the stones and waves of its strikes.
 
     Positions and speeds are in pixels of the pet, from its axis and the ground.
     There can be hundreds of specks for a moment, so they and the dots they are
@@ -16,7 +16,7 @@ ns.PetVoidSpecks = PetVoidSpecks
 
 local Theme = ns.Theme
 
-local MAX_SPECKS = 320
+local MAX_SPECKS = 420
 local TURN = 2 * math.pi
 local MIDDLE_Y = 30 -- the middle of the rage form
 
@@ -25,6 +25,8 @@ local CYAN = { 0.49, 0.93, 1 }
 local LILAC = { 0.7, 0.6, 1 }
 local VIOLET = { 0.72, 0.42, 0.94 }
 local PINK = { 0.94, 0.66, 0.98 }
+local STONE = { 0.36, 0.31, 0.75 }
+local WAVE = { 0.72, 0.96, 1 }
 local NIGHT = { { 0.14, 0.07, 0.3 }, { 0.23, 0.13, 0.5 }, { 0.08, 0.04, 0.19 } }
 
 local FADE = 2 -- it starts to fade when it has lived one part of this many
@@ -48,6 +50,13 @@ local STAR_OFF = -0.2
 local STAR_ARM = 3 -- pixels from side to side
 
 local SMOKE_SHRINKS = 0.7 -- part of its size that it loses
+
+-- A wave is a ring of dots that opens from a point of the axis, `y` high, until it is `reach` wide. `flat` is how tall
+-- it is compared with that, and `starts` the seconds that it waits.
+local WAVE_DOTS = 72
+local WAVE_LASTS = 0.45
+local WAVE_ALPHA = 0.8
+local WAVE_LOWEST = -2 -- what is lower is under the ground
 
 local function Random(low, high)
     return low + math.random() * (high - low)
@@ -124,6 +133,11 @@ local KINDS = {
         speck.life, speck.color, speck.y = 0.5, LILAC, 14
         FlyOut(speck, 16, 16)
     end,
+    stone = function(speck)
+        speck.life, speck.color = Random(0.5, 0.8), Chance(0.4) and CYAN or STONE
+        speck.x, speck.y = Random(-26, 26), 1
+        speck.vx, speck.vy, speck.gravity = Random(-22, 22), Random(18, 46), 110
+    end,
 }
 
 -- How many of each kind come at once.
@@ -132,7 +146,21 @@ local BURSTS = {
     gather = { gather = 10 },
     bang = { spark = 110, star = 36, smoke = 46 },
     pop = { puff = 8 },
+    strike = { stone = 22 },
 }
+
+-- The waves that come with some of them.
+local WAVES = {
+    show = {
+        { starts = 0, y = MIDDLE_Y, flat = 1, reach = 52 },
+        { starts = 0.1, y = MIDDLE_Y, flat = 1, reach = 52 },
+    },
+    strike = {
+        { starts = 0, y = 1, flat = 0.22, reach = 40 },
+        { starts = 0.07, y = 1, flat = 0.22, reach = 46 },
+    },
+}
+local NONE = {}
 
 -- And how many each second while they last.
 local STREAMS = { crush = 190, pull = 110, mote = 12 }
@@ -146,14 +174,19 @@ function PetVoidSpecks.Create(frame, getPixel)
     return setmetatable(specks, Specks)
 end
 
---- Spawns one of BURSTS at once.
+--- Spawns one of BURSTS at once, with its WAVES.
 function Specks:Burst(name)
     if not self.frame:IsShown() then
         return
     end
-    for kind, count in pairs(BURSTS[name]) do
+    for kind, count in pairs(BURSTS[name] or NONE) do
         for _ = 1, count do
             self:Spawn(kind)
+        end
+    end
+    for _, wave in ipairs(WAVES[name] or NONE) do
+        for i = 1, WAVE_DOTS do
+            self:SpawnWaveDot(wave, i / WAVE_DOTS * TURN)
         end
     end
 end
@@ -176,20 +209,44 @@ function Specks:AcquireDot(color)
     return dot
 end
 
-function Specks:Spawn(kind)
+--- A speck that is not moving yet, or nil if there are too many.
+function Specks:Add()
     if #self.alive >= MAX_SPECKS then
         return
     end
     local speck = table.remove(self.pool) or { dots = {} }
     speck.age, speck.size, speck.shrinks = 0, 1, 0
-    speck.x, speck.y, speck.vx, speck.vy, speck.drag = 0, 0, 0, 0, 0
-    speck.turn, speck.hasTrail, speck.isStar, speck.comesHome = nil, nil, nil, nil
-    KINDS[kind](speck)
+    speck.x, speck.y, speck.vx, speck.vy, speck.drag, speck.gravity = 0, 0, 0, 0, 0, 0
+    speck.turn, speck.hasTrail, speck.isStar, speck.comesHome, speck.wave = nil, nil, nil, nil, nil
     self.alive[#self.alive + 1] = speck
-    self:Draw(speck)
+    return speck
+end
+
+function Specks:Spawn(kind)
+    local speck = self:Add()
+    if speck then
+        KINDS[kind](speck)
+        self:Draw(speck)
+    end
+end
+
+--- One dot of a wave. It is drawn when the wave starts.
+function Specks:SpawnWaveDot(wave, turn)
+    local speck = self:Add()
+    if speck then
+        speck.age, speck.life, speck.color = -wave.starts, WAVE_LASTS, WAVE
+        speck.wave, speck.turn = wave, turn
+    end
 end
 
 local function Move(speck, elapsed)
+    local wave = speck.wave
+    if wave then
+        local distance = wave.reach * math.sqrt(speck.age / speck.life)
+        speck.x = math.cos(speck.turn) * distance
+        speck.y = wave.y + math.sin(speck.turn) * distance * wave.flat
+        return
+    end
     if speck.turn then
         local part = speck.age / speck.life
         local distance = speck.distance * (1 - part * part)
@@ -198,6 +255,7 @@ local function Move(speck, elapsed)
         speck.y = math.max(0, speck.centerY + math.sin(turn) * distance * FLATNESS)
         return
     end
+    speck.vy = speck.vy - speck.gravity * elapsed
     speck.x, speck.y = speck.x + speck.vx * elapsed, speck.y + speck.vy * elapsed
     local kept = math.exp(-speck.drag * elapsed)
     speck.vx, speck.vy = speck.vx * kept, speck.vy * kept
@@ -205,7 +263,7 @@ local function Move(speck, elapsed)
         local pull = HOME_PULL * elapsed
         speck.vx, speck.vy = speck.vx - speck.x * pull, speck.vy - (speck.y - MIDDLE_Y) * pull
     end
-    if speck.y < 0 then
+    if speck.y < 0 and speck.gravity == 0 then
         speck.y, speck.vy = 0, -speck.vy * BOUNCE
     end
 end
@@ -237,6 +295,10 @@ function Specks:Draw(speck)
     local part = speck.age / speck.life
     local alpha = math.min(1, (1 - part) * FADE)
     local x, y = speck.x, speck.y
+    if speck.wave then
+        self:DrawDot(speck, 1, x, y, 1, 1, y >= WAVE_LOWEST and (1 - part) * WAVE_ALPHA or 0)
+        return
+    end
     if speck.isStar and math.sin(speck.age * STAR_BLINK) > STAR_OFF then
         self:DrawDot(speck, 1, x, y, STAR_ARM, 1, alpha)
         self:DrawDot(speck, 2, x, y, 1, STAR_ARM, alpha)
@@ -287,8 +349,10 @@ function Specks:Update(elapsed)
         alive[i] = nil
         speck.age = speck.age + elapsed
         if speck.age < speck.life then
-            Move(speck, elapsed)
-            self:Draw(speck)
+            if speck.age >= 0 then
+                Move(speck, elapsed)
+                self:Draw(speck)
+            end
             kept = kept + 1
             alive[kept] = speck
         else

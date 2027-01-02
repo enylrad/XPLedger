@@ -31,6 +31,8 @@ const PALETTE = Object.assign({}, murloc.PALETTE, {
     l: [178, 150, 255, 255], // rim of light, so it is seen on a dark ground
     y: [186, 166, 255, 255], // rod of light
     V: [62, 36, 116, 255],   // edge of the ball that it is crushed into
+    X: [44, 98, 168, 255],   // light of the Void, far
+    x: [26, 58, 116, 255],   // light of the Void, farther
 });
 
 const VOID = {

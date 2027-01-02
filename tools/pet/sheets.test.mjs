@@ -15,6 +15,7 @@ const rage = require('./rage-art.js');
 
 const SPRITE_FILE = 'UI/Pet/Sprite.lua';
 const GIANT_FILE = 'UI/Pet/Giant.lua';
+const STAGE_FILE = 'UI/Pet/VoidStage.lua';
 const BYTES_PER_PIXEL = 4;
 const ALPHA = 3; // the last byte of a pixel
 
@@ -29,12 +30,14 @@ async function readFrames() {
         const animations = [...source.matchAll(/^ {4}(\w+) = \{ row = /gm)].map((match) => match[1]);
         lua.ctx.source = source;
         lua.ctx.giantSource = readText(GIANT_FILE);
+        lua.ctx.stageSource = readText(STAGE_FILE);
         lua.ctx.animations = animations.join(' ');
         lua.ctx.addonName = ADDON_NAME;
         const lines = await lua.doString(`
             local ns, lines = { name = addonName }, {}
             assert(loadstring(source, "@${SPRITE_FILE}"))(addonName, ns)
             assert(loadstring(giantSource, "@${GIANT_FILE}"))(addonName, ns)
+            assert(loadstring(stageSource, "@${STAGE_FILE}"))(addonName, ns)
             local PetSprite, PetGiant, shown = ns.PetSprite, ns.PetGiant, nil
             local texture = setmetatable({}, { __index = function() return function() end end })
             function texture:SetTexCoord(...) shown = table.concat({ ... }, " ") end
@@ -55,7 +58,9 @@ async function readFrames() {
                     end
                 end
             end
-            for _, sheets in pairs(PetSprite.RAGE_FORMS) do
+            for species, sheets in pairs(PetSprite.RAGE_FORMS) do
+                ns.PetVoidStage.Create(parent):Load(species)
+                lines[#lines + 1] = table.concat({ PetSprite.SHEETS[species], "crystal", 0, "", shown }, " ")
                 for _, drawing in ipairs({ PetGiant.FORM, PetGiant.BURST }) do
                     local giant = PetGiant.Create(parent, drawing)
                     local time, frame = 0, 0
@@ -138,6 +143,12 @@ for (const { file, art } of LARGE) {
         });
     });
 }
+
+test('the addon cuts the whole crystal', () => {
+    const { width, height } = IMAGES.find((image) => image.file === 'Void');
+    const { left, right, top, bottom } = frames.find((frame) => frame.animation === 'crystal');
+    assert.deepEqual([(right - left) * width, (bottom - top) * height], [rage.CRYSTAL[0].length, rage.CRYSTAL.length]);
+});
 
 test('every drawing of the rage form fits in its cell', () => {
     for (let frame = 0; frame < rage.FRAMES; frame++) {
