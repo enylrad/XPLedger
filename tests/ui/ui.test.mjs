@@ -9,11 +9,11 @@ function callsIn(calls, step) {
     const start = calls.indexOf(`## ${step}`);
     assert.notEqual(start, -1, `the walk has no step "${step}"`);
     const end = calls.findIndex((call, position) => position > start && call.startsWith('## '));
-    return calls.slice(start + 1, end);
+    return calls.slice(start + 1, end === -1 ? calls.length : end);
 }
 
 const BAR = 'XPLedgerBar';
-const BUBBLE = 'XPLedgerPet/Frame1'; // where the pet says things
+const BUBBLE = 'XPLedgerPet/Frame2'; // where the pet says things
 const PET = 'XPLedgerPet/Texture1'; // its drawing
 const SHADOW = 'XPLedgerPet/Texture2'; // on the ground, under it
 
@@ -406,6 +406,28 @@ for (const flavor of FLAVORS) {
                 const petIn = (step) => callsIn(calls, step).findLast((call) => call.startsWith('XPLedgerPet:SetShown'));
                 assert.equal(petIn('the welcome, with no pet'), 'XPLedgerPet:SetShown false');
                 assert.equal(petIn('the welcome, with the murloc'), 'XPLedgerPet:SetShown true');
+            });
+
+            test('a style shows at once in the first welcome, and goes away with Escape', { skip: visit !== 'first login' }, () => {
+                const tried = callsIn(calls, 'the other style, tried');
+                assert.ok(tried.indexOf('XPLedgerWelcome:Show') > tried.indexOf('XPLedgerWelcome:Hide'));
+                assert.ok(tried.includes(`${BAR}:Hide`));
+                assert.ok(tried.every((call) => !call.includes('The interface will reload')));
+                assert.ok(callsIn(calls, 'the welcome, closed with Escape').includes(`${BAR}:SetShown true`));
+            });
+
+            test('the style that is chosen is kept, without a reload', { skip: visit !== 'first login' }, () => {
+                const steps = ['the other style, tried', 'the welcome, in the other style', 'the welcome, with the murloc'];
+                assert.ok(steps.every((step) => !callsIn(calls, step).includes('ReloadUI')));
+                assert.ok(!callsIn(calls, 'the bar in the other style').some((call) => call.startsWith(`${BAR}:`)));
+                assert.ok(callsIn(calls, 'the welcome, with the murloc').includes(`${BAR}:SetShown true`));
+            });
+
+            test('with the main window drawn, a style waits for the reload, and tells it before', { skip: visit !== 'first login' }, () => {
+                const late = callsIn(calls, 'the other style, late');
+                assert.ok(late.some((call) => call.startsWith('XPLedgerWelcome/') && call.includes('The interface will reload')));
+                assert.ok(!late.includes('XPLedgerWelcome:Hide') && !late.includes('ReloadUI'));
+                assert.ok(callsIn(calls, 'the late style, chosen').includes('ReloadUI'));
             });
 
             test('a goal that is reached shows on the screen, with its sound', () => {

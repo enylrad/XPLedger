@@ -60,27 +60,46 @@ function Pet:Build()
     self.effects = ns.PetEffects.Create(frame, GetPixel)
     self.rages = { void = ns.PetVoidRage.Create("void", frame, self.sprite, GetPixel) }
 
-    frame.speech = Pet.CreateSpeech(frame)
-    frame.speech:SetPoint("BOTTOM", frame, "TOP", 0, 2)
-
     -- Edit Mode highlight.
     local selection = CreateFrame("Frame", nil, frame)
     selection:SetAllPoints()
     selection:SetFrameLevel(frame:GetFrameLevel() + 4)
     local selectionFill = Theme:CreateTexture(selection, { 0.25, 0.6, 1, 0.3 }, "OVERLAY")
     selectionFill:SetAllPoints()
-    selection.label = Theme:CreateText(selection, "small", "CENTER")
-    selection.label:SetPoint("BOTTOM", selection, "TOP", 0, 2)
-    selection.label:SetTextColor(0.6, 0.85, 1)
-    selection.label:SetText(ns.title)
     selection:Hide()
     frame.selection = selection
 
     self.frame = frame
+    self:UseTexts()
     ns.Bar:AddHandle(frame, function()
         return self.editing
     end)
     self:SetupScripts(frame)
+end
+
+local function CreateTexts(frame)
+    local speech = Pet.CreateSpeech(frame)
+    speech:SetPoint("BOTTOM", frame, "TOP", 0, 2)
+    local label = Theme:CreateText(frame.selection, "small", "CENTER")
+    label:SetPoint("BOTTOM", frame.selection, "TOP", 0, 2)
+    label:SetTextColor(0.6, 0.85, 1)
+    label:SetText(ns.title)
+    return { speech = speech, label = label }
+end
+
+local textsOfStyle = {} -- the ones of each style that has been on the screen
+
+--- Gives the pet its bubble and its label of the Edit Mode in the style of now.
+function Pet:UseTexts()
+    local frame = self.frame
+    if frame.speech then
+        frame.speech:Hide()
+        frame.label:Hide()
+    end
+    local texts = textsOfStyle[Theme.style] or CreateTexts(frame)
+    textsOfStyle[Theme.style] = texts
+    frame.speech, frame.label = texts.speech, texts.label
+    frame.label:Show()
 end
 
 function Pet:SetupScripts(frame)

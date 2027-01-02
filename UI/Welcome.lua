@@ -1,15 +1,21 @@
 --[[----------------------------------------------------------------------------
     XPLedger - Welcome
     The window that who opens the addon for the first time sees once: four cards
-    to choose which pet goes along, or none. /xpl welcome opens it again.
+    to choose which pet goes along, or none, and the style of the interface.
+    /xpl welcome opens it again.
 
     settings.pet.asked says that the player answered. To close it with Escape is
-    an answer too: no pet.
+    an answer too: no pet, and the style that there was.
+
+    A style shows at once, in this window and in the rest, while nothing else has
+    been drawn (see UI\Theme.lua). After that it waits for a reload, which is when
+    the player starts. There is a window for each style that has been seen.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local Welcome = ns:NewModule("Welcome")
+Welcome.windows = {} -- by style
 local Theme = ns.Theme
 local PetSprite = ns.PetSprite
 
@@ -30,12 +36,15 @@ local PICTURE_SIZE = PetSprite.SIZE * PICTURE_SCALE
 local NAME_GAP, KIND_GAP, LINE_GAP = 8, 3, 6
 local CHECK_GAP, CHECK_HEIGHT = 6, 26
 local BUBBLE_Y = -20 -- from the top of the picture, where the heads are
-local CHOSEN_LINE = 2 -- width of the line around the chosen card
+local CHOSEN_LINE = 2 -- width of the line around what is chosen
+local ASK_GAP, LOOKS_GAP = 14, 6
+local LOOK_HEIGHT, LOOK_PADDING = 50, 10
+local LOOK_LINE = 2 -- between the name of a style and what it is
+local NOTE_GAP, BUTTON_GAP = 12, 12
 local BUTTON_WIDTH, BUTTON_HEIGHT = 220, 28
-local BUTTON_GAP, LATER_GAP = 16, 10
 local DISABLED_ALPHA = 0.5
 
--- What the small bar of the last card says.
+-- What the small bars of the samples say.
 local SAMPLE = { level = 21, seconds = 6480, progress = 0.36 }
 
 --------------------------------------------------------------------------------
@@ -71,8 +80,8 @@ local function CreateWrappedText(card, role, above, gap)
     return text
 end
 
---- Creates a card without its picture.
-local function CreateCard(parent, choice)
+--- Creates something to choose, empty, with its light and its mark.
+local function CreateChoice(parent, choice, onClick)
     local card = Theme:CreateCard(parent, "Button")
     card.choice = choice
     card.light = CreateFrame("Frame", nil, card)
@@ -80,7 +89,21 @@ local function CreateCard(parent, choice)
     Theme:AddRowLight(card.light)
     card.light:Hide()
     card.mark = CreateChosenMark(card)
+    card:SetScript("OnEnter", function()
+        card.light:Show()
+    end)
+    card:SetScript("OnLeave", function()
+        card.light:Hide()
+    end)
+    card:SetScript("OnClick", onClick)
+    return card
+end
 
+--- Creates a card without its picture.
+local function CreateCard(parent, choice)
+    local card = CreateChoice(parent, choice, function()
+        Welcome:Choose(choice)
+    end)
     card.picture = CreateFrame("Frame", nil, card)
     card.picture:SetSize(PICTURE_SIZE, PICTURE_SIZE)
     card.picture:SetPoint("TOP", 0, PICTURE_Y)
@@ -93,19 +116,6 @@ local function CreateCard(parent, choice)
     Theme:SetLocalizedText(card.kind, "WELCOME_KIND_" .. choice)
     card.line = CreateWrappedText(card, "normal", card.kind, LINE_GAP)
     Theme:SetLocalizedText(card.line, "WELCOME_ABOUT_" .. choice)
-
-    card:SetScript("OnEnter", function()
-        card.light:Show()
-        if card.sprite then
-            Welcome.Act(card, "wave", "WELCOME_HELLO_")
-        end
-    end)
-    card:SetScript("OnLeave", function()
-        card.light:Hide()
-    end)
-    card:SetScript("OnClick", function()
-        Welcome:Choose(choice)
-    end)
     return card
 end
 
@@ -115,18 +125,46 @@ local function CreatePetCard(parent, species)
     card.sprite:SetSpecies(species)
     card.speech = ns.Pet.CreateSpeech(card)
     card.speech:SetPoint("BOTTOM", card.picture, "TOP", 0, BUBBLE_Y)
+    card:HookScript("OnEnter", function()
+        Welcome.Act(card, "wave", "WELCOME_HELLO_")
+    end)
     return card
+end
+
+--- Creates a bar with made-up figures. What its experience bar shows is for ShowSamples, as it needs its width.
+local function CreateSampleBar(parent)
+    local bar = ns.Bar.CreateBox(parent, "Frame")
+    bar.levelText:SetText(SAMPLE.level)
+    bar.timeText:SetText(ns.FormatDuration(SAMPLE.seconds))
+    bar.percentText:SetText(("%.1f%%"):format(SAMPLE.progress * 100))
+    return bar
 end
 
 local function CreateBarCard(parent)
     local card = CreateCard(parent, NO_PET)
-    local bar = ns.Bar.CreateBox(card.picture, "Frame")
-    bar:SetPoint("CENTER")
-    bar.levelText:SetText(SAMPLE.level)
-    bar.timeText:SetText(ns.FormatDuration(SAMPLE.seconds))
-    bar.percentText:SetText(("%.1f%%"):format(SAMPLE.progress * 100))
-    card.bar = bar
+    card.bar = CreateSampleBar(card.picture)
+    card.bar:SetPoint("CENTER")
     return card
+end
+
+--- Creates what chooses a style, with the bar as it is in that one.
+local function CreateLook(parent, style)
+    local look = CreateChoice(parent, style, function()
+        Welcome:ChooseStyle(style)
+    end)
+    look.bar = Theme:DrawIn(style, function()
+        return CreateSampleBar(look)
+    end)
+    look.bar:SetPoint("LEFT", LOOK_PADDING, 0)
+    look.name = Theme:CreateText(look, "accent")
+    look.name:SetPoint("BOTTOMLEFT", look.bar, "RIGHT", LOOK_PADDING, LOOK_LINE / 2)
+    look.name:SetPoint("RIGHT", -LOOK_PADDING, 0)
+    Theme:SetLocalizedText(look.name, "WELCOME_STYLE_" .. style)
+    look.line = Theme:CreateText(look, "muted")
+    look.line:SetPoint("TOPLEFT", look.bar, "RIGHT", LOOK_PADDING, -LOOK_LINE / 2)
+    look.line:SetPoint("RIGHT", -LOOK_PADDING, 0)
+    Theme:SetLocalizedText(look.line, "WELCOME_STYLE_ABOUT_" .. style)
+    return look
 end
 
 --- Creates the box of the voice without a filter. To tick it chooses the pet too, which answers with that voice.
@@ -185,14 +223,23 @@ function Welcome:GetStartText()
     return ns.L["WELCOME_START"]:format(ns.L["WELCOME_NAME_" .. self.choice])
 end
 
-function Welcome:Build()
+--- Returns what is written over the button, and its color.
+function Welcome:GetNote()
+    if self:NeedsReload() then
+        return ns.L["WELCOME_RELOAD"], Theme.colors.warning
+    end
+    return ns.L["WELCOME_LATER"], Theme.colors.muted
+end
+
+--- Creates the texts, the cards and the rest of what the window has. Returns them, with the window as `frame`.
+function Welcome:CreateWindow()
     local frame = Theme:CreateBox(UIParent, "Frame", "XPLedgerWelcome")
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:Hide()
-    self.frame = frame
+    local window = { frame = frame, cards = {}, looks = {} }
 
     local title = Theme:CreateText(frame, "level", "CENTER")
     title:SetPoint("TOP", 0, TITLE_Y)
@@ -203,20 +250,26 @@ function Welcome:Build()
     lead:SetWordWrap(true)
     Theme:SetLocalizedText(lead, "WELCOME_LEAD")
 
-    self.cards = {}
+    local cards, looks = window.cards, window.looks
     for _, species in ipairs(ns.Preferences:GetChoices("pet.species")) do
-        self.cards[#self.cards + 1] = CreatePetCard(frame, species)
+        cards[#cards + 1] = CreatePetCard(frame, species)
         if species == UNFILTERED then
-            self.unfiltered = self.cards[#self.cards]
-            self.check = CreateUnfilteredCheck(self.unfiltered)
+            window.unfiltered = cards[#cards]
+            window.check = CreateUnfilteredCheck(window.unfiltered)
         end
     end
-    self.cards[#self.cards + 1] = CreateBarCard(frame)
-    for i, card in ipairs(self.cards) do
+    cards[#cards + 1] = CreateBarCard(frame)
+    for i, card in ipairs(cards) do
         card:SetPoint("TOPLEFT", PADDING + (i - 1) * (CARD_WIDTH + CARD_GAP), CARDS_Y)
     end
 
-    self.start = Theme:CreateButton(
+    window.ask = Theme:CreateText(frame, "accent", "CENTER")
+    Theme:SetLocalizedText(window.ask, "WELCOME_STYLE")
+    for _, style in ipairs(ns.Preferences:GetChoices("style")) do
+        looks[#looks + 1] = CreateLook(frame, style)
+    end
+    window.note = Theme:CreateText(frame, "muted", "CENTER")
+    window.start = Theme:CreateButton(
         frame,
         function()
             return self:GetStartText()
@@ -227,60 +280,101 @@ function Welcome:Build()
             self:Start()
         end
     )
-    self.later = Theme:CreateText(frame, "muted", "CENTER")
-    self.later:SetPoint("TOP", self.start, "BOTTOM", 0, -LATER_GAP)
-    Theme:SetLocalizedText(self.later, "WELCOME_LATER")
 
     frame:SetScript("OnUpdate", function(_, elapsed)
-        for _, card in ipairs(self.cards) do
+        for _, card in ipairs(cards) do
             if card.sprite then
                 UpdateCard(card, elapsed)
             end
         end
     end)
-    self.motion = ns.WindowMotion.New(frame, function(drop)
+    window.motion = ns.WindowMotion.New(frame, function(drop)
         frame:ClearAllPoints()
         frame:SetPoint("CENTER", 0, -drop)
     end)
-    self.escape = ns.WindowMotion.CreateEscape("XPLedgerWelcomeEscape", function()
-        self:Close()
-    end)
+    return window
+end
+
+--- Takes the window of the style of now. It goes in the place of the one that was open, if there was one.
+function Welcome:UseWindow()
+    local last = self.window
+    local window = self.windows[Theme.style] or self:CreateWindow()
+    self.windows[Theme.style], self.window = window, window
+    if not last or last == window then
+        return
+    end
+    local wasOpen = last.motion.isOpen
+    last.motion:Close()
+    last.frame:Hide()
+    if wasOpen then
+        self:ApplySize()
+        window.motion:Open()
+        window.motion:Finish()
+        self:ShowSamples()
+    end
 end
 
 --- Gives the window the height that its texts need in this language and font.
 function Welcome:ApplySize()
+    local window = self.window
     local tallest = 0
-    for _, card in ipairs(self.cards) do
+    for _, card in ipairs(window.cards) do
         local height = card.name:GetStringHeight() + card.kind:GetStringHeight() + card.line:GetStringHeight()
-        if card == self.unfiltered then
+        if card == window.unfiltered then
             height = height + CHECK_GAP + CHECK_HEIGHT
         end
         tallest = math.max(tallest, height)
     end
-    self.check:ClearAllPoints()
-    self.check:SetPoint("TOP", self.unfiltered.line, "BOTTOM", -self.check.label:GetStringWidth() / 2, -CHECK_GAP)
+    local check, line = window.check, window.unfiltered.line
+    check:ClearAllPoints()
+    check:SetPoint("TOP", line, "BOTTOM", -check.label:GetStringWidth() / 2, -CHECK_GAP)
     local cardHeight = -PICTURE_Y + PICTURE_SIZE + NAME_GAP + KIND_GAP + LINE_GAP + tallest + CARD_PADDING
-    for _, card in ipairs(self.cards) do
+    for _, card in ipairs(window.cards) do
         card:SetSize(CARD_WIDTH, cardHeight)
     end
-    local buttonY = CARDS_Y - cardHeight - BUTTON_GAP
-    self.start:ClearAllPoints()
-    self.start:SetPoint("TOP", 0, buttonY)
-    self.frame:SetSize(
-        2 * PADDING + #self.cards * (CARD_WIDTH + CARD_GAP) - CARD_GAP,
-        -buttonY + BUTTON_HEIGHT + LATER_GAP + self.later:GetStringHeight() + PADDING
-    )
+
+    local width = #window.cards * (CARD_WIDTH + CARD_GAP) - CARD_GAP
+    local y = CARDS_Y - cardHeight - ASK_GAP
+    window.ask:SetPoint("TOP", 0, y)
+    y = y - window.ask:GetStringHeight() - LOOKS_GAP
+    local lookWidth = (width + CARD_GAP) / #window.looks - CARD_GAP
+    for i, look in ipairs(window.looks) do
+        look:SetPoint("TOPLEFT", PADDING + (i - 1) * (lookWidth + CARD_GAP), y)
+        look:SetSize(lookWidth, LOOK_HEIGHT)
+    end
+    y = y - LOOK_HEIGHT - NOTE_GAP
+    window.note:SetPoint("TOP", 0, y)
+    window.note:SetText((self:GetNote()))
+    y = y - window.note:GetStringHeight() - BUTTON_GAP
+    window.start:SetPoint("TOP", 0, y)
+    window.frame:SetSize(width + 2 * PADDING, -y + BUTTON_HEIGHT + PADDING)
 end
 
---- Shows which card is the chosen one.
+--- Fills the experience bars of the samples, once the window is shown.
+function Welcome:ShowSamples()
+    local cards, progress = self.window.cards, SAMPLE.progress
+    cards[#cards].bar.xpBar:SetProgress(progress, progress)
+    for _, look in ipairs(self.window.looks) do
+        look.bar.xpBar:SetProgress(progress, progress)
+    end
+end
+
+--- Shows what is chosen, and what will happen with it.
 function Welcome:Refresh()
-    for _, card in ipairs(self.cards) do
+    local window = self.window
+    for _, card in ipairs(window.cards) do
         card.mark:SetShown(card.choice == self.choice)
     end
-    self.check:Refresh()
-    self.start.text:SetText(self:GetStartText())
-    self.start:SetEnabled(self.choice ~= nil)
-    self.start:SetAlpha(self.choice and 1 or DISABLED_ALPHA)
+    for _, look in ipairs(window.looks) do
+        look.mark:SetShown(look.choice == self.style)
+    end
+    window.check:Refresh()
+    local note, color = self:GetNote()
+    window.note:SetText(note)
+    window.note:SetTextColor(color[1], color[2], color[3])
+    window.start.text:SetText(self:GetStartText())
+    window.start:SetEnabled(self.choice ~= nil)
+    window.start:SetAlpha(self.choice and 1 or DISABLED_ALPHA)
 end
 
 --------------------------------------------------------------------------------
@@ -290,11 +384,25 @@ end
 function Welcome:Choose(choice)
     self.choice = choice
     self:Refresh()
-    for _, card in ipairs(self.cards) do
+    for _, card in ipairs(self.window.cards) do
         if card.choice == choice and card.sprite then
             Welcome.Act(card, "happy", "WELCOME_CHOSEN_")
         end
     end
+end
+
+--- Shows a style at once if it can be, or tells that there will be a reload.
+function Welcome:ChooseStyle(style)
+    self.style = style
+    if Theme:ChangeStyle(style) then
+        self:UseWindow()
+    end
+    self:Refresh()
+end
+
+--- Returns true if the chosen style is not the one on the screen.
+function Welcome:NeedsReload()
+    return self.style ~= Theme.style
 end
 
 --- Saves what was chosen, and closes the window.
@@ -311,15 +419,16 @@ function Welcome:Start()
         ns.Pet:SetSpecies(choice)
         ns.Pet:SetEnabled(true)
     end
+    ns.Preferences:Set("style", self.style)
     self:Close()
+    if self:NeedsReload() then
+        ReloadUI()
+    end
 end
 
 --- Opens the window. Who has already answered finds there what they have.
 function Welcome:Open()
-    if not self.frame then
-        self:Build()
-    end
-    if self.motion.isOpen then
+    if self.window and self.window.motion.isOpen then
         return
     end
     local pet = ns.settings.pet
@@ -328,24 +437,31 @@ function Welcome:Open()
         self.choice = pet.enabled and pet.species or NO_PET
     end
     self.isUnfiltered = pet.harsh
+    self.style = Theme.style
+    self:UseWindow()
     self:ApplySize()
     self:Refresh()
-    self.motion:Open()
+    self.window.motion:Open()
+    self.escape = self.escape
+        or ns.WindowMotion.CreateEscape("XPLedgerWelcomeEscape", function()
+            self:Close()
+        end)
     self.escape:Show()
-    self.cards[#self.cards].bar.xpBar:SetProgress(SAMPLE.progress, SAMPLE.progress)
+    self:ShowSamples()
 end
 
---- Closes the window. Who had not answered stays without a pet.
+--- Closes the window. Who had not answered stays without a pet, and a style that was only tried goes away.
 function Welcome:Close()
-    if not (self.motion and self.motion.isOpen) then
+    if not (self.window and self.window.motion.isOpen) then
         return
     end
     if not ns.settings.pet.asked then
         ns.settings.pet.asked = true
         ns:Print(ns.L["PET_INTRO_DECLINED"])
     end
-    self.motion:Close()
+    self.window.motion:Close()
     self.escape:Hide()
+    Theme:ChangeStyle(ns.settings.style)
 end
 
 --------------------------------------------------------------------------------
@@ -367,8 +483,9 @@ end
 
 function Welcome:OnLogin()
     ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
-        if self.frame then
+        if self.window then
             self:ApplySize()
+            self:Refresh()
         end
     end)
     if not ns.settings.pet.asked then

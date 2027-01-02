@@ -65,6 +65,7 @@ end
 
 local function CreateNoticeBox()
     local box, lineWidth = Theme:CreateBox(UIParent, "Button")
+    box.style = Theme.style
     box:SetHeight(HEIGHT)
     box.textLeft = lineWidth + PADDING + ICON_SIZE + TEXT_GAP
     box:SetFrameStrata("HIGH")
@@ -104,7 +105,7 @@ end
 
 local function GetFreeBox()
     for _, box in ipairs(boxes) do
-        if not box:IsShown() then
+        if not box:IsShown() and box.style == Theme.style then
             return box
         end
     end
