@@ -33,6 +33,7 @@ function Pet:Build()
     frame:Hide()
 
     self.sprite = PetSprite.Create(frame)
+    self.giant = ns.PetGiant.Create(frame)
     self.effects = ns.PetEffects.Create(frame, function()
         return self:GetPixel()
     end)

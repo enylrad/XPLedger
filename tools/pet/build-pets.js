@@ -23,7 +23,8 @@ const { SIZE, ICONS } = murloc;
 // File name, palette and drawing of every species. The order matters only
 // for the preview. A new species is more than a drawing: it also needs its
 // own phrases, written for its personality, in every locale (see "Adding a
-// new pet" in UI/Pet/Talk.lua). `rage` is only for a species with a rage form.
+// new pet" in UI/Pet/Talk.lua). `collapse` is only for a species with a rage
+// form: the drawings that lead to it.
 // `between(from, to)` gives the pose halfway between two, and `betweenOf(row)`
 // the pairs that have one.
 const SPECIES = [
@@ -34,8 +35,7 @@ const SPECIES = [
     {
         file: 'Void', palette: voidling.PALETTE, compose: voidling.compose, animations: voidling.ANIMATIONS,
         between: voidling.between, betweenOf: voidling.betweenOf,
-        rage: voidling.composeRage, rageFrames: voidling.RAGE, rageSize: voidling.RAGE_SIZE,
-        collapse: voidling.composeCollapse, collapseFrames: voidling.COLLAPSE,
+        collapse: rage.COLLAPSE,
     },
 ];
 
@@ -43,12 +43,8 @@ const COLUMNS = 8;
 const ROWS = 32;
 const WIDTH = SIZE * COLUMNS;
 const HEIGHT = SIZE * ROWS;
-// The rage form has rows 22-25 and its collapse row 26 (see the sheet
-// layout in murloc-art.js).
-const RAGE_ROW = 22;
-const RAGE_ROWS = 4;
-const COLLAPSE_ROW = 26;
-// The sheet of the large rage form.
+const COLLAPSE_ROW = 22; // see the sheet layout in murloc-art.js
+// The sheet of the rage form. UI/Pet/Giant.lua has the same numbers.
 const RAGE_WIDTH = 1024;
 const RAGE_HEIGHT = 512;
 // Preview options: --rows=6-11 shows only those rows, --scale=5 the zoom.
@@ -96,20 +92,7 @@ function renderSheet(species) {
         }
         frames.forEach((pose, column) => drawCell(row, column, species.compose(pose)));
     });
-    // Rage form: big frames, as many per row band as fit.
-    if (species.rage) {
-        const size = species.rageSize;
-        const perBand = WIDTH / size;
-        species.rageFrames.forEach((frame, index) => {
-            const left = (index % perBand) * size;
-            const top = RAGE_ROW * SIZE + Math.floor(index / perBand) * size;
-            if (top + size > (RAGE_ROW + RAGE_ROWS) * SIZE) {
-                throw new Error('the rage form does not fit in its rows');
-            }
-            drawCanvas(rgba, WIDTH, { left, top, width: size, height: size }, species.rage(frame), species.palette);
-        });
-        species.collapseFrames.forEach((frame, column) => drawCell(COLLAPSE_ROW, column, species.collapse(frame)));
-    }
+    (species.collapse || []).forEach((draw, column) => drawCell(COLLAPSE_ROW, column, draw()));
     // Effect icons, the same on every sheet (always in the murloc colors).
     const perRow = SIZE / ICON_SIZE;
     ICONS.forEach((rows, index) => {
