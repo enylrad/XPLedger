@@ -22,6 +22,7 @@ paths:
 - **French addresses the player as "vous", as the client does**, and the pets say "tu". Delves are "gouffres". A mark
   after a space (`!`, `?`, `:`) has a no-break space before it.
 - **German addresses the player as "du"**, and experience is "EP", as in the client. Delves are "Tiefen".
+- **Portuguese is the one of Brazil**, with "você". The Void is "Caos" and delves are "imersões", as in the client.
 - **Comments and keys are in English**, also in the files of the other languages. Only the values are translated, and the
   `Notes-` and `Category-` lines of each language in the TOC, which change with the English ones.
 - **Numbers and durations** go through `ns.FormatInteger`, `ns.FormatNumber` and `ns.FormatDuration`.

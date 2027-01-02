@@ -9,7 +9,7 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 Each one is a pull request of its own, or a few, opened when no other is.
 
-- **Portuguese and Italian**, one after the other. The pets speak them too. How a language is
+- **Italian**, the last of the languages agreed on. The pets speak them too. How a language is
   added is in the [README](../README.md#structure).
 - **A page of the options for the data.** It shows how much all that is saved takes, and lets the player export it and
   import it. What is exported says which version of the game it comes from, and the import checks it and tells it before
