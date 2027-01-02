@@ -30,19 +30,27 @@ local BALL_SCALE = 0.55 -- size of the ball of Void, compared with the pet
 local SEED_SIZE = 0.2 -- size of the rage form when it bursts out of the ball, compared with its usual one
 local OVERSHOOT_SIZE = 1.14 -- and right after the burst
 
--- How much it shakes, in pixels, until each moment in seconds from the burst. It follows its drawings: see SCORE in
--- tools/pet/rage-art.js.
+-- What happens until each moment, in seconds from the burst. It follows its drawings: see SCORE in
+-- tools/pet/rage-art.js. `shake` is how much it shakes, in pixels. `stream` and `burst` are the specks that come all
+-- the time and at the beginning (UI\Pet\VoidSpecks.lua).
 local CRUSH_SHAKE = 1.5
-local SHAKES = {
-    { untilTime = RAGE_BANG, strength = 3 },
-    { untilTime = 0.5, strength = 0.8 }, -- shows itself
-    { untilTime = 1.76, strength = 0 },
-    { untilTime = 2.05, strength = 2.2 }, -- strikes the ground
-    { untilTime = 3.2, strength = 0.6 }, -- pulls the Void in
-    { untilTime = 3.34, strength = 0.8 },
-    { untilTime = 3.91, strength = 0 },
-    { untilTime = 4.2, strength = 2.2 }, -- strikes again
+local SCENE = {
+    { untilTime = RAGE_BANG, shake = 3, burst = "bang" },
+    { untilTime = 0.5, shake = 0.8, stream = "mote" }, -- shows itself
+    { untilTime = 1.15, shake = 0, stream = "mote" },
+    { untilTime = 1.66, shake = 0, burst = "gather" }, -- raises its arms
+    { untilTime = 1.76, shake = 0 },
+    { untilTime = 2.05, shake = 2.2, stream = "mote" }, -- strikes the ground
+    { untilTime = 3.2, shake = 0.6, stream = "pull" }, -- pulls the Void in
+    { untilTime = 3.34, shake = 0.8, stream = "mote" },
+    { untilTime = 3.5, shake = 0, stream = "mote" },
+    { untilTime = 3.82, shake = 0, burst = "gather" }, -- raises them again
+    { untilTime = 3.91, shake = 0 },
+    { untilTime = 4.2, shake = 2.2, stream = "mote" }, -- strikes again
+    { untilTime = math.huge, shake = 0, stream = "mote" },
 }
+local CRUSHING = { stream = "crush", burst = "gulp" }
+local IMPLODING = { shake = 0, burst = "gulp" }
 
 local CALM_DURATION = 3.5 -- seconds the line after the rage stays up
 
@@ -101,6 +109,7 @@ function Pet:StopRage()
         PetState:StopReaction()
     end
     self.raging = false
+    self.specks:SetStream(nil)
     self.annoyStep, self.pokeStreak = 0, 0
     self.giant:Hide()
     self.burst:Hide()
@@ -117,7 +126,7 @@ function Pet:EndRage()
     if PetState:IsDown() or PetState.inCombat then
         self.frame.speech:Hide()
     else
-        self.effects:Burst("pop")
+        self.specks:Burst("pop")
         self:Say(ns.PetTalk:Event("calm"), CALM_DURATION)
     end
 end
@@ -139,13 +148,18 @@ local function GetGiantSize(since, left)
     return 1
 end
 
-local function GetShake(since)
-    for _, shake in ipairs(SHAKES) do
-        if since < shake.untilTime then
-            return shake.strength
+--- What happens `since` seconds after the burst, with `left` seconds to go.
+local function GetMoment(since, left)
+    if since < 0 then
+        return CRUSHING
+    elseif left < RAGE_IMPLODE then
+        return IMPLODING
+    end
+    for _, moment in ipairs(SCENE) do
+        if since < moment.untilTime then
+            return moment
         end
     end
-    return 0
 end
 
 --- Somewhere from -strength to strength, in whole pixels.
@@ -153,32 +167,28 @@ local function Shake(strength)
     return ns.Round((math.random() * 2 - 1) * strength)
 end
 
---- The bursts of particles, each one once.
-function Pet:PlayRageBursts(reaction, since, left)
-    if not reaction.crushed then
-        reaction.crushed = true
-        self.effects:Burst("implode")
-    elseif since >= 0 and not reaction.banged then
-        reaction.banged = true
-        self.effects:Burst("bang")
-    elseif left < RAGE_IMPLODE and not reaction.imploded then
-        reaction.imploded = true
-        self.effects:Burst("implode")
-    end
-end
-
 --- Plays the transformation; called every frame while it lasts. Returns the scale of the pet, how much it moves to a
 --- side and how tall it is, compared with its frame.
 function Pet:UpdateRage(reaction, now)
     local left = reaction.untilTime - now
     local since = now - reaction.startedAt - RAGE_CRUSH -- from the burst
-    self:PlayRageBursts(reaction, since, left)
+    local moment = GetMoment(since, left)
+    if since >= 0 and reaction.moment == CRUSHING then
+        moment = SCENE[1] -- the burst is never skipped, however long the game stops to load its image
+    end
+    if moment ~= reaction.moment then
+        reaction.moment = moment
+        self.specks:SetStream(moment.stream)
+        if moment.burst then
+            self.specks:Burst(moment.burst)
+        end
+    end
     if since < 0 then
         local progress = 1 + since / RAGE_CRUSH
         local scale = Blend(1, BALL_SCALE, progress * progress)
         return scale, Shake(CRUSH_SHAKE * progress), scale
     end
-    local size, shake = GetGiantSize(since, left), Shake(GetShake(since))
+    local size, shake = GetGiantSize(since, left), Shake(moment.shake)
     self.sprite:SetShown(false)
     self.giant:Show(since, size, shake * self:GetPixel())
     if since < PetGiant.BURST_LASTS then
