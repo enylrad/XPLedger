@@ -639,6 +639,7 @@ ns.Locales.itIT = {
     PET_STATE_scratch = "Si gratta",
     PET_STATE_excited = "Manca poco!",
     PET_STATE_jump = "Salta",
+    PET_STATE_leap = "Salta di nascosto",
     PET_STATE_walk = "In cammino",
     PET_STATE_run = "Corre",
     PET_STATE_sneak = "Di soppiatto",

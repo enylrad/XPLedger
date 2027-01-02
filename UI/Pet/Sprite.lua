@@ -65,6 +65,8 @@ PetSprite.RAGE_FORMS = {
 }
 
 local EACH = { 1, 2, 3, 4, 5, 6, 7, 8 } -- the drawings of a row, one after another
+-- A jump in stealth: it gets ready, goes up and moves in the air until it lands, which is its `duck`.
+local LEAP, LEAP_LOOP = { 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6 }, 4
 
 local SHARED_ANIMATIONS = {
     idle = { row = 0, fps = 3, sequence = { 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 4, 4, 2 } },
@@ -191,6 +193,8 @@ local KITTEN_ANIMATIONS = {
     sneak = { row = 0, fps = 9, sequence = EACH, sheet = "KittenHide", sheetRows = 2 },
     hide = { row = 1, fps = 2, sequence = EACH, sheet = "KittenHide", sheetRows = 2 },
     dash = { row = 0, fps = 13, rushFps = 6, sequence = EACH, sheet = "KittenDash", sheetRows = 1 },
+    leap = { row = 0, fps = 16, sequence = LEAP, loopFrom = LEAP_LOOP, sheet = "KittenLeap", sheetRows = 1 },
+    duck = { row = 0, fps = 16, sequence = { 7, 7, 7, 8 }, loopFrom = 4, sheet = "KittenLeap", sheetRows = 1 },
 }
 for _, animation in pairs(KITTEN_ANIMATIONS) do
     animation.isAbrupt = true
@@ -210,6 +214,24 @@ local SPECIES_ANIMATIONS = {
             sequence = EACH,
             isAbrupt = true,
             sheet = "MurlocDash",
+            sheetRows = 1,
+        },
+        leap = {
+            row = 0,
+            fps = 16,
+            sequence = LEAP,
+            loopFrom = LEAP_LOOP,
+            isAbrupt = true,
+            sheet = "MurlocLeap",
+            sheetRows = 1,
+        },
+        duck = {
+            row = 0,
+            fps = 16,
+            sequence = { 7, 7, 8 },
+            loopFrom = 3,
+            isAbrupt = true,
+            sheet = "MurlocLeap",
             sheetRows = 1,
         },
     }, { __index = SHARED_ANIMATIONS }),
@@ -243,6 +265,26 @@ local SPECIES_ANIMATIONS = {
             isAbrupt = true,
             isSunk = true,
             sheet = "VoidDash",
+            sheetRows = 1,
+        },
+        leap = {
+            row = 0,
+            fps = 16,
+            sequence = LEAP,
+            loopFrom = LEAP_LOOP,
+            isAbrupt = true,
+            isSunk = true,
+            sheet = "VoidLeap",
+            sheetRows = 1,
+        },
+        duck = {
+            row = 0,
+            fps = 16,
+            sequence = { 7, 7, 8 },
+            loopFrom = 3,
+            isAbrupt = true,
+            isSunk = true,
+            sheet = "VoidLeap",
             sheetRows = 1,
         },
         -- Back from its rage form.

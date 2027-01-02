@@ -3,8 +3,8 @@
     Levelkin - How each pet hides with a player in stealth (pixel art).
 
     The murloc carries a bush, Nihil sinks into a rift of the Void and the kitten goes under a box. They are in sheets
-    of their own, as the ones of the species have no room left: one with how it goes and how it waits, and another with
-    how it goes when the player is fast. Each row is made of eight drawings, with nothing between them.
+    of their own, as the ones of the species have no room left: one with how it goes and how it waits, another with
+    how it goes when the player is fast, and another with how it jumps. Each row is made of eight drawings, with nothing between them.
 */
 
 const murloc = require('./murloc-art');
@@ -137,6 +137,40 @@ function dashInBush(i) {
     return out;
 }
 
+// A jump: it gets ready in the first drawing, goes up in the second one, and the last two are of the landing. The ones
+// between them last as long as the player is in the air.
+const LAST_IN_AIR = 5;
+const isInAir = (i) => i > 0 && i <= LAST_IN_AIR;
+
+// In the air its belly and its legs are seen under the bush.
+function leapInBush(i) {
+    const isLast = i === DRAWINGS - 1;
+    if (!isInAir(i)) {
+        return composeBush({ pose: { eyes: isLast ? 'open' : 'closed', dy: 4 }, rustle: isLast ? 1 : -1 });
+    }
+    const out = new Canvas();
+    const isGoingUp = i === 1;
+    const legs = murloc.compose({ arms: ['down', 'down'], legs: i % 2 ? 'kick1' : 'kick2', dy: -1 });
+    const face = murloc.compose({ arms: ['down', 'down'], eyes: 'wide', dy: -4 });
+    face.each((x, y, color) => {
+        if (color !== '.' && isCrest(x, y + 4)) {
+            out.set(x, y - (isGoingUp ? 3 : 4), color);
+        }
+    });
+    legs.each((x, y, color) => {
+        if (color !== '.' && y > 21) {
+            out.set(x, y, color);
+        }
+    });
+    out.draw(drawBush(isGoingUp ? 6 : 7, i % 2 ? 1 : -1));
+    face.each((x, y, color) => {
+        if ('WPK'.includes(color) && isWideEye(x, y + 1)) {
+            out.set(x, y, color);
+        }
+    });
+    return out;
+}
+
 //------------------------------------------------------------------------------
 // Nihil, sunk into a rift on the ground, with its horns and its eyes out
 //------------------------------------------------------------------------------
@@ -215,8 +249,43 @@ function dashInRift(i) {
     return out;
 }
 
+// It jumps out of the rift, which stays on the ground, and dives into it again.
+function leapFromRift(i) {
+    if (!isInAir(i)) {
+        const isLast = i === DRAWINGS - 1;
+        const low = i === 0 ? 14 : 15;
+        return composeRift({
+            pose: { eyes: isLast ? 'open' : 'closed', dy: isLast ? 11 : low },
+            wider: isLast ? 0 : 2,
+            moment: i,
+        });
+    }
+    const out = new Canvas();
+    const rift = new Canvas(PAD);
+    const isGoingUp = i === 1;
+    ellipse(rift, RIFT.x, 28.4, isGoingUp ? 12 : 9, 2.2, (nx, ny) => riftColor(nx, ny, i));
+    out.draw(rift);
+    const figure = voidling.compose({
+        eyes: 'happy',
+        mouth: 'open',
+        arms: ['up', 'up'],
+        flat: isGoingUp ? -1 : 0.5,
+        dy: [0, -1, -4, -5, -4, -5][i],
+        sway: i % 2 ? [-3, 0, 3] : [3, 0, -3],
+        horns: [[-1, 2], [1, 2]],
+        twinkle: i % 2 === 0,
+    });
+    figure.each((x, y, color) => {
+        if (color !== '.' && (!isGoingUp || y < 27)) {
+            out.set(x, y, color);
+        }
+    });
+    return out;
+}
+
 //------------------------------------------------------------------------------
-// The sheets: the rows of `sneak` and of `hide`, and the one of `dash`, as in UI/Pet/Sprite.lua
+// The sheets: the rows of `sneak` and of `hide`, the one of `dash`, and the one of `leap` and `duck`, as in
+// UI/Pet/Sprite.lua
 //------------------------------------------------------------------------------
 
 const SHEETS = [
@@ -230,6 +299,9 @@ const SHEETS = [
     { file: 'MurlocDash', palette: BUSH_PALETTE, drawRows: () => [drawEach(dashInBush)] },
     { file: 'VoidDash', palette: voidling.PALETTE, drawRows: () => [drawEach(dashInRift)] },
     { file: 'KittenDash', palette: kitten.PALETTE, drawRows: () => [kitten.drawGesture('dash')] },
+    { file: 'MurlocLeap', palette: BUSH_PALETTE, drawRows: () => [drawEach(leapInBush)] },
+    { file: 'VoidLeap', palette: voidling.PALETTE, drawRows: () => [drawEach(leapFromRift)] },
+    { file: 'KittenLeap', palette: kitten.PALETTE, drawRows: () => [kitten.drawGesture('leap')] },
 ];
 
 module.exports = { SHEETS };

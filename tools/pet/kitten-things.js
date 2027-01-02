@@ -127,6 +127,29 @@ function tiltedBox(kitten, { bottom, tilt }) {
     [15, 22].forEach((x) => stamp(kitten.figure, WIDE_EYE, x, top + 5 + lowAt(x + 1)));
 }
 
+/** In the air over its head, with nobody behind the slot. It is seen from lower, so it is not as high. */
+function hatBox(kitten, { bottom, tilt }) {
+    const height = 11;
+    const left = WORN.left + 1;
+    const top = bottom - height;
+    const lowAt = (x) => Math.round((x - 18.5) * tilt);
+    kitten.layer((canvas) => {
+        fill(canvas, [left, WORN.right], [top - 4, bottom + 4], (x, y) => {
+            const row = y - lowAt(x) - top;
+            if (row < 0 || row > height) {
+                return '.';
+            }
+            if (row >= 4 && row <= 7 && x >= 12 && x <= 25) {
+                return 'P';
+            }
+            if (row === 0 || x === left || (row < 3 && x >= WORN.tape[0] && x <= WORN.tape[1])) {
+                return 'e';
+            }
+            return row === height || x === WORN.right ? 'd' : 'w';
+        });
+    });
+}
+
 /** The box where it hides, with its corners of steel. */
 function crate(kitten) {
     kitten.layer((canvas) => {
@@ -269,6 +292,6 @@ function dragonShadow(kitten, moment) {
 }
 
 module.exports = {
-    bag, barrel, crate, wornBox, tiltedBox, chestLid, chestGold, chestFront, water, flame, smoke, catShadow,
+    bag, barrel, crate, wornBox, tiltedBox, hatBox, chestLid, chestGold, chestFront, water, flame, smoke, catShadow,
     dragonShadow,
 };

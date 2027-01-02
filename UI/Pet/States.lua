@@ -48,6 +48,7 @@ local STATES = {
     "scratch",
     "excited",
     "jump",
+    "leap",
 }
 
 -- And the ones that only some have, after them. What a species hides is not here (SECRETS in UI/Pet/Situation.lua).
@@ -56,7 +57,7 @@ local OWN_STATES = {
 }
 
 -- Where it is hidden. A cloud of smoke covers it when it goes in and when it comes out.
-local HIDDEN = { sneak = true, dash = true, hide = true }
+local HIDDEN = { sneak = true, dash = true, hide = true, leap = true }
 local SMOKE = 16 -- particles
 
 local statesBySpecies = {}

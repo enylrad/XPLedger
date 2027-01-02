@@ -136,18 +136,41 @@ test("it hides with the player in stealth, and waits hidden when they stop", fun
     Look("sleep", "out of stealth")
 end)
 
-test("it goes on hidden when the player jumps or dances in stealth", function()
+test("it jumps without coming out when the player jumps in stealth", function()
     local state = NewPetState()
     game.player.stealthed = true
     state:UpdateMovement()
     game.player.falling = true
     state:PressJump()
-    state:UpdateJump()
-    equal((state:Resolve()), "hide", "in the air")
+    equal(state:UpdateJump(), true)
+    equal((state:Resolve()), "leap")
+    game.advance(20)
+    equal(state:UpdateJump(), false)
+    equal((state:Resolve()), "leap", "as long as it takes")
     game.player.falling = false
     state:UpdateJump()
+    game.advance(0.4)
+    equal((state:Resolve()), "leap", "what covers it still falls")
+    game.advance(0.1)
+    equal((state:Resolve()), "hide")
+end)
+
+test("it falls without coming out when the player falls in stealth", function()
+    local state = NewPetState()
+    game.player.stealthed, game.player.falling = true, true
+    state:UpdateMovement()
+    state:UpdateJump()
+    equal((state:Resolve()), "hide", "a bump of the path")
+    game.advance(0.5)
+    state:UpdateJump()
+    equal((state:Resolve()), "leap")
+end)
+
+test("it does not dance in stealth", function()
+    local state = NewPetState()
+    game.player.stealthed = true
     equal(state:Dance(), false)
-    equal((state:Resolve()), "hide", "dancing")
+    equal((state:Resolve()), "hide")
 end)
 
 test("the stealth ends a dance", function()

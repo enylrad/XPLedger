@@ -639,6 +639,7 @@ ns.Locales.deDE = {
     PET_STATE_scratch = "Kratzt sich",
     PET_STATE_excited = "Gleich geschafft!",
     PET_STATE_jump = "Springt",
+    PET_STATE_leap = "Springt im Versteck",
     PET_STATE_walk = "Unterwegs",
     PET_STATE_run = "Rennt",
     PET_STATE_sneak = "Schleicht",

@@ -639,6 +639,7 @@ ns.Locales.ptBR = {
     PET_STATE_scratch = "Se coçando",
     PET_STATE_excited = "Falta pouco!",
     PET_STATE_jump = "Pulando",
+    PET_STATE_leap = "Pulando às escondidas",
     PET_STATE_walk = "A caminho",
     PET_STATE_run = "Correndo",
     PET_STATE_sneak = "De fininho",

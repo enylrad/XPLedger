@@ -137,6 +137,36 @@ const JUMP = [
     { tail: [110, 0, -10], head: { eyes: 'happy' } },
 ];
 
+// The same with its box, which covers it in the first drawing and in the last one. `box` is where it is in the air.
+const LEAP = [
+    null,
+    {
+        y: -1, hy: 4, legs: [225, 235, 300, 310], tail: [135, -6, -12], head: { eyes: 'focus' },
+        box: { bottom: 21, tilt: -0.1 },
+    },
+    {
+        y: -1, hy: 5, legs: [205, 215, 340, 350], tail: [128, -4, -14], head: { eyes: 'wide' },
+        box: { bottom: 13, tilt: -0.12 },
+    },
+    {
+        y: -1, hy: 5, legs: [215, 230, 325, 335], tail: [118, -4, -12], head: { eyes: 'wide' },
+        box: { bottom: 12, tilt: -0.05 },
+    },
+    {
+        y: -1, hy: 5, legs: [205, 215, 340, 350], tail: [128, -4, -14], head: { eyes: 'wide' },
+        box: { bottom: 13, tilt: 0.06 },
+    },
+    {
+        y: -1, hy: 5, legs: [215, 230, 325, 335], tail: [118, -4, -12], head: { eyes: 'wide' },
+        box: { bottom: 14, tilt: -0.05 },
+    },
+    {
+        hy: 8, legs: [300, 310, 240, 250], tail: [104, 0, -10], head: { eyes: 'closed' },
+        box: { bottom: 17, tilt: 0.08 },
+    },
+    null,
+];
+
 // It licks a paw and washes its face with it.
 const LICKING = { left: 72, hy: 3, head: { eyes: 'closed', mouth: 'lick' } };
 const RUBBING = { left: 98, hy: 4, head: { eyes: 'closed', tilt: -0.1, ears: ['low', 'up'] } };
@@ -340,6 +370,17 @@ const GESTURES = {
         kitten.leg(9.5, hip, legs[0]);
         kitten.leg(21, hip, legs[2]);
         things.tiltedBox(kitten, { bottom: 26 - up, tilt: chest * 0.09 });
+    },
+
+    /** It jumps and its box goes after it, to fall on it when it has landed. */
+    leap(kitten, i) {
+        if (!LEAP[i]) {
+            things.wornBox(kitten, { isShut: true, wag: i ? 4 : -6 });
+            return;
+        }
+        const { box, head, ...pose } = LEAP[i];
+        standing(kitten, { hx: -2, ...pose, head: { ears: 'low', ...head } });
+        things.hatBox(kitten, box);
     },
 
     jump: (kitten, i) => standing(kitten, JUMP[i]),
